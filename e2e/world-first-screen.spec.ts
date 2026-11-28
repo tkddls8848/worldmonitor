@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { StyleSpecification } from 'maplibre-gl';
 import { seedAnonymousDashboard } from './bootstrap-request-budget-fixtures';
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
@@ -34,7 +35,9 @@ test('mobile world view fits complete ticker items and keeps the date picker in 
   await expect(page.locator('.wfs-date-input')).toBeInViewport({ ratio: 0.99 });
 });
 
-async function openBattleFixture(page: Page, seam = false): Promise<void> {
+async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecification = {
+  version: 8, sources: {}, layers: [{ id: 'background', type: 'background' }],
+}): Promise<void> {
   await seedAnonymousDashboard(page, 'full');
   await page.addInitScript(() => {
     localStorage.setItem('worldmonitor-first-screen-mode', '"world"');
@@ -76,10 +79,87 @@ async function openBattleFixture(page: Page, seam = false): Promise<void> {
     const data = new URL(route.request().url()).searchParams.get('keys') === 'worldOverview' ? { worldOverview: snapshot } : {};
     return route.fulfill({ json: { data, missing: [] } });
   });
-  await page.route('https://tiles.openfreemap.org/styles/**', (route) =>
-    route.fulfill({ json: { version: 8, sources: {}, layers: [{ id: 'background', type: 'background' }] } }));
+  await page.route('https://tiles.openfreemap.org/styles/**', (route) => route.fulfill({ json: basemap }));
   await page.goto('/dashboard');
 }
+
+test('Battle Map keeps the Full View weather radar off its atlas', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const getExtension = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (this: WebGL2RenderingContext, name: string) {
+      return name === 'WEBGL_debug_renderer_info' ? null : Reflect.apply(getExtension, this, [name]);
+    };
+    localStorage.setItem('worldmonitor-layers', JSON.stringify({ weather: true, weatherRadar: true }));
+    localStorage.setItem('wm-map-provider', 'openfreemap');
+  });
+  // Inspect the actual MapLibre style while changing modes through the dashboard.
+  await page.route('**/src/components/MapContainer.ts*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()) + `
+      const setMode = MapContainer.prototype.setWorldOverviewMode;
+      MapContainer.prototype.setWorldOverviewMode = function (on) {
+        window.__radarTestMap = this;
+        return setMode.call(this, on);
+      };
+    ` });
+  });
+  let metadataRequests = 0;
+  await page.route('https://api.rainviewer.com/public/weather-maps.json', (route) => {
+    metadataRequests++;
+    return route.fulfill({ json: { host: 'https://tilecache.rainviewer.com', radar: { past: [{ path: '/fixture' }] } } });
+  });
+  const tile = {
+    contentType: 'image/png',
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPwXvrwPwAF4QLRC9qFjAAAAABJRU5ErkJggg==', 'base64'),
+  };
+  await page.route('https://tilecache.rainviewer.com/fixture/**', (route) => route.fulfill(tile));
+  const basemapTiles = 'https://tiles.openfreemap.org/radar-test-basemap';
+  let releaseBasemap!: () => void;
+  const basemapReady = new Promise<void>((resolve) => { releaseBasemap = resolve; });
+  await page.route(`${basemapTiles}/**`, async (route) => {
+    await basemapReady;
+    await route.fulfill(tile);
+  });
+
+  const hasStyleLayer = (id: string) => page.evaluate((id) => {
+    const { __radarTestMap: map } = window as unknown as {
+      __radarTestMap?: { deckGLMap?: { maplibreMap?: { getLayer(id: string): unknown } } };
+    };
+    return Boolean(map?.deckGLMap?.maplibreMap?.getLayer(id));
+  }, id);
+  const hasRadar = () => hasStyleLayer('weather-radar-layer');
+  const hasAtlas = () => hasStyleLayer('world-overview-ocean');
+  await openBattleFixture(page, false, {
+    version: 8,
+    sources: { basemap: { type: 'raster', tiles: [`${basemapTiles}/{z}/{x}/{y}.png`], tileSize: 256 } },
+    layers: [{ id: 'basemap', type: 'raster', source: 'basemap' }],
+  });
+  const map = page.locator('#mapContainer.deckgl-mode');
+  await expect.poll(hasAtlas).toBe(true);
+  expect(metadataRequests).toBe(0);
+  expect(await hasRadar()).toBe(false);
+
+  const weather = map.locator('.layer-toggle[data-layer="weather"] input');
+  const firstTile = page.waitForResponse((response) => response.url().startsWith('https://tilecache.rainviewer.com/fixture/') && response.ok());
+  await page.locator('.wfs-full-view').click();
+  await expect(weather).toBeChecked();
+  // Radar metadata can arrive while the restored basemap's tiles are still loading.
+  await page.waitForFunction(() => Boolean((window as unknown as {
+    __radarTestMap?: { deckGLMap?: { radarTileUrl: string } };
+  }).__radarTestMap?.deckGLMap?.radarTileUrl));
+  expect(await hasRadar()).toBe(false);
+  releaseBasemap();
+  await expect.poll(hasRadar).toBe(true);
+  await firstTile;
+  await page.locator('#worldViewBtn').click();
+  await expect.poll(hasAtlas).toBe(true);
+  expect(await hasRadar()).toBe(false);
+
+  await page.locator('.wfs-full-view').click();
+  await expect(weather).toBeChecked();
+  await expect.poll(hasRadar).toBe(true);
+});
 
 for (const renderer of ['svg', 'deckgl'] as const) {
   test(`Battle Map draws the same pressure and impact key in ${renderer}`, async ({ page }) => {

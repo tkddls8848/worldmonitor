@@ -219,6 +219,7 @@ interface DeckMapState {
 
 interface DeckGLMapOptions {
   chrome?: boolean;
+  worldOverviewMode?: boolean;
   onProjectionChange?: () => void;
   mapLibreWorkerUrl?: string;
   /**
@@ -736,7 +737,7 @@ export class DeckGLMap {
   // Phase 8 overlay data
   private renewableInstallations: RenewableInstallation[] = [];
   private countriesGeoJsonData: FeatureCollection<Geometry> | null = null;
-  private worldOverviewMode = false;
+  private worldOverviewMode: boolean;
   private worldHiddenBasemapLayers: string[] | null = null;
   private worldOverviewView: WorldMapView | null = null;
   private worldPulseRaf: number | null = null;
@@ -931,12 +932,7 @@ export class DeckGLMap {
   private radarRefreshIntervalId: ReturnType<typeof setInterval> | null = null;
   private radarActive = false;
   private radarTileUrl = '';
-  // Drop duplicate `once('idle', applyRadarLayer)` registrations when
-  // the source isn't loaded yet. Without this, both the style.load
-  // callback and the 5-minute refresh can register listeners in the
-  // same load window — they'd all fire on the next idle and call
-  // setTiles back-to-back. Idempotent today but wasteful.
-  private radarIdlePending = false;
+  private radarIdleMap: maplibregl.Map | null = null;
   private readonly startupTime = Date.now();
   private basemapSwitchSeq = 0;
   private lastCableHighlightSignature = '';
@@ -984,6 +980,7 @@ export class DeckGLMap {
     this.installWorldPulseListeners();
     this.container = container;
     this.chrome = options.chrome ?? true;
+    this.worldOverviewMode = options.worldOverviewMode ?? false;
     this.mapLibreWorkerUrl = options.mapLibreWorkerUrl;
     this.onFatalError = options.onFatalError ?? null;
     this.onProjectionChange = options.onProjectionChange;
@@ -1035,16 +1032,21 @@ export class DeckGLMap {
       this.createLegend();
     }
 
-    if (this.state.layers.weather) {
-      this.startWeatherRadar();
-    }
+    this.syncWeatherRadar();
     // Kick off lazy APT load if cyberThreats is already on at init (e.g. from URL/localStorage)
     if (this.state.layers.cyberThreats) {
       this.loadAptGroups();
     }
   }
 
-  private startWeatherRadar(): void {
+  // Radar is a MapLibre raster, outside the Deck layers replaced by the atlas.
+  private syncWeatherRadar(): void {
+    const shouldRun = !this.worldOverviewMode && this.state.layers.weather === true;
+    if (shouldRun === this.radarActive) return;
+    if (!shouldRun) {
+      this.stopWeatherRadar();
+      return;
+    }
     this.radarActive = true;
     this.fetchAndApplyRadar();
     if (!this.radarRefreshIntervalId) {
@@ -1075,35 +1077,28 @@ export class DeckGLMap {
   }
 
   private applyRadarLayer(): void {
-    if (!this.maplibreMap || !this.radarActive || !this.radarTileUrl) return;
-    if (!this.maplibreMap.isStyleLoaded()) {
-      this.maplibreMap.once('style.load', () => this.applyRadarLayer());
-      return;
-    }
+    const map = this.maplibreMap;
+    if (!map || !this.radarActive || !this.radarTileUrl) return;
     try {
-      const existing = this.maplibreMap.getSource('weather-radar') as (maplibregl.RasterTileSource & { setTiles: (tiles: string[]) => void }) | undefined;
-      if (existing) {
-        // Guard against the source existing in the style registry while
-        // its underlying texture is mid-load or being torn down. Calling
-        // setTiles in that window triggers a render-frame crash inside
-        // MapLibre at fa() / texture.bind() (Sentry WORLDMONITOR-P6:
-        // Firefox 149, hit on the 5-minute radar refresh interval).
-        // isSourceLoaded(id) is MapLibre's official "tiles fetched +
-        // applied to GL state" check; defer to the next idle if false.
-        if (!this.maplibreMap.isSourceLoaded('weather-radar')) {
-          if (!this.radarIdlePending) {
-            this.radarIdlePending = true;
-            this.maplibreMap.once('idle', () => {
-              this.radarIdlePending = false;
-              this.applyRadarLayer();
-            });
-          }
-          return;
+      const existing = map.getSource<maplibregl.RasterTileSource>('weather-radar');
+      // Style readiness waits for tiles even after style.load has fired.
+      // Replacing radar tiles before their source settles can crash the renderer (WORLDMONITOR-P6).
+      if (!map.isStyleLoaded() || (existing && !map.isSourceLoaded('weather-radar'))) {
+        if (this.radarIdleMap !== map) {
+          this.radarIdleMap = map;
+          map.once('idle', () => {
+            if (this.radarIdleMap !== map) return;
+            this.radarIdleMap = null;
+            if (this.maplibreMap === map) this.applyRadarLayer();
+          });
         }
+        return;
+      }
+      if (existing) {
         existing.setTiles([this.radarTileUrl]);
         return;
       }
-      this.maplibreMap.addSource('weather-radar', {
+      map.addSource('weather-radar', {
         type: 'raster',
         tiles: [this.radarTileUrl],
         tileSize: 256,
@@ -1111,8 +1106,8 @@ export class DeckGLMap {
         maxzoom: 7,
         attribution: '© RainViewer',
       });
-      const beforeId = this.maplibreMap.getLayer('country-interactive') ? 'country-interactive' : undefined;
-      this.maplibreMap.addLayer({
+      const beforeId = map.getLayer('country-interactive') ? 'country-interactive' : undefined;
+      map.addLayer({
         id: 'weather-radar-layer',
         type: 'raster',
         source: 'weather-radar',
@@ -5316,8 +5311,7 @@ export class DeckGLMap {
         if (!this.state.layers.military) this.clearFlightTrails();
         this.manageAircraftTimer(this.state.layers.flights);
         if (this.state.layers.bases) this.debouncedFetchBases();
-        if (this.state.layers.weather) this.startWeatherRadar();
-        else this.stopWeatherRadar();
+        this.syncWeatherRadar();
         if (this.state.layers.cyberThreats && !this.aptGroupsLoaded) this.loadAptGroups();
         this.render();
         this.updateLegend();
@@ -5332,14 +5326,12 @@ export class DeckGLMap {
         const layer = (input as HTMLInputElement).closest('.layer-toggle')?.getAttribute('data-layer') as keyof MapLayers;
         if (layer) {
           const enabled = (input as HTMLInputElement).checked;
-          const prevRadar = this.state.layers.weather;
           const prevCyber = this.state.layers.cyberThreats;
           this.state.layers[layer] = enabled;
           if (layer === 'military' && !enabled) this.clearFlightTrails();
           if (layer === 'flights') this.manageAircraftTimer(enabled);
           if (layer === 'bases' && enabled) this.debouncedFetchBases();
-          if (this.state.layers.weather && !prevRadar) this.startWeatherRadar();
-          else if (!this.state.layers.weather && prevRadar) this.stopWeatherRadar();
+          if (layer === 'weather') this.syncWeatherRadar();
           if (this.state.layers.cyberThreats && !prevCyber && !this.aptGroupsLoaded) this.loadAptGroups();
           this.render();
           this.updateLegend();
@@ -5989,6 +5981,7 @@ export class DeckGLMap {
       this.setWorldEvidenceFraming(false);
     }
     this.syncOrbitalWorldCopies();
+    this.syncWeatherRadar();
     this.syncWorldBasemap();
     this.syncWorldPulse();
     this.render();
@@ -6133,15 +6126,13 @@ export class DeckGLMap {
   }
 
   public setLayers(layers: MapLayers): void {
-    const prevRadar = this.state.layers.weather;
     const prevCyber = this.state.layers.cyberThreats;
     const prevBases = this.state.layers.bases;
     this.state.layers = { ...layers };
     if (!this.state.layers.military) this.clearFlightTrails();
     this.manageAircraftTimer(this.state.layers.flights);
     if (this.state.layers.bases && !prevBases) this.debouncedFetchBases();
-    if (this.state.layers.weather && !prevRadar) this.startWeatherRadar();
-    else if (!this.state.layers.weather && prevRadar) this.stopWeatherRadar();
+    this.syncWeatherRadar();
     if (this.state.layers.cyberThreats && !prevCyber && !this.aptGroupsLoaded) this.loadAptGroups();
     this.render(); // Debounced
     this.updateLegend();
@@ -7647,7 +7638,7 @@ export class DeckGLMap {
       this.state.layers[layer] = true;
       const toggle = this.container.querySelector(`.layer-toggle[data-layer="${layer}"] input`) as HTMLInputElement;
       if (toggle) toggle.checked = true;
-      if (layer === 'weather') this.startWeatherRadar();
+      if (layer === 'weather') this.syncWeatherRadar();
       if (layer === 'cyberThreats' && !this.aptGroupsLoaded) this.loadAptGroups();
       if (layer === 'flights') this.manageAircraftTimer(true);
       if (layer === 'bases') this.debouncedFetchBases();
@@ -7660,14 +7651,12 @@ export class DeckGLMap {
 
   // Toggle layer on/off programmatically
   public toggleLayer(layer: keyof MapLayers): void {
-    const prevRadar = this.state.layers.weather;
     const prevCyber = this.state.layers.cyberThreats;
     this.state.layers[layer] = !this.state.layers[layer];
     if (layer === 'military' && !this.state.layers[layer]) this.clearFlightTrails();
     const toggle = this.container.querySelector(`.layer-toggle[data-layer="${layer}"] input`) as HTMLInputElement;
     if (toggle) toggle.checked = this.state.layers[layer];
-    if (this.state.layers.weather && !prevRadar) this.startWeatherRadar();
-    else if (!this.state.layers.weather && prevRadar) this.stopWeatherRadar();
+    if (layer === 'weather') this.syncWeatherRadar();
     if (this.state.layers.cyberThreats && !prevCyber && !this.aptGroupsLoaded) this.loadAptGroups();
     if (layer === 'flights') this.manageAircraftTimer(this.state.layers.flights);
     if (layer === 'bases' && this.state.layers.bases) this.debouncedFetchBases();

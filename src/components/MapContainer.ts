@@ -653,13 +653,13 @@ export class MapContainer {
         view: this.initialState.view as DeckMapView,
       }, {
         chrome: this.chrome,
+        worldOverviewMode: this.worldOverviewMode,
         onProjectionChange: () => this.worldProjectionChanged?.(),
         // Mid-session MapLibre rebuilds (fallback basemap after WebGL loss)
         // can throw GPUInitializationError outside whenReady(); degrade to SVG.
         onFatalError: (error) => this.handleDeckGLRuntimeFailure(token, error),
         mapLibreWorkerUrl: this.mapLibreWorkerUrl,
       });
-      this.deckGLMap.setWorldOverviewMode(this.worldOverviewMode);
       if (this.worldOverviewView) this.deckGLMap.setWorldOverview(this.worldOverviewView);
       if (this.worldLineClickCallback) this.deckGLMap.onWorldLineClicked(this.worldLineClickCallback);
       this.rehydrateActiveMap();
