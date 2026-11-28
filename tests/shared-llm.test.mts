@@ -162,7 +162,7 @@ describe('callLlm', () => {
     assert.equal(getLlmAttemptTimeoutMs('google/gemini-2.5-flash', 25_000), 25_000);
   });
 
-  it('wires the DeepSeek Flash deadline into the shared chat-completion request', async () => {
+  it('wires the primary OpenRouter deadline into the shared chat-completion request', async () => {
     process.env.OPENROUTER_API_KEY = 'or-test-key';
     delete process.env.OLLAMA_API_URL;
     delete process.env.LLM_API_URL;
@@ -262,7 +262,7 @@ describe('callLlm', () => {
 
     assert.ok(result);
     assert.equal(result.provider, 'openrouter');
-    assert.equal(result.model, 'deepseek/deepseek-v4-flash');
+    assert.equal(result.model, 'particle-ai/particle-1:free');
     assert.equal(result.finishReason, null, 'providers that omit finish_reason normalize to null');
     assert.deepEqual(postUrls.filter(url => url.includes('/chat/completions')), [
       'https://openrouter.ai/api/v1/chat/completions',
@@ -429,7 +429,7 @@ describe('callLlm', () => {
   it('callLlmReasoning honors enableReasoning:false to disable reasoning on the reasoning-tier model (#4983)', async () => {
     process.env.OPENROUTER_API_KEY = 'or-test-key';
     process.env.LLM_REASONING_PROVIDER = 'openrouter';
-    process.env.LLM_REASONING_MODEL = 'deepseek/deepseek-v4-pro';
+    process.env.LLM_REASONING_MODEL = 'google/gemma-4-31b-it:free';
     delete process.env.OLLAMA_API_URL;
     delete process.env.LLM_API_URL;
     delete process.env.LLM_API_KEY;
@@ -452,7 +452,7 @@ describe('callLlm', () => {
       enableReasoning: false,
     });
     assert.ok(off);
-    assert.equal(off.model, 'deepseek/deepseek-v4-pro', 'still uses the reasoning-tier model');
+    assert.equal(off.model, 'google/gemma-4-31b-it:free', 'still uses the reasoning-tier model');
     assert.deepEqual(bodies[0]?.reasoning, { enabled: false }, 'reasoning must be disabled on the wire');
 
     // Default (no override) keeps reasoning on for genuinely analytical stages.
@@ -534,7 +534,7 @@ describe('callLlm', () => {
     assert.equal(result.content, 'Paris');
   });
 
-  it('falls through to the fixed OpenRouter free model when the paid model returns only reasoning', async () => {
+  it('falls through to the fixed OpenRouter free model when the primary model returns only reasoning', async () => {
     process.env.OPENROUTER_API_KEY = 'or-test-key';
     process.env.LLM_API_URL = GENERIC_URL;
     process.env.LLM_API_KEY = 'generic-test-key';
@@ -557,7 +557,7 @@ describe('callLlm', () => {
             usage: { total_tokens: 20 },
           }), { status: 200 });
         }
-        // Degenerate case: paid model burned its budget on reasoning, empty content.
+        // Degenerate case: the first model burned its budget on reasoning, empty content.
         return new Response(JSON.stringify({
           choices: [{ message: { role: 'assistant', content: '', reasoning: 'endless deliberation…' } }],
           usage: { total_tokens: 60, prompt_tokens: 14, completion_tokens: 46 },
@@ -578,12 +578,12 @@ describe('callLlm', () => {
     assert.equal(result.model, 'google/gemma-4-26b-a4b-it:free');
     assert.equal(result.content, 'OpenRouter free fallback answer');
     assert.deepEqual(attemptedModels, [
-      'deepseek/deepseek-v4-flash',
+      'particle-ai/particle-1:free',
       'google/gemma-4-26b-a4b-it:free',
     ]);
   });
 
-  it('accepts the fixed OpenRouter backup after the paid and primary models return empty content', async () => {
+  it('accepts the fixed OpenRouter backup after both earlier models return empty content', async () => {
     process.env.OPENROUTER_API_KEY = 'or-test-key';
     process.env.LLM_API_URL = GENERIC_URL;
     process.env.LLM_API_KEY = 'generic-test-key';
@@ -611,7 +611,7 @@ describe('callLlm', () => {
     assert.equal(result?.provider, 'openrouter-free-backup');
     assert.equal(result?.model, 'nvidia/nemotron-3.5-super-vl:free');
     assert.deepEqual(bodies.map(body => body.model), [
-      'deepseek/deepseek-v4-flash',
+      'particle-ai/particle-1:free',
       'google/gemma-4-26b-a4b-it:free',
       'nvidia/nemotron-3.5-super-vl:free',
     ]);
@@ -645,8 +645,8 @@ describe('callLlm', () => {
       const timeout = timeoutBySignal.get(init?.signal as AbortSignal) ?? -1;
       attempted.push({ model: body.model || '', timeout });
 
-      if (body.model === 'deepseek/deepseek-v4-flash') {
-        return new Response('paid unavailable', { status: 503 });
+      if (body.model === 'particle-ai/particle-1:free') {
+        return new Response('primary unavailable', { status: 503 });
       }
       if (body.model === 'google/gemma-4-26b-a4b-it:free') {
         now += timeout;
@@ -668,7 +668,7 @@ describe('callLlm', () => {
 
     assert.equal(result?.provider, 'generic');
     assert.deepEqual(attempted, [
-      { model: 'deepseek/deepseek-v4-flash', timeout: 15_000 },
+      { model: 'particle-ai/particle-1:free', timeout: 15_000 },
       { model: 'google/gemma-4-26b-a4b-it:free', timeout: 8_000 },
       { model: GENERIC_MODEL, timeout: 14_000 },
     ]);
@@ -710,16 +710,16 @@ describe('callLlm', () => {
       messages: [{ role: 'user', content: 'Use the better model.' }],
       providerOrder: ['openrouter'],
       modelOverrides: {
-        openrouter: 'google/gemini-2.5-pro',
+        openrouter: 'google/gemma-4-31b-it:free',
       },
     });
 
     assert.ok(result);
     assert.equal(result.provider, 'openrouter');
-    assert.equal(result.model, 'google/gemini-2.5-pro');
+    assert.equal(result.model, 'google/gemma-4-31b-it:free');
     assert.equal(postBodies.length, 1);
     assert.equal(postBodies[0]?.url, 'https://openrouter.ai/api/v1/chat/completions');
-    assert.equal(postBodies[0]?.body.model, 'google/gemini-2.5-pro');
+    assert.equal(postBodies[0]?.body.model, 'google/gemma-4-31b-it:free');
     assert.deepEqual(postBodies[0]?.body.reasoning, { enabled: false });
   });
 
@@ -848,7 +848,7 @@ describe('callLlm', () => {
       messages: [{ role: 'user', content: 'Try the stronger model first.' }],
       providerOrder: ['openrouter', 'generic'],
       modelOverrides: {
-        openrouter: 'google/gemini-2.5-pro',
+        openrouter: 'google/gemma-4-31b-it:free',
       },
     });
 
@@ -881,14 +881,14 @@ describe('callLlm', () => {
       if (url.includes('openrouter.ai')) {
         const model = String((JSON.parse(String(init?.body || '{}')) as Record<string, unknown>).model || '');
         attemptedModels.push(model);
-        if (model !== 'ghost/ghost-model-v9') {
+        if (model !== 'ghost/ghost-model-v9:free') {
           return new Response(JSON.stringify({
             choices: [{ message: { content: 'free fallback response' } }],
             usage: { total_tokens: 7 },
           }), { status: 200 });
         }
         return new Response(JSON.stringify({
-          error: { message: 'ghost/ghost-model-v9 is not a valid model ID', code: 400 },
+          error: { message: 'ghost/ghost-model-v9:free is not a valid model ID', code: 400 },
         }), { status: 400 });
       }
 
@@ -901,12 +901,12 @@ describe('callLlm', () => {
     for (let attempt = 0; attempt < 4; attempt += 1) {
       const result = await callLlm({
         messages: [{ role: 'user', content: `attempt ${attempt}` }],
-        modelOverrides: { openrouter: 'ghost/ghost-model-v9' },
+        modelOverrides: { openrouter: 'ghost/ghost-model-v9:free' },
       });
       assert.equal(result?.provider, 'openrouter-free', 'the fixed free fallback must keep serving every call');
     }
 
-    const rejectedModelPosts = attemptedModels.filter(model => model === 'ghost/ghost-model-v9');
+    const rejectedModelPosts = attemptedModels.filter(model => model === 'ghost/ghost-model-v9:free');
     assert.equal(
       rejectedModelPosts.length,
       2,
@@ -920,7 +920,7 @@ describe('callLlm', () => {
     delete process.env.LLM_API_URL;
     delete process.env.LLM_API_KEY;
 
-    const model = 'ghost/ghost-model-v9';
+    const model = 'ghost/ghost-model-v9:free';
     let postCount = 0;
     globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
       if ((init?.method || 'GET') === 'GET') return new Response('', { status: 200 });
@@ -963,7 +963,7 @@ describe('callLlm', () => {
     process.env.LLM_API_KEY = 'generic-test-key';
     process.env.LLM_MODEL = GENERIC_MODEL;
     process.env.LLM_REASONING_PROVIDER = 'openrouter';
-    process.env.LLM_REASONING_MODEL = 'ghost/ghost-model-v9';
+    process.env.LLM_REASONING_MODEL = 'ghost/ghost-model-v9:free';
     delete process.env.OLLAMA_API_URL;
 
     const attemptedModels: string[] = [];
@@ -974,7 +974,7 @@ describe('callLlm', () => {
       if (url.includes('openrouter.ai')) {
         const model = String((JSON.parse(String(init?.body || '{}')) as Record<string, unknown>).model || '');
         attemptedModels.push(model);
-        if (model !== 'ghost/ghost-model-v9') {
+        if (model !== 'ghost/ghost-model-v9:free') {
           const body = [
             'data: {"choices":[{"delta":{"content":"free fallback"}}]}',
             '',
@@ -987,7 +987,7 @@ describe('callLlm', () => {
           });
         }
         return new Response(JSON.stringify({
-          error: { message: 'ghost/ghost-model-v9 is not a valid model ID' },
+          error: { message: 'ghost/ghost-model-v9:free is not a valid model ID' },
         }), { status: 400 });
       }
 
@@ -1012,7 +1012,7 @@ describe('callLlm', () => {
     }
 
     assert.equal(
-      attemptedModels.filter(model => model === 'ghost/ghost-model-v9').length,
+      attemptedModels.filter(model => model === 'ghost/ghost-model-v9:free').length,
       2,
       'the quarantined stream model must be skipped before another completion request',
     );
@@ -1026,7 +1026,7 @@ describe('callLlm', () => {
   it('clears a stream model rejection on HTTP success even when the stream is empty', async () => {
     process.env.OPENROUTER_API_KEY = 'or-test-key';
     process.env.LLM_REASONING_PROVIDER = 'openrouter';
-    process.env.LLM_REASONING_MODEL = 'ghost/ghost-model-v9';
+    process.env.LLM_REASONING_MODEL = 'ghost/ghost-model-v9:free';
     delete process.env.OLLAMA_API_URL;
     delete process.env.LLM_API_URL;
     delete process.env.LLM_API_KEY;
@@ -1037,15 +1037,15 @@ describe('callLlm', () => {
       if ((init?.method || 'GET') === 'GET') return new Response('', { status: 200 });
       postCount += 1;
       const model = String((JSON.parse(String(init?.body || '{}')) as Record<string, unknown>).model || '');
-      if (model === 'ghost/ghost-model-v9') ghostAttempts += 1;
-      if (model === 'ghost/ghost-model-v9' && ghostAttempts === 2) {
+      if (model === 'ghost/ghost-model-v9:free') ghostAttempts += 1;
+      if (model === 'ghost/ghost-model-v9:free' && ghostAttempts === 2) {
         return new Response('data: [DONE]\n\n', {
           status: 200,
           headers: { 'Content-Type': 'text/event-stream' },
         });
       }
       return new Response(JSON.stringify({
-        error: { message: 'ghost/ghost-model-v9 is not a valid model ID' },
+        error: { message: 'ghost/ghost-model-v9:free is not a valid model ID' },
       }), { status: 400 });
     }) as typeof fetch;
 
@@ -1060,7 +1060,7 @@ describe('callLlm', () => {
     assert.equal(postCount, 6);
     assert.equal(ghostAttempts, 3);
     assert.equal(
-      isModelUsable('https://openrouter.ai/api/v1/chat/completions', 'ghost/ghost-model-v9'),
+      isModelUsable('https://openrouter.ai/api/v1/chat/completions', 'ghost/ghost-model-v9:free'),
       true,
       'the accepted empty stream resets the streak before the next rejection',
     );

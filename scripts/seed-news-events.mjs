@@ -65,7 +65,7 @@ export function createNewsEventBudget(command, clock = Date.now) {
         await command(['SET', key, '0', 'NX', 'EX', 2 * 86_400]);
         dayKey = key;
       }
-      // Unlock three attempts every two UTC hours. Unused allowance carries forward.
+      // Unlock fifty attempts every two UTC hours. Unused allowance carries forward.
       const allowance = (Math.floor((now % DAY) / TWO_HOURS) + 1) * (NEWS_EVENT_DAY_CAP / 12);
       const spent = Number(await command(['GET', key]));
       if (spent >= allowance) {
@@ -90,9 +90,10 @@ export function createNewsEventBudget(command, clock = Date.now) {
       stats.cooldownSkips++;
       return true;
     },
-    async onAttemptResult({ model, status, promptTokens, completionTokens }) {
-      if (status === 429) {
-        stats.rateLimited++;
+    async onAttemptResult({ model, status, localQuota, promptTokens, completionTokens }) {
+      if (localQuota === 'daily-cap' || localQuota === 'news-daily-cap') limit = 'daily-cap';
+      if (status === 429) stats.rateLimited++;
+      if (status === 429 && !localQuota) {
         throttled.add(model);
         await command(['SET', `${PREFIX}:cooldown:${model}`, '1', 'EX', MODEL_COOLDOWN_SECONDS]);
       }
@@ -180,5 +181,5 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       }),
       afterFreshness: () => markActivated('seed-activated:news:impact-events'),
     });
-  } else console.log('[news-events] skipped within the 30-minute interval');
+  } else console.log(`[news-events] skipped within the ${NEWS_EVENT_INTERVAL_SECONDS / 60}-minute interval`);
 }

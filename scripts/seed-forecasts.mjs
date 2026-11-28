@@ -2,6 +2,7 @@
 // @ts-check
 /// <reference path="./seed-forecasts.types.d.ts" />
 
+import { fetchLlm } from '../shared/openrouter-requests.mjs';
 import crypto from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { loadEnvFile, runSeed, CHROME_UA, withRetry, parseRetryAfterMs, getResponseHeader, isRetryableHttpStatus, getDeployRevision } from './_seed-utils.mjs';
@@ -19,6 +20,7 @@ import { extractFirstJsonObject, extractFirstJsonArray, cleanJsonText } from './
 import {
   getLlmAttemptTimeoutMs,
   isDeepseekV4FlashModel,
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,
@@ -15107,7 +15109,7 @@ function selectForecastsForEnrichment(predictions, options = {}) {
 }
 
 // ── Phase 2: LLM Scenario Enrichment ───────────────────────
-// Forecast narrative calls try the paid OpenRouter model, then two fixed free
+// Forecast narrative calls use three fixed free
 // OpenRouter variants. Separate entries let application validation
 // advance after malformed/empty content; do not replace them with the random
 // `openrouter/free` router. Per-stage FORECAST_LLM_*_PROVIDER_ORDER still overrides.
@@ -15121,7 +15123,7 @@ const FORECAST_LLM_PROVIDERS = [
   // This 25s timeout governs NON-Flash models only (critical_signals overrides this
   // same entry onto google/gemini-2.5-flash and must keep its 25s window). Flash uses
   // its own completion deadline via getLlmAttemptTimeoutMs — see _llm-model-timeouts.
-  { name: 'openrouter', envKey: 'OPENROUTER_API_KEY', apiUrl: 'https://openrouter.ai/api/v1/chat/completions', model: 'deepseek/deepseek-v4-flash', timeout: 25_000, extraBody: { reasoning: { enabled: false }, provider: OPENROUTER_PROVIDER_ROUTING } },
+  { name: 'openrouter', envKey: 'OPENROUTER_API_KEY', apiUrl: 'https://openrouter.ai/api/v1/chat/completions', model: OPENROUTER_DEFAULT_MODEL, timeout: 25_000, extraBody: { reasoning: { enabled: false }, provider: OPENROUTER_PROVIDER_ROUTING } },
   { name: 'openrouter-free', envKey: 'OPENROUTER_API_KEY', apiUrl: 'https://openrouter.ai/api/v1/chat/completions', model: OPENROUTER_FREE_PRIMARY_MODEL, timeout: 25_000, maxRetries: 0, extraBody: { reasoning: { enabled: false }, provider: OPENROUTER_PROVIDER_ROUTING } },
   { name: 'openrouter-free-backup', envKey: 'OPENROUTER_API_KEY', apiUrl: 'https://openrouter.ai/api/v1/chat/completions', model: OPENROUTER_FREE_BACKUP_MODEL, timeout: 25_000, maxRetries: 0, extraBody: { reasoning: { enabled: false }, provider: OPENROUTER_PROVIDER_ROUTING } },
 ];
@@ -15176,7 +15178,7 @@ function buildForecastGenericLlmProvider() {
   };
 }
 
-// market_implications runs on paid OpenRouter alone. Admission reserves the whole
+// market_implications reserves time for a single OpenRouter model. Admission reserves the whole
 // runnable chain (getMarketImplicationsMinRunBudgetMs), so every fallback rung
 // raises the admission bar and starves the stage. OpenRouter, with throughput
 // routing, succeeds 100% of measured runs. Still overridable via
@@ -15282,7 +15284,7 @@ function getForecastLlmCallOptions(stage = 'default') {
   // strength/confidence flow into state-derived (market/supply_chain)
   // forecast probabilities and publish selection (frames → world signals →
   // pressure/confirmation scores → buildStateDerivedForecast probability).
-  // Hold this stage on paid OpenRouter with a pinned model.
+  // Keep a stage-scoped model for probability-bearing prompts.
   // ONLY the stage-scoped FORECAST_LLM_CRITICAL_PROVIDER_ORDER
   // unpins it — a global FORECAST_LLM_PROVIDER_ORDER must not move a
   // probability-coupled stage as a side effect (review finding on #4965).
@@ -15293,7 +15295,7 @@ function getForecastLlmCallOptions(stage = 'default') {
         // ONLY the stage-scoped model env may change the pinned model —
         // a global FORECAST_LLM_MODEL_OPENROUTER must not move the
         // probability-coupled stage either (review finding on #4965).
-        openrouter: process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER || 'google/gemini-2.5-flash',
+        openrouter: process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER || OPENROUTER_DEFAULT_MODEL,
       },
       // Legacy request-body parity: the pinned models predate the
       // reasoning-off extraBody on the table's openrouter entry. Keep that
@@ -15322,7 +15324,7 @@ function resolveForecastLlmProviders(options = {}) {
     if (!provider) continue;
     seen.add(providerName);
     const model = options.modelOverrides?.[provider.name] || provider.model;
-    const failFastOnTimeout = isDeepseekV4FlashModel(model);
+    const failFastOnTimeout = model === OPENROUTER_DEFAULT_MODEL || isDeepseekV4FlashModel(model);
     providers.push({
       ...provider,
       model,
@@ -15757,7 +15759,7 @@ async function callForecastLLM(systemPrompt, userPrompt, options = {}) {
         if (usableBudgetMs <= 0) throw createForecastLlmBudgetError(stage, budgetStartedAtMs, stageBudgetMs);
         const attemptTimeoutMs = Math.max(1, Math.min(provider.timeout, usableBudgetMs));
         try {
-          const response = await forecastFetch(provider.apiUrl, {
+          const response = await fetchLlm(provider.apiUrl, {
             method: 'POST',
             headers: {
               Authorization: `Bearer ${apiKey}`,
@@ -15776,7 +15778,7 @@ async function callForecastLLM(systemPrompt, userPrompt, options = {}) {
               ...(provider.extraBody || {}),
             }),
             signal: AbortSignal.timeout(attemptTimeoutMs),
-          });
+          }, forecastFetch, 'forecast:' + stage);
           if (!response.ok) {
             sawProviderFailure = true;
             const httpErr = createForecastLlmHttpError(

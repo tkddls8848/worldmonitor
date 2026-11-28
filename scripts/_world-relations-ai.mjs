@@ -122,7 +122,7 @@ export async function generateAiSnapshot({ pool, insights, date, nowMs, deadline
     const budget = Math.min(AI_LIMITS.callBudgetMs, deadlineAtMs - nowMs() - 10_000);
     if (budget < AI_LIMITS.minCallMs) { anyFailure = true; calls.push({ part, ok: false, provider: null, kept: 0, dropped: 0 }); return null; }
     let accepted = null;
-    const result = await callLlm(prompt, { maxTokens, callBudgetMs: budget, accept(text) { const check = validate(parseAiJson(text)); if (check.items.length) accepted = check; return check.items.length > 0; } });
+    const result = await callLlm(prompt, { stage: 'world-relations-ai', maxTokens, callBudgetMs: budget, accept(text) { const check = validate(parseAiJson(text)); if (check.items.length) accepted = check; return check.items.length > 0; } });
     if (!result || !accepted) { anyFailure = true; calls.push({ part, ok: false, provider: null, kept: 0, dropped: 0 }); return null; }
     provider ??= result.provider; model ??= result.model;
     calls.push({ part, ok: true, provider: result.provider, kept: accepted.items.length, dropped: accepted.dropped });

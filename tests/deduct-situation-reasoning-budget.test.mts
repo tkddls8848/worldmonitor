@@ -38,7 +38,7 @@ describe('deduct-situation LLM call', () => {
     for (const k of ENV_KEYS) delete process.env[k];
     process.env.OPENROUTER_API_KEY = 'or-test-key';
     process.env.LLM_REASONING_PROVIDER = 'openrouter';
-    process.env.LLM_REASONING_MODEL = 'deepseek/deepseek-v4-flash';
+    process.env.LLM_REASONING_MODEL = 'particle-ai/particle-1:free';
 
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input instanceof Request ? input.url : input);
@@ -48,7 +48,7 @@ describe('deduct-situation LLM call', () => {
       if (init?.method !== 'POST') return new Response('ok', { status: 200 });
       const body = JSON.parse(String(init.body)) as ChatBody;
       requests.push(body);
-      if (body.model.endsWith(':free')) {
+      if (body.model !== 'particle-ai/particle-1:free') {
         return new Response('{"error":{"code":429,"message":"rate-limited upstream"}}', { status: 429 });
       }
       if (body.reasoning?.enabled === false) return chatResponse(ANSWER, 'stop', 420);
@@ -73,7 +73,7 @@ describe('deduct-situation LLM call', () => {
       { query: `Implications of reduced tanker traffic through Hormuz ${Date.now()}`, geoContext: '', framework: '' },
     );
 
-    assert.equal(res.provider, 'openrouter', `expected the paid provider to answer, got ${JSON.stringify(res)}`);
+    assert.equal(res.provider, 'openrouter', `expected the primary free provider to answer, got ${JSON.stringify(res)}`);
     assert.match(res.analysis, /Bottom line/);
     assert.equal(requests[0]?.reasoning?.enabled, false, 'the first attempt must disable hidden reasoning');
   });
@@ -94,7 +94,7 @@ describe('deduct-situation LLM call', () => {
         const body = JSON.parse(String(init.body)) as ChatBody;
         const timeout = timeouts.get(init.signal as AbortSignal)!;
         attempts.push({ model: body.model, timeout });
-        if (body.model.endsWith(':free') && fallbackSucceeds) {
+        if (body.model !== 'particle-ai/particle-1:free' && fallbackSucceeds) {
           return chatResponse(ANSWER, 'stop', 420);
         }
         now += timeout;
@@ -107,7 +107,7 @@ describe('deduct-situation LLM call', () => {
       );
 
       assert.deepEqual(attempts, [
-        { model: 'deepseek/deepseek-v4-flash', timeout: 15_000 },
+        { model: 'particle-ai/particle-1:free', timeout: 15_000 },
         { model: 'google/gemma-4-26b-a4b-it:free', timeout: 7_000 },
       ]);
       assert.equal(result.provider, fallbackSucceeds ? 'openrouter-free' : 'error');

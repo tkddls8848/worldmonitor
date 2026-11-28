@@ -13,7 +13,7 @@ This fork is a single-owner personal setup on one machine. It has four parts:
 
 `npm run tui:personal` opens the terminal dashboard (`cli/src/tui`) against the personal server. `npm run scenario:local` evaluates a supplied exposure snapshot without a queue or store. The intelligence history is a `node:sqlite` file (`.personal/intel-history.sqlite`). The personal server also starts the scenario worker when a store is configured.
 
-`npm run build:personal` runs the strict VITE secret guard, builds the API handler bundles and builds the Korean-first dashboard with `VITE_PERSONAL_MODE=true`. The browser has no sign-in, checkout, analytics, error reporting or service worker. LLM calls go to OpenRouter, with Anthropic tried first when `ANTHROPIC_API_KEY` is set. External access uses an HTTPS reverse proxy in front of the loopback listener.
+`npm run build:personal` runs the strict VITE secret guard, builds the API handler bundles and builds the Korean-first dashboard with `VITE_PERSONAL_MODE=true`. The browser has no sign-in, checkout, analytics, error reporting or service worker. The personal setup uses explicit OpenRouter `:free` models. The server and collectors record requests in a shared SQLite quota ledger under `.personal/`. External access uses an HTTPS reverse proxy in front of the loopback listener.
 
 Seeded datasets keep the existing store contracts; personal startup accepts only a loopback store endpoint. A dataset with no collected data is unavailable, not an empty observation.
 

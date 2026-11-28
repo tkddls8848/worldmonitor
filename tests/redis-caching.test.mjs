@@ -2299,7 +2299,7 @@ describe('country intel brief caching behavior', { concurrency: 1 }, () => {
   const INTEL_TEST_ENV = {
     LLM_API_URL: 'https://llm.example.test/v1/chat/completions',
     LLM_API_KEY: 'test-key',
-    LLM_MODEL: undefined,
+    LLM_MODEL: 'fixture-model',
     // The default chain is openrouter-first since #4944; clear these so the
     // generic-only fetch mock deterministically sees the generic endpoint as
     // the first provider regardless of ambient shell env.

@@ -1,6 +1,9 @@
 'use strict';
 
+const { fetchLlm } = require('../../shared/openrouter-requests.mjs');
+
 const {
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,
@@ -32,7 +35,7 @@ const ANTHROPIC_THINKING_HEADROOM_TOKENS = 4_096;
 
 async function callAnthropic({ apiKey, model, systemPrompt, userPrompt, maxTokens, timeout }) {
   const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const client = new Anthropic({ apiKey, maxRetries: 0, fetch: (...args) => globalThis.fetch(...args) });
+  const client = new Anthropic({ apiKey, maxRetries: 0, fetch: fetchLlm });
   const response = await client.messages.create({
     model,
     max_tokens: maxTokens + ANTHROPIC_THINKING_HEADROOM_TOKENS,
@@ -94,7 +97,8 @@ const LLM_PROVIDERS = [
     name: 'openrouter',
     envKey: 'OPENROUTER_API_KEY',
     apiUrl: 'https://openrouter.ai/api/v1/chat/completions',
-    model: 'google/gemini-2.5-flash',
+    model: OPENROUTER_DEFAULT_MODEL,
+    extraBody: { reasoning: { enabled: false }, provider: OPENROUTER_PROVIDER_ROUTING },
     headers: (key) => ({ 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://worldmonitor.app', 'X-Title': 'World Monitor', 'User-Agent': SERVICE_UA }),
     timeout: 20_000,
   },
@@ -119,7 +123,7 @@ const LLM_PROVIDERS = [
 ];
 
 /**
- * Call an LLM using the Ollama → paid OpenRouter → fixed free OpenRouter chain.
+ * Call an LLM using the Ollama and fixed free OpenRouter models.
  *
  * @param {string} systemPrompt
  * @param {string} userPrompt
@@ -182,7 +186,7 @@ async function callLLM(systemPrompt, userPrompt, opts = {}) {
         return text;
       }
 
-      const resp = await fetch(apiUrl, {
+      const resp = await fetchLlm(apiUrl, {
         method: 'POST',
         headers: provider.headers(envVal),
         body: JSON.stringify({
@@ -196,7 +200,7 @@ async function callLLM(systemPrompt, userPrompt, opts = {}) {
           ...provider.extraBody,
         }),
         signal: AbortSignal.timeout(timeout),
-      });
+      }, undefined, stage);
 
       if (!resp.ok) {
         console.warn(`[llm-chain] ${provider.name} API error: ${resp.status}`);

@@ -127,7 +127,7 @@ describe('parseBriefJson', () => {
 // ── generateWeeklyBrief ─────────────────────────────────────────────────────
 
 describe('generateWeeklyBrief', () => {
-  function mockCall(text, provider = 'openrouter', model = 'deepseek/deepseek-v4-flash') {
+  function mockCall(text, provider = 'openrouter', model = 'particle-ai/particle-1:free') {
     return async () => ({ text, provider, model });
   }
 
@@ -169,7 +169,7 @@ describe('generateWeeklyBrief', () => {
     assert.equal(brief.provider, 'openrouter-free-backup');
     assert.equal(brief.model, 'nvidia/nemotron-3.5-super-vl:free:resolved');
     assert.deepEqual(bodies.map(body => body.model), [
-      'deepseek/deepseek-v4-flash',
+      'particle-ai/particle-1:free',
       'google/gemma-4-26b-a4b-it:free',
       'nvidia/nemotron-3.5-super-vl:free',
     ]);

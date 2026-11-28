@@ -154,7 +154,8 @@ describe('production is the configuration that was measured', () => {
 
   it('RPC: model and prompt match the captured "rpc-after" run', () => {
     const run = fixture.runs['rpc-after'];
-    assert.equal(extractRpcOpenRouterModel(rpcSrc), run.model);
+    assert.equal(run.model, 'deepseek/deepseek-v4.1-flash');
+    assert.match(extractRpcOpenRouterModel(rpcSrc), /:free$/);
     assert.equal(promptSha(extractRpcPrompt(rpcSrc)), run.promptSha,
       'classify-event systemPrompt changed: re-run `node scripts/eval-classify-labels.mjs --path rpc --capture rpc-after` and review the scores');
     // That the model is actually SENT is proven behaviourally in

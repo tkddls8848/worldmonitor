@@ -49,21 +49,21 @@ describe('classify_event sends the classification model', () => {
     }
   });
 
-  it('asks OpenRouter for deepseek-v4.1-flash, not the shared Flash default', async () => {
+  it('asks OpenRouter for the free classification model', async () => {
     const sent = stubProviders(200);
     const res = await classifyEvent(ctx(), { title: 'Senate passes sanctions package', description: '', source: '', country: '' });
     assert.equal(res.classification?.subcategory, 'high');
-    assert.deepEqual(sent, [{ host: 'openrouter.ai', model: 'deepseek/deepseek-v4.1-flash' }]);
+    assert.deepEqual(sent, [{ host: 'openrouter.ai', model: 'particle-ai/particle-1:free' }]);
   });
 
   it('does not push that model onto the fallback providers', async () => {
     const sent = stubProviders(503);
     const res = await classifyEvent(ctx(), { title: 'Senate passes sanctions package, fallback path', description: '', source: '', country: '' });
     assert.equal(res.classification?.subcategory, 'high');
-    assert.equal(sent[0]?.model, 'deepseek/deepseek-v4.1-flash');
+    assert.equal(sent[0]?.model, 'particle-ai/particle-1:free');
     const last = sent.at(-1);
     assert.equal(last?.host, 'llm.example.test');
     assert.equal(last?.model, 'generic-test-model');
-    for (const s of sent.slice(1)) assert.notEqual(s.model, 'deepseek/deepseek-v4.1-flash', `${s.host} must keep its own model`);
+    for (const s of sent.slice(1)) assert.notEqual(s.model, 'particle-ai/particle-1:free', `${s.host} must keep its own model`);
   });
 });

@@ -109,10 +109,14 @@ test('reserves interval and hard attempt caps across runs and rolls quota over a
   assert.equal(await first.start(), true);
   assert.equal(await makeBudget().start(), false);
   for (let i = 0; i < 12; i++) {
-    const budget = makeBudget();
-    for (let j = 0; j < NEWS_EVENT_DAY_CAP / 12; j++) assert.equal(await budget.reserveAttempt('free'), true);
-    assert.equal(await budget.reserveAttempt('free'), false);
-    assert.equal(budget.limit, i === 11 ? 'daily-cap' : 'paced');
+    let budget = makeBudget();
+    for (let j = 0; j < NEWS_EVENT_DAY_CAP / 12; j++) {
+      if (budget.stats.calls === NEWS_EVENT_RUN_CAP) budget = makeBudget();
+      assert.equal(await budget.reserveAttempt('free'), true);
+    }
+    const paced = makeBudget();
+    assert.equal(await paced.reserveAttempt('free'), false);
+    assert.equal(paced.limit, i === 11 ? 'daily-cap' : 'paced');
     if (i < 11) clock += DAY / 12;
   }
   const exhausted = makeBudget();

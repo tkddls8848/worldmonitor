@@ -117,10 +117,8 @@ const SHADOW_TTL_SEC = 7 * 24 * 60 * 60; // 7d
 // whyMatters is a 1–2 sentence editorial blurb — the fast utility model, not
 // the reasoning tier. Pinning it here DECOUPLES the stage from
 // LLM_REASONING_MODEL: the U3 flip to deepseek-v4-pro dragged this stage onto
-// a 6–10s reasoning model (#4983); flash serves it at ~1.6–2.4s. Reasoning
-// stays off (callLlm default). Both whyMatters paths share this route.
+// a full reasoning pass. Both paths use the shared free utility model.
 const WHY_MATTERS_PROVIDER_ORDER = ['openrouter'];
-const WHY_MATTERS_MODEL_OVERRIDES = { openrouter: 'deepseek/deepseek-v4-flash' } as const;
 
 // ── Validation ────────────────────────────────────────────────────────
 const VALID_THREAT_LEVELS = new Set(['critical', 'high', 'medium', 'low']);
@@ -254,10 +252,8 @@ async function runAnalystPath(story: StoryPayload, iso2: string | null): Promise
       temperature: 0.4,
       timeoutMs: 15_000,
       stage: 'brief-why-matters-analyst',
-      // Fast utility model (deepseek-v4-flash), reasoning off — see the
-      // WHY_MATTERS_* constants above. Decoupled from LLM_REASONING_MODEL.
+      // Keep this utility call independent of the user-text reasoning profile.
       providerOrder: WHY_MATTERS_PROVIDER_ORDER,
-      modelOverrides: WHY_MATTERS_MODEL_OVERRIDES,
       // A provider's explicit token-limit signal is deterministic, so retry
       // the next provider in-request. The parser remains post-call because
       // parse rejection is ambiguous and should not trigger duplicate spend.
@@ -302,10 +298,8 @@ async function runGeminiPath(story: StoryPayload): Promise<string | null> {
       temperature: 0.4,
       timeoutMs: 10_000,
       stage: 'brief-why-matters-gemini',
-      // Fast utility model (deepseek-v4-flash), reasoning off — see the
-      // WHY_MATTERS_* constants above. Decoupled from LLM_REASONING_MODEL.
+      // Keep this utility call independent of the user-text reasoning profile.
       providerOrder: WHY_MATTERS_PROVIDER_ORDER,
-      modelOverrides: WHY_MATTERS_MODEL_OVERRIDES,
       // Match the analyst path: retry only deterministic token-limit signals,
       // while leaving prose-shape validation outside the provider loop.
       retryOnLengthLimit: true,

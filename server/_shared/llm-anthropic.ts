@@ -1,3 +1,4 @@
+import { fetchLlm } from '../../shared/openrouter-requests.mjs';
 import Anthropic from '@anthropic-ai/sdk';
 
 // Direct Anthropic Messages API provider for llm.ts. It is first in the default
@@ -69,7 +70,7 @@ function createClient(apiKey: string): Anthropic {
   return new Anthropic({
     apiKey,
     maxRetries: 0,
-    fetch: (...args: Parameters<typeof fetch>) => globalThis.fetch(...args),
+    fetch: fetchLlm,
   });
 }
 

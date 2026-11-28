@@ -66,7 +66,7 @@ test('unparseable synthesis recovers in one bounded attempt and publishes actual
 test('an exhausted stage budget cannot be reset by recovery even when run time remains', async () => {
   const { store, requests } = setup([{ text: malformed, tokens: 1500,
     beforeReturn: () => {
-      const later = realNow() + 90_000;
+      const later = realNow() + 120_000;
       Date.now = () => later;
       __setForecastLlmRunDeadlineForTests(later + 200_000);
     } }]);

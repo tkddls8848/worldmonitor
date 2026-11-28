@@ -24,16 +24,20 @@ Docker, nginx, Redis, Vercel, Railway, 계정 서비스는 필요 없습니다.
 WM_PERSONAL_STORE=embedded
 UPSTASH_REDIS_REST_URL=http://127.0.0.1:8079
 UPSTASH_REDIS_REST_TOKEN=<16자 이상의 임의 토큰>
-OPENROUTER_API_KEY=<AI 요약, 브리프, 시나리오, 여행 위험 평가, 채팅 분석가, 이력 임베딩>
+OPENROUTER_API_KEY=<AI 요약, 브리프, 시나리오, 여행 위험 평가, 채팅 분석가>
 ```
 
 선택 설정:
 
-- `ANTHROPIC_API_KEY`: 있으면 LLM 호출이 Anthropic을 먼저 시도하고, 없거나 실패하면 OpenRouter로 넘어갑니다.
 - `EARTHDATA_TOKEN`: 산업 활동(NO₂) 수집에 사용합니다. [NASA Earthdata Login](https://urs.earthdata.nasa.gov)에서 가입하고 **Generate Token**을 선택합니다. **Applications > Authorized Apps**에서 **NASA GESDISC DATA ARCHIVE**를 승인합니다. 토큰이 없으면 NO₂ 수집을 건너뜁니다.
 - 데이터 소스별 키(예: `FRED_API_KEY`, `ACLED_*`, `NASA_FIRMS_API_KEY`): 키가 없는 수집기는 실패로 표시되고 나머지는 계속 진행합니다. 해당 패널은 데이터가 없다고 표시합니다.
 - `WM_PERSONAL_HOST`(기본 `127.0.0.1`)는 `127.0.0.1`, `localhost`, `::1`만 허용합니다. `WM_PERSONAL_PORT`의 기본값은 `3000`입니다.
 - `WM_INTEL_HISTORY_DB`: 이력 SQLite 파일 위치. 기본값은 `.personal/intel-history.sqlite`입니다.
+
+## OpenRouter 무료 모델
+
+- 개인 설정은 명시적인 `:free` 모델을 사용합니다. 유료 모델, 웹 검색, 플러그인은 요청 전송 전에 차단합니다. 무료 서비스만 쓰려면 다른 외부 LLM 키는 설정하지 않습니다.
+- 서버와 수집기는 `.personal/openrouter-quota.sqlite`에서 최근 1분당 20회, 최근 24시간당 950회 한도를 공유합니다. 뉴스 사건 추출은 5분마다 실행하며, 1회에 최대 12건의 모델 요청을 합니다. UTC 기준 2시간마다 50건씩 추가되며, 최근 24시간 동안 뉴스 사건 추출에 최대 600건을 사용합니다.
 
 ## 실행
 
@@ -55,7 +59,7 @@ npm run tui:personal        # 터미널 대시보드. 종료는 q
 ## 저장소
 
 - 내장 저장소는 수집기와 API가 실제로 쓰는 명령만 구현합니다. Lua는 실행하지 않고, 수집 잠금용으로 고정된 스크립트만 같은 동작으로 대신 처리합니다. 그 밖의 `EVAL`은 거부합니다.
-- 이력 검색은 Node 내장 `node:sqlite` 파일을 씁니다. 임베딩은 `openai/text-embedding-3-small`(512차원)이며 OpenRouter 키가 없으면 수집기가 이력 쓰기를 건너뜁니다.
+- 이력 SQLite의 기존 기록은 타임라인에서 계속 읽을 수 있습니다. 새 임베딩은 요청하지 않으며, 의미 검색은 호환되는 캐시 벡터가 있을 때 동작합니다. 다이제스트 중복 제거는 임베딩을 쓸 수 없을 때 Jaccard 유사도를 사용합니다.
 - 내장 저장소 대신 별도 프로세스를 쓰려면 `npm run start:local-store`로 루프백 REST 어댑터를 띄울 수 있습니다. 개인 서버는 루프백 주소의 `UPSTASH_REDIS_REST_URL`만 받습니다.
 
 ## 공급망 시나리오를 파일에서 계산

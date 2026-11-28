@@ -2,10 +2,8 @@
 //
 // Substitutes the stubbed `whyMatters` per story and the stubbed
 // executive summary (`digest.lead` / `digest.threads` / `digest.signals`)
-// with Gemini 2.5 Flash output via the existing OpenRouter-backed
-// callLLM chain. The LLM provider is pinned to paid openrouter by an exact
-// allowedProviders:['openrouter'] list so additions to the shared chain do not
-// change the model and editorial voice across environments.
+// with output from the shared callLLM chain. The provider list limits the
+// brief to its configured Anthropic and OpenRouter routes.
 //
 // Deliberately:
 //   - Pure parse/build helpers are exported for testing without IO.
@@ -36,6 +34,7 @@
 //     generateDigestProse header comment. v9 bumped from v8 with the
 //     gemini-3.5-flash-lite move.
 
+import { OPENROUTER_DEFAULT_MODEL } from '../_llm-model-timeouts.mjs';
 import { createHash } from 'node:crypto';
 
 import {
@@ -130,14 +129,9 @@ const WHY_MATTERS_CONCURRENCY = 5;
 // to a fallback provider.
 const BRIEF_LLM_ALLOWED_PROVIDERS = ['anthropic', 'openrouter'];
 
-// The brief names its own model rather than inheriting the llm-chain default
-// (still google/gemini-2.5-flash for every other consumer). The #4944 bakeoff
-// on the production prompts had gemini-2.5-flash fabricate "former President
-// Trump" 6/6 on both calls, while gemini-3.5-flash-lite was 0/24 at the same
-// price class. BRIEF_LLM_OPENROUTER_MODEL overrides it without a deploy; the
-// #4944 U4 brief-voice cutover moves the brief to DeepSeek by editing this
-// constant. Any change here bumps all three model-fed cache generations below.
-const BRIEF_LLM_OPENROUTER_MODEL = process.env.BRIEF_LLM_OPENROUTER_MODEL || 'google/gemini-3.5-flash-lite';
+// A brief-specific override can select another free model. Cached prose stays
+// usable through its normal expiry when the shared model changes.
+const BRIEF_LLM_OPENROUTER_MODEL = process.env.BRIEF_LLM_OPENROUTER_MODEL || OPENROUTER_DEFAULT_MODEL;
 // Anthropic is tried first: the small model serves the per-story calls
 // (whyMatters, description), the large model writes the digest paragraph.
 const BRIEF_LLM_ANTHROPIC_SMALL_MODEL = process.env.BRIEF_LLM_ANTHROPIC_SMALL_MODEL || 'claude-haiku-5-5';

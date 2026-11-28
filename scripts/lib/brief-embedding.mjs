@@ -19,6 +19,7 @@
  *     Defaults use the real fetch / Upstash / AbortSignal.
  */
 
+import { fetchLlm } from '../../shared/openrouter-requests.mjs';
 import { createHash } from 'node:crypto';
 
 import {
@@ -274,11 +275,7 @@ async function embedBatchWithUsage(normalizedTitles, deps, usage) {
   }
   if (normalizedTitles.length === 0) return [];
 
-  // Wrap rather than assign: bare `fetch` captures the current global
-  // binding at lookup time, so later monkey-patches (instrumentation,
-  // Edge-runtime shims) don't see the wrapper. See AGENTS.md's
-  // "fetch.bind(globalThis) is BANNED" rule — same class of bug.
-  const fetchImpl = deps.fetch ?? ((...args) => globalThis.fetch(...args));
+  const fetchImpl = process.env.NODE_TEST_CONTEXT && deps.fetch ? deps.fetch : fetchLlm;
   const pipelineImpl = deps.redisPipeline ?? defaultRedisPipeline;
   const nowImpl = deps.now ?? (() => Date.now());
   const wallClockMs = deps.wallClockMs ?? 45_000;
@@ -305,6 +302,7 @@ async function embedBatchWithUsage(normalizedTitles, deps, usage) {
   // saw for each unique key.
   const missingKeys = uniqueKeys.filter((k) => !vectorByKey.has(k));
   if (missingKeys.length > 0) {
+    if (fetchImpl === fetchLlm) throw new EmbeddingProviderError('New embeddings are unavailable in free-only mode');
     const missingTitleByKey = new Map();
     for (let i = 0; i < normalizedTitles.length; i++) {
       if (!vectorByKey.has(keyByIndex[i]) && !missingTitleByKey.has(keyByIndex[i])) {

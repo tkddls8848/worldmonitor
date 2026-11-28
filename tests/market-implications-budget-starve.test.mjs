@@ -19,6 +19,7 @@
 // the second consecutive miss. The boundary itself is unchanged and is
 // asserted on those fields below.
 
+import { OPENROUTER_FREE_PRIMARY_MODEL } from '../scripts/_llm-model-timeouts.mjs';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -367,7 +368,7 @@ test('an admitted primary timeout falls through to the fallback in ONE attempt e
   const calls = { openrouter: 0, 'openrouter-free': 0 };
   __setForecastLlmTransportForTests({
     fetch: async (_u, init) => {
-      calls[JSON.parse(init.body).model.endsWith(':free') ? 'openrouter-free' : 'openrouter'] += 1;
+      calls[JSON.parse(init.body).model === OPENROUTER_FREE_PRIMARY_MODEL ? 'openrouter-free' : 'openrouter'] += 1;
       throw Object.assign(new Error('timeout'), { name: 'TimeoutError' });
     },
   });

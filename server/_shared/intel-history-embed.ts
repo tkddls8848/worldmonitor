@@ -1,59 +1,13 @@
-/**
- * Query-side embedding for the historical intelligence memory (#5694).
- *
- * Split out of intel-history-client.ts: turning free text into a vector is a
- * different upstream (a paid embeddings provider), a different failure mode,
- * and a different budget than reading the Convex store — and it is the half
- * that grows when the embedding model is versioned (#5742).
- *
- * EDGE-RUNTIME CONSTRAINT — the embedding call is reimplemented here rather
- * than reusing `embedBatch` from scripts/lib/brief-embedding.mjs. That module
- * imports `node:crypto` for its cache keys, and the intelligence gateway
- * (api/intelligence/v1/[rpc].ts) runs on the Vercel Edge runtime, which
- * rejects node: built-ins at runtime. Only the pure, dependency-free modules
- * are imported: the tunables that must not drift from the seed writer's, and
- * the outlet-suffix stripper that is half the normalization contract. The
- * other half (`normalizeQueryText`) is re-derived, and
- * tests/intel-history-endpoints.test.mts asserts it against the real
- * `normalizeForEmbedding` so the copy cannot drift silently.
- */
-
 import {
   EMBED_DIMS,
   EMBED_MODEL,
-  OPENROUTER_EMBEDDINGS_URL,
 } from '../../scripts/lib/brief-dedup-consts.mjs';
 import { stripSourceSuffix } from '../../scripts/lib/brief-dedup-jaccard.mjs';
-import { getCachedJson, setCachedJson } from './redis';
+import { getCachedJson } from './redis';
 import { allowsProvider, type AiRoutingDecision } from './ai-routing-policy';
 
-/**
- * One embeddings call on a user-facing read path. Shorter than the seed
- * writer's 45s batch budget: this is a single input on an interactive
- * request, and a slow provider should degrade to `upstream_unavailable`
- * well inside the edge function's own limit.
- */
-const EMBED_TIMEOUT_MS = 4_000;
-
-/**
- * Query-vector cache. Every miss spends one paid OpenRouter call on an
- * interactive request, and repeat traffic here is real: agents re-issue the
- * same MCP query, and dashboard phrases repeat verbatim.
- *
- * The seed writer's 14-day TTL is sized for a corpus that never changes once
- * written; a query vector only has to outlive a burst of repeats, so hours
- * are enough and a shorter window bounds how long a model change could serve
- * mismatched vectors. The key carries the model and dimension for that
- * reason — a model swap lands on a cold namespace instead of silently mixing
- * vector spaces.
- *
- * The query itself is HASHED into the key, never embedded verbatim. What
- * users search for is their business: a raw-text key would expose every
- * analyst's query to anything that can list Redis keys (dashboards, key
- * dumps, support tooling) and would let an unbounded input become an
- * unbounded key.
- */
-const EMBED_CACHE_TTL_SECONDS = 6 * 60 * 60;
+// Historical query vectors share a version with the local SQLite index.
+// The key hashes query text so Redis never stores it in the clear.
 const EMBED_CACHE_PREFIX = `intel-history:embed:v1:${EMBED_MODEL}:${EMBED_DIMS}:`;
 
 /**
@@ -66,8 +20,6 @@ async function hashCacheInput(input: string): Promise<string> {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
-
-let _didWarnMissingOpenRouterKey = false;
 
 /**
  * The query-side half of the normalization contract shared with
@@ -85,9 +37,7 @@ export function normalizeQueryText(text: string): string {
 
 /**
  * A vector is only usable at exactly the index's dimension, all components
- * finite. Applied to cache hits as well as provider responses: a stale or
- * corrupt entry must be re-embedded, never forwarded — Convex would reject
- * it and the caller would report an outage that isn't one.
+ * finite. Stale or corrupt cache entries are treated as misses.
  */
 function isUsableVector(value: unknown): value is number[] {
   return (
@@ -114,74 +64,12 @@ export function queryEmbeddingDenial(decision: AiRoutingDecision): { status: num
   return null;
 }
 
-/**
- * Embed one free-text query with the model and dimensions the stored vectors
- * were produced under. Returns null on any failure — missing key, provider
- * error, timeout, or a vector the store would reject anyway.
- *
- * A wrong-dimension or non-finite vector is treated as failure rather than
- * passed through: convex/intelHistory.ts would reject it, and a silently
- * substituted vector would return arbitrary rows presented as real matches.
- *
- * Results are cached on the normalized query text, so a repeated query costs
- * a Redis read instead of a paid provider call. Cache failures are never
- * fatal: a miss or a write error just means the provider is asked again.
- */
+/** Reuse compatible cached vectors. Cache misses surface as unavailable to callers. */
 export async function embedQueryText(text: string): Promise<number[] | null> {
-  const apiKey = process.env.OPENROUTER_API_KEY ?? '';
-  if (!apiKey) {
-    if (!_didWarnMissingOpenRouterKey) {
-      _didWarnMissingOpenRouterKey = true;
-      console.warn('[intel-history] OPENROUTER_API_KEY not set; semantic history search disabled');
-    }
-    return null;
-  }
-
   const input = normalizeQueryText(text);
   if (!input) return null;
 
   const cacheKey = `${EMBED_CACHE_PREFIX}${await hashCacheInput(input)}`;
   const cached = await getCachedJson(cacheKey);
-  if (isUsableVector(cached)) return cached;
-
-  try {
-    const resp = await fetch(OPENROUTER_EMBEDDINGS_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://worldmonitor.app',
-        'X-Title': 'World Monitor',
-        'User-Agent': 'worldmonitor-gateway/1.0',
-      },
-      body: JSON.stringify({ model: EMBED_MODEL, input: [input], dimensions: EMBED_DIMS }),
-      signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
-    });
-    if (!resp.ok) {
-      console.warn(`[intel-history] embeddings provider returned HTTP ${resp.status}`);
-      return null;
-    }
-    const body = (await resp.json()) as { data?: Array<{ embedding?: unknown }> };
-    const vector = body?.data?.[0]?.embedding;
-    if (!Array.isArray(vector) || vector.length !== EMBED_DIMS) {
-      console.warn(
-        `[intel-history] embeddings provider returned ${
-          Array.isArray(vector) ? `${vector.length} dims` : 'no vector'
-        }, expected ${EMBED_DIMS}`,
-      );
-      return null;
-    }
-    if (!vector.every((n) => typeof n === 'number' && Number.isFinite(n))) {
-      console.warn('[intel-history] embeddings provider returned a non-finite component');
-      return null;
-    }
-    await setCachedJson(cacheKey, vector, EMBED_CACHE_TTL_SECONDS);
-    return vector as number[];
-  } catch (err) {
-    // Degrades to upstreamUnavailable rather than a 5xx, so the caller sees a
-    // 200 with no records; the log line keeps a provider outage visible.
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[intel-history] embeddings call failed: ${msg}`);
-    return null;
-  }
+  return isUsableVector(cached) ? cached : null;
 }

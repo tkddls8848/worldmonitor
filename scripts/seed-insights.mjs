@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { fetchLlm } from '../shared/openrouter-requests.mjs';
 import { retainLastFailure } from './_last-failure.mjs';
 import {
   loadEnvFile,
@@ -55,6 +56,7 @@ export {
 };
 import { isPersonalApi, wmApiBase, wmApiFetch } from './lib/personal-api.mjs';
 import {
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,
@@ -430,7 +432,7 @@ async function readExistingInsights() {
 }
 
 // Provider config — mirrors server/_shared/llm.ts getProviderCredentials()
-// Order: Ollama → paid OpenRouter → two fixed free OpenRouter models.
+// Order: Ollama, then fixed free OpenRouter models.
 // Each free model stays a separate application-validated attempt.
 const LLM_PROVIDERS = [
   {
@@ -451,7 +453,7 @@ const LLM_PROVIDERS = [
     name: 'openrouter',
     envKey: 'OPENROUTER_API_KEY',
     apiUrl: 'https://openrouter.ai/api/v1/chat/completions',
-    model: 'deepseek/deepseek-v4-flash',
+    model: OPENROUTER_DEFAULT_MODEL,
     headers: (key) => ({ 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://worldmonitor.app', 'X-Title': 'World Monitor', 'User-Agent': CHROME_UA }),
     extraBody: { reasoning: { enabled: false }, provider: OPENROUTER_PROVIDER_ROUTING },
     timeout: 20_000,
@@ -563,8 +565,9 @@ async function callLLM(headline, options = {}) {
   // exactly as before. Transport failures still advance immediately — withRetry
   // already covers transient ones, and a provider that is genuinely down should
   // not be asked twice.
-  const queue = LLM_PROVIDERS.filter((provider) => !options.freeOnly
-    || (provider.name.startsWith('openrouter-free') && provider.model.endsWith(':free')));
+  const queue = options.freeOnly
+    ? ['openrouter-free-backup', 'openrouter', 'openrouter-free'].map((name) => LLM_PROVIDERS.find((provider) => provider.name === name))
+    : [...LLM_PROVIDERS];
   const resampled = new Set();
   while (queue.length > 0) {
     const provider = queue.shift();
@@ -584,7 +587,7 @@ async function callLLM(headline, options = {}) {
         if (options.reserveAttempt && !(await options.reserveAttempt(model))) {
           throw createLlmBudgetError('caller attempt budget exhausted');
         }
-        const response = await insightsFetch(apiUrl, {
+        const response = await fetchLlm(apiUrl, {
           method: 'POST',
           headers: provider.headers(envVal),
           body: JSON.stringify({
@@ -598,9 +601,9 @@ async function callLLM(headline, options = {}) {
             ...provider.extraBody,
           }),
           signal: AbortSignal.timeout(Math.max(1, Math.min(provider.timeout, usable))),
-        });
+        }, insightsFetch, options.stage ?? 'insights');
         if (!response.ok) {
-          await options.onAttemptResult?.({ model, status: response.status });
+          await options.onAttemptResult?.({ model, status: response.status, localQuota: response.headers?.get('x-worldmonitor-quota') });
           // #6110: `usableBudgetMs()` is a real remaining wall clock, so pass it
           // as `remainingBudgetMs` — a hint longer than that (a daily-quota
           // 429 can ask for ~20 minutes) makes the error nonRetryable and we fall
@@ -612,7 +615,7 @@ async function callLLM(headline, options = {}) {
           });
         }
         return response;
-      }, provider.maxRetries ?? INSIGHTS_LLM_MAX_RETRIES, retryDelayMs);
+      }, options.freeOnly ? 0 : provider.maxRetries ?? INSIGHTS_LLM_MAX_RETRIES, retryDelayMs);
 
       const json = await resp.json();
       await options.onAttemptResult?.({

@@ -1,4 +1,5 @@
 import { CHROME_UA } from './constants';
+import { fetchLlm } from '../../shared/openrouter-requests.mjs';
 import { isModelUsable, isProviderAvailable, recordModelFailure, recordModelSuccess } from './llm-health';
 import { sanitizeForPrompt } from './llm-sanitize.js';
 import {
@@ -10,7 +11,7 @@ import {
   getAnthropicErrorStatus,
 } from './llm-anthropic';
 import {
-  DEEPSEEK_V4_FLASH_MODEL_PREFIX,
+  OPENROUTER_DEFAULT_MODEL,
   getLlmAttemptTimeoutMs,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
@@ -63,7 +64,7 @@ export interface LlmRoutingPolicy {
 }
 
 const OPENROUTER_DEFAULT_MODELS = {
-  openrouter: DEEPSEEK_V4_FLASH_MODEL_PREFIX,
+  openrouter: OPENROUTER_DEFAULT_MODEL,
   'openrouter-free': OPENROUTER_FREE_PRIMARY_MODEL,
   'openrouter-free-backup': OPENROUTER_FREE_BACKUP_MODEL,
 } as const satisfies Partial<Record<LlmProviderName, string>>;
@@ -162,10 +163,11 @@ export function getProviderCredentials(
   if (provider === 'generic') {
     const apiUrl = process.env.LLM_API_URL;
     const apiKey = process.env.LLM_API_KEY;
-    if (!apiUrl || !apiKey) return null;
+    const model = overrides.model || process.env.LLM_MODEL;
+    if (!apiUrl || !apiKey || !model) return null;
     return {
       apiUrl,
-      model: overrides.model || process.env.LLM_MODEL || 'gpt-3.5-turbo',
+      model,
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
@@ -222,11 +224,12 @@ export function stripThinkingTags(text: string): string {
 }
 
 
-// Fixed OpenRouter free variants absorb paid-model outages. Each
+// Fixed OpenRouter variants allow recovery from model or output failures. Each
 // model is its own validated attempt, so malformed JSON or empty content can
 // advance the chain; OpenRouter's random `openrouter/free` router cannot.
 // Ollama stays first so self-hosted deployments are untouched.
 const PROVIDER_SET = new Set<string>([...PROVIDER_CHAIN, ...OPT_IN_PROVIDERS]);
+const OPENROUTER_DEFAULT_ATTEMPT_TIMEOUT_MS = 15_000;
 const OPENROUTER_FREE_ATTEMPT_TIMEOUT_MS = 8_000;
 const INDEPENDENT_FALLBACK_RESERVE_MS = 5_000;
 
@@ -345,8 +348,7 @@ export function resolveProviderChain(opts: {
 
 // The reasoning profile carries text users type (chat-analyst, deduct-situation).
 // NVIDIA logs prompts sent to the free backup model and its trial terms cover
-// evaluation use (#8570), so these fallbacks skip it: paid OpenRouter -> gemma
-// free. An operator who names it in LLM_REASONING_PROVIDER still gets it.
+// evaluation use (#8570), so these fallbacks skip it. An operator who names it in LLM_REASONING_PROVIDER still gets it.
 const USER_TEXT_EXCLUDED_PROVIDERS: readonly LlmProviderName[] = ['openrouter-free-backup'];
 
 function fallbackProviders(provider: LlmProviderName, excluded: readonly LlmProviderName[]): LlmProviderName[] {
@@ -518,7 +520,7 @@ export function callLlmReasoningStream(opts: LlmStreamOptions): ReadableStream<U
             continue;
           }
 
-          const resp = await fetch(creds.apiUrl, {
+          const resp = await fetchLlm(creds.apiUrl, {
             method: 'POST',
             headers: { ...creds.headers, 'User-Agent': CHROME_UA },
             body: JSON.stringify({
@@ -530,7 +532,7 @@ export function callLlmReasoningStream(opts: LlmStreamOptions): ReadableStream<U
               stream: true,
             }),
             signal: activeController.signal,
-          });
+          }, undefined, opts.stage ?? 'llm-stream');
           // Timeout stays active — it must bound the streaming body read, not just the connection
 
           if (resp.ok) {
@@ -702,13 +704,12 @@ export async function callLlm(opts: LlmCallOptions): Promise<LlmCallResult | nul
     if (availableAttemptMs <= 0) continue;
 
     const modelAttemptMs = getLlmAttemptTimeoutMs(creds.model, timeoutMs);
-    const freeAttemptCapMs = providerName === 'openrouter-free'
-      || providerName === 'openrouter-free-backup'
-      ? OPENROUTER_FREE_ATTEMPT_TIMEOUT_MS
+    const providerAttemptCapMs = providerName === 'openrouter' ? OPENROUTER_DEFAULT_ATTEMPT_TIMEOUT_MS
+      : isOpenRouterProvider(providerName) ? OPENROUTER_FREE_ATTEMPT_TIMEOUT_MS
       : modelAttemptMs;
     const attemptTimeoutMs = Math.max(1, Math.min(
       modelAttemptMs,
-      freeAttemptCapMs,
+      providerAttemptCapMs,
       availableAttemptMs,
     ));
 
@@ -734,7 +735,7 @@ export async function callLlm(opts: LlmCallOptions): Promise<LlmCallResult | nul
           },
         };
       } else {
-        const resp = await fetch(creds.apiUrl, {
+        const resp = await fetchLlm(creds.apiUrl, {
           method: 'POST',
           headers: { ...creds.headers, 'User-Agent': CHROME_UA },
           body: JSON.stringify({
@@ -748,7 +749,7 @@ export async function callLlm(opts: LlmCallOptions): Promise<LlmCallResult | nul
           // while stalled calls hang to the old 25s clamp. Cut only this model's
           // dead tail so the existing provider chain can reach its fallback.
           signal: AbortSignal.timeout(attemptTimeoutMs),
-        });
+        }, undefined, opts.stage ?? 'llm');
 
         if (!resp.ok) {
           // Log a bounded body slice (like the stream path already does) —

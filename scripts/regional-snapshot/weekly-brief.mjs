@@ -12,8 +12,10 @@
 //
 // Same provider chain + injectable-callLlm pattern as narrative.mjs.
 
+import { fetchLlm } from '../../shared/openrouter-requests.mjs';
 import { extractFirstJsonObject, cleanJsonText } from '../_llm-json.mjs';
 import {
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,
@@ -37,7 +39,7 @@ const DEFAULT_PROVIDERS = [
     name: 'openrouter',
     envKey: 'OPENROUTER_API_KEY',
     apiUrl: 'https://openrouter.ai/api/v1/chat/completions',
-    model: 'deepseek/deepseek-v4-flash',
+    model: OPENROUTER_DEFAULT_MODEL,
     timeout: 35_000,
     headers: (key) => ({
       Authorization: `Bearer ${key}`,
@@ -246,7 +248,7 @@ export async function callLlmDefault({ systemPrompt, userPrompt }, opts = {}) {
     const envVal = process.env[provider.envKey];
     if (!envVal) continue;
     try {
-      const resp = await briefFetch(provider.apiUrl, {
+      const resp = await fetchLlm(provider.apiUrl, {
         method: 'POST',
         headers: provider.headers(envVal),
         body: JSON.stringify({
@@ -261,7 +263,7 @@ export async function callLlmDefault({ systemPrompt, userPrompt }, opts = {}) {
           ...(provider.extraBody || {}),
         }),
         signal: AbortSignal.timeout(provider.timeout),
-      });
+      }, briefFetch, 'regional-weekly-brief');
       if (!resp.ok) {
         console.warn(`[weekly-brief] ${provider.name}: HTTP ${resp.status}`);
         continue;

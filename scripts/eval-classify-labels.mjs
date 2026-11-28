@@ -12,6 +12,7 @@
 // The prompt and the model are read out of the source files, so a live run measures
 // what production sends. A live run over all 413 titles costs about $0.01 (relay,
 // 50 titles per completion) or $0.03 (rpc, one title per completion).
+import { fetchLlm } from '../shared/openrouter-requests.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,7 +88,7 @@ const usage = { usd: 0, failedRequests: 0 };
 async function complete(userContent, maxTokens) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const resp = await fetchLlm('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://worldmonitor.app', 'X-Title': 'World Monitor', 'User-Agent': 'WorldMonitor-Eval/1.0' },
         body: JSON.stringify({
@@ -99,7 +100,7 @@ async function complete(userContent, maxTokens) {
           provider: OPENROUTER_PROVIDER_ROUTING,
         }),
         signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS[path]),
-      });
+      }, undefined, 'eval-classify');
       if (resp.ok) {
         const json = await resp.json();
         usage.usd += json.usage?.cost ?? 0;

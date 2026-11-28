@@ -41,10 +41,10 @@ function llmJson(
   return { choices: [{ message: { content }, finish_reason: finishReason }], usage };
 }
 
-const CHAIN_PAID_MODEL = 'google/gemini-2.5-flash';
+const CHAIN_DEFAULT_MODEL = 'particle-ai/particle-1:free';
 
 function isPaidOpenRouter(init) {
-  return JSON.parse(String(init.body || '{}')).model === CHAIN_PAID_MODEL;
+  return JSON.parse(String(init.body || '{}')).model === CHAIN_DEFAULT_MODEL;
 }
 
 // A fetch stub that fails the test on any request to the Axiom ingest.
@@ -55,7 +55,7 @@ function noAxiom(handler) {
   };
 }
 
-test('llm-chain: falls back from a failed paid attempt to the free model', async () => {
+test('llm-chain: falls back from a failed primary attempt to the free model', async () => {
   baseEnv();
   const attempted = [];
   global.fetch = noAxiom(async (raw, init) => {
@@ -71,7 +71,7 @@ test('llm-chain: falls back from a failed paid attempt to the free model', async
 
   const text = await callLLM('system', 'user prompt', { stage: 'brief-digest-cron' });
   assert.equal(text, 'brief prose output');
-  assert.deepEqual(attempted, ['google/gemini-2.5-flash', 'google/gemma-4-26b-a4b-it:free']);
+  assert.deepEqual(attempted, ['particle-ai/particle-1:free', 'google/gemma-4-26b-a4b-it:free']);
 });
 
 test('llm-chain: reaches both fixed OpenRouter free models with routing intact', async () => {
@@ -91,7 +91,7 @@ test('llm-chain: reaches both fixed OpenRouter free models with routing intact',
 
   assert.equal(text, 'backup free answer');
   assert.deepEqual(attempted.map(body => body.model), [
-    'google/gemini-2.5-flash',
+    'particle-ai/particle-1:free',
     'google/gemma-4-26b-a4b-it:free',
     'nvidia/nemotron-3.5-super-vl:free',
   ]);
@@ -118,7 +118,7 @@ test('llm-chain: an exact allowlist prevents fallback models from changing a pin
   });
 
   assert.equal(text, null);
-  assert.deepEqual(attempted, ['google/gemini-2.5-flash']);
+  assert.deepEqual(attempted, ['particle-ai/particle-1:free']);
 });
 
 test('llm-chain: a per-call model override moves the request off the chain default', async () => {
@@ -132,12 +132,12 @@ test('llm-chain: a per-call model override moves the request off the chain defau
 
   const overridden = await callLLM('system', 'user prompt', {
     allowedProviders: ['openrouter'],
-    modelOverrides: { openrouter: 'google/gemini-3.5-flash-lite' },
+    modelOverrides: { openrouter: 'google/gemma-4-31b-it:free' },
     stage: 'brief-digest-cron',
   });
 
   assert.equal(overridden, 'overridden brief prose');
-  assert.deepEqual(attempted, ['google/gemini-3.5-flash-lite']);
+  assert.deepEqual(attempted, ['google/gemma-4-31b-it:free']);
 
   const unoverridden = await callLLM('system', 'user prompt', {
     allowedProviders: ['openrouter'],
@@ -145,7 +145,7 @@ test('llm-chain: a per-call model override moves the request off the chain defau
   });
 
   assert.equal(unoverridden, 'overridden brief prose');
-  assert.deepEqual(attempted, ['google/gemini-3.5-flash-lite', 'google/gemini-2.5-flash']);
+  assert.deepEqual(attempted, ['google/gemma-4-31b-it:free', 'particle-ai/particle-1:free']);
 });
 
 for (const [label, paidContent] of [
@@ -169,7 +169,7 @@ for (const [label, paidContent] of [
     const text = await callLLM('system', 'user prompt', { stage: 'brief-whymatters-cron' });
 
     assert.equal(text, 'Complete fallback prose.');
-    assert.deepEqual(attempted, ['google/gemini-2.5-flash', 'google/gemma-4-26b-a4b-it:free']);
+    assert.deepEqual(attempted, ['particle-ai/particle-1:free', 'google/gemma-4-26b-a4b-it:free']);
   });
 }
 

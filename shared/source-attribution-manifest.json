@@ -10475,9 +10475,6 @@
           "path": "server/_shared/brief-url.ts"
         },
         {
-          "path": "server/_shared/intel-history-embed.ts"
-        },
-        {
           "path": "server/worldmonitor/infrastructure/v1/reverse-geocode.ts"
         },
         {

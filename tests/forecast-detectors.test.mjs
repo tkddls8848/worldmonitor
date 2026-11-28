@@ -1930,7 +1930,7 @@ describe('forecast llm overrides', () => {
 
     assert.deepEqual(options.providerOrder, ['openrouter', 'openrouter-free', 'openrouter-free-backup']);
     assert.equal(providers[0]?.name, 'openrouter');
-    assert.equal(providers[0]?.model, 'deepseek/deepseek-v4-flash');
+    assert.equal(providers[0]?.model, 'particle-ai/particle-1:free');
     // Was 15_000: a 'stall cutoff' that treated the SYMPTOM of unrouted OpenRouter
     // requests landing on slow backends. The cause is now fixed at the source (the
     // openrouter entry carries OPENROUTER_PROVIDER_ROUTING, so calls go to the
@@ -1938,7 +1938,7 @@ describe('forecast llm overrides', () => {
     // 22.4s, so a 15s cutoff did not prevent stalls — it GUARANTEED failure, and
     // every market_implications run wrote a SEED_ERROR. Flash now gets a completion
     // deadline that covers its measured distribution.
-    assert.equal(providers[0]?.timeout, 40_000, 'Flash gets its measured completion deadline under pinned routing');
+    assert.equal(providers[0]?.timeout, 25_000, 'the free default uses the provider timeout');
     assert.equal(providers[1]?.name, 'openrouter-free');
     assert.equal(providers[1]?.model, 'google/gemma-4-26b-a4b-it:free');
     assert.equal(providers[2]?.name, 'openrouter-free-backup');
@@ -1961,7 +1961,7 @@ describe('forecast llm overrides', () => {
     assert.deepEqual(options.providerOrder, ['openrouter']);
     assert.equal(providers.length, 1);
     assert.equal(providers[0]?.name, 'openrouter');
-    assert.equal(providers[0]?.model, 'google/gemini-2.5-flash');
+    assert.equal(providers[0]?.model, 'particle-ai/particle-1:free');
     assert.equal(providers[0]?.timeout, 25_000, 'the DeepSeek stall cutoff must not change the pinned Gemini model');
     assert.deepEqual(
       providers[0]?.extraBody,
@@ -1972,13 +1972,13 @@ describe('forecast llm overrides', () => {
 
   it('lets ONLY the stage-scoped env override unpin critical_signals', () => {
     process.env.FORECAST_LLM_CRITICAL_PROVIDER_ORDER = 'openrouter';
-    process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER = 'deepseek/deepseek-v4-flash';
+    process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER = 'particle-ai/particle-1:free';
 
     const options = getForecastLlmCallOptions('critical_signals');
     const providers = resolveForecastLlmProviders(options);
 
     assert.deepEqual(options.providerOrder, ['openrouter']);
-    assert.equal(providers[0]?.model, 'deepseek/deepseek-v4-flash');
+    assert.equal(providers[0]?.model, 'particle-ai/particle-1:free');
 
     delete process.env.FORECAST_LLM_CRITICAL_PROVIDER_ORDER;
     delete process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER;
@@ -1995,7 +1995,7 @@ describe('forecast llm overrides', () => {
     const providers = resolveForecastLlmProviders(options);
 
     assert.deepEqual(options.providerOrder, ['openrouter']);
-    assert.equal(providers[0]?.model, 'google/gemini-2.5-flash');
+    assert.equal(providers[0]?.model, 'particle-ai/particle-1:free');
 
     delete process.env.FORECAST_LLM_PROVIDER_ORDER;
   });
@@ -2004,20 +2004,20 @@ describe('forecast llm overrides', () => {
     // A global FORECAST_LLM_MODEL_OPENROUTER must not move the
     // probability-coupled stage's model either (review finding on
     // #4965) — only FORECAST_LLM_CRITICAL_MODEL_OPENROUTER may.
-    process.env.FORECAST_LLM_MODEL_OPENROUTER = 'deepseek/deepseek-v4-flash';
+    process.env.FORECAST_LLM_MODEL_OPENROUTER = 'particle-ai/particle-1:free';
     delete process.env.FORECAST_LLM_CRITICAL_PROVIDER_ORDER;
     delete process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER;
 
     const options = getForecastLlmCallOptions('critical_signals');
     const providers = resolveForecastLlmProviders(options);
 
-    assert.equal(providers[0]?.model, 'google/gemini-2.5-flash');
+    assert.equal(providers[0]?.model, 'particle-ai/particle-1:free');
     assert.deepEqual(providers[0]?.extraBody, { provider: OPENROUTER_PROVIDER_ROUTING });
 
     // The stage-scoped model env DOES reach the pinned slot.
-    process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER = 'google/gemini-2.5-pro';
+    process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER = 'google/gemma-4-31b-it:free';
     const scoped = resolveForecastLlmProviders(getForecastLlmCallOptions('critical_signals'));
-    assert.equal(scoped[0]?.model, 'google/gemini-2.5-pro');
+    assert.equal(scoped[0]?.model, 'google/gemma-4-31b-it:free');
 
     delete process.env.FORECAST_LLM_MODEL_OPENROUTER;
     delete process.env.FORECAST_LLM_CRITICAL_MODEL_OPENROUTER;
@@ -2025,7 +2025,7 @@ describe('forecast llm overrides', () => {
 
   it('supports a stronger combined-model override without changing scenario defaults', () => {
     process.env.FORECAST_LLM_COMBINED_PROVIDER_ORDER = 'openrouter';
-    process.env.FORECAST_LLM_COMBINED_MODEL_OPENROUTER = 'google/gemini-2.5-pro';
+    process.env.FORECAST_LLM_COMBINED_MODEL_OPENROUTER = 'google/gemma-4-31b-it:free';
 
     const combinedOptions = getForecastLlmCallOptions('combined');
     const combinedProviders = resolveForecastLlmProviders(combinedOptions);
@@ -2035,13 +2035,13 @@ describe('forecast llm overrides', () => {
     assert.deepEqual(combinedOptions.providerOrder, ['openrouter']);
     assert.equal(combinedProviders.length, 1);
     assert.equal(combinedProviders[0]?.name, 'openrouter');
-    assert.equal(combinedProviders[0]?.model, 'google/gemini-2.5-pro');
+    assert.equal(combinedProviders[0]?.model, 'google/gemma-4-31b-it:free');
     assert.equal(combinedProviders[0]?.timeout, 25_000, 'model overrides outside DeepSeek Flash keep the original timeout');
 
     assert.deepEqual(scenarioOptions.providerOrder, ['openrouter', 'openrouter-free', 'openrouter-free-backup']);
     assert.equal(scenarioProviders[0]?.name, 'openrouter');
-    assert.equal(scenarioProviders[0]?.model, 'deepseek/deepseek-v4-flash');
-    assert.equal(scenarioProviders[0]?.timeout, 40_000, 'Flash completion deadline (see above); non-Flash overrides keep 25s');
+    assert.equal(scenarioProviders[0]?.model, 'particle-ai/particle-1:free');
+    assert.equal(scenarioProviders[0]?.timeout, 25_000, 'the free scenario default keeps its provider timeout');
     assert.equal(scenarioProviders[1]?.model, 'google/gemma-4-26b-a4b-it:free');
     assert.equal(scenarioProviders[2]?.model, 'nvidia/nemotron-3.5-super-vl:free');
     assert.equal(scenarioProviders.length, 3);
@@ -2049,7 +2049,7 @@ describe('forecast llm overrides', () => {
 
   it('lets a global provider order and openrouter model apply to non-combined stages', () => {
     process.env.FORECAST_LLM_PROVIDER_ORDER = 'openrouter';
-    process.env.FORECAST_LLM_MODEL_OPENROUTER = 'google/gemini-2.5-flash-lite-preview';
+    process.env.FORECAST_LLM_MODEL_OPENROUTER = 'google/gemma-4-26b-a4b-it:free';
 
     const options = getForecastLlmCallOptions('scenario');
     const providers = resolveForecastLlmProviders(options);
@@ -2057,7 +2057,7 @@ describe('forecast llm overrides', () => {
     assert.deepEqual(options.providerOrder, ['openrouter']);
     assert.equal(providers.length, 1);
     assert.equal(providers[0]?.name, 'openrouter');
-    assert.equal(providers[0]?.model, 'google/gemini-2.5-flash-lite-preview');
+    assert.equal(providers[0]?.model, 'google/gemma-4-26b-a4b-it:free');
   });
 
   it('maps the production openrouter,groq order to the OpenRouter-only chain', () => {
@@ -2111,7 +2111,7 @@ describe('forecast llm overrides', () => {
     delete process.env.FORECAST_LLM_COMBINED_PROVIDER_ORDER;
   });
 
-  it('falls through immediately after a DeepSeek Flash stall instead of retrying the hung provider', async () => {
+  it('falls through immediately after a primary free model stall instead of retrying the hung provider', async () => {
     process.env.OPENROUTER_API_KEY = 'openrouter-test-key';
     const models = [];
 
@@ -2119,7 +2119,7 @@ describe('forecast llm overrides', () => {
       fetch: async (_url, init) => {
         const { model } = JSON.parse(init.body);
         models.push(model);
-        if (model === 'deepseek/deepseek-v4-flash') {
+        if (model === 'particle-ai/particle-1:free') {
           const error = new Error('The operation was aborted due to timeout');
           error.name = 'TimeoutError';
           throw error;
@@ -2139,7 +2139,7 @@ describe('forecast llm overrides', () => {
     const result = await __callForecastLlmForTests('system', 'user', { stage: 'scenario', retryDelayMs: 0 });
 
     assert.equal(result?.provider, 'openrouter-free');
-    assert.deepEqual(models, ['deepseek/deepseek-v4-flash', 'google/gemma-4-26b-a4b-it:free']);
+    assert.deepEqual(models, ['particle-ai/particle-1:free', 'google/gemma-4-26b-a4b-it:free']);
   });
 
   it('retries a 429 Retry-After response on the same provider', async () => {
@@ -2169,7 +2169,7 @@ describe('forecast llm overrides', () => {
             status: 200,
             headers: { get: () => null },
             json: async () => ({
-              model: 'deepseek/deepseek-v4-flash',
+              model: 'particle-ai/particle-1:free',
               choices: [{ message: { content: 'OpenRouter retry succeeded with enough narrative content.' } }],
             }),
           };
@@ -2183,7 +2183,7 @@ describe('forecast llm overrides', () => {
       assert.ok(calls.every((url) => url.includes('openrouter.ai')));
       assert.deepEqual(result, {
         text: 'OpenRouter retry succeeded with enough narrative content.',
-        model: 'deepseek/deepseek-v4-flash',
+        model: 'particle-ai/particle-1:free',
         provider: 'openrouter',
       });
     } finally {
@@ -2218,7 +2218,7 @@ describe('forecast llm overrides', () => {
             status: 200,
             headers: { get: () => null },
             json: async () => ({
-              model: 'deepseek/deepseek-v4-flash',
+              model: 'particle-ai/particle-1:free',
               choices: [{ message: { content: 'Capped retry succeeded with enough narrative content.' } }],
             }),
           };
@@ -2254,7 +2254,7 @@ describe('forecast llm overrides', () => {
       __setForecastLlmTransportForTests({
         fetch: async (_url, init) => {
           calls += 1;
-          assert.equal(JSON.parse(init.body).model, 'deepseek/deepseek-v4-flash', 'budget exhaustion should not fall through to the next provider');
+          assert.equal(JSON.parse(init.body).model, 'particle-ai/particle-1:free', 'budget exhaustion should not fall through to the next provider');
           return {
             ok: false,
             status: 429,
@@ -2302,7 +2302,7 @@ describe('forecast llm overrides', () => {
       __setForecastLlmTransportForTests({
         fetch: async (_url, init) => {
           calls += 1;
-          assert.equal(JSON.parse(init.body).model, 'deepseek/deepseek-v4-flash', 'run-budget stop should not fall through to the next provider');
+          assert.equal(JSON.parse(init.body).model, 'particle-ai/particle-1:free', 'run-budget stop should not fall through to the next provider');
           return {
             ok: false,
             status: 429,
@@ -2357,7 +2357,7 @@ describe('forecast llm overrides', () => {
     const result = await __callForecastLlmForTests('system', 'user', { stage: 'scenario', retryDelayMs: 0 });
 
     assert.deepEqual(models, [
-      ...Array(4).fill('deepseek/deepseek-v4-flash'),
+      ...Array(4).fill('particle-ai/particle-1:free'),
       'google/gemma-4-26b-a4b-it:free',
       'nvidia/nemotron-3.5-super-vl:free',
     ]);
@@ -2376,7 +2376,7 @@ describe('forecast llm overrides', () => {
       fetch: async (_url, init) => {
         const { model } = JSON.parse(init.body);
         models.push(model);
-        if (model === 'deepseek/deepseek-v4-flash') {
+        if (model === 'particle-ai/particle-1:free') {
           return {
             ok: false,
             status: 402,
@@ -2397,7 +2397,7 @@ describe('forecast llm overrides', () => {
 
     const result = await __callForecastLlmForTests('system', 'user', { stage: 'scenario', retryDelayMs: 0 });
 
-    assert.deepEqual(models, ['deepseek/deepseek-v4-flash', 'google/gemma-4-26b-a4b-it:free']);
+    assert.deepEqual(models, ['particle-ai/particle-1:free', 'google/gemma-4-26b-a4b-it:free']);
     assert.deepEqual(result, {
       text: 'Free fallback after non retryable status has enough content.',
       model: 'fixture/no-retry-test',

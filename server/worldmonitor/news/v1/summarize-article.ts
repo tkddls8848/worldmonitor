@@ -4,6 +4,7 @@ import type {
   SummarizeArticleResponse,
 } from '../../../../src/generated/server/worldmonitor/news/v1/service_server';
 
+import { fetchLlm } from '../../../../shared/openrouter-requests.mjs';
 import { cachedFetchJsonWithMeta } from '../../../_shared/redis';
 import {
   CACHE_TTL_SECONDS,
@@ -342,7 +343,7 @@ export async function summarizeArticle(
             : null;
         }
 
-        const response = await fetch(apiUrl, {
+        const response = await fetchLlm(apiUrl, {
           method: 'POST',
           headers: { ...providerHeaders, 'User-Agent': CHROME_UA },
           body: JSON.stringify({

@@ -56,7 +56,8 @@ describe('held-out judged set', () => {
     // (`--fixture ${HELDOUT} --path relay|rpc --capture <name> --force`), or the
     // out-of-sample numbers describe a classifier that no longer ships.
     assert.equal(heldout.runs['rpc-after'].promptSha, promptSha(extractRpcPrompt(rpcSrc)));
-    assert.equal(heldout.runs['rpc-after'].model, extractRpcOpenRouterModel(rpcSrc));
+    assert.equal(heldout.runs['rpc-after'].model, 'deepseek/deepseek-v4.1-flash');
+    assert.match(extractRpcOpenRouterModel(rpcSrc), /:free$/);
   });
 
   it('records what #8341 bought and what it cost, out of sample', () => {

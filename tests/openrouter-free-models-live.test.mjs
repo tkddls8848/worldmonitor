@@ -1,5 +1,5 @@
 /**
- * Live checks that both OpenRouter free-chain models are still usable for free.
+ * Live checks that the OpenRouter models are still usable for free.
  *
  * Run with LIVE_OPENROUTER_FREE_MODELS_TESTS=1. The default test suite runs only
  * the fixture cases, so OpenRouter availability does not affect deterministic
@@ -22,9 +22,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createRequire } from 'node:module';
+import { fetchLlm } from '../shared/openrouter-requests.mjs';
 
 const require = createRequire(import.meta.url);
 const {
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,
@@ -32,7 +34,7 @@ const {
 
 const LIVE = process.env.LIVE_OPENROUTER_FREE_MODELS_TESTS === '1';
 const API_KEY = process.env.OPENROUTER_API_KEY || '';
-const FREE_CHAIN = [OPENROUTER_FREE_PRIMARY_MODEL, OPENROUTER_FREE_BACKUP_MODEL];
+const FREE_CHAIN = [OPENROUTER_DEFAULT_MODEL, OPENROUTER_FREE_PRIMARY_MODEL, OPENROUTER_FREE_BACKUP_MODEL];
 const EXPIRY_WARNING_DAYS = 14;
 const DAY_MS = 86_400_000;
 const OPENROUTER_API = 'https://openrouter.ai/api/v1';
@@ -170,7 +172,7 @@ describe(`OpenRouter free models live completion (${LIVE && API_KEY ? 'ENABLED' 
   it('answers a real completion from every free-chain model', { timeout: 90_000 }, async () => {
     const problems = [];
     for (const model of FREE_CHAIN) {
-      const response = await fetch(`${OPENROUTER_API}/chat/completions`, {
+      const response = await fetchLlm(`${OPENROUTER_API}/chat/completions`, {
         method: 'POST',
         headers: {
           ...HEADERS,
@@ -184,12 +186,12 @@ describe(`OpenRouter free models live completion (${LIVE && API_KEY ? 'ENABLED' 
         body: JSON.stringify({
           model,
           messages: [{ role: 'user', content: 'Reply with the word ok.' }],
-          max_tokens: 1,
+          max_tokens: 16,
           reasoning: { enabled: false },
           provider: OPENROUTER_PROVIDER_ROUTING,
         }),
         signal: AbortSignal.timeout(30_000),
-      });
+      }, undefined, 'free-model-probe');
       if (completionRefused(response.status)) {
         // Only the message: the error body also carries the account's user_id,
         // which must not land in public Actions logs.

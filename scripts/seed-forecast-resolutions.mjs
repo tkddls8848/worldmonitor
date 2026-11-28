@@ -14,6 +14,7 @@
 //   - Start command: node scripts/seed-forecast-resolutions.mjs
 //   - Cron: daily
 
+import { OPENROUTER_DEFAULT_MODEL, OPENROUTER_FREE_BACKUP_MODEL } from './_llm-model-timeouts.mjs';
 import { createHash } from 'node:crypto';
 
 import { CHROME_UA, MAX_SEEDED_VALUE_BYTES, getRedisCredentials, loadEnvFile, redisCommand, runSeed } from './_seed-utils.mjs';
@@ -1051,11 +1052,11 @@ function resolveJudgedEvidenceMaxLookbackMs() {
 // agreement is two independent reads. The previous judge B provider returned
 // an empty body on every call from 2026-08-29 (175/175 attempts), which stalled the
 // whole judged lane; no judged forecast resolved after 2026-08-23.
-const JUDGE_B_DEFAULT_MODEL = 'openai/gpt-6-luna';
+const JUDGE_B_DEFAULT_MODEL = OPENROUTER_FREE_BACKUP_MODEL;
 
 function liveJudgeModelIds(env = process.env) {
   return {
-    a: env.FORECAST_RESOLUTION_JUDGE_MODEL_OPENROUTER || env.FORECAST_LLM_MODEL_OPENROUTER || 'deepseek/deepseek-v4-flash',
+    a: env.FORECAST_RESOLUTION_JUDGE_MODEL_OPENROUTER || env.FORECAST_LLM_MODEL_OPENROUTER || OPENROUTER_DEFAULT_MODEL,
     b: env.FORECAST_RESOLUTION_JUDGE_MODEL_OPENROUTER_B || JUDGE_B_DEFAULT_MODEL,
   };
 }

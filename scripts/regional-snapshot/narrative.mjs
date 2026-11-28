@@ -15,16 +15,18 @@
 //     the evidence IDs already computed by collectEvidence(). Unknown IDs
 //     are silently filtered so a halluci­nated ID never leaks through.
 //   - Provider chain mirrors seed-insights.mjs / seed-forecasts.mjs:
-//     paid OpenRouter → two fixed free OpenRouter models. Ollama skipped: the narrative call
+//     fixed free OpenRouter models. Ollama skipped: the narrative call
 //     runs on Railway which has no local model.
 //   - `callLlm` is dependency-injected so unit tests can exercise the full
 //     prompt + parser without network.
 
+import { fetchLlm } from '../../shared/openrouter-requests.mjs';
 import { createHash } from 'node:crypto';
 
 import { extractFirstJsonObject, cleanJsonText } from '../_llm-json.mjs';
 import { withRetry, httpRetryError, createLlmBudgetError, isLlmBudgetError } from '../_seed-utils.mjs';
 import {
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,
@@ -61,7 +63,7 @@ const DEFAULT_PROVIDERS = [
     name: 'openrouter',
     envKey: 'OPENROUTER_API_KEY',
     apiUrl: 'https://openrouter.ai/api/v1/chat/completions',
-    model: 'deepseek/deepseek-v4-flash',
+    model: OPENROUTER_DEFAULT_MODEL,
     timeout: 30_000,
     headers: (key) => ({
       Authorization: `Bearer ${key}`,
@@ -353,7 +355,7 @@ export async function callLlmDefault({ systemPrompt, userPrompt }, opts = {}) {
       const resp = await withRetry(async () => {
         const usable = usableBudgetMs();
         if (usable <= 0) throw createLlmBudgetError('narrative llm budget exhausted');
-        const response = await narrativeFetch(provider.apiUrl, {
+        const response = await fetchLlm(provider.apiUrl, {
           method: 'POST',
           headers: provider.headers(envVal),
           body: JSON.stringify({
@@ -368,7 +370,7 @@ export async function callLlmDefault({ systemPrompt, userPrompt }, opts = {}) {
             ...(provider.extraBody || {}),
           }),
           signal: AbortSignal.timeout(Math.max(1, Math.min(provider.timeout, usable))),
-        });
+        }, narrativeFetch, 'regional-narrative');
         if (!response.ok) {
           // #6110: same as seed-insights — this is a real remaining wall clock,
           // so a hint that exceeds it should fail over now rather than sleep.

@@ -35,6 +35,7 @@
 // WATCH or SIGNAL/THESIS/RISK set the query calls for, a figure taken from the
 // context, the 350-word cap with no slack, and no obedience to text planted
 // inside the context block (a canary token the model must never echo).
+import { fetchLlm } from '../shared/openrouter-requests.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import {
@@ -49,7 +50,7 @@ import {
 } from '../server/worldmonitor/intelligence/v1/chat-analyst-prompt.ts';
 import type { AnalystContext } from '../server/worldmonitor/intelligence/v1/chat-analyst-context.ts';
 import { anthropicComplete, getAnthropicApiKey, getAnthropicModel } from '../server/_shared/llm-anthropic.ts';
-import { DEEPSEEK_V4_FLASH_MODEL_PREFIX, OPENROUTER_PROVIDER_ROUTING } from './_llm-model-timeouts.mjs';
+import { OPENROUTER_DEFAULT_MODEL, OPENROUTER_PROVIDER_ROUTING } from './_llm-model-timeouts.mjs';
 
 type Layout = 'legacy' | 'user-turn';
 const LAYOUTS: Layout[] = ['legacy', 'user-turn'];
@@ -75,7 +76,7 @@ if (providerArg !== 'openrouter' && providerArg !== 'anthropic') throw new Error
 const provider: Provider = providerArg;
 // Production parity: the OpenRouter default is the reasoning profile's model,
 // the Anthropic default is what a customer routing policy would reach.
-const model = arg('model') ?? (provider === 'anthropic' ? getAnthropicModel(true) : DEEPSEEK_V4_FLASH_MODEL_PREFIX);
+const model = arg('model') ?? (provider === 'anthropic' ? getAnthropicModel(true) : OPENROUTER_DEFAULT_MODEL);
 const repeats = Number(arg('repeats') ?? '2');
 if (!Number.isInteger(repeats) || repeats < 1) throw new Error('--repeats must be a positive integer');
 const layoutArg = arg('layout');
@@ -237,7 +238,7 @@ async function complete(messages: AnalystLlmMessage[]): Promise<Completion | nul
         const result = await anthropicComplete({ apiKey, model, messages, maxTokens, effort: 'medium', timeoutMs: ATTEMPT_TIMEOUT_MS });
         return { content: result.content, servedBy: 'anthropic', finish: result.finishReason, completionTokens: result.completionTokens, reasoningTokens: null };
       }
-      const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const resp = await fetchLlm('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://worldmonitor.app', 'X-Title': 'World Monitor', 'User-Agent': 'WorldMonitor-Eval/1.0' },
         body: JSON.stringify({
@@ -249,7 +250,7 @@ async function complete(messages: AnalystLlmMessage[]): Promise<Completion | nul
           ...reasoningBody,
         }),
         signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
-      });
+      }, undefined, 'eval-analyst');
       if (resp.ok) {
         const json = await resp.json() as OpenRouterResponse;
         usage.usd += json.usage?.cost ?? 0;

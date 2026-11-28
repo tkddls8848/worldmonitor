@@ -1,3 +1,4 @@
+import { OPENROUTER_FREE_PRIMARY_MODEL } from '../scripts/_llm-model-timeouts.mjs';
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
@@ -150,7 +151,7 @@ describe('resolveScenarioLlmResult validation retry', () => {
     try {
       __setForecastLlmTransportForTests({
         fetch: async (_url, init) => {
-          const provider = JSON.parse(init.body).model.endsWith(':free') ? 'openrouter-free' : 'openrouter';
+          const provider = JSON.parse(init.body).model === OPENROUTER_FREE_PRIMARY_MODEL ? 'openrouter-free' : 'openrouter';
           providers.push(provider);
           return {
             ok: true,

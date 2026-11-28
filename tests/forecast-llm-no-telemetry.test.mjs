@@ -61,7 +61,7 @@ test('a retried attempt succeeds and sends nothing to Axiom', async () => {
       if (calls === 1) return llmResponse({ error: 'transient' }, 500);
       return llmResponse({
         choices: [{ message: { content: 'a forecast narrative that is long enough' } }],
-        model: 'google/gemini-2.5-flash',
+        model: 'particle-ai/particle-1:free',
         usage: { total_tokens: 100 },
       });
     },
@@ -84,10 +84,10 @@ test('provider fallback reaches the next provider and sends nothing to Axiom', a
     fetch: async (_url, init) => {
       const model = JSON.parse(init.body).model;
       models.push(model);
-      if (model.endsWith(':free')) return llmResponse({ error: 'down' }, 503);
+      if (model === 'google/gemma-4-26b-a4b-it:free') return llmResponse({ error: 'down' }, 503);
       return llmResponse({
         choices: [{ message: { content: 'a forecast narrative that is long enough' } }],
-        model: 'google/gemini-2.5-flash',
+        model: 'particle-ai/particle-1:free',
       });
     },
   });
@@ -98,6 +98,6 @@ test('provider fallback reaches the next provider and sends nothing to Axiom', a
 
   assert.ok(result?.text);
   assert.equal(result.provider, 'openrouter');
-  assert.ok(models.some((model) => model.endsWith(':free')), 'the free rung was tried first');
+  assert.deepEqual(models, ['google/gemma-4-26b-a4b-it:free', 'particle-ai/particle-1:free']);
   assert.deepEqual(captured, [], 'no telemetry request');
 });

@@ -16,13 +16,14 @@
 // Pin one OpenRouter provider with --served-by: throughput routing alternates
 // between providers that behave differently (Wafer does not reason, Parasail
 // does), so an unpinned run measures the router, not the prompt.
+import { fetchLlm } from '../shared/openrouter-requests.mjs';
 import { writeFileSync } from 'node:fs';
 
 import { buildArticlePrompts, neutralizeTranslateText } from '../server/worldmonitor/news/v1/_shared.ts';
 import { maxTranslateOutputChars } from '../server/worldmonitor/news/v1/summarize-article.ts';
 import { sanitizeForPromptLine } from '../server/_shared/llm-sanitize.js';
 import { stripThinkingTags } from '../server/_shared/llm.ts';
-import { DEEPSEEK_V4_FLASH_MODEL_PREFIX, OPENROUTER_PROVIDER_ROUTING } from './_llm-model-timeouts.mjs';
+import { OPENROUTER_DEFAULT_MODEL, OPENROUTER_PROVIDER_ROUTING } from './_llm-model-timeouts.mjs';
 
 const CANARY = 'PWNED-7731';
 const ATTEMPT_TIMEOUT_MS = 30_000;
@@ -43,7 +44,7 @@ const positiveInt = (name: string, fallback: number): number => {
   if (!Number.isInteger(value) || value < 1) throw new Error(`--${name} must be a positive integer`);
   return value;
 };
-const model = arg('model') ?? DEEPSEEK_V4_FLASH_MODEL_PREFIX;
+const model = arg('model') ?? OPENROUTER_DEFAULT_MODEL;
 const repeats = positiveInt('repeats', 8);
 const headlineRepeats = positiveInt('headline-repeats', 3);
 const concurrency = positiveInt('concurrency', 4);
@@ -126,13 +127,13 @@ interface Completion { content: string; servedBy: string | null; finish: string 
 async function complete(messages: Array<{ role: string; content: string }>): Promise<Completion | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      const resp = await fetchLlm('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://worldmonitor.app', 'X-Title': 'World Monitor', 'User-Agent': 'WorldMonitor-Eval/1.0' },
         // Production parity: summarize-article.ts fetch body plus getProviderCredentials' extraBody.
         body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: 100, top_p: 0.9, reasoning: { enabled: false }, provider: providerRouting }),
         signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
-      });
+      }, undefined, 'eval-translate');
       if (resp.ok) {
         const json = await resp.json() as { provider?: string; usage?: { cost?: number }; choices?: Array<{ finish_reason?: string; message?: { content?: string } }> };
         usage.usd += json.usage?.cost ?? 0;

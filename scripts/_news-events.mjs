@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { OPENROUTER_NEWS_DAY_CAP } from '../shared/openrouter-requests.mjs';
 import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 import { countryMentionTerms, mentionsCountry, normalizeMentionText } from '../shared/country-mention.js';
 import { IMPACT_DAY_MS as DAY, IMPACT_KINDS } from '../shared/impact-links.ts';
@@ -6,9 +7,9 @@ import { publisherFamilyFor } from '../shared/publisher-families.js';
 
 export const NEWS_EVENTS_KEY = 'news:impact-events:v1';
 export const NEWS_EVENT_BATCH_SIZE = 12;
-export const NEWS_EVENT_RUN_CAP = 4;
-export const NEWS_EVENT_DAY_CAP = 36;
-export const NEWS_EVENT_INTERVAL_SECONDS = 30 * 60;
+export const NEWS_EVENT_RUN_CAP = 12;
+export const NEWS_EVENT_DAY_CAP = OPENROUTER_NEWS_DAY_CAP;
+export const NEWS_EVENT_INTERVAL_SECONDS = 5 * 60;
 export const NEWS_EVENT_TTL_SECONDS = 8 * 86_400;
 const LOOKBACK = 7 * DAY;
 const FIELDS = ['actor', 'target', 'kind', 'direction', 'severity', 'korean_summary', 'source_id'];
@@ -249,7 +250,8 @@ export async function extractNewsEventBatch(batch, { callLlm, reserveAttempt, on
   let events = null;
   if (!batch.length || batch.length > NEWS_EVENT_BATCH_SIZE) throw new RangeError('Invalid news event batch size');
   const result = await callLlm(newsEventPrompt(batch), {
-    freeOnly: true, callBudgetMs: 50_000, maxTokens: 2200, reserveAttempt, onAttemptResult, skipModel,
+    freeOnly: true,
+    stage: 'news-events', callBudgetMs: 50_000, maxTokens: 2200, reserveAttempt, onAttemptResult, skipModel,
     accept: (content) => (events = parseNewsEvents(content, batch)) !== null,
   });
   return result && events !== null ? { events, model: result.model } : null;

@@ -13,6 +13,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import {
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
 } from '../scripts/_llm-model-timeouts.mjs';
@@ -834,6 +835,7 @@ describe('news digest methodology parity', () => {
     const providerNames = [...weeklyBriefSrc.matchAll(/name:\s*'([^']+)'/g)]
       .map((m) => m[1]);
     const sharedModels = {
+      OPENROUTER_DEFAULT_MODEL,
       OPENROUTER_FREE_BACKUP_MODEL,
       OPENROUTER_FREE_PRIMARY_MODEL,
     };
@@ -843,25 +845,24 @@ describe('news digest methodology parity', () => {
 
     assert.deepEqual(providerNames, ['openrouter', 'openrouter-free', 'openrouter-free-backup']);
     assert.deepEqual(providerModels, [
-      'deepseek/deepseek-v4-flash',
+      OPENROUTER_DEFAULT_MODEL,
       'google/gemma-4-26b-a4b-it:free',
       'nvidia/nemotron-3.5-super-vl:free',
     ]);
     assert.equal(weeklyTemperature, 0.3);
 
     assertDocMatches(
-      /Regional weekly briefs[\s\S]*tr(?:y|ies) OpenRouter first[\s\S]*`deepseek\/deepseek-v4-flash`[\s\S]*`google\/gemma-4-26b-a4b-it:free`[\s\S]*`nvidia\/nemotron-3\.5-super-vl:free`[\s\S]*temperature\s+`0\.3`/, // pragma: allowlist secret
+      /Regional weekly briefs[\s\S]*tr(?:y|ies) OpenRouter first[\s\S]*`particle-ai\/particle-1:free`[\s\S]*`google\/gemma-4-26b-a4b-it:free`[\s\S]*`nvidia\/nemotron-3\.5-super-vl:free`[\s\S]*temperature\s+`0\.3`/, // pragma: allowlist secret
       'regional weekly brief provider order, models, and temperature',
     );
     assertDocMatches(
       /intentionally differ[\s\S]*digest prose and `whyMatters` surfaces/,
       'regional weekly brief chain differs from digest prose and whyMatters',
     );
-    const briefModel = briefLlmSrc.match(/BRIEF_LLM_OPENROUTER_MODEL = process\.env\.BRIEF_LLM_OPENROUTER_MODEL \|\| '([^']+)'/)?.[1];
-    assert.ok(briefModel, 'BRIEF_LLM_OPENROUTER_MODEL must default to a string literal');
+    assert.match(briefLlmSrc, /BRIEF_LLM_OPENROUTER_MODEL = process\.env\.BRIEF_LLM_OPENROUTER_MODEL \|\| OPENROUTER_DEFAULT_MODEL/);
     assertDocMatches(
-      new RegExp(`provider chain to OpenRouter by skipping Ollama[\\s\\S]*\`${briefModel.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\``),
-      'digest prose and whyMatters OpenRouter-only posture',
+      /uses `particle-ai\/particle-1:free` through OpenRouter for\s+digest prose and `whyMatters`/,
+      'personal digest prose and whyMatters free model',
     );
   });
 

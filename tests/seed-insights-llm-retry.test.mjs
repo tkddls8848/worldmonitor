@@ -18,7 +18,7 @@ afterEach(() => {
   }
 });
 
-const PAID_MODEL = 'deepseek/deepseek-v4-flash';
+const PAID_MODEL = 'particle-ai/particle-1:free';
 const FREE_MODEL = 'google/gemma-4-26b-a4b-it:free';
 const BACKUP_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
 const modelOf = (init) => JSON.parse(init.body).model;
@@ -28,7 +28,7 @@ function okResponse(content) {
     ok: true,
     status: 200,
     headers: { get: () => null },
-    json: async () => ({ model: 'deepseek/deepseek-v4-flash', choices: [{ message: { content } }] }),
+    json: async () => ({ model: 'particle-ai/particle-1:free', choices: [{ message: { content } }] }),
   };
 }
 

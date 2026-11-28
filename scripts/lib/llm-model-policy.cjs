@@ -1,5 +1,6 @@
 'use strict';
 
+const OPENROUTER_DEFAULT_MODEL = 'particle-ai/particle-1:free';
 const OPENROUTER_FREE_PRIMARY_MODEL = 'google/gemma-4-26b-a4b-it:free';
 // openai/gpt-oss-20b:free was delisted by OpenRouter — every call returned
 // HTTP 404, so the "backup" leg of the free chain had been dead weight for an
@@ -50,6 +51,7 @@ const OPENROUTER_PROVIDER_ROUTING = {
 };
 
 module.exports = {
+  OPENROUTER_DEFAULT_MODEL,
   OPENROUTER_FREE_BACKUP_MODEL,
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,

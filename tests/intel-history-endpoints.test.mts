@@ -77,7 +77,7 @@ function vector(fill = 0.5): number[] {
  * Install a fetch stub that routes by URL. Each route is a function so a test
  * can throw (network failure) or return a non-ok Response.
  */
-function stubFetch(routes: Record<string, (call: RecordedCall) => Response>): void {
+function stubFetch(routes: Record<string, (call: RecordedCall) => Response>, cachedVector?: number[]): void {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     const headers: Record<string, string> = {};
@@ -89,15 +89,14 @@ function stubFetch(routes: Record<string, (call: RecordedCall) => Response>): vo
     const call: RecordedCall = { url, method: init?.method ?? 'GET', headers, body };
     calls.push(call);
     const route = routes[url];
-    if (!route && url.startsWith('https://fake-upstash.upstash.io/get/')) return jsonResponse({ result: null });
+    if (!route && url.startsWith('https://fake-upstash.upstash.io/get/')) {
+      const embeddingKey = decodeURIComponent(url).includes('/get/intel-history:embed:');
+      return jsonResponse({ result: cachedVector && embeddingKey ? JSON.stringify(cachedVector) : null });
+    }
     if (!route && url === 'https://fake-upstash.upstash.io/') return jsonResponse({ result: 'OK' });
     if (!route) throw new Error(`unstubbed fetch: ${url}`);
     return route(call);
   }) as typeof globalThis.fetch;
-}
-
-function embeddingsOk(): Response {
-  return jsonResponse({ data: [{ index: 0, embedding: vector() }] });
 }
 
 // ── store harness ───────────────────────────────────────────────────────────
@@ -264,10 +263,7 @@ describe('embedding dimension contract', () => {
 // ── query-vector cache ──────────────────────────────────────────────────────
 
 describe('query-vector cache', () => {
-  // Every miss spends a paid OpenRouter call on an interactive request, so the
-  // hit path has to actually skip the provider — and a cache entry that no
-  // longer matches the index contract has to be ignored rather than forwarded
-  // to the store, which would reject it and surface as a false outage.
+  // Invalid cached vectors must never reach the similarity search.
   const upstashGet = (key: string) =>
     `https://fake-upstash.upstash.io/get/${encodeURIComponent(key)}`;
   // The query text is hashed into the key, never stored verbatim — what an
@@ -307,52 +303,21 @@ describe('query-vector cache', () => {
     assert.deepEqual(lastStoreCall('search')?.args.vector, vector(0.25));
   });
 
-  it('writes the provider vector back to the cache on a miss', async () => {
-    const query = 'port strike in Rotterdam';
-    // setCachedJson issues an atomic `SET key value EX ttl` as a command array
-    // POSTed to the Upstash base URL (not a /set/ path), so match on that.
-    const writes: unknown[][] = [];
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (url.startsWith('https://fake-upstash.upstash.io/get/')) {
-        return jsonResponse({ result: null });
-      }
-      if (url === 'https://fake-upstash.upstash.io/' && init?.method === 'POST') {
-        writes.push(JSON.parse(String(init.body)) as unknown[]);
-        return jsonResponse({ result: 'OK' });
-      }
-      if (url === OPENROUTER_EMBEDDINGS_URL) return embeddingsOk();
-      throw new Error(`unstubbed fetch: ${url}`);
-    }) as typeof globalThis.fetch;
-    stubStore({ search: () => ({ records: [], partial: false }) });
-
+  it('returns unavailable on a cache miss without sending the query to a provider', async () => {
+    stubFetch({});
     const res = await searchIntelHistory(ctx, {
-      query,
-      domain: '',
-      country: '',
-      from: 0,
-      to: 0,
-      limit: 0,
+      query: 'port strike in Rotterdam', domain: '', country: '', from: 0, to: 0, limit: 0,
     });
-
-    assert.equal(res.upstreamUnavailable, false);
-    const embedWrites = writes.filter((write) => String(write[1]).startsWith('intel-history:embed:'));
-    assert.equal(embedWrites.length, 1, 'a miss must populate the embedding cache');
-    const [verb, key, value, ex, ttl] = embedWrites[0] as string[];
-    assert.equal(verb, 'SET');
-    assert.equal(key, await cacheKeyFor(query), 'key carries hashed query, model, dimension');
-    assert.ok(!key.includes('rotterdam'), 'raw query text must never appear in the cache key');
-    assert.deepEqual(JSON.parse(value), vector());
-    assert.equal(ex, 'EX');
-    assert.equal(Number(ttl), 6 * 60 * 60);
+    assert.equal(res.upstreamUnavailable, true);
+    assert.equal(calls.some((call) => call.url === OPENROUTER_EMBEDDINGS_URL), false);
+    assert.equal(storeCalls.length, 0);
   });
 
-  it('re-embeds when the cached entry has the wrong dimension', async () => {
+  it('returns unavailable when the cached entry has the wrong dimension', async () => {
     const query = 'cyber incident at a utility';
     stubFetch({
       [upstashGet(await cacheKeyFor(query))]: () =>
         jsonResponse({ result: JSON.stringify([0.1, 0.2, 0.3]) }),
-      [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk,
     });
     stubStore({ search: () => ({ records: [], partial: false }) });
 
@@ -365,13 +330,9 @@ describe('query-vector cache', () => {
       limit: 0,
     });
 
-    assert.equal(res.upstreamUnavailable, false);
-    assert.equal(
-      calls.filter((c) => c.url === OPENROUTER_EMBEDDINGS_URL).length,
-      1,
-      'an unusable cache entry must fall through to the provider',
-    );
-    assert.equal((lastStoreCall('search')?.args.vector as number[])?.length, EMBED_DIMS);
+    assert.equal(res.upstreamUnavailable, true);
+    assert.equal(calls.some((call) => call.url === OPENROUTER_EMBEDDINGS_URL), false);
+    assert.equal(storeCalls.length, 0);
   });
 });
 
@@ -390,8 +351,8 @@ describe('searchIntelHistory handler', () => {
     assert.equal(storeCalls.length, 0);
   });
 
-  it('embeds the query and maps store records onto the proto shape', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+  it('uses the cached query vector and maps store records onto the proto shape', async () => {
+    stubFetch({}, vector());
     stubStore({ search: () => ({ records: [storeRecord], partial: false }) });
 
     const res = await searchIntelHistory(ctx, {
@@ -422,7 +383,7 @@ describe('searchIntelHistory handler', () => {
   });
 
   it('passes the query vector and the resolved scope to the store search', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+    stubFetch({}, vector());
     stubStore({ search: () => ({ records: [], partial: false }) });
 
     await searchIntelHistory(ctx, {
@@ -445,7 +406,7 @@ describe('searchIntelHistory handler', () => {
   });
 
   it('passes the store partial flag through', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+    stubFetch({}, vector());
     stubStore({ search: () => ({ records: [storeRecord], partial: true }) });
 
     const res = await searchIntelHistory(ctx, { query: 'artillery', domain: '', country: '', from: 0, to: 0, limit: 0 });
@@ -454,7 +415,7 @@ describe('searchIntelHistory handler', () => {
   });
 
   it('defaults limit to 20 and rejects values above 64', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+    stubFetch({}, vector());
     stubStore({ search: () => ({ records: [], partial: false }) });
 
     await searchIntelHistory(ctx, { query: 'ab', domain: '', country: '', from: 0, to: 0, limit: 0 });
@@ -468,7 +429,7 @@ describe('searchIntelHistory handler', () => {
   });
 
   it('omits empty optional scope fields from the store arguments', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+    stubFetch({}, vector());
     stubStore({ search: () => ({ records: [], partial: false }) });
 
     await searchIntelHistory(ctx, { query: 'anything', domain: '', country: '', from: 0, to: 0, limit: 3 });
@@ -476,8 +437,8 @@ describe('searchIntelHistory handler', () => {
     assert.deepEqual(Object.keys(lastStoreCall('search')?.args ?? {}).sort(), ['limit', 'vector']);
   });
 
-  it('reports upstreamUnavailable when the embeddings provider fails', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: () => jsonResponse({ error: 'nope' }, 502) });
+  it('reports upstreamUnavailable when there is no cached vector', async () => {
+    stubFetch({});
     stubStore({ search: () => ({ records: [storeRecord], partial: false }) });
 
     const res = await searchIntelHistory(ctx, {
@@ -497,7 +458,7 @@ describe('searchIntelHistory handler', () => {
   });
 
   it('reports upstreamUnavailable when the store read throws', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+    stubFetch({}, vector());
     stubStore({ search: () => { throw new Error('database disk image is malformed'); } });
 
     const res = await searchIntelHistory(ctx, {
@@ -514,7 +475,7 @@ describe('searchIntelHistory handler', () => {
   });
 
   it('reports upstreamUnavailable when the store returns a malformed body', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+    stubFetch({}, vector());
     stubStore({ search: () => ({ partial: false }) });
 
     const res = await searchIntelHistory(ctx, { query: 'artillery', domain: '', country: '', from: 0, to: 0, limit: 0 });
@@ -522,9 +483,7 @@ describe('searchIntelHistory handler', () => {
   });
 
   it('rejects a wrong-dimension embedding rather than sending it to the store', async () => {
-    stubFetch({
-      [OPENROUTER_EMBEDDINGS_URL]: () => jsonResponse({ data: [{ index: 0, embedding: [1, 2, 3] }] }),
-    });
+    stubFetch({}, [1, 2, 3]);
     stubStore({ search: () => ({ records: [storeRecord], partial: false }) });
 
     const res = await searchIntelHistory(ctx, {
@@ -700,8 +659,8 @@ describe('getSimilarEvents handler', () => {
     assert.equal(storeCalls.length, 0);
   });
 
-  it('embeds the situation text and echoes it back with the matches', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+  it('uses the cached situation vector and echoes the text back with the matches', async () => {
+    stubFetch({}, vector());
     stubStore({ search: () => ({ records: [storeRecord], partial: false }) });
 
     const situation = 'A naval blockade closes a major grain export corridor for several weeks.';
@@ -718,7 +677,7 @@ describe('getSimilarEvents handler', () => {
   });
 
   it('rejects limits above 32', async () => {
-    stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+    stubFetch({}, vector());
     stubStore({ search: () => ({ records: [], partial: false }) });
 
     await assert.rejects(getSimilarEvents(ctx, {
@@ -729,12 +688,8 @@ describe('getSimilarEvents handler', () => {
     }), validationFailure('limit', /must be an integer/i));
   });
 
-  it('reports upstreamUnavailable when the embeddings provider fails', async () => {
-    stubFetch({
-      [OPENROUTER_EMBEDDINGS_URL]: () => {
-        throw new TypeError('fetch failed');
-      },
-    });
+  it('reports upstreamUnavailable when there is no cached vector', async () => {
+    stubFetch({});
     stubStore({ search: () => ({ records: [storeRecord], partial: false }) });
 
     const res = await getSimilarEvents(ctx, {
@@ -804,7 +759,7 @@ describe('handlers over a real SQLite store', () => {
   it('ranks search results by cosine similarity to the query vector', async () => {
     const reader = seededStore();
     try {
-      stubFetch({ [OPENROUTER_EMBEDDINGS_URL]: embeddingsOk });
+      stubFetch({}, vector());
       const res = await searchIntelHistory(ctx, { query: 'missile strike', domain: 'conflict', country: 'UA', from: 0, to: 0, limit: 0 });
       assert.equal(res.upstreamUnavailable, false);
       assert.deepEqual(res.records.map((r) => r.title), ['Missile strike on port', 'Ceasefire talks']);
