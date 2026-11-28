@@ -6,7 +6,7 @@ import {
   NEWS_EVENTS_KEY, NEWS_EVENT_DAY_CAP, NEWS_EVENT_RUN_CAP, digestEventItems,
   mentionsEndpoint, newsEventPrompt, parseNewsEvents, prioritizeEventItems,
 } from '../scripts/_news-events.mjs';
-import { collectNewsEvents, createNewsEventBudget } from '../scripts/seed-news-events.mjs';
+import { collectNewsEvents, createNewsEventBudget, readKoreanNewsPool } from '../scripts/seed-news-events.mjs';
 import { buildImpactLinks } from '../scripts/seed-impact-links.mjs';
 import { __setInsightsLlmTransportForTests, callLLM } from '../scripts/seed-insights.mjs';
 import fixture from './fixtures/news-impact-events-eval.json' with { type: 'json' };
@@ -81,6 +81,11 @@ function memoryCommands() {
   const keys = new Map();
   return async ([command, key, value, condition, unit, ttl]) => {
     if (command === 'SET') {
+      if (condition === 'EX') {
+        assert.ok(unit > 0);
+        keys.set(key, value);
+        return 'OK';
+      }
       assert.equal(condition, 'NX');
       assert.equal(unit, 'EX');
       assert.ok(ttl > 0);
@@ -98,21 +103,26 @@ function memoryCommands() {
 
 test('reserves interval and hard attempt caps across runs and rolls quota over at UTC midnight', async () => {
   const command = memoryCommands();
-  let clock = now;
+  let clock = Date.parse('2026-11-28T00:00:00Z');
   const makeBudget = () => createNewsEventBudget(command, () => clock);
   const first = makeBudget();
   assert.equal(await first.start(), true);
   assert.equal(await makeBudget().start(), false);
-  for (let i = 0; i < NEWS_EVENT_DAY_CAP; i += NEWS_EVENT_RUN_CAP) {
+  for (let i = 0; i < 12; i++) {
     const budget = makeBudget();
-    for (let j = 0; j < NEWS_EVENT_RUN_CAP; j++) assert.equal(await budget.reserveAttempt('free'), true);
+    for (let j = 0; j < NEWS_EVENT_DAY_CAP / 12; j++) assert.equal(await budget.reserveAttempt('free'), true);
     assert.equal(await budget.reserveAttempt('free'), false);
+    assert.equal(budget.limit, i === 11 ? 'daily-cap' : 'paced');
+    if (i < 11) clock += DAY / 12;
   }
   const exhausted = makeBudget();
   assert.equal(await exhausted.reserveAttempt('free'), false);
-  assert.equal(exhausted.quotaHit, true);
+  assert.equal(exhausted.limit, 'daily-cap');
   clock += DAY;
   assert.equal(await exhausted.reserveAttempt('free'), true);
+  const catchUp = makeBudget();
+  for (let i = 0; i < NEWS_EVENT_RUN_CAP; i++) assert.equal(await catchUp.reserveAttempt('free'), true);
+  assert.equal(await catchUp.reserveAttempt('free'), false);
 });
 
 test('runs only configured free models, counts a 429 and processes an empty valid batch', async (t) => {
@@ -131,7 +141,8 @@ test('runs only configured free models, counts a 429 and processes an empty vali
     return Response.json({ choices: [{ message: { content: '[]' } }], usage: { prompt_tokens: 13, completion_tokens: 2 } });
   } });
   const args = { digests: [digest(row(title))], revoked: new Set(), now, configured: true, callLlm: (_prompt, opts) => callLLM(null, { ..._prompt, ...opts }) };
-  const first = await collectNewsEvents({ ...args, budget: createNewsEventBudget(memoryCommands()) });
+  const command = memoryCommands();
+  const first = await collectNewsEvents({ ...args, budget: createNewsEventBudget(command, () => now) });
   assert.equal(first.status, 'ok');
   assert.equal(first.stats.calls, 2);
   assert.equal(first.stats.rateLimited, 1);
@@ -139,7 +150,11 @@ test('runs only configured free models, counts a 429 and processes an empty vali
   assert.equal(first.stats.completionTokens, 2);
   assert.equal(first.stats.processed, 1);
   assert.ok(models.every((model) => model.endsWith(':free')));
-  const next = await collectNewsEvents({ ...args, previous: first, budget: createNewsEventBudget(memoryCommands()) });
+  const after429 = createNewsEventBudget(command, () => now + 30 * 60_000);
+  assert.equal(await after429.skipModel(models[0]), true);
+  assert.equal(after429.stats.calls, 0);
+  assert.equal(after429.stats.cooldownSkips, 1);
+  const next = await collectNewsEvents({ ...args, previous: first, budget: after429 });
   assert.equal(next.stats.calls, 0);
   assert.equal(next.stats.candidates, 0);
 });
@@ -157,15 +172,65 @@ test('keeps prior good evidence and exposes provider failure with zero new proce
   assert.equal(health.STANDALONE_KEYS[name], NEWS_EVENTS_KEY);
   assert.equal(health.ON_DEMAND_KEYS.has(name), true);
   assert.equal(health.ACTIVATION_MARKERS[name], 'seed-activated:news:impact-events');
-  const healthStatus = (sourceState) => health.classifyKey(name, NEWS_EVENTS_KEY, {}, {
+  const healthEntry = (sourceState, errorCode, fetchedAt = now) => health.classifyKey(name, NEWS_EVENTS_KEY, {}, {
     keyStrens: new Map([[NEWS_EVENTS_KEY, 60]]), keyErrors: new Map(), keyMetaErrors: new Map(), now,
     keyMetaValues: new Map([[health.SEED_META[name].key, JSON.stringify({
-      fetchedAt: now, recordCount: 0, status: 'ok', sourceState,
+      fetchedAt, recordCount: 0, status: 'ok', sourceState, errorCode,
     })]]),
-  }).status;
-  assert.equal(healthStatus('ok'), 'OK');
-  assert.notEqual(healthStatus('degraded'), 'OK');
-  assert.equal(healthStatus('unavailable'), 'NOT_CONFIGURED');
+  });
+  assert.equal(healthEntry('ok').status, 'OK');
+  assert.notEqual(healthEntry('degraded', 'RATE_LIMITED').status, 'OK');
+  assert.equal(healthEntry('unavailable').status, 'NOT_CONFIGURED');
+  for (const code of ['DAILY_CAP', 'PACED']) {
+    assert.equal(healthEntry('degraded', code).status, 'OK');
+    assert.equal(healthEntry('degraded', code).errorCode, code);
+    assert.equal(healthEntry('degraded', code, now - DAY).status, 'STALE_SEED');
+  }
+});
+
+test('grounds labelled Korean actions, and scopes ambiguous abbreviations to press usage', () => {
+  const cases = fixture.filter(({ title }) => /\p{Script=Hangul}/u.test(title))
+    .map((entry, index) => ({ ...entry, id: String(index) }));
+  assert.ok(cases.length >= 15);
+  const candidates = prioritizeEventItems(cases);
+  const names = { CN: '중국', JP: '일본', KR: '한국', KP: '북한', RU: '러시아', UA: '우크라이나', US: '미국' };
+  for (const record of cases.filter(({ expected }) => expected.length)) {
+    assert.ok(candidates.includes(record), record.title);
+    for (const expected of record.expected) {
+      const [kind, actor, target, direction] = expected.split(':');
+      const [event] = parse([extraction({
+        kind, actor, target, direction, source_id: record.id,
+        korean_summary: `${names[actor]}과 ${names[target]} 관련 조치`,
+      })], [record]);
+      assert.ok(event, record.title);
+      assert.equal([event.kind, event.actor, event.target, event.direction].join(':'), expected);
+    }
+  }
+  assert.equal(mentionsEndpoint('대구 10대 수출 품목 중 5개 미국 추가 관세 대상', 'CN'), false);
+  assert.equal(mentionsEndpoint('中, 미·러에 공동 협상 제안', 'CN'), true);
+  assert.equal(mentionsEndpoint('중, 미국에 항의', 'CN'), true);
+  assert.equal(mentionsEndpoint('日정부, 15% 美관세에 유감', 'JP'), true);
+  assert.equal(mentionsEndpoint('한국과 북한이', 'KR'), true);
+  assert.equal(mentionsEndpoint('북한이 러 군사지원 일시 중단', 'KR'), false);
+  assert.equal(mentionsEndpoint('중앙일보·한미약품', 'KR'), false);
+  const delayed = cases.find(({ title }) => title.includes('수출통제 2개월'));
+  assert.deepEqual(parse([extraction({
+    kind: 'sanctions', actor: 'CN', target: 'US', direction: 'directed',
+    source_id: delayed.id, korean_summary: '중국이 미국에 수출통제',
+  })], [delayed]), []);
+  const newer = { ...item, title: 'France and Britain sign defence pact', publishedAt: now };
+  assert.equal(prioritizeEventItems([newer, { ...item, title: 'France and Britain join South Korea in new defence pact' }])[0].publishedAt, released);
+});
+
+test('reads Korean feed rows below the digest category cap through the existing pool', async () => {
+  const korean = row('美, 한국 등에 관세 추가');
+  const pool = await readKoreanNewsPool(async (url) => {
+    assert.equal(new URL(url).searchParams.get('languages'), 'ko');
+    return Response.json({ state: 'partial', items: [{ item: korean }] });
+  }, {});
+  const items = digestEventItems([pool], { now });
+  assert.equal(prioritizeEventItems(items)[0].title, korean.title);
+  assert.equal(await readKoreanNewsPool(async () => Response.json({ state: 'unavailable', items: [] }), {}), null);
 });
 
 test('merges source-backed news into today, corroborates across families and retains deterministic links', () => {

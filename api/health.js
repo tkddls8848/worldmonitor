@@ -1687,6 +1687,7 @@ const SEED_META = {
   },
   newsImpactEvents: {
     key: 'seed-meta:news:impact-events', maxStaleMin: 90,
+    expectedLimitCodes: ['DAILY_CAP', 'PACED'],
     activationKey: 'seed-activated:news:impact-events',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:news:impact-events' },
   },
@@ -3530,6 +3531,7 @@ function readSeedMeta(seedCfg, keyMetaValues, keyMetaErrors, now) {
   // transport path is externally blocked. Keep that state visible without
   // treating it as a broken producer that can be repaired by another retry.
   const sourceBlocked = meta?.sourceState === 'blocked';
+  const expectedLimit = seedCfg.expectedLimitCodes?.includes(errorCode) === true;
   const sourceFailure = projectSourceFailure(meta, seedCfg.sourceFailure, now, seedCfg.maxStaleMin);
   // Source-specific producers can preserve usable last-good records while a
   // current upstream attempt is degraded. Surface that state immediately as a
@@ -3542,6 +3544,7 @@ function readSeedMeta(seedCfg, keyMetaValues, keyMetaErrors, now) {
     && meta.sourceState !== 'ok'
     && !sourceUnavailable
     && !sourceBlocked
+    && !expectedLimit
     && sourceFailure?.pending !== true
     && !(seedCfg.sourceFailureWithinBudgetOk === true && seedStale === false
       && ((meta.sourceState === 'stale' && meta.recordCount > 0)
@@ -4136,7 +4139,7 @@ function classifyKey(name, redisKey, opts, ctx) {
   // becomes EMPTY, and gating the code on SEED_ERROR would trade the operator's
   // "why" for the severity bump — leaving a bare crit whose explanation is
   // sitting unread in seed-meta.
-  if ((fault === 'SEED_ERROR' || sourceFailure) && errorCode) entry.errorCode = errorCode;
+  if ((fault === 'SEED_ERROR' || sourceFailure || seedCfg?.expectedLimitCodes?.includes(errorCode)) && errorCode) entry.errorCode = errorCode;
   if (sourceFailure) {
     if (sourceFailure.sourceHealth) entry.sourceHealth = sourceFailure.sourceHealth;
     if (sourceFailure.consecutiveSourceFailures !== null) {

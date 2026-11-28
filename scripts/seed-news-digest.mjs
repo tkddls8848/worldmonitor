@@ -6,7 +6,7 @@
 // on a 17-minute loop; here nothing did unless the dashboard was open, so the
 // country brief, chat analyst, news pool, insights and forecasts read no news.
 //
-// This requests the English cell of every edition through the running personal
+// This requests the English cell of every edition and the full Korean cell through the running personal
 // server, with the same request and outcome rules as the relay
 // (scripts/lib/news-digest-warm.cjs), so the build, its feed fetches, the
 // last-good gate and the cell write are the server's own code path. Other
@@ -24,7 +24,8 @@ const require = createRequire(import.meta.url);
 const { fetchDigestWarmCell, runDigestWarmCycle, summarizeDigestWarmCycle } = require('./lib/news-digest-warm.cjs');
 const WARM_CELLS = require('./shared/news-digest-warm-cells.json');
 
-export const PERSONAL_DIGEST_CELLS = WARM_CELLS.filter((cell) => cell.lang === 'en');
+export const PERSONAL_DIGEST_CELLS = WARM_CELLS.filter(({ edition, lang }) =>
+  lang === 'en' || (edition === 'full' && lang === 'ko'));
 const USER_AGENT = 'WorldMonitor-Personal-Collect/1.0 (news-digest)';
 // Readers that know one cell read this one.
 const REQUIRED_CELL = 'full:en';
@@ -51,7 +52,7 @@ export async function warmPersonalDigest({
   // Keep the actual response even when its cache cell expires before the
   // staggered cycle finishes. Put the full English digest first for consumers.
   const digests = [required?.digest, ...results.filter((result) => result !== required).map((result) => result.digest)];
-  return { ...summary, ok: required?.outcome === 'fresh', digests };
+  return { ...summary, ok: required?.outcome === 'fresh', digests, results };
 }
 
 async function main() {

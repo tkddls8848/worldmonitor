@@ -277,6 +277,12 @@ the pair that carries a cause. Concretely:
   none of which should be able to silence a fault the producer actually
   reported.
 
+`newsImpactEvents` keeps the free extraction budget visible through `errorCode`.
+`PACED` means the collector reached the allowance released so far, and `DAILY_CAP`
+means it used all 36 attempts for the UTC day. These codes allow an otherwise
+fresh snapshot to report `OK`. Stale snapshots and provider failures still
+report their usual health status.
+
 `errorCode` is published whenever a fault of the `SEED_ERROR` kind fired and the
 producer recorded a code — including when the missing-data verdict outranks that
 fault and the status ends up `EMPTY`. An escalation to crit never costs you the

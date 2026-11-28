@@ -16,7 +16,7 @@ test('the digest is built before the collectors that read it', () => {
   }
 });
 
-test('every English edition cell is requested through the personal server without a credential', async () => {
+test('every English edition and the full Korean cell are requested without a credential', async () => {
   const seen = [];
   const fetchImpl = async (input, init = {}) => {
     seen.push({ url: String(input), headers: Object.fromEntries(new Headers(init.headers)) });
@@ -25,11 +25,11 @@ test('every English edition cell is requested through the personal server withou
   const env = { WM_PERSONAL_PORT: '3999' };
   const summary = await warmPersonalDigest({ env, fetchImpl, spreadMs: 0 });
 
-  assert.deepEqual(PERSONAL_DIGEST_CELLS.map((cell) => cell.lang), PERSONAL_DIGEST_CELLS.map(() => 'en'));
+  assert.deepEqual(PERSONAL_DIGEST_CELLS.filter((cell) => cell.lang !== 'en'), [{ edition: 'full', lang: 'ko' }]);
   assert.ok(PERSONAL_DIGEST_CELLS.some((cell) => cell.edition === 'full'));
   assert.deepEqual(
     seen.map((call) => call.url).sort(),
-    PERSONAL_DIGEST_CELLS.map((cell) => `http://127.0.0.1:3999/api/news/v1/list-feed-digest?variant=${cell.edition}&lang=en`).sort(),
+    PERSONAL_DIGEST_CELLS.map((cell) => `http://127.0.0.1:3999/api/news/v1/list-feed-digest?variant=${cell.edition}&lang=${cell.lang}`).sort(),
   );
   for (const call of seen) {
     assert.equal(call.headers.authorization, undefined);

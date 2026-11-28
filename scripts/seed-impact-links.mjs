@@ -81,7 +81,11 @@ function federalRegister(payload, add) {
     if (!tariff && !['sanctions', 'export-control'].includes(row?.topic)) continue;
     const title = text(row.title);
     // Exclude administrative timing notices, withdrawals and general licenses that relieve restrictions.
-    if (/\b(?:general licen[cs]es?|revocations?|withdrawals?|rescissions?|extension of time|opportunity to request administrative review)\b/i.test(title)) continue;
+    if (/\b(?:general licen[cs]es?|revocations?|withdrawals?|extension of time|opportunity to request administrative review)\b/i.test(title)) continue;
+    // A duty review can publish rates for the remaining parties and rescind in part.
+    if (/\brescissions?\b/i.test(title) && !(tariff
+      && /\b(?:preliminary|final) results and rescission,? in part\b/i.test(title)
+      && /\b(?:antidumping|countervailing) duty administrative review\b/i.test(title))) continue;
     const preliminary = row.type !== 'Rule' && !/\bfinal\b/i.test(title);
     for (const target of rows(row.countries)) {
       if (country(target) === 'US') continue;

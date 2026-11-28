@@ -21,6 +21,18 @@ test('derives sanctions and tariffs from dated official records with known count
   assert.equal(byId['tariffs:US:BR'].firstSeen, fixture.federalRegister.items.find((row) => row.id === '2026-24231')?.filedAt);
 });
 
+test('includes duty review results that also rescind in part, and excludes standalone rescissions', () => {
+  const title = 'Certain Cold-Rolled Steel Flat Products From the Republic of Korea: Preliminary Results and Rescission, in Part of Countervailing Duty Administrative Review; 2024';
+  const review = { id: '2026-23802', title, date: '2026-11-23', type: 'Notice', topic: 'tariff', countries: ['KR', 'US'],
+    url: 'https://www.govinfo.gov/content/pkg/FR-2026-11-23/html/2026-23802.htm' };
+  const { links } = buildImpactLinks({ federalRegister: { items: [review, {
+    ...review, id: 'standalone', title: 'Rescission of Countervailing Duty Administrative Review',
+  }] } }, Date.parse('2026-11-28T18:00:00Z'));
+  assert.deepEqual(links.map(({ id }) => id), ['tariffs:US:KR']);
+  assert.deepEqual(links[0].evidence.map((item) => item.title), [title]);
+  assert.equal(links[0].magnitude, 3);
+});
+
 test('uses the UCDP event date and the other state relative to the affected country', () => {
   const event = fixture.ucdp.events[0];
   const delayed = byId['conflict:RU:UA'];

@@ -573,7 +573,7 @@ async function callLLM(headline, options = {}) {
 
     const apiUrl = provider.apiUrlFn ? provider.apiUrlFn(envVal) : provider.apiUrl;
     const model = typeof provider.model === 'function' ? provider.model() : provider.model;
-    if (options.skipModel?.(model)) continue;
+    if (await options.skipModel?.(model)) continue;
     // Captured per attempt, BEFORE the request: a correction collected during
     // this attempt's rejection belongs to the NEXT request.
     const effectiveUserPrompt = gateFeedbackNote ? `${userPrompt}\n\n${gateFeedbackNote}` : userPrompt;
@@ -600,7 +600,7 @@ async function callLLM(headline, options = {}) {
           signal: AbortSignal.timeout(Math.max(1, Math.min(provider.timeout, usable))),
         });
         if (!response.ok) {
-          options.onAttemptResult?.({ model, status: response.status });
+          await options.onAttemptResult?.({ model, status: response.status });
           // #6110: `usableBudgetMs()` is a real remaining wall clock, so pass it
           // as `remainingBudgetMs` — a hint longer than that (a daily-quota
           // 429 can ask for ~20 minutes) makes the error nonRetryable and we fall
@@ -615,7 +615,7 @@ async function callLLM(headline, options = {}) {
       }, provider.maxRetries ?? INSIGHTS_LLM_MAX_RETRIES, retryDelayMs);
 
       const json = await resp.json();
-      options.onAttemptResult?.({
+      await options.onAttemptResult?.({
         model,
         status: resp.status,
         promptTokens: json.usage?.prompt_tokens,

@@ -558,5 +558,171 @@
     "title": "Threatened by Wagner, this Nigerian journalist uncovered Russia’s war machine in Africa",
     "cell": "existing impact-links attribution regression",
     "expected": []
+  },
+  {
+    "title": "美, 한국 등에 ‘과잉생산’ 관세 추가…‘관세 상한’ 15%는 유지",
+    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE12Qm9BcnJrRmstejRzZmxBWnc5dVBZNG1LS1B2eWNHV2hoV2F1V1ZIbUFkMGwtdFBNSEtib1dtbW9IbUpldUF0Nl82WjRid1NtZEVON2V3?oc=5",
+    "source": "중앙일보",
+    "cell": "full:ko",
+    "publishedAt": 1795615046000,
+    "expected": [
+      "tariffs:US:KR:directed"
+    ]
+  },
+  {
+    "title": "미국, 한국에 ‘과잉생산 관세’ 15% 예고…“협의 불만족 땐 25%”",
+    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBudktjX3JWSkhIb04wSTFELXZPVzhfMUF2LTlWZGo5alc0MExTUGlRV3Nmb0Ywc3pRTVV5cGZob1JoRnZDU0ZtZGItUGhfWHBucmo2LXdWajdWck0?oc=5",
+    "source": "KBS 뉴스",
+    "cell": "full:ko",
+    "publishedAt": 1795632600000,
+    "expected": [
+      "tariffs:US:KR:directed"
+    ]
+  },
+  {
+    "title": "美, 한국산 관세 25% 가능성 열어둬…산업부 “최종 15% 유지 전망”",
+    "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5pUnJrWWRFZ2ZLUmZCR203TlJLS1pOczRORVpmbUJLX1dWUGg0ckN6OVhZUk1TSmlSX3BHTUo5MmtXS1QtMlpiT0tpSXNXc1RSRHhrcWIzSkNyTVpHeFdRM055VzVnQ1VJTVJzdGdpdznSAXBBVV95cUxOaVJya1lkRWdmS1JmQkdtN05SS0taTnM0TkVaZm1CS19XVlBoNHJDejlYWVJNU0ppUl9wR01KOTJrV0tULTJaYk9LaUlzV3NUUkR4a3FiM0pDck1aR3hXUTNOeVc1Z0NVSU1Sc3RnaXc5?oc=5",
+    "source": "전기신문",
+    "cell": "full:ko",
+    "publishedAt": 1795682220000,
+    "expected": []
+  },
+  {
+    "title": "광주 軍공항 이전, 美와 포괄협정 체결 추진 … 연내 문안 협의 완료 목표",
+    "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE83SV9MaXZwcUViTHp3N3psZ1RUbHVRMnNyaUh2TkNvOFkyR0V1ZDlyRHZyMGVwVkZ2ZVFqSS1JblVfd2ZDdWlVX21jbWdCZ1JpQldrc0gxUzlFYnZ2Nmh1M05pbm1PcUFoZUJ6WjFhWG0wQ2VsclN0bXZCc9IBgAFBVV95cUxOeG15aUlLM25HRkcybU9aQ0N3dXZvZFExaUlyT24wZVRLQWJGX1RRMHl6T1NvbnJIaFpZbkk2N082cE03MXVKY2FUY1BPaXYtdVItWjZTczNXcXNkMTN6Sndic1h5OGRMTFpkSHRWVjZtWElOUlkxQ0xmTFlPdHBDVQ?oc=5",
+    "source": "뉴데일리",
+    "cell": "full:ko",
+    "publishedAt": 1793606400000,
+    "expected": []
+  },
+  {
+    "title": "의정부소방서, 한미 소방기관 간 협력 강화 협정 체결",
+    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE81SjV3MmhkVEd6YWxzUERPYk5HSzBVclFKUVZ2ZFNuWnFLRklGT1JXWnlYQ3o3akxJbDItM3o0WnpFQmVtOElRRnozV254SjVRNlF4cjJaT1JHd1Bp?oc=5",
+    "source": "뉴스핌",
+    "cell": "full:ko",
+    "publishedAt": 1787641200000,
+    "expected": []
+  },
+  {
+    "title": "[한일 교류 리포터] 문화교류를 넘어 산업협력으로, 한국과 일본의 바이오헬스 기업이 만나다",
+    "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE12c1ZXc2hYWHZTNmVYd3h6Umd0NUQ0bnVWSWpma0ktc3ZycVpPQzE4OGdlZ3FOUWxJekZUdmdmOEtSU2N4UWZZejFsTjVCTlJ6RC02QjJLcFZRUFIzeVYzZ1FJSEM4ZGVvczUwaA?oc=5",
+    "source": "재팬코리아데일리",
+    "cell": "full:ko",
+    "publishedAt": 1795510224000,
+    "expected": []
+  },
+  {
+    "title": "우크라 정보당국 \"북한, 러 군사지원 일시 중단\" 주장",
+    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1iNFN3d3Y5aDFyazkxaVZ1YmRkZmxLQ2NtT1NNVzdid3VQUlItT2c3aUNzcmxSLUxhQ2RNSXZoRWItMlowWFlONVAyYjEyMjlMZXZfMjNRWDRyNlHSAWBBVV95cUxQaE5jMW5JbUFrdkg2TEhicHZZelRxYjlMSFNkb0RyYS1WLTVaQVJYZkZpUE9rdEdMY3JUblRPc2Y1eU5aUEFVMHozOTVrcVdRcHdnYUtnVE5aR1BwYl9JNDA?oc=5",
+    "source": "연합뉴스",
+    "cell": "full:ko",
+    "publishedAt": 1795700815000,
+    "expected": []
+  },
+  {
+    "title": "미국, 중국의 해외 GPU 우회 이용 차단…새 수출 규제 발표",
+    "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5Eazd3elZ3anZiellFcVRVcnF4UVM3WWgyb2JIS0dBa0U4Ml8yM2VzVVRvTG84NWRiZGFDX2g5alg3NHBTTWJqclVETGplUHFqZDF6RXA2cllNZWc0N3Q3Wi1MNGkzbTJ4S3c?oc=5",
+    "source": "AI타임스",
+    "cell": "full:ko",
+    "publishedAt": 1794902400000,
+    "expected": [
+      "sanctions:US:CN:directed"
+    ]
+  },
+  {
+    "title": "중국, 대미 핵심광물 수출통제 2개월 미루고 보잉 구매",
+    "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE4waXdWTGU4R3NwSEJ5dDFVRkc2SUY0M045emJ0dWdLVldjOW1XSndQak1yaDF2cWYyT1NfcWl5ZUdQMm8weWM2blYzanoyNG94UVVrVW05R1R0MGktRWcxQ3h4Yi1FQkE?oc=5",
+    "source": "연합뉴스TV",
+    "cell": "full:ko",
+    "publishedAt": 1795523160000,
+    "expected": []
+  },
+  {
+    "title": "일본·한국 증시 상승 출발 후 나란히 하락 전환, 코스피 0.34% 하락, 키옥시아 3% 이상 상승",
+    "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQY0V1Slk4M0ZtY0R3OTFkVENyd3MtZ3llVy1HYmtsYndXOTI2Z0VhbGVXSEtMT2prckpPZjlrTkZSNlBFbi1meGJCR1hWM2JLa1BMZkhuZy11TUZCLUx1dVV6QU9VaXVjR1FnSjR5VW9ObmdXcnR4Q2FiOGktcTFLTmtQbjFoUlkycVZmMURka0RRcFhxQTU0WDNTLUlxME9qaHoxckl6TlhPUGhkOXNUOGdobTktUENZaGx3M0dfN3FaUG4wVmkyREJ5Y0RfZEJkckVHWWlTOVdHd2NaeFJjOA?oc=5",
+    "source": "TradingKey",
+    "cell": "full:ko",
+    "publishedAt": 1795678380000,
+    "expected": []
+  },
+  {
+    "title": "일본축구박물관을 함께 찾은 한일 스포츠 교류 시민기자.",
+    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9hUEo3VXp6N3d4aENKdW1ScnBCeWhUS0V2QjNwRlA2Mk1UUVkyRlZnUFo3cXNOTi04bWoyRTVmeTlHbnMyRjNwZVdQWmxGSGVPcEtiVXBES3YwcHQzSUc4b2pxQWtfOFNLZV9KQ2N4ek9wVlYtSnpFOQ?oc=5",
+    "source": "OhmyNews",
+    "cell": "full:ko",
+    "publishedAt": 1794931293000,
+    "expected": []
+  },
+  {
+    "title": "대구 10대 수출 품목 중 5개 미국 추가 관세 대상",
+    "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNX09NNlhjOFdsZXhtLTAyalZYU1o5eUJrMGNtLTNnVFdJQTFmd2tIc2F2bExBdkVScE9aVnhlbU8xdE5kdFFKcG1hQlJ0WTJZMWdpREN2Tm5FTUt5UEt0dnhiVVJxazFLVUV4ZEN3d1pMb0ZCeUQ1RGZxZmN0NjhVaTNnOXg1QQ?oc=5",
+    "source": "Tbc.co.kr",
+    "cell": "full:ko",
+    "publishedAt": 1795780959000,
+    "expected": []
+  },
+  {
+    "title": "9월 미·중 정상회담이 시사하는 관세전쟁의 새로운 단계",
+    "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFB3b2U4cFlVY0xUamVpUlJOU0RYenU5WjdtS09wNG16WXNFQ3ZiNHVMT3ZaZThTZFdiRlZxaXdHUHNyUE9GOVlKOHZ1WmJiMXZ6ZjRUaWlGLUktYl9nQUw2d2VXeDU?oc=5",
+    "source": "한국세정신문",
+    "cell": "full:ko",
+    "publishedAt": 1790838000000,
+    "expected": []
+  },
+  {
+    "title": "한·일 통화스와프 체결...8년 10개월 만의 복원",
+    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5HYWc2NEhmaGFPSlZxQWxYbE54MGxhMmlXcWV3MEJpbDB3TTdBVHprX1plWllnbGx2Ul9mcThRVEFKYUlLclRucERCcGMtSXNKUUkxR3ZpN2ZvM1c1Wnc?oc=5",
+    "source": "YTN",
+    "cell": "full:ko",
+    "publishedAt": 1701417600000,
+    "expected": [
+      "financial:JP:KR:mutual"
+    ]
+  },
+  {
+    "title": "韓美 방위비 분담금 협상 타결…2026년 8.3% 증액, 이후 4년 '물가 연동' 5% 상한",
+    "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9qTmtXTU9rd1I0QTFhcDYwV3REaG11c1poTDhaV2hsWjhTT0V4OWhNNWVnZno2WUp5YUdWMUk4R01ETkhQaEZKZ3Myc2pEVFZZaUl0d0NxVHJmVGtmZWw1bNIBeEFVX3lxTE1wakZYV0M0Uk9YdmpwTzZqdWVHTnFOSmlZRVRPQ2VXQ1hjYTB5MTg4amloZ19FQ3FycTM1d2p5WFFfRnBOd1ZTSEZFUkhKUC1lM2ktd25NY2Q3d21QZHRpdnJFSlM1Nl9vNUFQNHctMkc0U296MWloag?oc=5",
+    "source": "뉴시스",
+    "cell": "full:ko",
+    "publishedAt": 1728025200000,
+    "expected": [
+      "support:KR:US:mutual"
+    ]
+  },
+  {
+    "title": "북한: 한국, 사이버분야 첫 대북 독자제재… 돈줄 옥죄기 본격화",
+    "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9NOGdYS3BNV0h4cEY5OTVsX2tEWGV5QnMtaEtVR1pHRkxla3lkcHE4dW9kUTdWbmwyZHNrRWU3QXpYb0RCaTNObWxQMXZUTHl5NWfSAVdBVV95cUxPVHZUdGNOM3ZlQ3FRbmtPbHlsdXdpTG9xUnVzSVg5eW9zV3ZBNEh5c3g2RVg3dGh3R0tNOGxLNGxWcnNidjM2MkhWdE83NDdQYnkwbHRhUjg?oc=5",
+    "source": "BBC",
+    "cell": "full:ko",
+    "publishedAt": 1676102400000,
+    "expected": [
+      "sanctions:KR:KP:directed"
+    ]
+  },
+  {
+    "title": "‘북-러 조약’ 2주년…북 “전략적 안정 위한 필수적 법적 무기”",
+    "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5IMFlSN01UeVNfMVNRdmtXVUJtMXpjSnoyQ2liUmVxZnlNbG95ZnRuNTdEUHV2U2dkRGhFUS1qeUstZUlxbl9WLTdIQkcxYmRxQ2s5MVU4MVpVck9uMlh6a0FSNWluWTRONnFma1BRZlk2a01t?oc=5",
+    "source": "한겨레",
+    "cell": "full:ko",
+    "publishedAt": 1781852400000,
+    "expected": []
+  },
+  {
+    "title": "우크라, 러 정유시설 3곳 타격…에너지 수급 '불안'",
+    "url": "https://www.yonhapnewstv.co.kr/news/AKR20261129020914NAJ",
+    "source": "Yonhap News",
+    "cell": "full:ko",
+    "publishedAt": 1795885756000,
+    "expected": [
+      "conflict:UA:RU:directed"
+    ]
+  },
+  {
+    "title": "페루 군용 헬기, 코카 재배 구역서 추락…8명 사망",
+    "url": "https://www.yonhapnewstv.co.kr/news/AKR20261129013436soE",
+    "source": "Yonhap News",
+    "cell": "full:ko",
+    "publishedAt": 1795883679000,
+    "expected": []
   }
 ]
