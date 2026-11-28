@@ -45,7 +45,7 @@ async function openBattleFixture(page: Page, seam = false): Promise<void> {
   const date = new Date(now).toISOString().slice(0, 10);
   const snapshot = {
     schemaVersion: 1, date, availableDates: [date], countries: { KR: { level: 'high' } },
-    anchors: { KR: [128, 37], JP: [137, 36], UA: [31, 49], RU: [70, 58], CA: [-106, 56], US: [-100, 39] },
+    anchors: { KR: [128, 37], JP: [137, 36], UA: [31, 49], RU: [70, 58], CA: [-106, 56], US: [-100, 39], MX: [-102, 24] },
   };
   const link = (actor: string, target: string, kind: string, age: number, magnitude: number) => ({
     id: `${kind}:${actor}:${target}`, actor, target, kind, direction: 'pressure', magnitude,
@@ -56,7 +56,7 @@ async function openBattleFixture(page: Page, seam = false): Promise<void> {
   const headline = '일본이 한국에 수출 제한을 발표했다';
   const extra = link('CA', 'US', 'tension', 2, 30);
   const today = [
-    ...(seam ? [link('US', 'JP', 'tariffs', 1, 94)] : []),
+    ...(seam ? [link('US', 'JP', 'tariffs', 1, 94), link('MX', 'US', 'tension', 1, 93)] : []),
     link('CA', 'US', 'tariffs', 1, 92),
     { ...korea, headline, evidence: [{ ...korea.evidence[0]!, aiExtracted: true, aiSummary: headline, singleSource: true }] },
     extra,
@@ -241,6 +241,20 @@ for (const renderer of ['svg', 'deckgl'] as const) {
       await openBattleFixture(page, true);
       const map = page.locator(`#mapContainer.${renderer}-mode`);
       await expect(map).toHaveAttribute('data-world-legend', /\bfill\b/);
+      const mexico = page.locator('.bm-arc[data-link-id="tension:MX:US"][tabindex="0"]');
+      await expect(mexico.locator('.bm-arc-core')).toHaveAttribute('d', /^M.*Q/);
+      await expect.poll(() => mexico.locator('.bm-arc-core').evaluate((path: SVGPathElement) => path.getTotalLength())).toBeGreaterThanOrEqual(75);
+      await expect.poll(() => mexico.locator('.bm-arc-arrow').evaluate((arrow) => {
+        const a = arrow.getBoundingClientRect();
+        return [...document.querySelectorAll(':is(.bm-story-label, .bm-country-label)[visibility=visible] rect')]
+          .filter((label) => {
+            const b = label.getBoundingClientRect();
+            return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+          }).length;
+      })).toBe(0);
+      if (process.env.WM_SEAM_SCREENSHOTS) {
+        await page.screenshot({ path: `${process.env.WM_SEAM_SCREENSHOTS}-overview-${renderer}-${viewport.width}.png` });
+      }
       const jump = async (lon: number, zoom: number) => page.evaluate(({ lon, zoom }) => {
         const { __seamMap: map } = window as unknown as {
           __seamMap: {

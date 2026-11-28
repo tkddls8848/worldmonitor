@@ -17,22 +17,27 @@ export function impactMark(kind: ImpactKind): SVGPathElement {
 type Point = { x: number; y: number };
 type Box = { x: number; y: number; width: number; height: number };
 type Project = (lat: number, lon: number) => Point | null;
-type Projection = { project: Project; width: number; period: number };
+type Projection = { project: Project; width: number; period: number; arrowZones: Box[] };
 type PlaceLabel = (label: MapLabel, points: Point[]) => (Point & { index: number }) | null;
 const WIDTHS = [1.4, 2.2, 3.2, 4.4];
 const BOWS = [0.14, 0.18, 0.21, 0.24];
+const MIN_ARC_LENGTH = 76;
 
 export function battleCurve(source: Point, target: Point, level: number, offset: number, reciprocal = false) {
   const dx = target.x - source.x;
   const dy = target.y - source.y;
-  const length = Math.max(1, Math.hypot(dx, dy));
+  const length = Math.hypot(dx, dy);
+  const normal = length ? { x: dy / length, y: -dx / length } : { x: 0, y: -1 };
+  // The two chords through the midpoint already span MIN_ARC_LENGTH on a
+  // short link. The actual curve is longer and stays anchored at both ends.
+  const minimumBow = Math.sqrt(Math.max(0, MIN_ARC_LENGTH ** 2 - length ** 2));
   // Always bow to the left of travel, opening opposed arcs in opposite directions.
-  const bow = BOWS[level]! + (offset + (reciprocal ? 14 : 0)) / length;
-  const cx = (source.x + target.x) / 2 + dy * bow;
-  const cy = (source.y + target.y) / 2 - dx * bow;
+  const bow = Math.max(minimumBow, length * BOWS[level]!) + offset + (reciprocal ? 14 : 0);
+  const cx = (source.x + target.x) / 2 + normal.x * bow;
+  const cy = (source.y + target.y) / 2 + normal.y * bow;
   // Keep the transparent hit stroke away from endpoints. A thick stroke
   // reaching a small country can intercept every click on its polygon.
-  const t = Math.min(0.3, 14 / length);
+  const t = Math.min(0.3, 14 / Math.max(1, length, bow));
   const at = (start: number, control: number, end: number, fraction: number) =>
     (1 - fraction) ** 2 * start + 2 * (1 - fraction) * fraction * control + fraction ** 2 * end;
   const sx = at(source.x, cx, target.x, t);
@@ -45,6 +50,8 @@ export function battleCurve(source: Point, target: Point, level: number, offset:
     d: `M${source.x},${source.y}Q${cx},${cy} ${target.x},${target.y}`,
     hit: `M${sx},${sy}Q${hx},${hy} ${ex},${ey}`,
     x: target.x, y: target.y,
+    short: length < MIN_ARC_LENGTH,
+    normal,
     left: Math.min(source.x, cx, target.x),
     right: Math.max(source.x, cx, target.x),
     angle: Math.atan2(target.y - cy, target.x - cx) * 180 / Math.PI,
@@ -139,20 +146,26 @@ export class BattleMapOverlay {
       });
       let curve: ReturnType<typeof battleCurve> | undefined;
       this.markers.push((projection) => {
-        const { project, period } = projection;
+        const { project, period, arrowZones } = projection;
         const from = project(arc.from[1], arc.from[0]);
         const to = project(arc.to[1], arc.to[0]);
+        curve = undefined;
         if (!from || !to) return;
         // Unwrap the endpoints together before placing the complete arc in each world.
         const target = { ...to, x: nearestWorldCopy(to.x, from.x, period) };
         const shape = battleCurve(from, target, arc.level, index * 16, reciprocal);
         curve = shape;
-        drawArc(projection, shape.left - width, shape.right + width, ({ group, hit, casing, core, tracer, mark }, dx) => {
+        const scale = 0.85 + arc.level * 0.15;
+        const radius = 12 * scale;
+        const padding = !link.undirected && shape.short ? Math.max(width, radius) : width;
+        drawArc(projection, shape.left - padding, shape.right + padding, ({ group, hit, casing, core, tracer, mark }, dx) => {
           group.setAttribute('transform', `translate(${dx} 0)`);
           hit.setAttribute('d', shape.hit);
           for (const path of [casing, core, tracer]) path?.setAttribute('d', shape.d);
-          const scale = 0.85 + arc.level * 0.15;
           mark?.setAttribute('transform', `translate(${shape.x} ${shape.y}) rotate(${shape.angle}) scale(${scale}) translate(-10 -6)`);
+          if (mark && shape.short) {
+            arrowZones.push({ x: shape.x + dx - radius, y: shape.y - radius, width: radius * 2, height: radius * 2 });
+          }
         });
       });
       if (stories) {
@@ -169,11 +182,16 @@ export class BattleMapOverlay {
         });
         storyPlacements.unshift((projection, place) => {
           if (!curve) return;
+          const { short, normal } = curve;
           const midpoints = [0.5, 0.63, 0.37, 0.74, 0.26].map(curve.pointAt);
           const xs = midpoints.map((point) => point.x);
           drawStory(projection, Math.min(...xs), Math.max(...xs), ({ story, leader }, dx) => {
-            const candidates = [12, -12, 24, -24, 37, -37, 52, -52, 68, -68]
-              .flatMap((offset) => midpoints.map((point) => ({ x: point.x + dx, y: point.y - offset, anchor: { x: point.x + dx, y: point.y } })));
+            const offsets = [12, -12, 24, -24, 37, -37, 52, -52, 68, -68].map((y) => ({ x: 0, y: -y }));
+            if (short) offsets.unshift(...[23, 36, 51].map((distance) =>
+              ({ x: normal.x * distance, y: normal.y * distance })));
+            const candidates = offsets.flatMap((offset) => midpoints.map((point) => ({
+              x: point.x + dx + offset.x, y: point.y + offset.y, anchor: { x: point.x + dx, y: point.y },
+            })));
             const position = place(story, candidates);
             if (!position) return;
             const { anchor } = candidates[position.index]!;
@@ -287,12 +305,13 @@ export class BattleMapOverlay {
       if (!project || !this.element.clientWidth) return;
       const { width, height, left, top } = this.element.getBoundingClientRect();
       const period = Math.abs((project(0, 180)?.x ?? 0) - (project(0, -180)?.x ?? 0));
-      const projection = { project, width, period };
+      const projection: Projection = { project, width, period, arrowZones: [] };
       for (const place of this.markers) place(projection);
       const occupied = [...(this.element.parentElement?.querySelectorAll('.bm-key-plate, .zoom-controls') ?? [])]
         .map((node) => node.getBoundingClientRect())
         .filter((rect) => rect.width && rect.height)
         .map((rect) => ({ x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height }));
+      occupied.push(...projection.arrowZones);
       const narrow = width <= 768;
       let storyCount = 0;
       for (const layout of this.labels) layout(projection, ({ node, text, background }, points) => {
