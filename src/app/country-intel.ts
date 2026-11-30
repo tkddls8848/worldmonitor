@@ -279,7 +279,7 @@ export class CountryIntelManager implements AppModule {
     this.ctx.map.onCountryClicked((countryClick) => {
       // World first screen: the country drawer owns clicks while it is shown.
       if (countryClick.code && document.documentElement.classList.contains(WORLD_MODE_CLASS)) {
-        window.dispatchEvent(new CustomEvent('wm:world:country-click', { detail: { code: countryClick.code } }));
+        window.dispatchEvent(new CustomEvent('wm:world:country-click', { detail: { code: countryClick.code, shiftKey: countryClick.shiftKey } }));
         return;
       }
       if (countryClick.code && countryClick.name) {

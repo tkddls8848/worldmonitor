@@ -19,6 +19,7 @@ export interface WorldCountryDrawerOptions {
   onOpenFullPanels: (iso2: string) => void;
   onImpact?: (link: ImpactLink, trigger: HTMLElement) => void;
   onCountryEvent?: (event: CountryImpactEvent, trigger: HTMLElement) => void;
+  lensProfile?: HTMLElement;
 }
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] => {
@@ -82,6 +83,7 @@ export class WorldCountryDrawer {
   private impactFilter: 'incoming' | 'outgoing' | 'bilateral' | 'all' = 'all';
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape' && this.isOpen()) {
+      event.preventDefault();
       event.stopPropagation();
       this.close();
     }
@@ -138,6 +140,7 @@ export class WorldCountryDrawer {
     if (!data) return;
     const content = make('div', 'wfs-country-drawer__content');
     content.append(this.renderHeader(data));
+    if (this.options.lensProfile) content.append(this.options.lensProfile);
     if (data.indicators?.length) {
       const indicators = make('section', 'wfs-global-gauges wfs-country-drawer__gauges');
       indicators.dataset.section = 'country-indicators';
@@ -169,7 +172,7 @@ export class WorldCountryDrawer {
     const section = make('header', 'wfs-country-drawer__header');
     section.dataset.section = 'header';
     const impact = data.impact ? ` · 압박 ${data.impact.incomingScore} · 발신 ${data.impact.outgoing.length}` : '';
-    section.append(make('p', 'wfs-country-drawer__kicker', `OPS BRIEF // ${data.iso2} // CII-${data.ciiScore === null ? '—' : Math.round(data.ciiScore)}${impact}`));
+    if (!this.options.lensProfile) section.append(make('p', 'wfs-country-drawer__kicker', `OPS BRIEF // ${data.iso2} // CII-${data.ciiScore === null ? '—' : Math.round(data.ciiScore)}${impact}`));
     const titleRow = make('div', 'wfs-country-drawer__title-row');
     const identity = make('div', 'wfs-country-drawer__identity');
     const code = make('span', 'wfs-country-drawer__iso num', data.iso2);

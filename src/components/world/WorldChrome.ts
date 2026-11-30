@@ -61,6 +61,10 @@ export class WorldMasthead {
     full.addEventListener('click', callbacks.onOpenFullView);
     this.element.append(brand, threatMount, this.ticker, theme, full);
   }
+  moveTicker(host: HTMLElement): void {
+    if (host === this.element) this.element.querySelector('.wfs-threat-mount')?.after(this.ticker);
+    else host.prepend(this.ticker);
+  }
   setTickerItems(items: TickerItem[]): void {
     const focused = document.activeElement;
     const focusId = focused instanceof HTMLElement && this.ticker.contains(focused) ? focused.dataset.ticker : undefined;

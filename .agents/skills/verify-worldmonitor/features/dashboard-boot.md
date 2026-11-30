@@ -39,3 +39,9 @@ Preconditions:
 - A local run reports ~25-40 console errors and ~27 responses ≥400 from the dev server's missing `/api/*` runtime. That is the baseline, not a regression — see the map README.
 - `statusText: "LIVE"` reflects the connectivity indicator, not that Edge APIs answered. It goes `LIVE` locally too.
 - The service worker never registers locally (`sw.js` is served as `text/html`); that warning is expected.
+
+## Personal World Lens Workbench
+
+For the personal first screen, use `e2e/world-first-screen.spec.ts`. The fixtures drive the catalog, country profile, comparison, link evidence and scenario routes. The renderer and wrap cases cover both atlases. Use `.wl-catalog [data-lens-id]`, `.wl-panel[data-view]` and `[data-section="lens-profile"]` as interaction handles. The Full View button still opens the normal dashboard.
+
+For live evidence, build and launch the personal server, collect current lens inputs, and check a changed catalog selection against its RPC, map and ranking. Run `e2e/battle-map-performance.mjs` against that server for the 1600×900 hardware check with the ranking open. The normal browser fixture does not prove live provider freshness or the hardware frame-time budget.

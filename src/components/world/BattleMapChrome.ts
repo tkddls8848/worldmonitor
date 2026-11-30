@@ -1,9 +1,7 @@
-import { COUNTRY_EVENT_LABELS, IMPACT_KINDS, IMPACT_STYLES, PRESSURE_FILL, isImpactKind, type ImpactKind } from '@/config/battle-map';
-import { WORLD_FILL_COLORS } from '@/config/world-overview-palette';
+import { COUNTRY_EVENT_LABELS, IMPACT_KINDS, IMPACT_STYLES, isImpactKind, type ImpactKind } from '@/config/battle-map';
 import { countryEventLabel, countryEventValue, impactCountry, impactDate, impactHeadline, impactTrend, type BattleArc, type ImpactWindow } from '@/services/battle-map-view';
 import type { CountryImpactEvent, GetImpactLinksResponse, ImpactEvidence, ImpactLink } from '@/services/impact-links';
 import type { BreakingAlert } from '@/services/breaking-news-alerts';
-import type { FillLevel } from '@/types/world-overview';
 import { impactMark, svg } from './BattleMapOverlay';
 
 export function battleNode<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
@@ -35,10 +33,8 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 export class BattleMapChrome {
-  readonly strip = battleNode('section', 'dispatch-bar bm-strip');
   readonly shelf = battleNode('div', 'bm-impact-controls');
   readonly windows = battleNode('div', 'bm-windows');
-  readonly legend = battleNode('aside', 'atlas-key-plate bm-key-plate');
   readonly status = battleNode('section', 'bm-status');
   readonly counters = battleNode('div', 'bm-counts');
   readonly sources = battleNode('details', 'bm-sources');
@@ -48,51 +44,31 @@ export class BattleMapChrome {
   private readonly sourceWarning = battleNode('span', 'bm-more-warning', '●');
   private readonly filters = battleNode('div', 'bm-filters');
   private readonly filterSummary = battleNode('span', 'bm-filter-summary');
-  private readonly chips = battleNode('div', 'bm-strip-chips');
-  private readonly title = battleNode('strong', 'bm-strip-title', '오늘의 전황');
   private readonly filterButtons = new Map<ImpactKind, { button: HTMLButtonElement; label: HTMLSpanElement }>();
   private readonly all: HTMLButtonElement;
   private readonly list: HTMLButtonElement;
   private readonly domestic: HTMLButtonElement;
   private readonly timeButtons = new Map<ImpactWindow, HTMLButtonElement>();
-  private readonly scale = battleNode('div', 'wfs-cii-scale');
   private readonly keys = battleNode('div', 'bm-line-legend');
   private readonly conflictDate = battleNode('p', 'bm-key-note');
   private readonly eventKeys = battleNode('div', 'bm-line-legend bm-country-event-legend');
-  private readonly legendContent = battleNode('div', 'bm-key-content');
-  private readonly pressure: HTMLButtonElement;
-  private readonly cii: HTMLButtonElement;
-  private readonly legendToggle: HTMLButtonElement;
   private readonly pressureCount: HTMLButtonElement;
   private readonly surgeCount: HTMLButtonElement;
   private readonly frontCount: HTMLButtonElement;
 
   constructor(private readonly actions: {
-    selectLink(link: ImpactLink, trigger: HTMLElement | SVGElement): void;
-    previewLink(link: ImpactLink | null): void;
-    locate(alert: BreakingAlert, trigger: HTMLElement): void;
     toggleLog(): void;
     chooseKind(kind: ImpactKind): void;
     allKinds(): void;
     showList(trigger: HTMLElement): void;
     setWindow(window: ImpactWindow): void;
-    setCii(enabled: boolean): void;
     toggleDomestic(): void;
     focusFront(): void;
     resetMap(): void;
     retry(): void;
   }) {
-    this.strip.setAttribute('aria-label', '오늘의 전황');
-    this.chips.tabIndex = 0;
-    this.chips.setAttribute('aria-label', '전황 항목');
-    const scroll = (direction: number) => this.chips.scrollBy({ left: 254 * direction, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    const prev = battleButton('‹', () => scroll(-1), 'bm-button bm-strip-step');
-    const next = battleButton('›', () => scroll(1), 'bm-button bm-strip-step');
-    prev.setAttribute('aria-label', '이전 전황');
-    next.setAttribute('aria-label', '다음 전황');
     this.logToggle = battleButton('로그', actions.toggleLog, 'bm-button wfs-log-toggle');
     this.logToggle.id = 'logToggleBtn';
-    this.strip.append(this.title, this.chips, prev, next);
     this.filters.setAttribute('aria-label', '영향선 유형');
     this.all = battleButton('주요 영향선', actions.allKinds);
     this.all.title = '주요 국제 영향선으로 돌아가기';
@@ -125,26 +101,14 @@ export class BattleMapChrome {
     this.moreToggle.append(this.sourceWarning);
     const tools = battleNode('div', 'bm-more-tools');
     tools.append(this.domestic, this.list, this.logToggle, battleButton('지도 초기화', actions.resetMap));
-    this.more.append(this.counters, tools, this.sources);
+    const key = battleNode('details', 'bm-impact-key');
+    key.append(battleNode('summary', '', '영향선 범례'), this.keys, this.eventKeys, this.conflictDate);
+    this.more.append(this.counters, tools, key, this.sources);
     for (const window of ['24h', '7d'] as const) {
       const button = battleButton(window.toUpperCase(), () => actions.setWindow(window));
       this.timeButtons.set(window, button);
       this.windows.append(button);
     }
-    this.legendToggle = battleButton('범례', () => {
-      const open = this.legend.dataset.open !== 'true';
-      this.legend.dataset.open = String(open);
-      this.legendToggle.setAttribute('aria-expanded', String(open));
-    }, 'bm-button bm-legend-toggle');
-    this.legendToggle.setAttribute('aria-expanded', 'false');
-    this.legendToggle.setAttribute('aria-controls', 'battleMapLegend');
-    this.legendContent.id = 'battleMapLegend';
-    this.pressure = battleButton('압박도', () => actions.setCii(false));
-    this.cii = battleButton('CII', () => actions.setCii(true));
-    const keyTitle = battleNode('div', 'bm-key-title');
-    keyTitle.append(battleNode('strong', '', '전황 범례'), this.pressure, this.cii);
-    this.legendContent.append(keyTitle, this.scale, battleNode('p', 'bm-key-note', '◇ 발신 거점 · 굵기 = 강도 · 투명도 = 경과 시간'), this.keys, this.eventKeys, this.conflictDate);
-    this.legend.append(this.legendToggle, this.legendContent);
     this.status.setAttribute('role', 'status');
     this.status.hidden = true;
     this.pressureCount = battleButton('압박 0', actions.allKinds);
@@ -158,42 +122,6 @@ export class BattleMapChrome {
   setLog(open: boolean, count: number): void {
     this.logToggle.textContent = `로그 ${count}`;
     this.logToggle.setAttribute('aria-expanded', String(open));
-  }
-
-  setToday(today: ImpactLink[], alert: BreakingAlert | undefined, selected: string | undefined, asOf: number, message: string): void {
-    const row: HTMLElement[] = [];
-    let hovered: ImpactLink | null = null;
-    let focused: ImpactLink | null = null;
-    const preview = () => this.actions.previewLink(hovered ?? focused);
-    if (alert) {
-      const chip = battleButton(`● 속보 · ${alert.headline}`, () => this.actions.locate(alert, chip), 'bm-button bm-chip bm-breaking');
-      chip.title = alert.headline;
-      row.push(chip);
-    }
-    for (const link of today) {
-      const title = impactHeadline(link);
-      const trend = impactTrend(link, asOf);
-      const chip = battleButton('', () => this.actions.selectLink(link, chip), 'bm-button bm-chip');
-      chip.dataset.kind = link.kind;
-      chip.dataset.impactId = link.id;
-      chip.setAttribute('aria-pressed', String(link.id === selected));
-      chip.title = title;
-      chip.addEventListener('pointerenter', () => { hovered = link; preview(); });
-      chip.addEventListener('pointerleave', () => { hovered = null; preview(); });
-      chip.addEventListener('focus', () => { focused = link; preview(); });
-      chip.addEventListener('blur', () => { focused = null; preview(); });
-      chip.append(battleNode('span', 'bm-chip-label', title));
-      if (trend) {
-        const badge = battleNode('small', 'bm-trend', trend);
-        badge.dataset.trend = link.trend;
-        chip.append(badge);
-      }
-      row.push(chip);
-    }
-    if (!row.length) row.push(battleNode('span', 'bm-empty-strip', message));
-    const scroll = this.chips.scrollLeft;
-    this.chips.replaceChildren(...row);
-    this.chips.scrollLeft = scroll;
   }
 
   setFilters(active: ReadonlySet<ImpactKind>, links: ImpactLink[], window: ImpactWindow, displayed: number, fronts: number,
@@ -221,20 +149,9 @@ export class BattleMapChrome {
     this.list.disabled = !visible.length;
   }
 
-  setLegend(cii: boolean, arcs: BattleArc[], events: CountryImpactEvent[], ucdpAsOf: number): void {
-    this.pressure.setAttribute('aria-pressed', String(!cii));
-    this.cii.setAttribute('aria-pressed', String(cii));
-    const levels = cii ? ['평온', '관심', '주의', '경계', '고위험'] : ['없음', '낮음', '경계', '집중', '포화'];
-    const palette = cii ? WORLD_FILL_COLORS : PRESSURE_FILL;
+  setLegend(arcs: BattleArc[], events: CountryImpactEvent[], ucdpAsOf: number): void {
     this.conflictDate.hidden = !ucdpAsOf || !(arcs.some((arc) => arc.kind === 'conflict') || events.some((event) => event.kind === 'conflict'));
     this.conflictDate.textContent = this.conflictDate.hidden ? '' : `UCDP 자료 기준 ${impactDate(ucdpAsOf)}`;
-    this.scale.replaceChildren(...levels.map((label, index) => {
-      const chip = battleNode('span', 'wfs-cii-step', label);
-      chip.dataset.level = String(index);
-      if (!cii) chip.title = ['0', '1–34', '35–59', '60–79', '80–100'][index]!;
-      for (const theme of ['light', 'dark'] as const) chip.style.setProperty(`--wfs-swatch-${theme}`, `rgb(${palette[theme][index as FillLevel]!.slice(0, 3).join(' ')})`);
-      return chip;
-    }));
     const samples = IMPACT_KINDS.flatMap((kind) => [...new Set(arcs.filter((arc) => arc.kind === kind).map((arc) => arc.link.undirected === true))]
       .map((undirected) => ({ kind, undirected })));
     this.keys.replaceChildren(...samples.map(({ kind, undirected }) => {
@@ -275,12 +192,12 @@ export class BattleMapChrome {
     this.sources.append(battleNode('summary', '', `출처 지연 ${delayed}/${sources.length}`), list);
   }
 
-  setStatus(state: 'ok' | 'loading' | 'filtered' | 'empty' | 'error' | 'archive', window: ImpactWindow): void {
+  setStatus(state: 'ok' | 'loading' | 'filtered' | 'empty' | 'error', window: ImpactWindow): void {
     this.status.dataset.state = state;
     this.status.hidden = state === 'ok' || state === 'loading';
     const labels = {
       ok: '', loading: '전황 데이터를 불러오는 중', filtered: '선택한 유형과 시간창에 해당하는 영향선이 없습니다.',
-      empty: '수집된 전황 데이터가 없습니다.', error: '전황 데이터를 불러오지 못했습니다.', archive: '이 날짜의 전황 기록이 없습니다. 보관된 CII를 표시합니다.',
+      empty: '수집된 전황 데이터가 없습니다.', error: '전황 데이터를 불러오지 못했습니다.',
     };
     this.status.replaceChildren(battleNode('span', '', labels[state]));
     if (state === 'filtered') {
@@ -320,7 +237,7 @@ export class BattleEvidenceDrawer {
     content.append(list);
   }
 
-  showLink(link: ImpactLink, bundle: ImpactLink[], select: (link: ImpactLink) => void): void {
+  showLink(link: ImpactLink, bundle: ImpactLink[], select: (link: ImpactLink) => void, exposure?: () => void): void {
     const label = isImpactKind(link.kind) ? IMPACT_STYLES[link.kind].detail : '영향선';
     const content = this.show(label, '영향선 근거');
     const endpoints = battleNode('div', 'bm-endpoints');
@@ -343,6 +260,7 @@ export class BattleEvidenceDrawer {
       }
       content.append(siblings);
     }
+    if (exposure) endpoints.append(battleButton('이 영향선의 여파', exposure));
     this.appendEvidence(content, link.evidence);
   }
 

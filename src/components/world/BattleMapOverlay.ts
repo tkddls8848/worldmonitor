@@ -71,6 +71,13 @@ interface MapLabel {
   background: SVGRectElement;
 }
 
+export interface LensMapAnnotation {
+  label: string;
+  at: [number, number];
+  color: string;
+  targets?: Array<[number, number]>;
+}
+
 /** Reuse the primary nodes and mount extra nodes only when their geometry reaches the viewport. */
 function repeated<T extends { nodes: SVGElement[] }>(parent: SVGElement, create: (primary: boolean) => T) {
   const copies = [create(true)];
@@ -102,6 +109,7 @@ export class BattleMapOverlay {
   private readonly labelSamples = new Map<string, SVGTextElement>();
   private readonly labelWidths = new Map<string, number>();
   private anchor: { x: number; y: number; period: number } | null = null;
+  private layout: { width: number; height: number; occupied: Box[] } | null = null;
   private highlightedId: string | null = null;
   private hoveredId: string | null = null;
   private readonly invalidateLayout = (): void => {
@@ -132,7 +140,7 @@ export class BattleMapOverlay {
     selectLink(arc: BattleArc): void;
     selectCountry(code: string): void;
     selectEvent(event: CountryImpactEvent, trigger: SVGElement): void;
-  }): void {
+  }, annotations: LensMapAnnotation[] = []): void {
     this.markers = [];
     this.labels = [];
     this.labelSamples.clear();
@@ -146,6 +154,36 @@ export class BattleMapOverlay {
     const markersLayer = svg('g');
     const storiesLayer = svg('g');
     this.geometry.append(arcsLayer, markersLayer);
+    for (const annotation of annotations) {
+      for (const target of annotation.targets ?? []) {
+        const drawRoute = repeated(arcsLayer, () => {
+          const path = svg('path', { class: 'wl-modeled-route', stroke: annotation.color });
+          return { nodes: [path], path };
+        });
+        this.markers.push(projection => {
+          const from = projection.project(annotation.at[1], annotation.at[0]);
+          const to = projection.project(target[1], target[0]);
+          if (!from || !to) return;
+          const shape = battleCurve(from, { x: nearestWorldCopy(to.x, from.x, projection.period), y: to.y }, 0, 0);
+          drawRoute(projection, shape.left, shape.right, ({ path }, dx) => {
+            path.setAttribute('d', shape.d);
+            path.setAttribute('transform', `translate(${dx} 0)`);
+          });
+        });
+      }
+      const drawMarker = repeated(markersLayer, () => {
+        const mark = svg('text', { class: 'wl-map-marker', fill: annotation.color, 'text-anchor': 'middle' });
+        mark.textContent = annotation.label;
+        return { nodes: [mark], mark };
+      });
+      this.markers.push(projection => {
+        const point = projection.project(annotation.at[1], annotation.at[0]);
+        if (point) drawMarker(projection, point.x - 12, point.x + 12, ({ mark }, dx) => {
+          mark.setAttribute('x', String(point.x + dx));
+          mark.setAttribute('y', String(point.y - 4));
+        });
+      });
+    }
     for (const arc of arcs) {
       const key = `${arc.link.actor}:${arc.link.target}`;
       const index = pairOffsets.get(key) ?? 0;
@@ -359,7 +397,19 @@ export class BattleMapOverlay {
 
   reproject(): void {
     this.anchor = null;
+    this.layout = null;
     this.scheduleProjection();
+  }
+
+  private measureLayout() {
+    const { width, height, left, top } = this.element.getBoundingClientRect();
+    if (!width || !height) return null;
+    const controls = '.wl-legend, .wl-impact-controls, .wl-exposure-banner, .wl-panel:not([hidden]), .zoom-controls, .wfs-status-banner, .bm-status';
+    const occupied = [...(this.element.parentElement?.querySelectorAll(controls) ?? [])]
+      .map(node => node.getBoundingClientRect())
+      .filter(rect => rect.width && rect.height)
+      .map(rect => ({ x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height }));
+    return { width, height, occupied };
   }
 
   private scheduleProjection(): void {
@@ -378,14 +428,11 @@ export class BattleMapOverlay {
           return;
         }
       }
-      const { width, height, left, top } = this.element.getBoundingClientRect();
-      if (!width) return;
+      this.layout ??= this.measureLayout();
+      if (!this.layout) return;
+      const { width, height } = this.layout;
       const projection: Projection = { project, width, period, overscan: this.settle !== null ? PAN_OVERSCAN : 0, arrowZones: [] };
-      const controls = '.bm-key-plate, .bm-key-content, .zoom-controls, .bm-hint, .wfs-status-banner, .bm-status';
-      const occupied = [...(this.element.parentElement?.querySelectorAll(controls) ?? [])]
-        .map((node) => node.getBoundingClientRect())
-        .filter((rect) => rect.width && rect.height)
-        .map((rect) => ({ x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height }));
+      const occupied = [...this.layout.occupied];
       for (const [key, text] of this.labelSamples) {
         if (!this.labelWidths.has(key)) this.labelWidths.set(key, text.getComputedTextLength());
       }

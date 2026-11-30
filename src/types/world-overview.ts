@@ -63,6 +63,7 @@ export interface WorldMapView {
   /** Ops room: conflict hotspots to mark on the map (at most 5); empty when the military field is off. */
   hotspots: MapHotspot[];
   pressure?: boolean;
+  lens?: { id: string; compare: readonly string[]; hovered: string | null };
 }
 
 export interface TickerItem {

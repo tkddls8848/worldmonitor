@@ -3,11 +3,12 @@ import type { Layer } from '@deck.gl/core';
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { MapHotspot, WorldMapView, WorldLineView, ThemeName } from '@/types/world-overview';
 import { PRESSURE_FILL, PRESSURE_RIM, PRESSURE_RIM_WIDTH } from '@/config/battle-map';
+import { COMPARE_COLORS, LENS_BORDER, LENS_NO_DATA, lensPalette, rgba } from '@/config/world-lens-palette';
 import {
   ALLIANCE_EXTRA_WIDTH, WORLD_ARC_CASING, WORLD_BLOC_COLORS, WORLD_DIM_OPACITY,
   WORLD_FILL_COLORS, WORLD_LAND_STROKE, WORLD_LAND_STROKE_WIDTH, WORLD_RELATION_COLORS,
   WORLD_RELATION_DASH, WORLD_RELATION_END, WORLD_TREND_STROKE, WORLD_UNREST_OUTLINE,
-  WORLD_HOTSPOT_COLORS, WORLD_TARGET_COLOR,
+  WORLD_HOTSPOT_COLORS, WORLD_TARGET_COLOR, WORLD_LAND_SELECTED_STROKE, WORLD_LAND_HOVER_STROKE,
 } from '@/config/world-overview-palette';
 
 type CountryFeature = GeoJSON.Feature<Geometry, Record<string, unknown>>;
@@ -152,11 +153,21 @@ export function buildWorldOverviewLayers(
   const features = countries.features as CountryFeature[];
   const related = new Set(view.relatedIso2);
   const selected = view.selectedIso2;
+  const lens = view.lens;
+  const lensColors = lens ? lensPalette(lens.id, theme).steps.map(color => rgba(color)) : [];
+  const missing = rgba(LENS_NO_DATA[theme]);
+  const hovered = lens?.hovered ?? hoverIso2;
+  const compareIndex = (code: string) => lens?.compare.indexOf(code) ?? -1;
   const layers: Layer[] = [new GeoJsonLayer<Record<string, unknown>>({
     id: 'world-overview-fill', data: countries,
     filled: true, stroked: true, pickable: true,
     getFillColor: (feature) => {
-      const country = view.countries[iso2(feature)];
+      const code = iso2(feature);
+      const country = view.countries[code];
+      if (lens) {
+        const color = country?.level == null ? missing : lensColors[country.level]!;
+        return lens.compare.length > 1 && compareIndex(code) < 0 ? [color[0], color[1], color[2], 128] : color;
+      }
       const level = country?.level ?? 0;
       const dim = selected && iso2(feature) !== selected && !related.has(iso2(feature)) ? WORLD_DIM_OPACITY : 1;
       const color = (view.pressure ? PRESSURE_FILL : WORLD_FILL_COLORS)[theme][level]!;
@@ -164,13 +175,24 @@ export function buildWorldOverviewLayers(
     },
     getLineColor: (feature) => {
       const code = iso2(feature);
+      if (lens) {
+        const comparison = COMPARE_COLORS[theme][compareIndex(code)];
+        if (comparison) return rgba(comparison);
+        if (code === selected) return WORLD_LAND_SELECTED_STROKE[theme];
+        if (code === hovered) return WORLD_LAND_HOVER_STROKE[theme];
+        return rgba(LENS_BORDER[theme]);
+      }
       if (code === selected || code === hoverIso2) return WORLD_TARGET_COLOR[theme];
       return view.pressure ? PRESSURE_RIM[theme][view.countries[code]?.level ?? 0]! : WORLD_LAND_STROKE[theme];
     },
-    getLineWidth: (feature) => iso2(feature) === selected ? WORLD_LAND_STROKE_WIDTH.selected : iso2(feature) === hoverIso2 ? WORLD_LAND_STROKE_WIDTH.hover
+    getLineWidth: (feature) => compareIndex(iso2(feature)) >= 0 ? 2.4 : iso2(feature) === selected ? WORLD_LAND_STROKE_WIDTH.selected : iso2(feature) === hovered ? WORLD_LAND_STROKE_WIDTH.hover
       : view.pressure ? PRESSURE_RIM_WIDTH[view.countries[iso2(feature)]?.level ?? 0]! : WORLD_LAND_STROKE_WIDTH.base,
     lineWidthUnits: 'pixels', lineWidthMinPixels: 0.5,
-    updateTriggers: { getFillColor: [view, theme], getLineColor: [view, theme, selected, hoverIso2], getLineWidth: [view, selected, hoverIso2] },
+    updateTriggers: {
+      getFillColor: lens ? [view.countries, lens.id, lens.compare, theme] : [view, theme],
+      getLineColor: [view.countries, view.pressure, lens?.compare, theme, selected, hovered],
+      getLineWidth: [view.countries, view.pressure, lens?.compare, selected, hovered],
+    },
   })];
 
   if (tactical && view.hotspots.length) {
@@ -186,7 +208,7 @@ export function buildWorldOverviewLayers(
     }));
   }
 
-  if (tactical && selected) {
+  if (tactical && selected && !lens) {
     const selectedFeature = features.find((feature) => iso2(feature) === selected);
     const center = selectedFeature && countryCenter(selectedFeature);
     if (center) {

@@ -1,14 +1,15 @@
 import type { AppContext } from '@/app/app-context';
-import { WorldMasthead, WorldZoomControls, WorldBottomShelf, WorldStatusBanner } from '@/components/world/WorldChrome';
-import { BattleEvidenceDrawer, BattleMapChrome, battleButton, battleNode } from '@/components/world/BattleMapChrome';
+import { WorldMasthead, WorldZoomControls, WorldStatusBanner } from '@/components/world/WorldChrome';
+import { BattleEvidenceDrawer, BattleMapChrome, battleButton, battleNode, impactRow } from '@/components/world/BattleMapChrome';
 import { BattleMapOverlay } from '@/components/world/BattleMapOverlay';
 import { WorldCountryDrawer } from '@/components/world/WorldCountryDrawer';
+import { WorldLensWorkbench } from '@/components/world/WorldLensWorkbench';
 import { preloadCountryGeometry } from '@/services/country-geometry';
 import { loadWorldOverview, setWorldMark } from '@/services/world-overview';
-import { buildCountryDrawerData, buildWorldMapView, countryName, endpointCoord } from '@/services/world-overview-view';
-import { battleCountryLabels, battleEndpoint, buildBattleView, buildCountryEventMarkers, filterImpactWindow, type ImpactWindow, pressureLevel } from '@/services/battle-map-view';
+import { buildCountryDrawerData, countryName, endpointCoord } from '@/services/world-overview-view';
+import { battleCountryLabels, battleEndpoint, buildBattleView, buildCountryEventMarkers, filterImpactWindow, type ImpactWindow } from '@/services/battle-map-view';
 import { loadImpactLinks, type CountryImpactEvent, type GetImpactLinksResponse, type ImpactLink } from '@/services/impact-links';
-import { IMPACT_KINDS, isImpactKind, type ImpactKind } from '@/config/battle-map';
+import { isImpactKind, type ImpactKind } from '@/config/battle-map';
 import { buildSupplementalTickerItems, loadTickerItems } from '@/services/world-ticker';
 import { loadFundingStress } from '@/services/funding-stress';
 import type { FundingStress } from '@/services/funding-stress';
@@ -22,7 +23,6 @@ import type { IodaOutage } from '@/services/internet-outages-ioda';
 import { loadEuGasFlows } from '@/services/eu-gas-flows';
 import type { EuGasFlows } from '@/services/eu-gas-flows';
 import { getCurrentTheme, setTheme } from '@/utils/theme-manager';
-import { safeStorageGet, safeStorageSet } from '@/utils/safe-storage';
 import { kstDate } from '../../shared/world-overview.js';
 import type { CountryDrawerData, FederalRegisterDocument, WorldMapView, WorldMarkRequest } from '@/types/world-overview';
 import type { BreakingAlert } from '@/services/breaking-news-alerts';
@@ -62,17 +62,11 @@ export function mountWorldFirstScreen(
   let selectedAlert: BreakingAlert | null = null;
   let returnCountry: string | null = null;
   let selectionTrigger: HTMLElement | SVGElement | null = null;
-  let archive = false;
-  let latestDate = '';
-  const legendKey = 'worldmonitor-battle-legend';
-  let cii = safeStorageGet(legendKey) === 'cii';
   let linkListOpen = false;
   let frontOnly = false;
   let impactWindow: ImpactWindow = '7d';
   const activeKinds = new Set<ImpactKind>();
   let domestic = false;
-  let previewedLink: ImpactLink | null = null;
-  let previewAdded = false;
   let impactData: GetImpactLinksResponse | null = null;
   let impactLoading = false;
   let impactError = false;
@@ -97,7 +91,7 @@ export function mountWorldFirstScreen(
   let worldShown = true;
   const breakingAlerts: BreakingAlert[] = [];
 
-  slots.root.classList.add('wfs-root', 'battle-map');
+  slots.root.classList.add('wfs-root', 'battle-map', 'world-lens');
   map.setWorldOverviewMode(true);
 
   const masthead = new WorldMasthead({
@@ -110,12 +104,6 @@ export function mountWorldFirstScreen(
   });
   let logOpen = false;
   const chrome = new BattleMapChrome({
-    selectLink: (link, trigger) => {
-      if (selectedLink?.id === link.id) clearSelection();
-      else openLink(link, trigger);
-    },
-    previewLink,
-    locate: locateAlert,
     toggleLog: () => {
       chrome.more.hidePopover?.();
       if (!logOpen) clearSelection(false);
@@ -126,7 +114,6 @@ export function mountWorldFirstScreen(
     allKinds: () => { activeKinds.clear(); frontOnly = false; applyFilters(); },
     showList: showLinkList,
     setWindow: changeWindow,
-    setCii: (enabled) => { cii = enabled; safeStorageSet(legendKey, cii ? 'cii' : 'pressure'); makeView(); },
     toggleDomestic: () => {
       domestic = !domestic;
       makeView();
@@ -139,8 +126,15 @@ export function mountWorldFirstScreen(
   const clocks = new WorldClockStrip();
   const eventLog = new WorldEventLog({ onSelectCountry: selectCountry });
   const gauges = battleNode('section', 'bm-gauges');
+  const breaking = battleButton('최근 속보', () => {
+    const alert = breakingAlerts[breakingAlerts.length - 1];
+    if (!alert) return;
+    chrome.more.hidePopover?.();
+    locateAlert(alert, chrome.moreToggle);
+  });
+  breaking.hidden = true;
   gauges.hidden = true;
-  chrome.more.prepend(clocks.element, gauges);
+  chrome.more.prepend(clocks.element, breaking, gauges);
   chrome.more.addEventListener('toggle', (event) => {
     if (event.newState === 'open' && worldShown) clocks.start();
     else clocks.stop();
@@ -157,9 +151,8 @@ export function mountWorldFirstScreen(
     eventLog.element.dataset.collapsed = String(!open);
     eventLog.element.inert = !open;
     chrome.setLog(open, eventLog.element.querySelectorAll('.wfs-ops-event').length);
+    workbench.hideForDetails(open);
   }
-  setLogOpen(logOpen);
-
   function refreshOps(): void {
     const now = Date.now();
     if (snapshot) {
@@ -180,12 +173,32 @@ export function mountWorldFirstScreen(
     breakingAlerts.push(alert);
     if (breakingAlerts.length > 50) breakingAlerts.splice(0, breakingAlerts.length - 50);
     refreshOps();
-    renderToday();
+    breaking.hidden = false;
+    breaking.title = alert.headline;
   };
   document.addEventListener('wm:breaking-news', onBreakingAlert);
   const status = new WorldStatusBanner();
   const zoom = new WorldZoomControls({ onZoomIn: () => map.zoomBy(+1), onZoomOut: () => map.zoomBy(-1) });
-  const shelf = new WorldBottomShelf({ onDateChange: (date) => { void loadDate(date); } }, chrome);
+  const impactControls = battleNode('div', 'wl-impact-controls');
+  impactControls.append(chrome.shelf, chrome.windows);
+  const workbench = new WorldLensWorkbench({
+    selectCountry,
+    closeDetails: () => {
+      clearSelection(false);
+      if (logOpen) setLogOpen(false);
+    },
+    onMapChange: updateMap,
+    impactChanged: makeView,
+    compareLinks: (codes) => battle.ranked.filter(link => codes.includes(link.actor) && codes.includes(link.target))
+      .map(link => impactRow(link, () => openLink(link))),
+  }, chrome.moreToggle, chrome.more);
+  setLogOpen(false);
+  const countrySearch = battleButton('국가 검색', () => workbench.openSearch(), 'wl-button wl-search');
+  masthead.element.querySelector('.wfs-icon-button')?.before(countrySearch);
+  const compact = matchMedia('(max-width: 700px)');
+  const placeTicker = () => masthead.moveTicker(compact.matches ? chrome.more : masthead.element);
+  compact.addEventListener('change', placeTicker);
+  placeTicker();
   const drawer = new WorldCountryDrawer({
     onClose: clearSelection,
     onSelectCountry: selectCountry,
@@ -193,59 +206,49 @@ export function mountWorldFirstScreen(
     onOpenFullPanels: (iso2) => hooks.openCountryBrief(iso2),
     onImpact: (link, trigger) => openLink(link, trigger, true),
     onCountryEvent: (event, trigger) => openCountryEvent(event, trigger, true),
+    lensProfile: workbench.profile,
   });
   const evidence = new BattleEvidenceDrawer(() => clearSelection(), selectCountry);
   const overlay = new BattleMapOverlay(() => map.worldProjector());
-  map.onWorldProjectionChanged(() => overlay.move());
-  chrome.legend.addEventListener('click', () => overlay.reproject());
+  map.onWorldProjectionChanged(() => { workbench.hoverCountry(); overlay.move(); });
+  workbench.legend.addEventListener('toggle', () => { if (workbench.overlayVisible) overlay.reproject(); });
 
   slots.masthead.append(masthead.element);
-  slots.dispatch.append(chrome.strip);
-  slots.shelf.append(shelf.element);
+  slots.dispatch.append(workbench.switcher);
+  slots.shelf.append(workbench.dock);
   const atlasLoading = battleNode('div', 'wfs-status-banner bm-atlas-loading', '지도 불러오는 중');
   atlasLoading.setAttribute('role', 'status');
-  slots.stage.append(overlay.element, chrome.legend, zoom.element, status.element, atlasLoading, chrome.status, drawer.element, evidence.element);
+  slots.stage.append(overlay.element, workbench.legend, zoom.element, status.element, atlasLoading, chrome.status,
+    workbench.panel, workbench.banner, workbench.tooltip, impactControls, drawer.element, evidence.element);
 
-  const hint = battleNode('div', 'bm-hint', '선을 누르면 근거, 나라를 누르면 브리핑');
-  const hintKey = 'worldmonitor-battle-hint-shown';
-  if (!safeStorageGet(hintKey)) {
-    safeStorageSet(hintKey, '1');
-    const dismiss = battleButton('×', () => {
-      hint.remove();
-      overlay.reproject();
-    });
-    dismiss.setAttribute('aria-label', '지도 안내 닫기');
-    hint.append(dismiss);
-    slots.stage.append(hint);
-  }
-
-  function renderImpactOverlay(extra?: (typeof battle.arcs)[number]): void {
+  function renderImpactOverlay(): void {
     const anchors = snapshot?.anchors ?? {};
-    const arcs = extra ? [...battle.arcs, extra] : battle.arcs;
-    const eventMarkers = domestic ? buildCountryEventMarkers(countryEvents, anchors) : [];
-    overlay.setView(arcs, battleCountryLabels(arcs, anchors), battle.crests, eventMarkers, !activeKinds.size && !frontOnly && !selectedIso2, {
+    const visible = workbench.overlayVisible;
+    const arcs = visible ? battle.arcs : [];
+    const eventMarkers = visible && domestic ? buildCountryEventMarkers(countryEvents, anchors) : [];
+    const annotations = workbench.annotations(code => endpointCoord(code, anchors));
+    overlay.element.classList.toggle('wl-overlay-off', !visible && !annotations.length);
+    overlay.setView(arcs, battleCountryLabels(arcs, anchors), visible ? battle.crests : [], eventMarkers, !activeKinds.size && !frontOnly && !selectedIso2, {
       selectLink: (arc) => openLink(arc.link, findImpactTrigger(arc.link.id)),
       selectCountry,
       selectEvent: openCountryEvent,
-    });
-    chrome.setLegend(cii || archive, arcs, eventMarkers.map(({ event }) => event), impactData?.sources?.find((source) => source.id === 'ucdp')?.dataAsOf ?? 0);
+    }, annotations);
+    chrome.setLegend(arcs, eventMarkers.map(({ event }) => event), impactData?.sources?.find((source) => source.id === 'ucdp')?.dataAsOf ?? 0);
   }
 
-  function previewLink(link: ImpactLink | null): void {
-    if (previewedLink?.id === link?.id) return;
-    previewedLink = link;
-    const extra = link && !battle.arcs.some((arc) => arc.link.id === link.id)
-      ? buildBattleView([], snapshot?.anchors ?? {}, Date.now(), null, link).arcs[0] : undefined;
-    if (extra || previewAdded) renderImpactOverlay(extra);
-    previewAdded = Boolean(extra);
-    overlay.highlight(link && (extra || battle.arcs.some((arc) => arc.link.id === link.id)) ? link.id : null);
+  function updateMap(): void {
+    if (!worldShown) return;
+    const selected = selectedIso2 ?? selectedLink?.target ?? selectedEvent?.country ?? selectedAlert?.countryCode ?? null;
+    currentView = { ...workbench.mapView(), lines: [], blocOutlines: [],
+      selectedIso2: selected, relatedIso2: [], hotspots: [] };
+    map.setWorldOverview(currentView);
   }
 
   function makeView(): void {
     const now = Date.now();
     const anchors = snapshot?.anchors ?? {};
-    const windowLinks = archive ? [] : filterImpactWindow(impactData?.links ?? [], impactWindow, now);
-    countryEvents = archive ? [] : filterImpactWindow(impactData?.countryEvents ?? [], impactWindow, now);
+    const windowLinks = filterImpactWindow(impactData?.links ?? [], impactWindow, now);
+    countryEvents = filterImpactWindow(impactData?.countryEvents ?? [], impactWindow, now);
     filteredLinks = windowLinks.filter((link) => isImpactKind(link.kind) && (!activeKinds.size || activeKinds.has(link.kind)));
     battle = buildBattleView(filteredLinks, anchors, now, selectedIso2, selectedLink, activeKinds.size > 0);
     const fronts = battle.fronts.length;
@@ -254,31 +257,14 @@ export function mountWorldFirstScreen(
       filteredLinks = filteredLinks.filter((link) => frontCodes.has(link.target));
       battle = buildBattleView(filteredLinks, anchors, now, selectedIso2, selectedLink, true);
     }
-    const fillCii = cii || archive;
-    const selected = selectedIso2 ?? selectedLink?.target ?? selectedEvent?.country ?? selectedAlert?.countryCode ?? null;
-    const overview = snapshot && fillCii ? buildWorldMapView(snapshot, ['military'], selected) : null;
-    const countries: WorldMapView['countries'] = fillCii ? overview?.countries ?? {} : {};
-    if (!fillCii) {
-      for (const [code, score] of Object.entries(battle.pressure)) {
-        countries[code] = { iso2: code, level: pressureLevel(score), unrestOutline: false, blocIds: [] };
-      }
-    }
-    for (const code of [...battle.related, selected]) {
-      if (code) countries[code] ??= { iso2: code, level: 0, unrestOutline: false, blocIds: [] };
-    }
-    currentView = { date: snapshot?.date ?? '', countries, pressure: !fillCii, lines: [], blocOutlines: [], selectedIso2: selected,
-      relatedIso2: battle.related, hotspots: [] };
-    map.setWorldOverview(currentView);
-    previewedLink = null;
-    previewAdded = false;
+    updateMap();
+    impactControls.hidden = !workbench.overlayVisible;
     renderImpactOverlay();
-    overlay.highlight(null);
     chrome.setFilters(activeKinds, windowLinks, impactWindow, battle.arcs.length, fronts, frontOnly, domestic, now);
-    chrome.setSources(archive ? [] : impactData?.sources ?? [], impactData?.generatedAt ?? 0);
-    const state = archive ? 'archive' : impactError ? 'error' : !impactData && impactLoading ? 'loading'
+    chrome.setSources(impactData?.sources ?? [], impactData?.generatedAt ?? 0);
+    const state = !workbench.overlayVisible ? 'ok' : impactError ? 'error' : !impactData && impactLoading ? 'loading'
       : !impactData?.links.length && !impactData?.countryEvents?.length ? 'empty' : !filteredLinks.length ? 'filtered' : 'ok';
     chrome.setStatus(state, impactWindow);
-    renderToday();
   }
 
   function updateDrawer(): void {
@@ -295,18 +281,18 @@ export function mountWorldFirstScreen(
       indicators: globalIndicators ? globalIndicatorGauges(globalIndicators, getCurrentLanguage(), code) : [],
       ...(code === 'KR' ? { korea: { asOf: krEcos?.asOf ?? 0, indicators: krEcos?.indicators ?? [], trade: krTrade, disclosures: krDisclosures } } : {}),
       countryEvents: countryEvents.filter((event) => event.country === code),
-      ...(!archive ? { impact: {
+      impact: {
         incomingScore: battle.pressure[code] ?? 0,
         incoming: battle.ranked.filter((link) => !link.undirected && link.target === code),
         outgoing: battle.ranked.filter((link) => !link.undirected && link.actor === code),
         bilateral: battle.ranked.filter((link) => link.undirected && (link.actor === code || link.target === code)),
-      } } : {}) };
+      } };
     if (drawer.isOpen()) drawer.update(data); else drawer.open(data);
   }
 
   function selectCountry(iso2: string): void {
     const normalized = iso2.trim().toUpperCase();
-    if (!/^[A-Z]{2}$/.test(normalized)) return;
+    if (!/^[A-Z]{2}$/.test(normalized) || !worldShown) return;
     selectedLink = null;
     selectedEvent = null;
     selectedAlert = null;
@@ -317,6 +303,7 @@ export function mountWorldFirstScreen(
     setLogOpen(false);
     if (selectedIso2 !== normalized) drawer.close(false);
     selectedIso2 = normalized;
+    workbench.showProfile(normalized);
     makeView();
     updateDrawer();
     drawer.element.querySelector<HTMLElement>('[data-action="close"]')?.focus({ preventScroll: true });
@@ -343,9 +330,10 @@ export function mountWorldFirstScreen(
       drawer.element.querySelector<HTMLElement>(previousEvent ? '[data-section="country-events"] button' : '[data-section="impact"] button')?.focus();
       return;
     }
+    workbench.returnFromProfile();
+    workbench.hideForDetails(false);
     makeView();
-    if (restoreFocus) (trigger?.isConnected ? trigger : findImpactTrigger(previousLink?.id ?? previousEvent?.id)
-      ?? (trigger?.classList.contains('bm-breaking') ? chrome.strip.querySelector<HTMLElement>('.bm-breaking') : null))?.focus();
+    if (restoreFocus) (trigger?.isConnected ? trigger : findImpactTrigger(previousLink?.id ?? previousEvent?.id))?.focus();
   }
 
   function findImpactTrigger(id: string | undefined): HTMLElement | SVGElement | null {
@@ -363,9 +351,11 @@ export function mountWorldFirstScreen(
     selectedAlert = null;
     drawer.close(false);
     setLogOpen(false);
+    workbench.hideForDetails(true);
     makeView();
     const bundle = filteredLinks.filter((candidate) => candidate.actor === link.actor && candidate.target === link.target);
-    evidence.showLink(link, bundle, (candidate) => openLink(candidate));
+    evidence.showLink(link, bundle, (candidate) => openLink(candidate), () =>
+      workbench.showExposure({ linkId: link.id }, `관측 영향선 여파 · ${link.actor} → ${link.target}`));
     finishEvidenceOpen();
     const from = battleEndpoint(link.actor, snapshot?.anchors ?? {});
     const to = battleEndpoint(link.target, snapshot?.anchors ?? {});
@@ -381,6 +371,7 @@ export function mountWorldFirstScreen(
     selectedEvent = event;
     drawer.close(false);
     setLogOpen(false);
+    workbench.hideForDetails(true);
     makeView();
     evidence.showCountryEvent(event);
     finishEvidenceOpen();
@@ -397,6 +388,7 @@ export function mountWorldFirstScreen(
     chrome.more.hidePopover?.();
     clearSelection(false);
     setLogOpen(false);
+    workbench.hideForDetails(true);
     selectionTrigger = chrome.more.contains(trigger) ? chrome.moreToggle : trigger;
     linkListOpen = true;
     evidence.showList(battle.ranked, (link) => openLink(link));
@@ -423,17 +415,6 @@ export function mountWorldFirstScreen(
     applyFilters();
   }
 
-  function renderToday(): void {
-    previewLink(null);
-    const now = Date.now();
-    const latestAlert = breakingAlerts[breakingAlerts.length - 1];
-    const alert = !archive && latestAlert && latestAlert.timestamp.getTime() >= now - 86_400_000 ? latestAlert : undefined;
-    const today = archive ? [] : (impactData?.summary?.today ?? []).filter((link) =>
-      link.lastSeen >= now - 86_400_000 && isImpactKind(link.kind) && (!activeKinds.size || activeKinds.has(link.kind))).slice(0, alert ? 6 : 7);
-    chrome.setToday(today, alert, selectedLink?.id, now, archive ? '보관 날짜 보기'
-      : impactLoading && !impactData ? '집계 불러오는 중' : '최근 24시간의 신규·급등 영향선 없음');
-  }
-
   async function refreshImpact(): Promise<void> {
     if (destroyed || !worldShown || impactLoading) return;
     impactLoading = true;
@@ -455,32 +436,6 @@ export function mountWorldFirstScreen(
     }
   }
 
-  async function loadDate(date: string): Promise<void> {
-    if (date === latestDate) { await loadToday(); return; }
-    const generation = ++loadGeneration;
-    status.setState('loading');
-    try {
-      const result = await loadWorldOverview(date);
-      if (destroyed || generation !== loadGeneration) return;
-      if (!result.snapshot) { status.setState('empty'); return; }
-      snapshot = result.snapshot;
-      archive = true;
-      clearSelection(false);
-      refreshOps();
-      lastLoadedAt = Date.now();
-      shelf.setDates(mergeDates(result.snapshot.availableDates, result.archivedDates), result.snapshot.date);
-      status.setState('ok');
-      makeView();
-      void refreshExtras();
-      startExtrasTimer();
-      if (selectedIso2) updateDrawer();
-    } catch (error) {
-      if (destroyed || generation !== loadGeneration) return;
-      status.setState('error', error instanceof Error ? error.message : undefined);
-      threat.setError();
-    }
-  }
-
   async function loadToday(): Promise<void> {
     const generation = ++loadGeneration;
     status.setState('loading');
@@ -489,11 +444,8 @@ export function mountWorldFirstScreen(
       if (destroyed || generation !== loadGeneration) return;
       if (!result.snapshot) { status.setState('empty'); return; }
       snapshot = result.snapshot;
-      archive = false;
-      latestDate = result.snapshot.date;
       refreshOps();
       lastLoadedAt = Date.now();
-      shelf.setDates(mergeDates(result.snapshot.availableDates, result.archivedDates), result.snapshot.date);
       status.setState('ok');
       makeView();
       void refreshExtras();
@@ -520,6 +472,7 @@ export function mountWorldFirstScreen(
     setLogOpen(false);
     selectedAlert = alert;
     selectionTrigger = trigger;
+    workbench.hideForDetails(true);
     const coords = alert as BreakingAlert & { lat?: number; lon?: number; latitude?: number; longitude?: number; coordinates?: [number, number] };
     const lat = coords.lat ?? coords.latitude ?? (Array.isArray(coords.coordinates) ? coords.coordinates[1] : undefined);
     const lon = coords.lon ?? coords.longitude ?? (Array.isArray(coords.coordinates) ? coords.coordinates[0] : undefined);
@@ -532,17 +485,30 @@ export function mountWorldFirstScreen(
   }
 
   const onCountryClick = (event: Event): void => {
-    const code = (event as CustomEvent<{ code?: unknown }>).detail?.code;
-    if (typeof code === 'string') selectCountry(code);
+    const detail = (event as CustomEvent<{ code?: unknown; shiftKey?: boolean }>).detail;
+    const code = detail?.code;
+    if (!worldShown || typeof code !== 'string' || !/^[A-Z]{2}$/.test(code)) return;
+    if (detail.shiftKey) workbench.addCompare(code);
+    else selectCountry(code);
   };
   const onEmptyMapClick = (): void => {
     if (!worldShown) return;
     clearSelection(false);
     if (logOpen) setLogOpen(false);
   };
-  const onThemeChanged = (): void => { if (currentView) map.setWorldOverview(currentView); };
+  const onCountryHover = (event: Event): void => {
+    if (worldShown) workbench.hoverCountry((event as CustomEvent<{ code: string; x: number; y: number }>).detail);
+  };
+  const onThemeChanged = (): void => {
+    workbench.themeChanged();
+    if (worldShown && currentView) {
+      map.setWorldOverview(currentView);
+      renderImpactOverlay();
+    }
+  };
   window.addEventListener('wm:world:country-click', onCountryClick);
   window.addEventListener('wm:world:empty-map-click', onEmptyMapClick);
+  window.addEventListener('wm:world:lens-hover', onCountryHover);
   window.addEventListener('theme-changed', onThemeChanged);
   const onKeyDown = (event: KeyboardEvent): void => {
     if (!worldShown || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -550,13 +516,16 @@ export function mountWorldFirstScreen(
       if (typeof chrome.more.hidePopover === 'function' && chrome.more.matches(':popover-open')) return;
       if (selectedIso2 || selectedLink || selectedEvent || selectedAlert || linkListOpen) clearSelection();
       else if (logOpen) { setLogOpen(false); chrome.moreToggle.focus(); }
-      else if (chrome.legend.dataset.open === 'true') chrome.legend.querySelector<HTMLButtonElement>('.bm-legend-toggle')?.click();
+      else if (workbench.legend.open) workbench.legend.open = false;
+      else workbench.escape();
       return;
     }
     if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+    if (event.key === '/') { event.preventDefault(); workbench.openSearch(); return; }
+    if (event.key === '[' || event.key === ']') workbench.stepFromKeyboard(event.key === '[' ? -1 : 1);
+    if (event.key.toLowerCase() === 'l') workbench.toggleOverlay();
     if (event.key.toLowerCase() === 't') changeWindow(impactWindow === '7d' ? '24h' : '7d');
-    const kind = IMPACT_KINDS[Number(event.key) - 1];
-    if (kind) toggleKind(kind);
+    if (/^\d$/.test(event.key)) workbench.selectLensKey(event.key);
   };
   document.addEventListener('keydown', onKeyDown);
 
@@ -610,12 +579,14 @@ export function mountWorldFirstScreen(
       void refreshIndicators();
       void refreshExtras();
       void refreshImpact();
+      workbench.refresh();
     }, RELOAD_AFTER_MS);
   }
   tickerRefresh();
   let tickerTimer: ReturnType<typeof setInterval> | null = setInterval(tickerRefresh, TICKER_REFRESH_MS);
 
   void loadToday();
+  workbench.refresh();
   void refreshImpact();
   void refreshIndicators();
   startExtrasTimer();
@@ -628,21 +599,22 @@ export function mountWorldFirstScreen(
       loadGeneration++;
       window.removeEventListener('wm:world:country-click', onCountryClick);
       window.removeEventListener('wm:world:empty-map-click', onEmptyMapClick);
+      window.removeEventListener('wm:world:lens-hover', onCountryHover);
       document.removeEventListener('wm:breaking-news', onBreakingAlert);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('theme-changed', onThemeChanged);
+      compact.removeEventListener('change', placeTicker);
       map.onWorldProjectionChanged(null);
       if (tickerTimer !== null) clearInterval(tickerTimer);
       tickerTimer = null;
       if (extrasTimer !== null) clearInterval(extrasTimer);
       extrasTimer = null;
       clocks.destroy(); eventLog.destroy(); threat.element.remove();
-      masthead.destroy(); chrome.strip.remove(); shelf.destroy(); drawer.destroy();
-      chrome.legend.remove(); chrome.status.remove(); evidence.element.remove(); overlay.destroy();
+      masthead.destroy(); workbench.destroy(); drawer.destroy();
+      chrome.status.remove(); evidence.element.remove(); overlay.destroy(); impactControls.remove();
       zoom.element.remove(); status.element.remove();
       atlasLoading.remove();
-      hint.remove();
-      slots.root.classList.remove('wfs-root', 'battle-map');
+      slots.root.classList.remove('wfs-root', 'battle-map', 'world-lens');
     },
     onEnter(): void {
       if (destroyed) return;
@@ -654,11 +626,13 @@ export function mountWorldFirstScreen(
         void refreshExtras();
       }
       makeView();
-      if (!archive && Date.now() - lastLoadedAt > RELOAD_AFTER_MS) void loadToday();
+      workbench.refresh();
+      if (Date.now() - lastLoadedAt > RELOAD_AFTER_MS) void loadToday();
       if (Date.now() - (impactData?.generatedAt ?? 0) > RELOAD_AFTER_MS) void refreshImpact();
     },
     onLeave(): void {
       worldShown = false;
+      workbench.suspend();
       map.endWorldEvidenceFocus();
       chrome.more.hidePopover?.();
       clocks.stop();
@@ -666,8 +640,4 @@ export function mountWorldFirstScreen(
       extrasTimer = null;
     },
   };
-}
-
-function mergeDates(available: string[], archived: string[]): string[] {
-  return [...new Set([...available, ...archived])].sort();
 }

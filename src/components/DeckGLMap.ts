@@ -203,6 +203,7 @@ export type TimeRange = '1h' | '6h' | '24h' | '48h' | '7d' | 'all';
 export type DeckMapView = 'global' | 'america' | 'mena' | 'eu' | 'asia' | 'latam' | 'africa' | 'oceania';
 
 export interface CountryClickPayload {
+  shiftKey?: boolean;
   lat: number;
   lon: number;
   code?: string;
@@ -1451,7 +1452,7 @@ export class DeckGLMap {
       // MapLibre always has a click coordinate, including when deck.gl has no pick.
       const { lat, lng } = event.lngLat.wrap();
       const country = this.resolveCountryFromCoordinate(lng, lat);
-      if (country) this.onCountryClick({ lat, lon: lng, code: country.code, name: country.name });
+      if (country) this.onCountryClick({ lat, lon: lng, code: country.code, name: country.name, shiftKey: event.originalEvent.shiftKey });
       else window.dispatchEvent(new Event('wm:world:empty-map-click'));
     });
   }
@@ -8021,9 +8022,13 @@ export class DeckGLMap {
           map.setFilter('country-hover-fill', filter);
           map.setFilter('country-hover-border', filter);
           map.getCanvas().style.cursor = 'pointer';
+          if (this.worldOverviewView?.lens && this.worldOverviewMode) {
+            window.dispatchEvent(new CustomEvent('wm:world:lens-hover', { detail: { code: iso2, x: point.x, y: point.y } }));
+          }
         } else if (!iso2 && hoveredIso2) {
           hoveredIso2 = null;
           clearHover();
+          if (this.worldOverviewMode) window.dispatchEvent(new Event('wm:world:lens-hover'));
         }
       } catch { /* style not done loading during theme switch */ }
     };
@@ -8048,6 +8053,7 @@ export class DeckGLMap {
       if (hoveredIso2) {
         hoveredIso2 = null;
         try { clearHover(); } catch { /* style not done loading */ }
+        if (this.worldOverviewMode) window.dispatchEvent(new Event('wm:world:lens-hover'));
       }
     });
   }

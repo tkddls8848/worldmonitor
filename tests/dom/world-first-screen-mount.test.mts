@@ -2,13 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18next from 'i18next';
 import { initTestI18n } from './helpers/i18n.mts';
 
-const mocks = vi.hoisted(() => ({ load: vi.fn(), impacts: vi.fn(), mark: vi.fn(), stress: vi.fn(), auctions: vi.fn(), outages: vi.fn(), ecos: vi.fn(), trade: vi.fn(), dart: vi.fn(), federalRegister: vi.fn(), data: {} as Record<string, unknown> }));
+const mocks = vi.hoisted(() => ({ load: vi.fn(), lenses: vi.fn(), profiles: vi.fn(), exposure: vi.fn(), impacts: vi.fn(), mark: vi.fn(), stress: vi.fn(), auctions: vi.fn(), outages: vi.fn(), ecos: vi.fn(), trade: vi.fn(), dart: vi.fn(), federalRegister: vi.fn(), data: {} as Record<string, unknown> }));
 vi.mock('@/services/world-overview', () => ({ loadWorldOverview: mocks.load, setWorldMark: mocks.mark }));
 vi.mock('@/services/world-overview-view', async (importOriginal) => ({
   ...await importOriginal<typeof import('@/services/world-overview-view')>(),
   buildCountryDrawerData: vi.fn((_s, iso2) => ({ iso2, nameKo: iso2, nameEn: iso2, level: null, conflictLevel: null, ciiScore: null, updatedAt: 1, issue: null, relations: [], blocs: [], isToday: true, aiStatus: 'ok' })),
 }));
 vi.mock('@/services/impact-links', () => ({ loadImpactLinks: mocks.impacts }));
+vi.mock('@/services/world-lenses', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@/services/world-lenses')>(),
+  loadWorldLenses: mocks.lenses, loadCountryLensProfile: mocks.profiles, loadEventExposure: mocks.exposure,
+}));
 vi.mock('@/services/world-ticker', async (importOriginal) => ({
   ...await importOriginal<typeof import('@/services/world-ticker')>(),
   loadTickerItems: vi.fn(() => Promise.resolve([])),
@@ -35,6 +39,18 @@ import { mountWorldFirstScreen, type WorldFirstScreenSlots } from '../../src/app
 
 const snapshot = { date: '2026-11-22', availableDates: ['2026-11-21', '2026-11-22'], countries: {}, relations: [],
   anchors: { US: [-100, 40], KR: [128, 37] }, blocs: [], ai: { status: 'ok' }, generatedAt: 1 } as never;
+const dates = ['2026-11-21', '2026-11-22'];
+const reading = (country: string, value?: number, display?: number, rank?: number) =>
+  ({ country, value, display, rank, asOf: value === undefined ? 0 : 1, period: '2025', components: {} });
+const fixture = (lens: string, date = '') => {
+  const catalog = [
+    { id: 'pressure', coverage: 2, partial: true, sources: [] },
+    { id: 'growth', coverage: 3, partial: false, sources: [] },
+    { id: 'fixture', label: '추가 렌즈', coverage: 0, partial: true, sources: [] },
+  ];
+  return { lens, date: date || dates[1], catalog, availableDates: dates, movers7d: [], movers30d: [],
+    countries: [reading('JP', 6, 100, 1), reading('US', 0, 0, 2), ...(lens === 'pressure' ? [reading('KR')] : [reading('KR', -1, 0, 3)])] };
+};
 function setup() {
   const root = document.createElement('div');
   const createSlot = (key: keyof Omit<WorldFirstScreenSlots, 'root'>) => {
@@ -56,8 +72,23 @@ function setup() {
   const ctx = { map } as never;
   return { root, slots, map, ctx };
 }
-afterEach(() => { document.body.replaceChildren(); vi.clearAllMocks(); vi.useRealTimers(); mocks.data = {}; });
+afterEach(() => {
+  document.body.replaceChildren();
+  sessionStorage.clear();
+  localStorage.removeItem('worldmonitor-workbench-lens');
+  vi.clearAllMocks();
+  vi.useRealTimers();
+  mocks.data = {};
+});
 beforeEach(() => {
+  mocks.lenses.mockImplementation(async (lens, date) => fixture(lens, date));
+  mocks.profiles.mockImplementation(async (codes: string[], date: string) => ({
+    date, catalog: fixture('pressure').catalog, availableDates: dates,
+    profiles: codes.map(country => ({ country, lenses: ['pressure', 'growth'].map(lens => ({
+      lens, current: fixture(lens).countries.find(row => row.country === country), history: [],
+    })) })),
+  }));
+  mocks.exposure.mockResolvedValue({ countries: [{ country: 'JP', value: 40, asOf: 1, components: [], partial: true }], countriesWithEvidence: 1, countriesRequested: 2, sources: [] });
   mocks.impacts.mockResolvedValue({ generatedAt: 0, links: [], summary: { today: [], byCountry: {} }, sources: [], countryEvents: [] });
   mocks.stress.mockResolvedValue(null); mocks.auctions.mockResolvedValue(null); mocks.outages.mockResolvedValue([]);
   mocks.ecos.mockResolvedValue(null); mocks.trade.mockResolvedValue(null); mocks.dart.mockResolvedValue([]); mocks.federalRegister.mockResolvedValue([]);
@@ -146,11 +177,15 @@ describe('mountWorldFirstScreen', () => {
       const status = slots.stage.querySelector('.bm-status')!;
       await vi.waitFor(() => expect(status.getAttribute('data-state')).toBe('error'));
       status.querySelector('button')!.click();
-      const chip = () => slots.dispatch.querySelector<HTMLButtonElement>('.bm-chip');
-      await vi.waitFor(() => expect(chip()?.textContent).toContain('미국 → 대한민국'));
-      expect(slots.dispatch.querySelectorAll('.bm-chip')).toHaveLength(1);
+      const openImpact = async () => {
+        slots.shelf.querySelector<HTMLButtonElement>('.bm-list-toggle')!.click();
+        const row = slots.stage.querySelector<HTMLButtonElement>('[data-impact-id="tariffs:US:KR"]');
+        expect(row?.textContent).toContain('미국 → 대한민국');
+        row?.click();
+      };
+      await vi.waitFor(() => expect(slots.shelf.querySelector('.bm-list-toggle')?.hasAttribute('disabled')).toBe(false));
       expect(slots.shelf.querySelector('.bm-sources')?.textContent).toContain('출처 지연 1/1');
-      chip()!.click();
+      await openImpact();
       const evidence = slots.stage.querySelector('.bm-link-drawer')!;
       expect(evidence.getAttribute('data-state')).toBe('open');
       expect(evidence.querySelector('a')?.textContent).toBe('Official tariff determination');
@@ -171,7 +206,7 @@ describe('mountWorldFirstScreen', () => {
       expect(slots.stage.querySelector('.wfs-country-drawer:not(.bm-link-drawer)')?.getAttribute('data-state')).toBe('open');
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       expect(slots.stage.querySelector('.wfs-country-drawer:not(.bm-link-drawer)')?.getAttribute('data-state')).toBe('closed');
-      chip()!.click();
+      await openImpact();
       window.dispatchEvent(new Event('wm:world:empty-map-click'));
       expect(evidence.getAttribute('data-state')).toBe('closed');
     } finally {
@@ -211,25 +246,28 @@ describe('mountWorldFirstScreen', () => {
     }
   });
   it('keeps the existing view on errors and shows an error banner', async () => {
-    mocks.load.mockResolvedValueOnce({ snapshot, archivedDates: [] }).mockRejectedValueOnce(new Error('offline')); const { slots, map, ctx } = setup();
+    mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
+    mocks.lenses.mockResolvedValueOnce(fixture('pressure')).mockRejectedValueOnce(new Error('offline'));
+    const { slots, map, ctx } = setup();
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
-    await vi.waitFor(() => expect(slots.shelf.querySelector('[data-date-step="-1"]')).toBeTruthy());
+    await vi.waitFor(() => expect(slots.shelf.querySelector<HTMLButtonElement>('[aria-label="이전 보관일"]')?.disabled).toBe(false));
     const calls = map.setWorldOverview.mock.calls;
     const previous = calls[calls.length - 1]?.[0];
-    slots.shelf.querySelector<HTMLButtonElement>('[data-date-step="-1"]')!.click();
-    await vi.waitFor(() => expect(slots.stage.querySelector('.wfs-status-banner')?.getAttribute('data-state')).toBe('error'));
-    expect(calls[calls.length - 1]?.[0]).toBe(previous);
+    slots.shelf.querySelector<HTMLButtonElement>('[aria-label="이전 보관일"]')!.click();
+    await vi.waitFor(() => expect(slots.stage.querySelector('.wl-panel')?.textContent).toContain('렌즈 자료를 불러오지 못했습니다.'));
+    expect(calls[calls.length - 1]?.[0].countries).toEqual(previous.countries);
     mounted.destroy();
   });
   it('changes impact kinds, opens country drawer, loads archived dates, and removes listeners', async () => {
     mocks.load.mockResolvedValue({ snapshot, archivedDates: [] }); const { slots, ctx } = setup(); const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
-    await vi.waitFor(() => expect(slots.shelf.querySelector('[data-date-step="-1"]')).toBeTruthy());
-    const filter = slots.shelf.querySelector<HTMLButtonElement>('.bm-filters [data-kind="conflict"]')!;
+    await vi.waitFor(() => expect(slots.shelf.querySelector<HTMLButtonElement>('[aria-label="이전 보관일"]')?.disabled).toBe(false));
+    const filter = slots.stage.querySelector<HTMLButtonElement>('.bm-filters [data-kind="conflict"]')!;
     filter.click();
     expect(filter.getAttribute('aria-pressed')).toBe('true');
     window.dispatchEvent(new CustomEvent('wm:world:country-click', { detail: { code: 'JP' } })); expect(slots.stage.querySelector('.wfs-country-drawer')?.getAttribute('data-state')).toBe('open');
-    slots.shelf.querySelector<HTMLButtonElement>('[data-date-step="-1"]')!.click(); await vi.waitFor(() => expect(mocks.load).toHaveBeenCalledWith('2026-11-21'));
-    await vi.waitFor(() => expect(slots.stage.querySelector('.bm-status')?.getAttribute('data-state')).toBe('archive'));
+    slots.shelf.querySelector<HTMLButtonElement>('[aria-label="이전 보관일"]')!.click();
+    await vi.waitFor(() => expect(mocks.lenses).toHaveBeenCalledWith('pressure', '2026-11-21'));
+    await vi.waitFor(() => expect(slots.shelf.querySelector('.wl-dock')?.getAttribute('data-archive')).toBe('true'));
     mounted.destroy(); window.dispatchEvent(new CustomEvent('wm:world:country-click', { detail: { code: 'KR' } })); expect(slots.stage.querySelector('.wfs-country-drawer')).toBeNull();
   });
   it('wires counter filters, log toggle, breaking alerts, and lifecycle timers', async () => {
@@ -239,19 +277,53 @@ describe('mountWorldFirstScreen', () => {
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
     await vi.waitFor(() => expect(slots.shelf.querySelector('.bm-counts')).not.toBeNull());
     slots.shelf.querySelectorAll<HTMLButtonElement>('.bm-counts button')[1]?.click();
-    expect(slots.shelf.querySelector('.bm-windows [aria-pressed="true"]')?.textContent).toBe('24H');
+    expect(slots.stage.querySelector('.bm-windows [aria-pressed="true"]')?.textContent).toBe('24H');
     slots.shelf.querySelector<HTMLButtonElement>('#logToggleBtn')!.click();
     expect(slots.stage.querySelector('.wfs-ops-event-log')?.getAttribute('data-collapsed')).toBe('false');
     const alert = { id: 'alert-1', headline: '긴급 속보', source: '테스트', threatLevel: 'critical', timestamp: new Date(), origin: 'rss_alert', countryCode: 'KR', corroboration: {} };
     document.dispatchEvent(new CustomEvent('wm:breaking-news', { detail: alert }));
     expect(slots.stage.querySelector('.wfs-ops-event-title')?.textContent).toBe('긴급 속보');
-    expect(slots.dispatch.querySelector('.bm-breaking')?.textContent).toContain('긴급 속보');
-    slots.dispatch.querySelector<HTMLButtonElement>('.bm-breaking')!.click();
+    const breaking = [...slots.shelf.querySelectorAll('button')].find(button => button.title === '긴급 속보');
+    expect(breaking).toBeDefined();
+    breaking?.click();
     expect(slots.stage.querySelector('.bm-link-drawer')?.getAttribute('aria-label')).toBe('속보 근거');
     expect(slots.stage.querySelector('.bm-link-drawer')?.textContent).toContain('긴급 속보');
     mounted.onLeave();
     mounted.destroy();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('switches catalog lenses, compares the KR baseline, and shows honest missing and exposure states', async () => {
+    mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
+    const { slots, ctx, map } = setup();
+    const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
+    try {
+      const panel = slots.stage.querySelector('.wl-panel')!;
+      await vi.waitFor(() => expect(panel.textContent).toContain('기준 데이터 누적 중 (2일)'));
+      expect(panel.querySelector('.wl-pinned')?.textContent).toContain('자료 없음');
+      expect(slots.dispatch.querySelector('[data-lens-id="fixture"]')?.textContent).toContain('추가 렌즈');
+      expect(slots.dispatch.querySelector('[data-lens-id="pressure"]')?.textContent).toContain('◐');
+      slots.dispatch.querySelector<HTMLButtonElement>('[data-lens-id="growth"]')?.click();
+      await vi.waitFor(() => expect(panel.textContent).toContain('경제 성장 순위'));
+      expect(map.setWorldOverview.mock.lastCall?.[0].countries.US.level).toBe(0);
+      expect(slots.stage.querySelector('.wl-impact-controls')?.hasAttribute('hidden')).toBe(true);
+      panel.querySelector<HTMLButtonElement>('.wl-ranking-row button[data-country="JP"][data-action="compare"]')?.click();
+      await vi.waitFor(() => expect(mocks.profiles).toHaveBeenCalledWith(['KR', 'JP'], dates[1]));
+      expect(panel.getAttribute('data-view')).toBe('compare');
+      expect(map.setWorldOverview.mock.lastCall?.[0].lens.compare).toEqual(['KR', 'JP']);
+      await vi.waitFor(() => expect(panel.querySelector('.wl-matrix-row button')).toBeTruthy());
+      panel.querySelector<HTMLButtonElement>('.wl-matrix-row .wl-button')?.click();
+      await vi.waitFor(() => expect(slots.stage.querySelector('[data-section="lens-profile"] .wl-profile-row')?.textContent).toContain('정책 압박'));
+      expect(slots.stage.querySelector('[data-section="korea-economy"]')).not.toBeNull();
+      const scenarios = [...slots.shelf.querySelectorAll('button')].find(button => button.textContent?.startsWith('시나리오'));
+      scenarios?.click();
+      [...panel.querySelectorAll('button')].find(button => button.textContent?.includes('호르무즈'))?.click();
+      await vi.waitFor(() => expect(panel.textContent).toContain('40점'));
+      expect(panel.textContent).toContain('노출 산정 기준');
+      expect(map.setWorldOverview.mock.lastCall?.[0].lens.id).toBe('exposure');
+    } finally {
+      mounted.destroy();
+    }
   });
   it('loads the supplemental data after the first map draw and stops its refresh while hidden', async () => {
     vi.useFakeTimers();

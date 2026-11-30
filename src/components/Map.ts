@@ -100,6 +100,7 @@ import {
 import { resolveClusterGlContext } from './map-cluster-gl';
 import { PRESSURE_FILL, PRESSURE_RIM, PRESSURE_RIM_WIDTH } from '@/config/battle-map';
 import { WORLD_FILL_COLORS, WORLD_LAND_STROKE } from '@/config/world-overview-palette';
+import { COMPARE_COLORS, LENS_BORDER, LENS_NO_DATA, lensFill } from '@/config/world-lens-palette';
 import type { WorldMapView } from '@/types/world-overview';
 import { getCurrentTheme } from '@/utils/theme-manager';
 import { nearestWorldCopy, visibleWorldCopies } from './map/world-copies';
@@ -1258,7 +1259,7 @@ export class MapComponent {
       const [lon, lat] = coords;
       const hit = getCountryAtCoordinates(lat, lon);
       if (hit) {
-        this.onCountryClick({ lat, lon, code: hit.code, name: hit.name });
+        this.onCountryClick({ lat, lon, code: hit.code, name: hit.name, shiftKey: e.shiftKey });
       } else if (this.worldOverviewView) {
         window.dispatchEvent(new Event('wm:world:empty-map-click'));
       }
@@ -1275,7 +1276,24 @@ export class MapComponent {
       const path = id ? this.atlasLayerGroup?.node()?.querySelector<SVGPathElement>(`[data-country-id="${id}"]`) : null;
       this.setAtlasHover(path ?? null);
     }, { signal });
-    this.container.addEventListener('pointerleave', () => this.setAtlasHover(null), { signal });
+    this.container.addEventListener('pointerover', (e) => {
+      if (!this.worldOverviewView?.lens || e.pointerType !== 'mouse' || e.buttons || performance.now() - lastDragEndTime < 300) return;
+      const target = e.target instanceof Element ? e.target.closest('.country, .map-atlas-copy') : null;
+      if (target) {
+        const coords = this.coordinatesAtPointer(e);
+        const code = coords && getCountryAtCoordinates(coords[1], coords[0])?.code;
+        const origin = this.container.getBoundingClientRect();
+        if (code) {
+          window.dispatchEvent(new CustomEvent('wm:world:lens-hover', { detail: { code, x: e.clientX - origin.left, y: e.clientY - origin.top } }));
+          return;
+        }
+      }
+      window.dispatchEvent(new Event('wm:world:lens-hover'));
+    }, { signal });
+    this.container.addEventListener('pointerleave', () => {
+      this.setAtlasHover(null);
+      if (this.worldOverviewView?.lens) window.dispatchEvent(new Event('wm:world:lens-hover'));
+    }, { signal });
 
     this.container.style.cursor = 'grab';
   }
@@ -1769,15 +1787,43 @@ export class MapComponent {
     this.atlasLayerGroup?.selectAll('.grid, .graticule').attr('display', view ? 'none' : null);
     if (view) {
       const theme = getCurrentTheme() === 'dark' ? 'dark' : 'light';
+      const lens = view.lens;
+      const patternId = 'world-lens-missing';
+      if (lens) {
+        const pattern = this.svg.selectAll<SVGPatternElement, string>(`#${patternId}`).data([theme]).join(
+          enter => {
+            const node = enter.append('pattern').attr('id', patternId).attr('width', 6).attr('height', 6)
+              .attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)');
+            node.append('rect').attr('width', 6).attr('height', 6);
+            node.append('path').attr('d', 'M0 0V6');
+            return node;
+          },
+        );
+        pattern.select('rect').attr('fill', LENS_NO_DATA[theme]);
+        pattern.select('path').attr('stroke', theme === 'dark' ? '#ffffff10' : '#00000012');
+      }
       const numericToIso2 = new Map(Object.keys(view.countries).map((code) => [iso2ToUnCode(code), code]));
       const related = new Set([view.selectedIso2, ...view.relatedIso2]);
       const css = (color: readonly number[]) => `rgb(${color.slice(0, 3).join(' ')})`;
       this.baseLayerGroup.selectAll<SVGPathElement, Feature>('.country').each(function (feature) {
         const code = numericToIso2.get(String(feature.id).padStart(3, '0'));
-        const level = (code && view.countries[code]?.level) || 0;
+        const measured = code ? view.countries[code]?.level : undefined;
+        const level = measured ?? 0;
         const fill = (view.pressure ? PRESSURE_FILL : WORLD_FILL_COLORS)[theme][level]!;
         const stroke = view.pressure ? PRESSURE_RIM[theme][level]! : WORLD_LAND_STROKE[theme];
         const selected = Boolean(code && code === view.selectedIso2);
+        const compareIndex = code && lens ? lens.compare.indexOf(code) : -1;
+        if (lens) {
+          const compared = COMPARE_COLORS[theme][compareIndex];
+          const hovered = Boolean(code && lens.hovered === code);
+          d3.select(this)
+            .attr('fill', measured == null ? `url(#${patternId})` : lensFill(lens.id, theme, measured))
+            .attr('stroke', compared ?? (selected ? 'var(--land-selected-stroke)' : hovered ? 'var(--land-hover-stroke)' : LENS_BORDER[theme]))
+            .attr('stroke-width', compared ? 2.4 : selected ? 2.2 : hovered ? 1.5 : measured == null ? 0.55 : 0.7)
+            .attr('opacity', lens.compare.length > 1 && !compared && !selected ? 0.5 : 1)
+            .attr('vector-effect', 'non-scaling-stroke');
+          return;
+        }
         d3.select(this)
           .attr('fill', css(fill))
           .attr('stroke', css(stroke))
@@ -4268,7 +4314,6 @@ export class MapComponent {
     const { width, height } = this.getKnownContainerSize();
     this.clampPan(width, height);
     const zoom = this.state.zoom;
-    const overlayBudgetViewportChanged = this.overlayBudgetPlanIsStale(width, height);
 
     // With transform-origin: 0 0, we need to offset to keep center in view
     // Formula: translate first to re-center, then scale
@@ -4280,6 +4325,14 @@ export class MapComponent {
     this.wrapper.style.transform = `translate(${tx}px, ${ty}px) scale(${zoom})`;
     this.syncWorldCopies(width, height, tx, zoom);
 
+    // The lens atlas hides the Full View overlays. Their label measurement
+    // and zoom policy do not belong on the atlas camera's interaction path.
+    if (this.worldOverviewView?.lens) {
+      this.emitStateChange();
+      this.onProjectionChange?.();
+      return;
+    }
+    const overlayBudgetViewportChanged = this.overlayBudgetPlanIsStale(width, height);
     // Set CSS variable for counter-scaling labels/markers
     // Labels: max 1.5x scale, so counter-scale = min(1.5, zoom) / zoom
     // Markers: fixed size, so counter-scale = 1 / zoom
@@ -4391,7 +4444,7 @@ export class MapComponent {
   }
 
   private resumeMobileLabelVisibility(): void {
-    if (!this.isMobile || this.mobileLabelVisibilityArmed) return;
+    if (this.worldOverviewView?.lens || !this.isMobile || this.mobileLabelVisibilityArmed) return;
     this.mobileLabelVisibilityArmed = true;
     this.updateLabelVisibility(this.state.zoom);
   }

@@ -31,6 +31,8 @@ try {
     const renderer = await waitForMap(page);
     await page.waitForSelector('#mapContainer[data-world-legend~="fill"]');
     await page.locator('.bm-arc-core[d]').first().waitFor({ timeout: 60_000 });
+    await page.locator('.wl-switcher [aria-checked="true"]').waitFor();
+    if (!touch) await page.locator('.wl-panel[data-view="ranking"]').waitFor();
     await page.evaluate(() => document.fonts.ready);
     const stage = await page.locator('.bm-map-overlay').boundingBox();
     const data = await page.evaluate(() => {
@@ -76,7 +78,7 @@ try {
         };
       };
     });
-    const x = Math.round(stage.x + stage.width * 0.87);
+    const x = Math.round(stage.x + stage.width * (touch ? 0.87 : 0.73));
     const y = Math.round(stage.y + stage.height * 0.60);
     const started = performance.now();
     let gestures = 0;
@@ -84,7 +86,7 @@ try {
       if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       else { await page.mouse.move(x, y); await page.mouse.down(); }
       for (let step = 1; step <= 22; step++) {
-        const next = Math.round(x - stage.width * 0.74 * step / 22);
+        const next = Math.round(x - stage.width * (touch ? 0.74 : 0.60) * step / 22);
         if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: next, y }] });
         else await page.mouse.move(next, y);
         await delay(16);
@@ -104,6 +106,9 @@ try {
     await writeFile(join(evidenceDir, name + '.json'), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));
     await context.close();
+    if (name === 'desktop' && (renderer !== 'deckgl' || !data.gpu || /swiftshader|software/i.test(data.gpu) || timings.p95 > 20)) {
+      throw new Error('The desktop lens perf run requires hardware DeckGL at p95 <= 20 ms');
+    }
   }
 } finally {
   await browser.close();
