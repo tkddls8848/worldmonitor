@@ -14,10 +14,11 @@
  * Geopolitical risk| 44 country GPR                            | latest month; 730 daily points in the global series
  * Sanctions        | 177 in country counts; 12 in preview       | Nov 19 list date; stock and separate change stream
  *
- * The collector runs after its inputs. UTC snapshots retain 90 calendar days.
+ * The collector runs after its inputs. UTC snapshots retain both ends of a 90-day span.
  */
 import { pathToFileURL } from 'node:url';
 import { IMPACT_LINKS_KEY } from '../shared/impact-links.ts';
+import countryNames from '../shared/country-name-to-iso2.cjs';
 import {
   WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_COUNTRIES, WORLD_LENS_DAY,
   publishLensDay, utcDay,
@@ -28,6 +29,35 @@ import { markActivated } from './_world-overview-io.mjs';
 const countries = new Set(WORLD_LENS_COUNTRIES);
 const PRESSURE_KINDS = new Set(['sanctions', 'tariffs']);
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export function conflictDeaths(snapshot, now) {
+  const window = snapshot?.window;
+  if (!window?.complete || !Number.isSafeInteger(window.endMs) || window.endMs <= 0
+    || window.endMs > now || !snapshot.bestCountryDays || !Object.keys(snapshot.bestCountryDays).length) return {};
+  const end = Math.floor(window.endMs / WORLD_LENS_DAY);
+  const anniversary = new Date(end * WORLD_LENS_DAY);
+  anniversary.setUTCFullYear(anniversary.getUTCFullYear() - 1);
+  // Feb 29 → Feb 28 in a non-leap year.
+  if (anniversary.getUTCMonth() === 2 && new Date(end * WORLD_LENS_DAY).getUTCMonth() === 1) {
+    anniversary.setUTCDate(0);
+  }
+  const start = Math.floor(anniversary.getTime() / WORLD_LENS_DAY) + 1;
+  if (!Number.isSafeInteger(window.startMs) || window.startMs > start * WORLD_LENS_DAY) return {};
+  const period = `${utcDay(start * WORLD_LENS_DAY)} – ${utcDay(end * WORLD_LENS_DAY)}`;
+  const readings = Object.fromEntries(WORLD_LENS_COUNTRIES.map(code => [code, [0, window.endMs, period]]));
+  for (const [location, days] of Object.entries(snapshot.bestCountryDays)) {
+    const code = countryNames.countryNameToIso2(location);
+    if (!code || !countries.has(code)) continue;
+    if (!Array.isArray(days)) return {};
+    for (const row of days) {
+      if (!Array.isArray(row)) return {};
+      const [day, deaths] = row;
+      if (!Number.isSafeInteger(day) || !Number.isSafeInteger(deaths) || deaths < 0) return {};
+      if (day >= start && day <= end) readings[code][0] += deaths;
+    }
+  }
+  return readings;
+}
 
 export function policyPressure(snapshot, now) {
   const results = {};
@@ -80,12 +110,13 @@ export function monthlyInflation(series, now) {
 }
 
 export async function collectWorldLenses(read = key => readCanonicalValue(key, { strict: true }), now = Date.now()) {
-  const [annual, impact, cli, gpr, cpi, previous] = await Promise.all([
+  const [annual, impact, cli, gpr, cpi, ucdp, previous] = await Promise.all([
     WORLD_LENS_INDICATORS_KEY, IMPACT_LINKS_KEY, 'economic:oecd-cli:v1', 'economic:gpr:v1',
-    'economic:world-cpi:imf:latest:v1', WORLD_LENSES_KEY,
+    'economic:world-cpi:imf:latest:v1', 'conflict:ucdp-events:v1', WORLD_LENSES_KEY,
   ].map(read));
   const readings = {
     ...annual,
+    conflict: conflictDeaths(ucdp, now),
     pressure: policyPressure(impact, now),
     cycle: monthlyLens(cli?.series, now),
     gpr: monthlyLens(gpr?.countries, now),

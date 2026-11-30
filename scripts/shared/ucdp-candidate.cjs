@@ -3,6 +3,12 @@ const { UNKNOWN_PARTY } = require('./ucdp-state-parties.cjs');
 const { PassThrough } = require('node:stream');
 const { Unzip, UnzipInflate } = require('fflate');
 
+function parseUcdpDate(value) {
+  const date = String(value ?? '').trim();
+  // Bare UCDP event times are UTC. Date.parse otherwise uses the host time zone.
+  return Date.parse(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(date) ? `${date.replace(' ', 'T')}Z` : date);
+}
+
 // Parse CSV records incrementally: UCDP's downloadable GED files are large, so
 // never buffer the response body or the complete text representation.
 async function* parseCsv(stream) {
@@ -96,7 +102,7 @@ async function downloadAnnualGedCsvWindow(fromMs, throughMs, fetchImpl = fetch) 
       for await (const row of parseCsv(csv)) {
         if (!headers) { headers = row; continue; }
         const event = mapCandidateCsvRow(headers, row);
-        const dateMs = Date.parse(event.date_start);
+        const dateMs = parseUcdpDate(event.date_start);
         if (Number.isFinite(dateMs) && dateMs >= fromMs && dateMs <= throughMs) events.push(event);
       }
     })();
@@ -474,7 +480,7 @@ async function fetchCandidateWindow(fetchPage, newest, { fromMs, throughVersion 
   // every release that answered with data, including any discovery missed.
   const newestRank = Math.max(...fetched.filter((r) => r.probe === 'data').map((r) => candidateRank(r.version)));
   const inWindow = (event) => {
-    const ms = Date.parse(String(event?.date_start || ''));
+    const ms = parseUcdpDate(event?.date_start);
     return !Number.isFinite(fromMs) || !Number.isFinite(ms) || ms >= fromMs;
   };
   const all = fetched
@@ -558,6 +564,7 @@ function utcMonth(ms) {
  */
 function summarizeUcdpWindow(mappedEvents, { startMs, endMs }) {
   const byCountry = new Map();
+  const bestByCountry = new Map();
   const partyGroups = new Map();
   const daily = new Map();
   const months = {};
@@ -588,6 +595,9 @@ function summarizeUcdpWindow(mappedEvents, { startMs, endMs }) {
     group.events += 1;
     partyGroups.set(key, group);
     if (!name) continue;
+    if (!bestByCountry.has(name)) bestByCountry.set(name, new Map());
+    const bestDays = bestByCountry.get(name);
+    bestDays.set(day, (bestDays.get(day) ?? 0) + (Number.isFinite(best) ? Math.max(0, best) : 0));
     if (!byCountry.has(name)) byCountry.set(name, new Map());
     const days = byCountry.get(name);
     const row = days.get(day) ?? [day, 0, 0];
@@ -617,6 +627,8 @@ function summarizeUcdpWindow(mappedEvents, { startMs, endMs }) {
   }
   return {
     countryDays,
+    bestCountryDays: Object.fromEntries([...bestByCountry].map(([name, days]) =>
+      [name, [...days.entries()].sort(([a], [b]) => a - b)])),
     partyMonths: [...partyGroups.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, row]) => row),
     dailyTotals: [...daily.entries()].sort((a, b) => a[0] - b[0]),
     months,
@@ -632,6 +644,7 @@ function hasPreciseUcdpLocation(event) {
 }
 
 module.exports = {
+  parseUcdpDate,
   parseCsv,
   mapCandidateCsvRow,
   candidateCsvVersions,

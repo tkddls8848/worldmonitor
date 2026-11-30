@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseUnhcrOrigins, parseWdi, parseWeo } from '../scripts/seed-world-lens-indicators.mjs';
-import { collectWorldLenses, monthlyInflation, policyPressure } from '../scripts/seed-world-lenses.mjs';
+import { collectWorldLenses, conflictDeaths, monthlyInflation, policyPressure } from '../scripts/seed-world-lenses.mjs';
+import ucdp from '../scripts/shared/ucdp-candidate.cjs';
 import {
-  publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY,
+  publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_DAY,
   type LensReading,
 } from '../shared/world-lenses';
 import { getCountryLensProfile, getWorldLenses } from '../server/worldmonitor/world-overview/v1/get-world-lenses';
@@ -12,7 +13,7 @@ import { worldOverviewHandler } from '../server/worldmonitor/world-overview/v1/h
 import {
   createWorldOverviewServiceRoutes, type ServerContext,
 } from '../src/generated/server/worldmonitor/world_overview/v1/service_server';
-import { loadCountryLensProfile, loadEventExposure, loadWorldLenses } from '../src/services/world-lenses';
+import { lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses } from '../src/services/world-lenses';
 import { CHOKEPOINT_EXPOSURE_KEY, CHOKEPOINT_EXPOSURE_SEED_META_KEY } from '../server/_shared/cache-keys';
 
 const date = '2026-11-30';
@@ -58,6 +59,30 @@ test('monthly inflation requires the same previous-year month and a recent natio
   }, at), { KR: [2.5, Date.parse('2026-09-01'), '2026-09'] });
 });
 
+test('conflict uses exact best estimates by event location and measures zero only with a complete 12-month window', async () => {
+  assert.equal(ucdp.parseUcdpDate('2026-11-30 00:00:00'), at);
+  const start = Date.parse('2025-12-01');
+  const summary = ucdp.summarizeUcdpWindow([
+    { country: 'Ukraine', dateStart: start - WORLD_LENS_DAY, deathsBest: 90 },
+    { country: 'Ukraine', dateStart: start, deathsBest: 4 },
+    { country: 'Ukraine', dateStart: at, deathsBest: 0 },
+    { country: 'Myanmar', dateStart: at, deathsBest: 3 },
+  ], { startMs: start - WORLD_LENS_DAY, endMs: at });
+  assert.equal(summary.countryDays.Ukraine[2][2], 1, 'legacy activity count floors to one');
+  const payload = { ...summary, window: { complete: true, startMs: start - WORLD_LENS_DAY, endMs: at }, events: [] };
+  const rows = conflictDeaths(payload, at + 1);
+  assert.deepEqual(rows.UA, [4, at, '2025-12-01 – 2026-11-30']);
+  assert.equal(rows.MM?.[0], 3);
+  assert.equal(rows.KR?.[0], 0);
+  assert.deepEqual(conflictDeaths({ ...payload, window: { ...payload.window, complete: false } }, at), {});
+  assert.deepEqual(conflictDeaths({ ...payload, window: { ...payload.window, startMs: start + 1 } }, at), {});
+  assert.deepEqual(conflictDeaths({ ...payload, bestCountryDays: undefined }, at), {});
+  const seeded = await collectWorldLenses(async key => key === 'conflict:ucdp-events:v1' ? payload : null, at);
+  const response = await getWorldLenses(ctx, { lens: 'conflict', date }, async () => seeded);
+  assert.equal(response.catalog.find(lens => lens.id === 'conflict')?.coverage, response.countries.length);
+  assert.equal(response.countries.find(row => row.country === 'KR')?.value, 0);
+});
+
 test('pressure counts only supported, directed, recent incoming policy links', async () => {
   const link = { actor: 'US', target: 'KR', kind: 'tariffs', magnitude: 8, direction: 'pressure', lastSeen: at - 5 };
   const impact = { generatedAt: at - 1, links: [
@@ -87,7 +112,7 @@ test('compact history rewrites the same day, preserves gaps and rolls out expire
   const rewritten = publishLensDay(restored, { growth: { CN: reading(2) } }, next);
   assert.deepEqual(rewritten.dates, [old, week, date, next]);
   assert.equal(readingAt(rewritten.lenses.growth?.KR, next), undefined);
-  const far = shiftLensDate(next, 89);
+  const far = shiftLensDate(next, 90);
   const pruned = publishLensDay(rewritten, { growth: { CN: reading(2) } }, far);
   assert.deepEqual(pruned.dates, [next, far]);
   assert.equal(readingAt(pruned.lenses.growth?.CN, next)?.[0], 2);
@@ -104,10 +129,23 @@ test('world and comparison RPCs retain rank ties, exact-day movers, zero, and mi
   assert.deepEqual(ranked.movers30d.map(row => [row.country, row.change30d]), [['KR', 4], ['US', 3]]);
   const compared = await getCountryLensProfile(ctx, { countries: 'CN, kr', date }, readArchive);
   assert.deepEqual(compared.profiles.map(profile => profile.country), ['CN', 'KR']);
-  assert.deepEqual(compared.profiles[0]?.lenses[0]?.history.map(row => row.value), [4, 0, undefined]);
+  assert.deepEqual(compared.profiles[0]?.lenses.find(lens => lens.lens === 'growth')?.history.map(row => row.value), [4, 0, undefined]);
   assert.equal((await getWorldLenses(ctx, { lens: '', date: '2026-11-29' }, readArchive)).date, '');
   await assert.rejects(getWorldLenses(ctx, { lens: '', date: '2026-02-30' }, readArchive), /validation/i);
   await assert.rejects(getCountryLensProfile(ctx, { countries: 'KR,KR', date }, readArchive), /validation/i);
+});
+
+test('ranking movers sort by raw change and require both observations for the 90-day horizon', async () => {
+  const baselineDate = lensBaseline(date, 90);
+  const baseline = publishLensDay(null, { growth: { KR: reading(5), US: reading(10), JP: reading(3) } }, baselineDate);
+  const current = publishLensDay(baseline, { growth: { KR: reading(5), US: reading(2), JP: reading(0), CA: reading(9) } }, date);
+  const latest = await getWorldLenses(ctx, { lens: 'growth', date }, async () => current);
+  const prior = await getWorldLenses(ctx, { lens: 'growth', date: baselineDate }, async () => current);
+  assert.deepEqual(latest.availableDates, [baselineDate, date]);
+  assert.equal(lensChanges(latest, 90).size, 0);
+  const changes = lensChanges(latest, 90, prior);
+  assert.deepEqual([...changes], [['KR', 0], ['US', -8], ['JP', -3]]);
+  assert.deepEqual(lensMovers(latest.countries, changes).map(row => row.country), ['US', 'JP']);
 });
 
 const scenario = { templateId: 'hormuz-tanker-blockade', linkId: '', kind: '', actor: '' };

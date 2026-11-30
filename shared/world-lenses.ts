@@ -4,13 +4,15 @@ export const WORLD_LENSES_KEY = 'world:lenses:v1';
 export const WORLD_LENS_INDICATORS_KEY = 'world:lens-indicators:v1';
 export const WORLD_LENS_COUNTRIES = Object.keys(iso2ToIso3).filter(code => /^[A-Z]{2}$/.test(code)).sort();
 export const WORLD_LENS_DAY = 86_400_000;
-export const WORLD_LENS_HISTORY_DAYS = 90;
+// Include both endpoints of a 90-day comparison.
+export const WORLD_LENS_HISTORY_DAYS = 91;
 
 const weo = { name: 'IMF World Economic Outlook via DataMapper', url: 'https://www.imf.org/external/datamapper/datasets/WEO' };
 const wdi = { name: 'World Bank World Development Indicators', url: 'https://data.worldbank.org/' };
 const normalization = 'Midrank percentile among countries with data on this date (0–100). Ties share score and rank. A single value scores 50.';
 
 export const LENS_CATALOG = [
+  { id: 'conflict', label: 'Recorded conflict deaths', metric: 'UCDP best estimate of deaths from organized violence by event location', unit: 'deaths', direction: 'More recorded deaths', cadence: 'UCDP releases', sources: [{ name: 'Uppsala Conflict Data Program GED and Candidate Events', url: 'https://ucdp.uu.se/downloads/' }], method: 'Sum of UCDP best estimates in the 12 months ending on the latest available event date, using the complete uncapped country-day aggregate. A country with no recorded deaths in that window is measured as zero.' },
   { id: 'growth', label: 'Economic growth', metric: 'Real GDP growth', unit: '% annual change', direction: 'Higher growth', cadence: 'Annual', sources: [weo], method: 'Prior calendar year, latest WEO vintage. WEO historical estimates may be revised.' },
   { id: 'inflation', label: 'Consumer inflation', metric: 'National consumer price index, year-over-year change', unit: '% year-over-year', direction: 'Higher inflation', cadence: 'Monthly', sources: [{ name: 'IMF Consumer Price Index', url: 'https://data.imf.org/en/datasets/IMF.STA:CPI' }], method: 'Latest usable month within 120 days, using national CPI for that month and the same month a year earlier. Negative readings indicate deflation.' },
   { id: 'debt', label: 'Public debt', metric: 'General government gross debt', unit: '% of GDP', direction: 'Higher debt ratio', cadence: 'Annual', sources: [weo], method: 'Prior calendar year, latest WEO vintage. A debt stock measure.' },

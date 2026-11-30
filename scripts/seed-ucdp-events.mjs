@@ -29,6 +29,7 @@ const {
   hasPreciseUcdpLocation,
   downloadCandidateCsvWindow,
   shouldUseCandidateCsv,
+  parseUcdpDate,
 } = ucdpCandidate;
 
 const REDIS_KEY = 'conflict:ucdp-events:v1';
@@ -172,8 +173,7 @@ async function readExistingPayload(redisUrl, redisToken) {
 }
 
 function parseDateMs(value) {
-  if (!value) return NaN;
-  return Date.parse(String(value));
+  return parseUcdpDate(value);
 }
 
 function getMaxDateMs(events) {
@@ -349,8 +349,8 @@ async function main() {
 
   const mapped = filtered.map((e) => ({
     id: String(e.id || ''),
-    dateStart: Date.parse(e.date_start) || 0,
-    dateEnd: Date.parse(e.date_end) || 0,
+    dateStart: parseDateMs(e.date_start) || 0,
+    dateEnd: parseDateMs(e.date_end) || 0,
     location: {
       latitude: Number(e.latitude) || 0,
       longitude: Number(e.longitude) || 0,
@@ -384,7 +384,7 @@ async function main() {
   // `events` slice is the map's and the RPC's).
   const windowStartMs = latestDatasetMs - TRAILING_WINDOW_MS;
   // Aggregated by where each event happened (ucdpLocatedCountry), not UCDP's country code.
-  const located = filtered.map((e) => ({ country: ucdpLocatedCountry(e), dateStart: Date.parse(e.date_start) || 0, deathsBest: Number(e.best) || 0, sideA: e.side_a, sideB: e.side_b }));
+  const located = filtered.map((e) => ({ country: ucdpLocatedCountry(e), dateStart: parseDateMs(e.date_start) || 0, deathsBest: Number(e.best) || 0, sideA: e.side_a, sideB: e.side_b }));
   const summary = summarizeUcdpWindow(located, { startMs: windowStartMs, endMs: latestDatasetMs });
   if (summary.gapMonths.length) console.warn(`  Window has empty months before later data: ${summary.gapMonths.join(', ')}`);
 
@@ -395,7 +395,7 @@ async function main() {
     candidateVersion,
     totalRaw: allEvents.length,
     filteredCount: mapped.length,
-    countryDays: summary.countryDays, partyMonths: summary.partyMonths,
+    countryDays: summary.countryDays, bestCountryDays: summary.bestCountryDays, partyMonths: summary.partyMonths,
     dailyTotals: summary.dailyTotals,
     window: {
       startMs: windowStartMs,

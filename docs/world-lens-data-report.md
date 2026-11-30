@@ -27,6 +27,7 @@ This inventory uses the Nov 30, 2026 UTC embedded-store snapshot taken before ve
 
 | Lens ID | Headline and higher values | Country reading period |
 | --- | --- | --- |
+| `conflict` | UCDP GED and Candidate Events best-estimate deaths from organized violence, grouped by event location. Higher means more recorded deaths. | Trailing 12 calendar months through the newest event day in a complete source window. The uncapped, deduplicated daily series sums UCDP's reported best estimates without a per-event minimum. A country with no recorded deaths in that complete window is measured as 0. An incomplete window or an older cache without the best-estimate daily aggregate leaves the lens unavailable. |
 | `growth` | Real GDP annual change, %. Higher means faster growth. | Prior calendar year in the latest IMF WEO vintage. Published historical estimates can be revised. |
 | `inflation` | National CPI year-over-year change, %. Higher means faster price rises. | Latest usable month within 120 days, with a national CPI observation for the same month a year earlier. |
 | `debt` | General government gross debt as % of GDP. Higher means more debt relative to GDP. | Prior calendar year in the latest IMF WEO vintage. |
@@ -39,9 +40,9 @@ This inventory uses the Nov 30, 2026 UTC embedded-store snapshot taken before ve
 
 Display scores use percentile midranks from 0 to 100, with equal raw values sharing a score. A singleton scores 50. The rank column uses descending competition rank. The measured population is recalculated for each date, so the same raw value can have a different display score on another date. A missing observation has no raw value, display score or rank. A reported zero participates normally. Annual `asOf` values mark year-end, monthly values identify the first day of the reported month, and policy pressure carries an evidence timestamp.
 
-The archive retains observations from the last 90 calendar days and writes only changed values, periods and explicit gaps. The latest successful write within a UTC day replaces that day's snapshot. After launch, the archive builds from actual collection dates. The source period and the archive date answer different questions. Rank changes are derived from the archive, while mover lists use nonzero raw changes with both exact 7-day or 30-day endpoints present. Missing dates and measurements have no delta.
+The archive retains a 90-day span inclusive of both endpoints and writes only changed values, periods and explicit gaps. The latest successful write within a UTC day replaces that day's snapshot. The archive builds from actual collection dates. The source period and the archive date answer different questions. The API provides exact 7-day and 30-day raw changes. The Workbench calculates 90-day changes from the exact archived endpoint. Absent dates or measurements have no delta.
 
-The API exposes the ranked country set at `get-world-lenses`, profiles and history for one to three countries at `get-country-lens-profile`, and event exposure at `get-event-exposure`, all under `/api/world-overview/v1`. The World Lens RPCs read on demand. Annual inputs refresh daily. The watch collector rebuilds the lens archive after the impact-link collector using the latest published CPI, CLI, GPR and annual inputs.
+The API exposes the ranked country set at `get-world-lenses`, profiles and history for one to three countries at `get-country-lens-profile`, and event exposure at `get-event-exposure`, all under `/api/world-overview/v1`. The World Lens RPCs read on demand. Annual inputs refresh daily. The watch collector rebuilds the lens archive after the impact-link collector using the latest published UCDP, CPI, CLI, GPR and annual inputs.
 
 ### Event exposure
 
@@ -63,6 +64,7 @@ The rebuilt personal server returned Nov 30, 2026 UTC after a focused collector 
 
 | Lens | Coverage | Observation period | Highest five | Lowest five |
 | --- | ---: | --- | --- | --- |
+| Recorded conflict deaths | 239 | 2025-11-01 to 2026-10-31 | UA 91,039, IR 23,728, NG 8,431, YE 7,064, SD 6,340 | KR, JP, DE and other countries tied at zero |
 | Growth | 193 | 2025 | SS 41.4, GY 19.3, LY 15.9, KG 11.1, RW 9.4 | GQ −5.8, HT −2.7, MM −2, BO −1.6, IR −0.9 |
 | Inflation | 117 | Sep–Oct 2026 | VE 376.9032, IR 88.6578, AR 33.1327, TR 29.7315, RW 20.0476 | TD −1.6529, GW −0.6731, TL −0.0796, BN −0.0695, CR 0.3437 |
 | Debt | 190 | 2025 | JP 204.8, SD 204.4, SG 165.7, LY 153.8, GR 146.6 | MO 0, LI 0.5, BN 1.6, TV 2.8, TM 3.1 |
