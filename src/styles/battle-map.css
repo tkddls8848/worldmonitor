@@ -197,6 +197,7 @@
   filter: brightness(1.45);
 }
 @keyframes bm-travel { to { stroke-dashoffset: -100; } }
+.bm-map-moving .bm-arc-tracer { animation-play-state: paused; }
 .bm-crest { color: var(--accent-text); }
 .bm-country-event { color: var(--bm-kind, var(--accent)); cursor: pointer; }
 .bm-country-event circle { fill: currentColor; stroke: var(--bm-casing); stroke-width: 1.2; }

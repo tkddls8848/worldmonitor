@@ -1011,20 +1011,22 @@ export class MapContainer {
       west, east, south, north, lonSpan: east - west, latSpan: north - south,
       center: { lon: (west + east) / 2, lat: (south + north) / 2 },
     };
+    const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600;
     if (this.useDeckGL) {
       this.deckGLMap?.setWorldEvidenceFraming(true);
-      this.deckGLMap?.fitFocusBounds(fit, 4.5, margin, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600);
+      this.deckGLMap?.fitFocusBounds(fit, 4.5, margin, duration);
     } else {
       this.svgMap?.fitFocusBounds(fit, 5, {
         width, height,
         x: (area.left + area.right - box.left - box.right) / 2,
         y: (area.top + area.bottom - box.top - box.bottom) / 2,
-      });
+      }, duration);
     }
   }
 
   public endWorldEvidenceFocus(): void {
     this.deckGLMap?.setWorldEvidenceFraming(false);
+    this.svgMap?.cancelFocusAnimation();
   }
 
   public onWorldLineClicked(cb: (lineId: string) => void): void {

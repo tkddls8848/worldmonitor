@@ -201,7 +201,7 @@ export function mountWorldFirstScreen(
   });
   const evidence = new BattleEvidenceDrawer(() => clearSelection(), selectCountry);
   const overlay = new BattleMapOverlay(() => map.worldProjector());
-  map.onWorldProjectionChanged(() => overlay.reproject());
+  map.onWorldProjectionChanged(() => overlay.move());
   const removeCoordAxes = renderCoordAxes(slots.stage);
 
   slots.masthead.append(masthead.element);

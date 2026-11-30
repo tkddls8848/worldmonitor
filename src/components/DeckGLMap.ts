@@ -1400,9 +1400,11 @@ export class DeckGLMap {
       if (eventGeneration !== undefined && eventGeneration !== viewportMovementGeneration) return;
       this.pendingCenter = null;
       this.lastSCZoom = -1;
-      this.rafUpdateLayers();
-      this.debouncedFetchBases();
-      this.debouncedFetchAircraft();
+      if (!this.worldOverviewMode) {
+        this.rafUpdateLayers();
+        this.debouncedFetchBases();
+        this.debouncedFetchAircraft();
+      }
       this.state.zoom = this.maplibreMap?.getZoom() ?? this.state.zoom;
       this.onStateChange?.(this.getState());
       if (viewportMovementGeneration !== null) {
@@ -1413,7 +1415,10 @@ export class DeckGLMap {
     });
 
     this.maplibreMap.on('move', () => {
-      if (this.worldOverviewMode) this.onProjectionChange?.();
+      if (this.worldOverviewMode) {
+        this.onProjectionChange?.();
+        return;
+      }
       if (this.moveTimeoutId) clearTimeout(this.moveTimeoutId);
       this.moveTimeoutId = setTimeout(() => {
         this.lastSCZoom = -1;
@@ -1422,6 +1427,7 @@ export class DeckGLMap {
     });
 
     this.maplibreMap.on('zoom', () => {
+      if (this.worldOverviewMode) return;
       if (this.moveTimeoutId) clearTimeout(this.moveTimeoutId);
       this.moveTimeoutId = setTimeout(() => {
         this.lastSCZoom = -1;
@@ -1432,7 +1438,7 @@ export class DeckGLMap {
     this.maplibreMap.on('zoomend', () => {
       const currentZoom = Math.floor(this.maplibreMap?.getZoom() || 2);
       const thresholdCrossed = Math.abs(currentZoom - this.lastZoomThreshold) >= 1;
-      if (thresholdCrossed) {
+      if (thresholdCrossed && !this.worldOverviewMode) {
         this.lastZoomThreshold = currentZoom;
         this.debouncedRebuildLayers();
       }
@@ -7988,7 +7994,7 @@ export class DeckGLMap {
     // dominant input-delay surface and queryRenderedFeatures is synchronous, so
     // coalesce to at most one query per frame; the latest pointer position wins.
     const runHoverQuery = (point: maplibregl.Point) => {
-      if (!this.onCountryClick) return;
+      if (!this.onCountryClick || (this.worldOverviewMode && map.isMoving())) return;
       try {
         if (!map.getLayer('country-interactive')) return;
         const features = map.queryRenderedFeatures(point, { layers: ['country-interactive'] });
@@ -8020,7 +8026,7 @@ export class DeckGLMap {
     this.hoverQueryThrottle = hoverQueryThrottle;
 
     map.on('mousemove', (e) => {
-      if (!this.onCountryClick) {
+      if (!this.onCountryClick || (this.worldOverviewMode && map.isMoving())) {
         hoverQueryThrottle.cancel();
         return;
       }

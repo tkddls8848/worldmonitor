@@ -94,7 +94,6 @@
   --ops-hotspot-core: #fb7185;
   --ops-hotspot-ring: rgba(251, 113, 133, 0.72);
   --ops-reticle: #f3c159;
-  --ops-scanline: rgba(232, 239, 234, 0.022);
   --ops-log-width: 248px;
   --ops-shadow-panel: 0 14px 34px rgba(0, 0, 0, 0.54);
   --ops-shadow-tip: 0 8px 20px rgba(0, 0, 0, 0.56);
@@ -146,15 +145,6 @@
 :root[data-theme="dark"] .wfs-status-banner { border-color: var(--border-strong); border-radius: var(--radius-xs); box-shadow: var(--ops-shadow-tip); }
 :root[data-theme="dark"] .wfs-status-banner[data-state="error"] { border-color: var(--error); border-left-width: 3px; }
 :root[data-theme="dark"] .wfs-slot-stage { background: radial-gradient(ellipse 74% 68% at 46% 48%, rgba(45, 72, 60, .14), transparent 72%), var(--bg-ocean); }
-:root[data-theme="dark"] .wfs-slot-stage::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  opacity: 1;
-  background: repeating-linear-gradient(to bottom, transparent 0 3px, var(--ops-scanline) 3px 4px);
-}
 .coord-axis-top,
 .coord-axis-left { display: none; }
 :root[data-theme="dark"] .coord-axis-top,

@@ -161,6 +161,46 @@ test('Battle Map keeps the Full View weather radar off its atlas', async ({ page
   await expect.poll(hasRadar).toBe(true);
 });
 
+test('Battle Map keeps producing frames during a drag and wheel zoom', async ({ page }) => {
+  // The CI browser uses software GL. Keep the smoke on the mobile atlas;
+  // battle-map-performance.mjs measures the desktop GPU separately.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openBattleFixture(page);
+  await expect(page.locator('#mapContainer.svg-mode')).toBeVisible();
+  const path = page.locator('.bm-arc-core[d]').first();
+  await expect(path).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
+  const stage = (await page.locator('.bm-map-overlay').boundingBox())!;
+  const x = stage.x + stage.width * 0.86;
+  const y = stage.y + stage.height * 0.67;
+  await page.mouse.move(x, y);
+  const frames = await page.evaluateHandle(() => {
+    const times: number[] = [];
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      if (now > last) times.push(now - last);
+      last = now;
+      frame = requestAnimationFrame(step);
+    });
+    return { stop() { cancelAnimationFrame(frame); return times.sort((a, b) => a - b); } };
+  });
+  for (let pass = 0; pass < 3; pass++) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let step = 1; step <= 20; step++) {
+      await page.mouse.move(x - stage.width * 0.67 * step / 20, y);
+      await new Promise(resolve => setTimeout(resolve, 16));
+    }
+    await page.mouse.up();
+    await page.mouse.wheel(0, pass === 1 ? 150 : -150);
+  }
+  const times = await frames.evaluate(({ stop }) => stop());
+  expect(times.length).toBeGreaterThan(15);
+  expect(times[Math.floor(times.length * 0.95)]).toBeLessThan(150);
+  expect(times.at(-1)).toBeLessThan(1000);
+  await expect(path).toBeAttached();
+});
+
 for (const renderer of ['svg', 'deckgl'] as const) {
   test(`Battle Map draws the same pressure and impact key in ${renderer}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

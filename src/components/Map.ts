@@ -222,7 +222,8 @@ export class MapComponent {
   private orbitalSweptNodes: SVGPathElement[] = [];
   private orbitalEdgeNodes: SVGPathElement[] = [];
   /** A focus fit requested while the map had no size (a collapsed mobile map). */
-  private pendingFocusFit: { fit: FocusFitBounds; maxZoom: number; inset?: FocusFitInset } | null = null;
+  private pendingFocusFit: { fit: FocusFitBounds; maxZoom: number; inset?: FocusFitInset; duration?: number } | null = null;
+  private focusFrame: number | null = null;
   private isResizing = false;
   private baseLayerGroup: d3.Selection<SVGGElement, unknown, null, undefined> | null = null;
   private readonly atlasId = `wm-svg-atlas-${++svgAtlasId}`;
@@ -527,7 +528,7 @@ export class MapComponent {
   public resize(renderNow = false): void {
     const pendingFocusFit = this.pendingFocusFit;
     const pendingCenter = this.pendingCenter;
-    if (pendingFocusFit) this.fitFocusBounds(pendingFocusFit.fit, pendingFocusFit.maxZoom, pendingFocusFit.inset);
+    if (pendingFocusFit) this.fitFocusBounds(pendingFocusFit.fit, pendingFocusFit.maxZoom, pendingFocusFit.inset, pendingFocusFit.duration);
     else if (pendingCenter) this.setCenter(pendingCenter.lat, pendingCenter.lon);
     if (renderNow) this.render();
     else this.scheduleRender();
@@ -537,6 +538,7 @@ export class MapComponent {
     this.controlDisclosureCleanups.forEach(cleanup => cleanup());
     this.controlDisclosureCleanups = [];
     this.destroyed = true;
+    this.cancelFocusAnimation();
     this.listenerAbort.abort();
     if (this.markerSettleTimer !== null) {
       clearTimeout(this.markerSettleTimer);
@@ -1067,6 +1069,7 @@ export class MapComponent {
       'wheel',
       (e) => {
         e.preventDefault();
+        this.cancelFocusAnimation();
 
         // Check if this is a pinch gesture (ctrlKey is set for trackpad pinch)
         if (e.ctrlKey) {
@@ -1095,6 +1098,7 @@ export class MapComponent {
     this.container.addEventListener('mousedown', (e) => {
       if (shouldIgnoreInteractionStart(e.target)) return;
       if (e.button === 0) { // Left click
+        this.cancelFocusAnimation();
         isDragging = true;
         lastPos = { x: e.clientX, y: e.clientY };
         startCountryClickGesture(countryClickGesture, { x: e.clientX, y: e.clientY });
@@ -1136,6 +1140,7 @@ export class MapComponent {
     // gesture actually moves/zooms the viewport.
     this.container.addEventListener('touchstart', (e) => {
       if (shouldIgnoreInteractionStart(e.target)) return;
+      this.cancelFocusAnimation();
       cancelAnimationFrame(inertiaRaf);
       const touch1 = e.touches[0];
       const touch2 = e.touches[1];
@@ -4752,12 +4757,13 @@ export class MapComponent {
    * interval across the dateline; Full View fits the single-world extent.
    */
   /** `inset` is the part of the map left uncovered by overlays: its size, and its centre's offset from the map's. */
-  public fitFocusBounds(fit: FocusFitBounds, maxZoom = SVG_FOCUS_MAX_ZOOM, inset?: FocusFitInset): void {
+  public fitFocusBounds(fit: FocusFitBounds, maxZoom = SVG_FOCUS_MAX_ZOOM, inset?: FocusFitInset, duration = 0): void {
+    this.cancelFocusAnimation();
     const { width, height } = this.readContainerSize();
     if (width <= 0 || height <= 0) {
       // Collapsed (the mobile "Show map" toggle) or not laid out: fit when
       // resize() reports a size, unless another view command comes first.
-      this.pendingFocusFit = { fit, maxZoom, inset };
+      this.pendingFocusFit = { fit, maxZoom, inset, duration };
       return;
     }
     this.pendingFocusFit = null;
@@ -4768,7 +4774,29 @@ export class MapComponent {
     const view = inset ?? { width, height, x: 0, y: 0 };
     const zoomX = fit.lonSpan > 0 ? (view.width * padFactor) / (fit.lonSpan * pxPerDegree) : maxZoom;
     const zoomY = fit.latSpan > 0 ? (view.height * padFactor) / (fit.latSpan * pxPerDegree) : maxZoom;
-    this.state.zoom = Math.max(1, Math.min(maxZoom, zoomX, zoomY));
+    const zoom = Math.max(1, Math.min(maxZoom, zoomX, zoomY));
+    const center = duration > 0 ? projection([fit.center.lon, fit.center.lat]) : null;
+    if (center && this.worldOverviewView) {
+      const period = svgWorldWidth(width, height);
+      const start = { ...this.state.pan, zoom: this.state.zoom };
+      const end = {
+        x: nearestWorldCopy(width / 2 - center[0] + view.x / zoom, start.x, period),
+        y: height / 2 - center[1] + view.y / zoom,
+      };
+      const started = performance.now();
+      const animate = (now: number): void => {
+        const progress = Math.max(0, Math.min(1, (now - started) / duration));
+        const eased = 1 - (1 - progress) ** 3;
+        this.state.zoom = start.zoom + (zoom - start.zoom) * eased;
+        this.state.pan.x = start.x + (end.x - start.x) * eased;
+        this.state.pan.y = start.y + (end.y - start.y) * eased;
+        this.applyTransform();
+        this.focusFrame = progress < 1 ? requestAnimationFrame(animate) : null;
+      };
+      this.focusFrame = requestAnimationFrame(animate);
+      return;
+    }
+    this.state.zoom = zoom;
     this.setCenter(fit.center.lat, fit.center.lon);
     if (view.x || view.y) {
       // Shift in pixels, not degrees: a centre moved past ±180 would project into the other world.
@@ -4777,6 +4805,12 @@ export class MapComponent {
       this.applyTransform();
     }
     this.resumeMobileLabelVisibility();
+  }
+
+  public cancelFocusAnimation(): void {
+    if (this.focusFrame === null) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = null;
   }
 
   public fitCountry(code: string): void {
@@ -4828,6 +4862,7 @@ export class MapComponent {
   }
 
   public setZoom(zoom: number): void {
+    this.cancelFocusAnimation();
     this.pendingFocusFit = null;
     this.state.zoom = Math.max(1, Math.min(10, zoom));
     this.applyTransform();
@@ -4860,6 +4895,7 @@ export class MapComponent {
   }
 
   public setCenter(lat: number, lon: number): void {
+    this.cancelFocusAnimation();
     // Any centre command, including the one a focus fit ends with, ends a
     // fit still waiting for the map to have a size.
     this.pendingFocusFit = null;

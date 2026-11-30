@@ -285,10 +285,11 @@
 
 ## 9. 모션 및 성능 규칙 (LCP 보호 & 60fps 유지)
 
-1. **전체 레이어 재빌드 금지 (No Per-Frame Full Redraws)**:
-   - DeckGL 정적 레이어 6개(`world-pressure-fill`, `world-pressure-rim`, `world-grid`, `world-links-casing`, `world-links-core`, `world-link-arrows`, `world-origin-crests`)는 **데이터·필터·시간창·선택·테마가 바뀔 때만** 재생성한다.
-   - 애니메이션은 오직 **단일 경량 오버레이 레이어**(`world-links-tracer` + `world-front-pulse`) 1~2개만 `DeckGLMap.ts`의 기존 `swapWorldHotspotLayer()` 패턴처럼 `committedLayers`에서 교체한다.
-   - `requestAnimationFrame` 루프는 **`100ms` (최대 10Hz)로 스로틀**하며, `document.hidden || renderPaused || !worldOverviewMode || reducedMotion`일 때 즉시 `cancelAnimationFrame`으로 완전 정지한다.
+1. **지도 이동 중 렌더링**
+   - DeckGL 국가 레이어는 데이터·필터·시간창·선택·테마가 바뀔 때 갱신한다. 지도 이동 중에는 국가 호버 조회를 건너뛴다.
+   - 두 렌더러의 영향선과 라벨은 같은 SVG 오버레이를 사용한다. 확대 비율이 유지되는 동안 화면 밖에 미리 그린 세계 복제본을 포함해 그룹을 이동한다. 이동이 멈추면 충돌과 라벨 위치를 다시 계산한다.
+   - 라벨 폭은 레이아웃 계산 전에 읽어 보관한다. 지도 이동 중에는 트레이서 모션을 멈춘다.
+   - 근거에 맞춰 카메라를 이동할 때는 두 렌더러에 같은 600ms 시간과 모션 감소 설정을 적용한다.
 2. **가시 링크·펄스 하드 캡 (Visual & GPU Cap)**:
    - 기본 글로벌 뷰는 최대 6개를 표시한다. 한국 관련 선 중 가장 높은 순위의 선을 먼저 확보한다. 이어서 강도 × 신선도와 최신 시각을 기준으로 서로 다른 국가 쌍과 유형을 우선한다. 유형 필터와 국가 선택에서는 최대 24개를 그린다. 목록에는 지도 상한을 적용하지 않는다.
    - 동시 모션 트레이서(움직이는 점/파선): **최대 8개** (`age ≤ 24h` && `magnitude ≥ 50` 최상위).
@@ -299,7 +300,7 @@
 4. **LCP·메모리 보호**:
    - 외부 웹폰트 차단 대기 없음(시스템/로컬 폴백 스택 유지).
    - `backdrop-filter: blur()` 및 SVG `<feGaussianBlur>` 필터 사용 금지(GPU 합성 비용 및 스크롤 프레임 저하 방지). 발광 느낌은 반투명 외곽 스트로크 1겹(`alpha 0.20–0.28`)으로 대체.
-   - 스캔라인은 다크 테마 1회 선언 CSS `repeating-linear-gradient`(`opacity: 0.02`) 유지.
+   - GPU 프로파일과 실데이터 프레임 기록은 개인 서버를 띄운 뒤 `WM_PERF_PROFILE=1 node e2e/battle-map-performance.mjs`로 수집한다.
 
 ---
 

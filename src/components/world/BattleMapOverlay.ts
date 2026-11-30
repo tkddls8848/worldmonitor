@@ -17,11 +17,12 @@ export function impactMark(kind: ImpactKind): SVGPathElement {
 type Point = { x: number; y: number };
 type Box = { x: number; y: number; width: number; height: number };
 type Project = (lat: number, lon: number) => Point | null;
-type Projection = { project: Project; width: number; period: number; arrowZones: Box[] };
+type Projection = { project: Project; width: number; period: number; overscan: number; arrowZones: Box[] };
 type PlaceLabel = (label: MapLabel, points: Point[]) => (Point & { index: number }) | null;
 const WIDTHS = [1.4, 2.2, 3.2, 4.4];
 const BOWS = [0.14, 0.18, 0.21, 0.24];
 const MIN_ARC_LENGTH = 76;
+const PAN_OVERSCAN = 96;
 
 export function battleCurve(source: Point, target: Point, level: number, offset: number, reciprocal = false) {
   const dx = target.x - source.x;
@@ -75,11 +76,12 @@ function repeated<T extends { nodes: SVGElement[] }>(parent: SVGElement, create:
   const copies = [create(true)];
   parent.append(...copies[0]!.nodes);
   let mounted = 1;
-  return ({ width, period }: Projection, left: number, right: number, draw: (copy: T, dx: number) => void): void => {
+  return ({ width, period, overscan }: Projection, left: number, right: number, draw: (copy: T, dx: number) => void): void => {
     const center = (left + right) / 2;
     const primary = nearestWorldCopy(center, width / 2, period) - center;
     draw(copies[0]!, primary);
-    const offsets = visibleWorldCopies(left + primary, right + primary, width, period).filter((offset) => offset !== 0);
+    const offsets = visibleWorldCopies(left + primary + overscan, right + primary + overscan, width + 2 * overscan, period)
+      .filter((offset) => offset !== 0);
     for (const [index, offset] of offsets.entries()) {
       const copy = copies[index + 1] ?? (copies[index + 1] = create(false));
       if (index + 1 >= mounted) parent.append(...copy.nodes);
@@ -96,12 +98,23 @@ export class BattleMapOverlay {
   readonly element = svg('svg', { class: 'bm-map-overlay', 'aria-label': '지도 영향선' });
   private markers: Array<(projection: Projection) => void> = [];
   private labels: Array<(projection: Projection, place: PlaceLabel) => void> = [];
+  private readonly geometry = svg('g');
+  private readonly labelSamples = new Map<string, SVGTextElement>();
+  private readonly labelWidths = new Map<string, number>();
+  private anchor: { x: number; y: number; period: number } | null = null;
   private highlightedId: string | null = null;
-  private resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.reproject());
+  private readonly invalidateLayout = (): void => {
+    this.labelWidths.clear();
+    this.reproject();
+  };
+  private resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(this.invalidateLayout);
   private frame: number | null = null;
+  private settle: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private projector: () => Project | null) {
+    this.element.append(this.geometry);
     this.resize?.observe(this.element);
+    document.fonts?.addEventListener('loadingdone', this.invalidateLayout);
   }
 
   setView(arcs: BattleArc[], countries: BattleCountryLabel[], crests: BattleCrest[], events: BattleEventMarker[], stories: boolean, actions: {
@@ -111,14 +124,16 @@ export class BattleMapOverlay {
   }): void {
     this.markers = [];
     this.labels = [];
-    this.element.replaceChildren();
+    this.labelSamples.clear();
+    this.labelWidths.clear();
+    this.geometry.replaceChildren();
     const pairOffsets = new Map<string, number>();
     const pairs = new Set(arcs.map(({ link }) => `${link.actor}:${link.target}`));
     const storyPlacements: typeof this.labels = [];
     const arcsLayer = svg('g');
     const markersLayer = svg('g');
     const storiesLayer = svg('g');
-    this.element.append(arcsLayer, markersLayer);
+    this.geometry.append(arcsLayer, markersLayer);
     for (const arc of arcs) {
       const key = `${arc.link.actor}:${arc.link.target}`;
       const index = pairOffsets.get(key) ?? 0;
@@ -240,9 +255,9 @@ export class BattleMapOverlay {
         });
       });
     }
-    this.element.append(storiesLayer);
+    this.geometry.append(storiesLayer);
     const countriesLayer = svg('g');
-    this.element.append(countriesLayer);
+    this.geometry.append(countriesLayer);
     for (const { code, at } of countries) {
       const drawCountry = repeated(countriesLayer, () => {
         const label = this.label(code === 'KR' ? '한국' : impactCountry(code), 'bm-country-label');
@@ -292,32 +307,66 @@ export class BattleMapOverlay {
     const node = svg('g', { class: className, visibility: 'hidden', 'aria-hidden': 'true' });
     const label = svg('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central' });
     label.textContent = text;
+    const key = className + ':' + text;
+    label.dataset.measure = key;
+    if (!this.labelSamples.has(key)) this.labelSamples.set(key, label);
     const background = svg('rect', { rx: 3 });
     node.append(background, label);
     return { node, text: label, background };
   }
 
+  move(): void {
+    if (this.settle !== null) clearTimeout(this.settle);
+    else this.element.classList.add('bm-map-moving');
+    this.settle = setTimeout(() => {
+      this.settle = null;
+      this.element.classList.remove('bm-map-moving');
+      this.reproject();
+    }, 110);
+    this.scheduleProjection();
+  }
+
   reproject(): void {
+    this.anchor = null;
+    this.scheduleProjection();
+  }
+
+  private scheduleProjection(): void {
     if (this.frame !== null || (!this.markers.length && !this.labels.length)) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = null;
       const project = this.projector();
-      if (!project || !this.element.clientWidth) return;
-      const { width, height, left, top } = this.element.getBoundingClientRect();
+      const origin = project?.(0, 0);
+      if (!project || !origin) return;
       const period = Math.abs((project(0, 180)?.x ?? 0) - (project(0, -180)?.x ?? 0));
-      const projection: Projection = { project, width, period, arrowZones: [] };
-      for (const place of this.markers) place(projection);
+      if (this.anchor && period > PAN_OVERSCAN * 2 && Math.abs(period - this.anchor.period) < 0.01) {
+        const dx = nearestWorldCopy(origin.x, this.anchor.x, period) - this.anchor.x;
+        const dy = origin.y - this.anchor.y;
+        if (Math.abs(dx) < PAN_OVERSCAN && Math.abs(dy) < PAN_OVERSCAN) {
+          this.geometry.setAttribute('transform', `translate(${dx} ${dy})`);
+          return;
+        }
+      }
+      const { width, height, left, top } = this.element.getBoundingClientRect();
+      if (!width) return;
+      const projection: Projection = { project, width, period, overscan: this.settle !== null ? PAN_OVERSCAN : 0, arrowZones: [] };
       const occupied = [...(this.element.parentElement?.querySelectorAll('.bm-key-plate, .zoom-controls') ?? [])]
         .map((node) => node.getBoundingClientRect())
         .filter((rect) => rect.width && rect.height)
         .map((rect) => ({ x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height }));
+      for (const [key, text] of this.labelSamples) {
+        if (!this.labelWidths.has(key)) this.labelWidths.set(key, text.getComputedTextLength());
+      }
+      this.geometry.removeAttribute('transform');
+      this.anchor = projection.overscan ? { ...origin, period } : null;
+      for (const place of this.markers) place(projection);
       occupied.push(...projection.arrowZones);
       const narrow = width <= 768;
       let storyCount = 0;
       for (const layout of this.labels) layout(projection, ({ node, text, background }, points) => {
         const story = node.classList.contains('bm-story-label');
         const padding = story ? 6 : 4;
-        const w = text.getComputedTextLength() + padding * 2;
+        const w = (this.labelWidths.get(text.dataset.measure!) ?? 0) + padding * 2;
         const h = story ? 19 : 17;
         node.setAttribute('visibility', 'hidden');
         if (story && narrow && storyCount >= 3) return null;
@@ -346,7 +395,9 @@ export class BattleMapOverlay {
 
   destroy(): void {
     this.resize?.disconnect();
+    document.fonts?.removeEventListener('loadingdone', this.invalidateLayout);
     if (this.frame !== null) cancelAnimationFrame(this.frame);
+    if (this.settle !== null) clearTimeout(this.settle);
     this.element.remove();
   }
 }
