@@ -84,7 +84,7 @@ const SCRIPT_ALIASES = { gpsjam: 'fetch-gpsjam.mjs' };
 // brief and decides on its own whether to regenerate the prose this pass.
 
 export const DEFAULT_COLLECTORS = [
-  'world-lens-indicators', 'news-threat-summary', 'news-events', 'earthquakes', 'natural-events', 'weather-alerts', 'internet-outages', 'cyber-threats',
+  'news-threat-summary', 'news-events', 'world-lens-indicators', 'earthquakes', 'natural-events', 'weather-alerts', 'internet-outages', 'cyber-threats',
   'unrest-events', 'military-flights', 'conflict-intel', 'prediction-markets', 'service-statuses',
   'bundle-market-backup', 'bundle-relay-backup', 'bundle-climate', 'bundle-health',
   'bundle-energy-sources', 'bundle-derived-signals',

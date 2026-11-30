@@ -91,10 +91,13 @@ message GetCountryLensProfileResponse {
 }
 
 message GetEventExposureRequest {
-  // Supply one of template_id, link_id, or the pair kind and actor.
+  // Chokepoint scenario template ID. Use this selector alone.
   string template_id = 1 [(sebuf.http.query) = {name: "template_id"}];
+  // Exact impact link ID from GetImpactLinks. Use this selector alone.
   string link_id = 2 [(sebuf.http.query) = {name: "link_id"}];
+  // Impact link kind, such as sanctions or tariffs. Use with actor.
   string kind = 3 [(sebuf.http.query) = {name: "kind"}];
+  // Issuing ISO alpha-2 country code or an EU, UN, or NATO bloc code. Use with kind.
   string actor = 4 [(sebuf.http.query) = {name: "actor"}];
 }
 

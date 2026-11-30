@@ -1489,6 +1489,13 @@ function injectSpecExamples(spec) {
 
       if (Array.isArray(op.parameters) && op.parameters.length > 0) {
         hasRequestExample = true;
+        // The event example selects only a template. Blank optional selectors
+        // keep the generated sample runnable when all parameters are included.
+        const lensParams = {
+          GetWorldLenses: { lens: 'growth', date: '' },
+          GetCountryLensProfile: { countries: 'KR,JP', date: '' },
+          GetEventExposure: { template_id: 'hormuz-tanker-blockade', link_id: '', kind: '', actor: '' },
+        }[context.operationId];
         for (const param of op.parameters) {
           if (!param || typeof param !== 'object' || !param.schema) continue;
           // Header params (e.g. Idempotency-Key, injected by
@@ -1497,14 +1504,15 @@ function injectSpecExamples(spec) {
           // and clobbering it would fight that injector. That injector owns
           // header-param examples.
           if (param.in === 'header') continue;
-          const example = context.operationId === 'GetCountrySignalObservations' && param.name === 'window_index' ? 0
+          const example = lensParams?.[param.name]
+            ?? (context.operationId === 'GetCountrySignalObservations' && param.name === 'window_index' ? 0
             : context.operationId === 'GetCountrySignalObservations' && param.name === 'cursor' ? ''
             : exampleForSchema(param.schema, spec, {
             ...context,
             name: param.name,
             description: param.description,
             exampleSurface: 'parameter',
-          });
+          }));
           changed = setExample(param, example) || changed;
         }
       }

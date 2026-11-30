@@ -589,13 +589,14 @@ function honeypotRequestViolations(spec, label) {
 
 describe('OpenAPI examples contract', () => {
   // Bump these exact surface counts when adding or removing proto services/RPCs.
+  const expectedOperations = 235;
   it('audits the known service operation surface', () => {
     assert.equal(serviceSpecs.length, 36, `expected 36 service specs, found ${serviceSpecs.length}`);
     const total = serviceSpecs.reduce((sum, file) => {
       const spec = JSON.parse(readFileSync(resolve(apiDir, file), 'utf8'));
       return sum + operationEntries(spec).length;
     }, 0);
-    assert.equal(total, 232, `expected 232 OpenAPI operations, found ${total}`);
+    assert.equal(total, expectedOperations, `expected ${expectedOperations} OpenAPI operations, found ${total}`);
   });
 
   it('adds schema-valid request and response examples to every service JSON spec', () => {
@@ -607,9 +608,9 @@ describe('OpenAPI examples contract', () => {
       totals.requestExpected += result.requestExpected;
       totals.responseExpected += result.responseExpected;
     }
-    assert.equal(totals.operations, 232);
+    assert.equal(totals.operations, expectedOperations);
     assert.ok(totals.requestExpected >= 137, `expected at least 137 request example targets, found ${totals.requestExpected}`);
-    assert.equal(totals.responseExpected, 232);
+    assert.equal(totals.responseExpected, expectedOperations);
   });
 
   // record-baseline-snapshot's nested updates[].type is a bare string (no schema
@@ -648,14 +649,23 @@ describe('OpenAPI examples contract', () => {
       const spec = loadYaml(readFileSync(resolve(apiDir, yamlFile), 'utf8'));
       operations += assertOperationExamples(spec, yamlFile).operations;
     }
-    assert.equal(operations, 232);
+    assert.equal(operations, expectedOperations);
   });
 
   it('adds request and response examples to the unified OpenAPI bundle', () => {
     const bundle = loadUnifiedOpenApiSpec();
     const result = assertOperationExamples(bundle, 'worldmonitor.openapi.yaml');
-    assert.equal(result.operations, 232);
-    assert.equal(result.responseExpected, 232);
+    assert.equal(result.operations, expectedOperations);
+    assert.equal(result.responseExpected, expectedOperations);
+  });
+
+  it('documents runnable lens comparison and exposure queries', () => {
+    const spec = JSON.parse(readFileSync(resolve(apiDir, 'WorldOverviewService.openapi.json'), 'utf8'));
+    const examples = id => Object.fromEntries(operationEntries(spec).find(({ op }) => op.operationId === id)
+      .op.parameters.filter(param => param.name !== 'jmespath').map(param => [param.name, param.example]));
+    assert.deepEqual(examples('GetWorldLenses'), { lens: 'growth', date: '' });
+    assert.deepEqual(examples('GetCountryLensProfile'), { countries: 'KR,JP', date: '' });
+    assert.deepEqual(examples('GetEventExposure'), { template_id: 'hormuz-tanker-blockade', link_id: '', kind: '', actor: '' });
   });
 
   it('labels aircraft emergency examples synthetic and documents projected response shapes', () => {

@@ -22,17 +22,17 @@ service WorldOverviewService {
     option (sebuf.http.config) = {path: "/get-impact-links", method: HTTP_METHOD_GET};
   }
 
-  // GetWorldLenses returns the lens catalog and the ranked values for one UTC snapshot.
+  // GetWorldLenses returns the lens catalog and the ranked country values for one UTC snapshot, with data coverage and the biggest measured changes over seven and thirty days.
   rpc GetWorldLenses(GetWorldLensesRequest) returns (GetWorldLensesResponse) {
     option (sebuf.http.config) = {path: "/get-world-lenses", method: HTTP_METHOD_GET};
   }
 
-  // GetCountryLensProfile compares up to three countries and returns their retained lens history.
+  // GetCountryLensProfile compares up to three countries across every lens and returns dated observations for the retained history, including gaps and current ranks.
   rpc GetCountryLensProfile(GetCountryLensProfileRequest) returns (GetCountryLensProfileResponse) {
     option (sebuf.http.config) = {path: "/get-country-lens-profile", method: HTTP_METHOD_GET};
   }
 
-  // GetEventExposure reads the country evidence for a chokepoint template or observed impact links.
+  // GetEventExposure returns country-level route-model scores for a chokepoint template or the magnitude of observed impact links, with the basis for every component.
   rpc GetEventExposure(GetEventExposureRequest) returns (GetEventExposureResponse) {
     option (sebuf.http.config) = {path: "/get-event-exposure", method: HTTP_METHOD_GET};
   }

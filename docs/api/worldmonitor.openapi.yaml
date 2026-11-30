@@ -16142,21 +16142,21 @@ paths:
             tags:
                 - WorldOverviewService
             summary: GetWorldLenses
-            description: GetWorldLenses returns the lens catalog and the ranked values for one UTC snapshot.
+            description: GetWorldLenses returns the lens catalog and the ranked country values for one UTC snapshot, with data coverage and the biggest measured changes over seven and thirty days.
             operationId: GetWorldLenses
             parameters:
                 - name: lens
                   in: query
                   description: Omit for the default (growth).
                   required: false
-                  example: "example"
+                  example: "growth"
                   schema:
                     type: string
                 - name: date
                   in: query
                   description: UTC YYYY-MM-DD. Omit for the latest published snapshot.
                   required: false
-                  example: "2026-01-15"
+                  example: ""
                   schema:
                     type: string
                 - name: jmespath
@@ -16211,21 +16211,21 @@ paths:
             tags:
                 - WorldOverviewService
             summary: GetCountryLensProfile
-            description: GetCountryLensProfile compares up to three countries and returns their retained lens history.
+            description: GetCountryLensProfile compares up to three countries across every lens and returns dated observations for the retained history, including gaps and current ranks.
             operationId: GetCountryLensProfile
             parameters:
                 - name: countries
                   in: query
                   description: One to three comma-separated ISO alpha-2 codes.
                   required: true
-                  example: "example"
+                  example: "KR,JP"
                   schema:
                     type: string
                 - name: date
                   in: query
                   description: UTC YYYY-MM-DD. Defaults to the latest published snapshot.
                   required: false
-                  example: "2026-01-15"
+                  example: ""
                   schema:
                     type: string
                 - name: jmespath
@@ -16288,32 +16288,35 @@ paths:
             tags:
                 - WorldOverviewService
             summary: GetEventExposure
-            description: GetEventExposure reads the country evidence for a chokepoint template or observed impact links.
+            description: GetEventExposure returns country-level route-model scores for a chokepoint template or the magnitude of observed impact links, with the basis for every component.
             operationId: GetEventExposure
             parameters:
                 - name: template_id
                   in: query
-                  description: Supply one of template_id, link_id, or the pair kind and actor.
+                  description: Chokepoint scenario template ID. Use this selector alone.
                   required: false
-                  example: "template_id"
+                  example: "hormuz-tanker-blockade"
                   schema:
                     type: string
                 - name: link_id
                   in: query
+                  description: Exact impact link ID from GetImpactLinks. Use this selector alone.
                   required: false
-                  example: "https://example.com/worldmonitor"
+                  example: ""
                   schema:
                     type: string
                 - name: kind
                   in: query
+                  description: Impact link kind, such as sanctions or tariffs. Use with actor.
                   required: false
-                  example: "example"
+                  example: ""
                   schema:
                     type: string
                 - name: actor
                   in: query
+                  description: Issuing ISO alpha-2 country code or an EU, UN, or NATO bloc code. Use with kind.
                   required: false
-                  example: "example"
+                  example: ""
                   schema:
                     type: string
                 - name: jmespath
@@ -41541,13 +41544,16 @@ components:
             properties:
                 templateId:
                     type: string
-                    description: Supply one of template_id, link_id, or the pair kind and actor.
+                    description: Chokepoint scenario template ID. Use this selector alone.
                 linkId:
                     type: string
+                    description: Exact impact link ID from GetImpactLinks. Use this selector alone.
                 kind:
                     type: string
+                    description: Impact link kind, such as sanctions or tariffs. Use with actor.
                 actor:
                     type: string
+                    description: Issuing ISO alpha-2 country code or an EU, UN, or NATO bloc code. Use with kind.
         worldmonitor_world_overview_v1_GetEventExposureResponse:
             type: object
             properties:

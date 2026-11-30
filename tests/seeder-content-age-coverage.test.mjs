@@ -52,6 +52,7 @@ const FREEZE_PRONE_MARKERS = [
 // computed without first reshaping the seeder's output. A placeholder is
 // rejected by the "no stale EXEMPT entry" test below.
 const EXEMPT = {
+  'seed-world-lens-indicators.mjs': 'Each annual headline enforces its own observation window at ingestion. WEO requires the prior calendar year. WDI and UNHCR accept only the three completed calendar years. A fresh date in another headline cannot satisfy those checks.',
   'seed-cii-economic-stress.mjs': 'Derived from existing cached observations; every member carries expiresAt, stale members are absent, and health recomputes measured coverage from the payload at read time. No single global content date represents partial country coverage.',
   'seed-cii-structural-prior.mjs':
     'Pinned 2025 WGI reference snapshot, intentionally unchanged when a newer ' +
