@@ -1445,6 +1445,15 @@ export class DeckGLMap {
       this.state.zoom = this.maplibreMap?.getZoom() ?? this.state.zoom;
       this.onStateChange?.(this.getState());
     });
+
+    this.maplibreMap.on('click', (event) => {
+      if (!this.worldOverviewMode || !this.onCountryClick || this.shouldSuppressCountryClickAfterDrag()) return;
+      // MapLibre always has a click coordinate, including when deck.gl has no pick.
+      const { lat, lng } = event.lngLat.wrap();
+      const country = this.resolveCountryFromCoordinate(lng, lat);
+      if (country) this.onCountryClick({ lat, lon: lng, code: country.code, name: country.name });
+      else window.dispatchEvent(new Event('wm:world:empty-map-click'));
+    });
   }
 
   private createDeckOverlay(): MapLibreOverlay {
@@ -4859,7 +4868,6 @@ export class DeckGLMap {
 
   private static readonly CHOROPLETH_LAYER_IDS = new Set([
     'cii-choropleth-layer',
-    'world-overview-fill',
     'no2-activity-countries',
   ]);
 
@@ -4873,6 +4881,7 @@ export class DeckGLMap {
   ]);
 
   private handleClick(info: PickingInfo): void {
+    if (this.worldOverviewMode) return;
     const isChoropleth = info.layer?.id ? DeckGLMap.CHOROPLETH_LAYER_IDS.has(info.layer.id) : false;
     const isAreaOverlay = info.layer?.id ? DeckGLMap.AREA_OVERLAY_LAYER_IDS.has(info.layer.id) : false;
     if (!info.object || isChoropleth || isAreaOverlay) {
@@ -4898,7 +4907,6 @@ export class DeckGLMap {
             () => this.resolveCountryFromCoordinate(lon, lat),
           );
         }
-        // Only fire if we have a country — ocean/no-country clicks are silently ignored
         if (country?.code && country?.name) {
           this.onCountryClick({
             lat,

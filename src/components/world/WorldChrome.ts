@@ -41,6 +41,7 @@ export class WorldMasthead {
     this.ticker.tabIndex = 0;
     this.ticker.setAttribute('role', 'region');
     this.ticker.setAttribute('aria-label', '시세 지표');
+    this.ticker.append(el('span', 'wfs-empty', '시세 불러오는 중'));
     this.ticker.addEventListener('focusin', (event) => {
       if (event.target instanceof HTMLElement && event.target.dataset.ticker) {
         event.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
@@ -270,9 +271,11 @@ export class WorldBottomShelf {
     this.element = el('footer', 'bottom-shelf');
     this.play.type = 'button';
     this.range.type = 'range';
+    this.range.setAttribute('aria-label', '보관 날짜 이동');
     this.range.min = '0';
     this.range.step = '1';
     this.dateInput.type = 'date';
+    this.dateInput.setAttribute('aria-label', '보관 날짜');
     this.play.addEventListener('click', () => this.togglePlay());
     this.range.addEventListener('input', () => this.selectIndex(Number(this.range.value)));
     this.dateInput.addEventListener('change', () => {

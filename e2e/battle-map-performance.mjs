@@ -29,6 +29,7 @@ try {
     } });
     await page.goto((process.env.WM_PERF_BASE ?? 'http://127.0.0.1:3000') + '/dashboard');
     const renderer = await waitForMap(page);
+    await page.waitForSelector('#mapContainer[data-world-legend~="fill"]');
     await page.locator('.bm-arc-core[d]').first().waitFor({ timeout: 60_000 });
     await page.evaluate(() => document.fonts.ready);
     const stage = await page.locator('.bm-map-overlay').boundingBox();

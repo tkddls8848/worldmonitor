@@ -1259,6 +1259,8 @@ export class MapComponent {
       const hit = getCountryAtCoordinates(lat, lon);
       if (hit) {
         this.onCountryClick({ lat, lon, code: hit.code, name: hit.name });
+      } else if (this.worldOverviewView) {
+        window.dispatchEvent(new Event('wm:world:empty-map-click'));
       }
     }, { signal });
 

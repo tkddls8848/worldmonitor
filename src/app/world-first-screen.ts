@@ -202,7 +202,22 @@ export function mountWorldFirstScreen(
   slots.masthead.append(masthead.element);
   slots.dispatch.append(chrome.strip);
   slots.shelf.append(shelf.element);
-  slots.stage.append(overlay.element, chrome.legend, zoom.element, status.element, chrome.status, drawer.element, evidence.element);
+  const atlasLoading = battleNode('div', 'wfs-status-banner bm-atlas-loading', '지도 불러오는 중');
+  atlasLoading.setAttribute('role', 'status');
+  slots.stage.append(overlay.element, chrome.legend, zoom.element, status.element, atlasLoading, chrome.status, drawer.element, evidence.element);
+
+  const hint = battleNode('div', 'bm-hint', '선을 누르면 근거, 나라를 누르면 브리핑');
+  const hintKey = 'worldmonitor-battle-hint-shown';
+  if (!safeStorageGet(hintKey)) {
+    safeStorageSet(hintKey, '1');
+    const dismiss = battleButton('×', () => {
+      hint.remove();
+      overlay.reproject();
+    });
+    dismiss.setAttribute('aria-label', '지도 안내 닫기');
+    hint.append(dismiss);
+    slots.stage.append(hint);
+  }
 
   function renderImpactOverlay(extra?: (typeof battle.arcs)[number]): void {
     const anchors = snapshot?.anchors ?? {};
@@ -395,8 +410,10 @@ export function mountWorldFirstScreen(
   }
 
   function toggleKind(kind: ImpactKind): void {
-    if (activeKinds.has(kind)) activeKinds.delete(kind);
-    else activeKinds.add(kind);
+    const alreadyActive = activeKinds.has(kind);
+    activeKinds.clear();
+    if (!alreadyActive) activeKinds.add(kind);
+    frontOnly = false;
     applyFilters();
   }
 
@@ -518,18 +535,25 @@ export function mountWorldFirstScreen(
     const code = (event as CustomEvent<{ code?: unknown }>).detail?.code;
     if (typeof code === 'string') selectCountry(code);
   };
+  const onEmptyMapClick = (): void => {
+    if (!worldShown) return;
+    clearSelection(false);
+    if (logOpen) setLogOpen(false);
+  };
   const onThemeChanged = (): void => { if (currentView) map.setWorldOverview(currentView); };
   window.addEventListener('wm:world:country-click', onCountryClick);
+  window.addEventListener('wm:world:empty-map-click', onEmptyMapClick);
   window.addEventListener('theme-changed', onThemeChanged);
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (!worldShown || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey
-      || (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [contenteditable="true"]'))) return;
+    if (!worldShown || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
-      if (selectedLink || selectedEvent || selectedAlert || linkListOpen) clearSelection();
+      if (typeof chrome.more.hidePopover === 'function' && chrome.more.matches(':popover-open')) return;
+      if (selectedIso2 || selectedLink || selectedEvent || selectedAlert || linkListOpen) clearSelection();
       else if (logOpen) { setLogOpen(false); chrome.moreToggle.focus(); }
       else if (chrome.legend.dataset.open === 'true') chrome.legend.querySelector<HTMLButtonElement>('.bm-legend-toggle')?.click();
       return;
     }
+    if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
     if (event.key.toLowerCase() === 't') changeWindow(impactWindow === '7d' ? '24h' : '7d');
     const kind = IMPACT_KINDS[Number(event.key) - 1];
     if (kind) toggleKind(kind);
@@ -603,6 +627,7 @@ export function mountWorldFirstScreen(
       destroyed = true;
       loadGeneration++;
       window.removeEventListener('wm:world:country-click', onCountryClick);
+      window.removeEventListener('wm:world:empty-map-click', onEmptyMapClick);
       document.removeEventListener('wm:breaking-news', onBreakingAlert);
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('theme-changed', onThemeChanged);
@@ -615,6 +640,8 @@ export function mountWorldFirstScreen(
       masthead.destroy(); chrome.strip.remove(); shelf.destroy(); drawer.destroy();
       chrome.legend.remove(); chrome.status.remove(); evidence.element.remove(); overlay.destroy();
       zoom.element.remove(); status.element.remove();
+      atlasLoading.remove();
+      hint.remove();
       slots.root.classList.remove('wfs-root', 'battle-map');
     },
     onEnter(): void {
@@ -632,6 +659,7 @@ export function mountWorldFirstScreen(
     },
     onLeave(): void {
       worldShown = false;
+      map.endWorldEvidenceFocus();
       chrome.more.hidePopover?.();
       clocks.stop();
       if (extrasTimer !== null) clearInterval(extrasTimer);

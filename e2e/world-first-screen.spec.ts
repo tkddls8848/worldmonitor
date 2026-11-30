@@ -21,6 +21,10 @@ test('mobile Battle Map scrolls its one-row ticker and opens more tools from the
   });
   await page.goto('/dashboard');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const hint = page.locator('.bm-hint');
+  await expect(hint).toContainText('선을 누르면 근거, 나라를 누르면 브리핑');
+  await hint.getByRole('button', { name: '지도 안내 닫기' }).click();
+  await expect(hint).toHaveCount(0);
 
   const ticker = page.getByRole('region', { name: '시세 지표' });
   const lastQuote = ticker.locator('[data-ticker="KRW=X"]');
@@ -46,6 +50,9 @@ test('mobile Battle Map scrolls its one-row ticker and opens more tools from the
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(more).toBeFocused();
+  await page.reload();
+  await expect(more).toBeVisible();
+  await expect(hint).toHaveCount(0);
 });
 
 async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecification = {
@@ -291,7 +298,14 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(domestic).toBeVisible();
     await expect(page.locator('.bm-arc')).toHaveCount(1);
     await expect(page.locator('.bm-arc[data-kind="conflict"]')).toHaveCount(1);
-    await page.getByRole('button', { name: '주요 영향선', exact: true }).click();
+    await expect(page.locator('.bm-filter-summary')).toHaveText('충돌 영향선 1개 표시 중 · 전체 5');
+    const tariffsFilter = page.locator('.bm-filters button[data-kind="tariffs"]');
+    await tariffsFilter.click();
+    await expect(conflictFilter).toHaveAttribute('aria-pressed', 'false');
+    await expect(tariffsFilter).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.bm-arc:not([data-kind="tariffs"])')).toHaveCount(0);
+    await tariffsFilter.click();
+    await expect(page.locator('.bm-filter-summary')).toHaveText(/주요 영향선 \d+개 표시 중 · 전체 5/);
     const arc = page.locator('.bm-arc[data-kind="tariffs"][tabindex="0"]');
     await expect(arc.locator('.bm-arc-core')).toHaveAttribute('d', /^M.*Q/);
     await expect(arc.locator('.bm-arc-core')).toHaveAttribute('stroke-dasharray', '4 3 9 3');
@@ -307,6 +321,15 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(evidence).toHaveAttribute('data-state', 'open');
     await expect(evidence.getByRole('link', { name: 'Verifiable original headline' })).toHaveAttribute('href', 'https://example.com/evidence');
     await page.keyboard.press('Escape');
+    const story = page.locator('.bm-story-label[data-story-for="tariffs:CA:US"][visibility="visible"] rect').first();
+    await story.hover();
+    await expect(arc).toHaveClass(/bm-preview-link/);
+    await expect(page.locator('.bm-arc[data-kind="conflict"]')).toHaveCSS('opacity', '0.12');
+    await story.click();
+    await expect(evidence).toHaveAttribute('data-state', 'open');
+    const stage = (await page.locator('.bm-map-overlay').boundingBox())!;
+    await page.mouse.click(stage.x + stage.width * 0.14, stage.y + stage.height * 0.74);
+    await expect(evidence).toHaveAttribute('data-state', 'closed');
     for (const id of ['tariffs:CA:US', 'sanctions:JP:KR']) {
       if (await evidence.getAttribute('data-state') === 'open') await page.keyboard.press('Escape');
       const chip = page.locator(`.bm-strip [data-impact-id="${id}"]`);
@@ -338,7 +361,8 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(brief.locator('[data-section="impact"]')).toContainText('수신 1');
     await expect(brief.locator('[data-section="korea-economy"]')).toBeAttached();
     await expect(brief.locator('[data-section="country-events"]')).toContainText('국내 무력 사건 · 7건');
-    await brief.getByRole('button', { name: '국가 상세 닫기' }).click();
+    await page.keyboard.press('Escape');
+    await expect(brief).toHaveAttribute('data-state', 'closed');
 
     await page.getByRole('button', { name: '24H', exact: true }).click();
     await legendToggle.click();

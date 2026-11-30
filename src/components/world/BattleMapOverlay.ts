@@ -103,6 +103,7 @@ export class BattleMapOverlay {
   private readonly labelWidths = new Map<string, number>();
   private anchor: { x: number; y: number; period: number } | null = null;
   private highlightedId: string | null = null;
+  private hoveredId: string | null = null;
   private readonly invalidateLayout = (): void => {
     this.labelWidths.clear();
     this.reproject();
@@ -115,6 +116,16 @@ export class BattleMapOverlay {
     this.element.append(this.geometry);
     this.resize?.observe(this.element);
     document.fonts?.addEventListener('loadingdone', this.invalidateLayout);
+    const linkAt = (target: EventTarget | null) => {
+      const group = target instanceof Element ? target.closest<SVGGElement>('.bm-arc, .bm-story-label') : null;
+      return group?.dataset.linkId ?? group?.dataset.storyFor ?? null;
+    };
+    this.element.addEventListener('pointerover', (event) => {
+      if (event.pointerType === 'mouse' && !event.buttons && this.settle === null) this.hover(linkAt(event.target));
+    });
+    this.element.addEventListener('pointerout', (event) => {
+      if (event.pointerType === 'mouse' && this.hoveredId) this.hover(linkAt(event.relatedTarget));
+    });
   }
 
   setView(arcs: BattleArc[], countries: BattleCountryLabel[], crests: BattleCrest[], events: BattleEventMarker[], stories: boolean, actions: {
@@ -126,6 +137,7 @@ export class BattleMapOverlay {
     this.labels = [];
     this.labelSamples.clear();
     this.labelWidths.clear();
+    this.hover(null);
     this.geometry.replaceChildren();
     const pairOffsets = new Map<string, number>();
     const pairs = new Set(arcs.map(({ link }) => `${link.actor}:${link.target}`));
@@ -147,6 +159,7 @@ export class BattleMapOverlay {
           role: 'button', tabindex: primary ? 0 : -1, 'aria-label': impactHeadline(link), opacity: arc.opacity, 'data-undirected': String(link.undirected === true),
         });
         group.classList.toggle('bm-preview-link', this.highlightedId === link.id);
+        group.style.setProperty('--bm-highlight-width', String(width + 0.8));
         const title = svg('title');
         title.textContent = `${impactHeadline(link)} · 강도 ${link.magnitude} · 자료 기준 ${impactDate(link.lastSeen)} · 근거 ${link.evidence.length}건`;
         const hit = svg('path', { class: 'bm-arc-hit', 'stroke-width': Math.max(10, width + 6) });
@@ -259,9 +272,13 @@ export class BattleMapOverlay {
     const countriesLayer = svg('g');
     this.geometry.append(countriesLayer);
     for (const { code, at } of countries) {
-      const drawCountry = repeated(countriesLayer, () => {
+      const drawCountry = repeated(countriesLayer, (primary) => {
         const label = this.label(code === 'KR' ? '한국' : impactCountry(code), 'bm-country-label');
         label.node.dataset.country = code;
+        label.node.removeAttribute('aria-hidden');
+        label.node.setAttribute('role', 'button');
+        label.node.setAttribute('tabindex', primary ? '0' : '-1');
+        this.activate(label.node, () => actions.selectCountry(code));
         const leader = svg('line', { class: 'bm-country-leader' });
         return { nodes: [leader, label.node], label, leader };
       });
@@ -288,6 +305,17 @@ export class BattleMapOverlay {
 
   highlight(id: string | null): void {
     this.highlightedId = id;
+    this.updateHighlight();
+  }
+
+  private hover(id: string | null): void {
+    if (id === this.hoveredId) return;
+    this.hoveredId = id;
+    this.updateHighlight();
+  }
+
+  private updateHighlight(): void {
+    const id = this.hoveredId ?? this.highlightedId;
     this.element.classList.toggle('bm-preview', id !== null);
     for (const node of this.element.querySelectorAll<SVGGElement>('.bm-arc, .bm-story-label')) {
       node.classList.toggle('bm-preview-link', (node.dataset.linkId ?? node.dataset.storyFor) === id);
@@ -317,7 +345,10 @@ export class BattleMapOverlay {
 
   move(): void {
     if (this.settle !== null) clearTimeout(this.settle);
-    else this.element.classList.add('bm-map-moving');
+    else {
+      this.element.classList.add('bm-map-moving');
+      this.hover(null);
+    }
     this.settle = setTimeout(() => {
       this.settle = null;
       this.element.classList.remove('bm-map-moving');
@@ -350,7 +381,8 @@ export class BattleMapOverlay {
       const { width, height, left, top } = this.element.getBoundingClientRect();
       if (!width) return;
       const projection: Projection = { project, width, period, overscan: this.settle !== null ? PAN_OVERSCAN : 0, arrowZones: [] };
-      const occupied = [...(this.element.parentElement?.querySelectorAll('.bm-key-plate, .bm-key-content, .zoom-controls') ?? [])]
+      const controls = '.bm-key-plate, .bm-key-content, .zoom-controls, .bm-hint, .wfs-status-banner, .bm-status';
+      const occupied = [...(this.element.parentElement?.querySelectorAll(controls) ?? [])]
         .map((node) => node.getBoundingClientRect())
         .filter((rect) => rect.width && rect.height)
         .map((rect) => ({ x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height }));
@@ -365,9 +397,9 @@ export class BattleMapOverlay {
       let storyCount = 0;
       for (const layout of this.labels) layout(projection, ({ node, text, background }, points) => {
         const story = node.classList.contains('bm-story-label');
-        const padding = story ? 6 : 4;
+        const padding = story ? 5 : 4;
         const w = (this.labelWidths.get(text.dataset.measure!) ?? 0) + padding * 2;
-        const h = story ? 19 : 17;
+        const h = story ? 17 : 15;
         node.setAttribute('visibility', 'hidden');
         if (story && narrow && storyCount >= 3) return null;
         for (const [index, { x, y }] of points.entries()) {

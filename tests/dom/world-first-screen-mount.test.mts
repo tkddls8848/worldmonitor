@@ -169,6 +169,11 @@ describe('mountWorldFirstScreen', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       expect(evidence.getAttribute('data-state')).toBe('closed');
       expect(slots.stage.querySelector('.wfs-country-drawer:not(.bm-link-drawer)')?.getAttribute('data-state')).toBe('open');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(slots.stage.querySelector('.wfs-country-drawer:not(.bm-link-drawer)')?.getAttribute('data-state')).toBe('closed');
+      chip()!.click();
+      window.dispatchEvent(new Event('wm:world:empty-map-click'));
+      expect(evidence.getAttribute('data-state')).toBe('closed');
     } finally {
       mounted.destroy();
     }

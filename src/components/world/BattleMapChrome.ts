@@ -47,9 +47,10 @@ export class BattleMapChrome {
   readonly logToggle: HTMLButtonElement;
   private readonly sourceWarning = battleNode('span', 'bm-more-warning', '●');
   private readonly filters = battleNode('div', 'bm-filters');
+  private readonly filterSummary = battleNode('span', 'bm-filter-summary');
   private readonly chips = battleNode('div', 'bm-strip-chips');
   private readonly title = battleNode('strong', 'bm-strip-title', '오늘의 전황');
-  private readonly filterButtons = new Map<ImpactKind, HTMLButtonElement>();
+  private readonly filterButtons = new Map<ImpactKind, { button: HTMLButtonElement; label: HTMLSpanElement }>();
   private readonly all: HTMLButtonElement;
   private readonly list: HTMLButtonElement;
   private readonly domestic: HTMLButtonElement;
@@ -102,12 +103,17 @@ export class BattleMapChrome {
       const button = battleButton(IMPACT_STYLES[kind].label, () => actions.chooseKind(kind));
       button.dataset.kind = kind;
       button.title = IMPACT_STYLES[kind].detail;
-      this.filterButtons.set(kind, button);
+      const swatch = svg('svg', { width: 16, height: 8, 'aria-hidden': 'true' });
+      swatch.append(svg('path', { d: 'M0 4H16', stroke: 'currentColor', 'stroke-width': 2, 'stroke-dasharray': IMPACT_STYLES[kind].dash || 'none' }));
+      const label = battleNode('span', '', IMPACT_STYLES[kind].label);
+      button.replaceChildren(swatch, label);
+      this.filterButtons.set(kind, { button, label });
       this.filters.append(button);
     }
     this.list = battleButton('영향선 목록', () => actions.showList(this.list));
     this.list.classList.add('bm-list-toggle');
-    this.shelf.append(this.filters);
+    this.filterSummary.setAttribute('aria-live', 'polite');
+    this.shelf.append(this.filters, this.filterSummary);
     this.more.id = 'battleMapMore';
     this.more.setAttribute('popover', 'auto');
     this.more.setAttribute('role', 'group');
@@ -155,7 +161,6 @@ export class BattleMapChrome {
   }
 
   setToday(today: ImpactLink[], alert: BreakingAlert | undefined, selected: string | undefined, asOf: number, message: string): void {
-    this.title.textContent = `오늘의 전황 ${today.length + Number(Boolean(alert))}`;
     const row: HTMLElement[] = [];
     let hovered: ImpactLink | null = null;
     let focused: ImpactLink | null = null;
@@ -198,10 +203,13 @@ export class BattleMapChrome {
     const visible = links.filter((link) => isImpactKind(link.kind) && (!active.size || active.has(link.kind)));
     this.all.setAttribute('aria-pressed', String(!active.size && !frontOnly));
     this.domestic.setAttribute('aria-pressed', String(domestic));
-    for (const [kind, button] of this.filterButtons) {
-      button.textContent = `${IMPACT_STYLES[kind].label} ${counts[kind] ?? 0}`;
+    for (const [kind, { button, label }] of this.filterButtons) {
+      label.textContent = `${IMPACT_STYLES[kind].label} ${counts[kind] ?? 0}`;
       button.setAttribute('aria-pressed', String(active.has(kind)));
     }
+    const kind = active.values().next().value;
+    const scope = kind ? `${IMPACT_STYLES[kind].label} 영향선` : frontOnly ? '고압 국가 영향선' : '주요 영향선';
+    this.filterSummary.textContent = `${scope} ${displayed}개 표시 중 · 전체 ${links.length}`;
     for (const [key, button] of this.timeButtons) button.setAttribute('aria-pressed', String(window === key));
     this.pressureCount.textContent = `압박 ${visible.filter((link) => link.direction === 'pressure').length}`;
     this.surgeCount.textContent = `급등 ${visible.filter((link) => impactTrend(link, asOf) === '급등').length}`;
@@ -269,7 +277,7 @@ export class BattleMapChrome {
 
   setStatus(state: 'ok' | 'loading' | 'filtered' | 'empty' | 'error' | 'archive', window: ImpactWindow): void {
     this.status.dataset.state = state;
-    this.status.hidden = state === 'ok';
+    this.status.hidden = state === 'ok' || state === 'loading';
     const labels = {
       ok: '', loading: '전황 데이터를 불러오는 중', filtered: '선택한 유형과 시간창에 해당하는 영향선이 없습니다.',
       empty: '수집된 전황 데이터가 없습니다.', error: '전황 데이터를 불러오지 못했습니다.', archive: '이 날짜의 전황 기록이 없습니다. 보관된 CII를 표시합니다.',
