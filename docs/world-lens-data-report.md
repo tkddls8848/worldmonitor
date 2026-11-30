@@ -1,3 +1,7 @@
+---
+noindex: true
+---
+
 # World Lens data layer
 
 ## Embedded store inventory
