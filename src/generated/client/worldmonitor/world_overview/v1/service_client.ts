@@ -188,6 +188,113 @@ export interface CountryImpactEvent {
   evidence: ImpactEvidence[];
 }
 
+export interface GetWorldLensesRequest {
+  lens: string;
+  date: string;
+}
+
+export interface GetWorldLensesResponse {
+  catalog: LensDefinition[];
+  lens: string;
+  date: string;
+  availableDates: string[];
+  countries: LensCountryValue[];
+  movers7d: LensCountryValue[];
+  movers30d: LensCountryValue[];
+}
+
+export interface LensDefinition {
+  id: string;
+  label: string;
+  metric: string;
+  unit: string;
+  direction: string;
+  normalization: string;
+  sources: LensSource[];
+  cadence: string;
+  method: string;
+  partial: boolean;
+  coverage: number;
+}
+
+export interface LensSource {
+  name: string;
+  url: string;
+}
+
+export interface LensCountryValue {
+  country: string;
+  value?: number;
+  display?: number;
+  rank?: number;
+  asOf: number;
+  period: string;
+  change7d?: number;
+  change30d?: number;
+  components: Record<string, number>;
+}
+
+export interface GetCountryLensProfileRequest {
+  countries: string;
+  date: string;
+}
+
+export interface GetCountryLensProfileResponse {
+  catalog: LensDefinition[];
+  date: string;
+  availableDates: string[];
+  profiles: CountryLensProfile[];
+}
+
+export interface CountryLensProfile {
+  country: string;
+  lenses: CountryLensSeries[];
+}
+
+export interface CountryLensSeries {
+  lens: string;
+  current?: LensCountryValue;
+  history: LensHistoryPoint[];
+}
+
+export interface LensHistoryPoint {
+  date: string;
+  value?: number;
+  asOf: number;
+  period: string;
+}
+
+export interface GetEventExposureRequest {
+  templateId: string;
+  linkId: string;
+  kind: string;
+  actor: string;
+}
+
+export interface GetEventExposureResponse {
+  method: string;
+  unit: string;
+  countries: CountryEventExposure[];
+  countriesWithEvidence: number;
+  countriesRequested: number;
+  sources: LensSource[];
+}
+
+export interface CountryEventExposure {
+  country: string;
+  value: number;
+  asOf: number;
+  components: ExposureComponent[];
+  partial: boolean;
+}
+
+export interface ExposureComponent {
+  id: string;
+  value: number;
+  basis: string;
+  asOf: number;
+}
+
 export interface SetWorldOverviewMarkRequest {
   itemKind: string;
   itemKey: string;
@@ -311,6 +418,86 @@ export class WorldOverviewServiceClient {
     }
 
     return await resp.json() as GetImpactLinksResponse;
+  }
+
+  async getWorldLenses(req: GetWorldLensesRequest, options?: WorldOverviewServiceCallOptions): Promise<GetWorldLensesResponse> {
+    let path = "/api/world-overview/v1/get-world-lenses";
+    const params = new URLSearchParams();
+    if (req.lens != null && req.lens !== "") params.set("lens", String(req.lens));
+    if (req.date != null && req.date !== "") params.set("date", String(req.date));
+    const url = this.baseURL + path + (params.toString() ? "?" + params.toString() : "");
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...this.defaultHeaders,
+      ...options?.headers,
+    };
+
+    const resp = await this.fetchFn(url, {
+      method: "GET",
+      headers,
+      signal: options?.signal,
+    });
+
+    if (!resp.ok) {
+      return this.handleError(resp);
+    }
+
+    return await resp.json() as GetWorldLensesResponse;
+  }
+
+  async getCountryLensProfile(req: GetCountryLensProfileRequest, options?: WorldOverviewServiceCallOptions): Promise<GetCountryLensProfileResponse> {
+    let path = "/api/world-overview/v1/get-country-lens-profile";
+    const params = new URLSearchParams();
+    if (req.countries != null && req.countries !== "") params.set("countries", String(req.countries));
+    if (req.date != null && req.date !== "") params.set("date", String(req.date));
+    const url = this.baseURL + path + (params.toString() ? "?" + params.toString() : "");
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...this.defaultHeaders,
+      ...options?.headers,
+    };
+
+    const resp = await this.fetchFn(url, {
+      method: "GET",
+      headers,
+      signal: options?.signal,
+    });
+
+    if (!resp.ok) {
+      return this.handleError(resp);
+    }
+
+    return await resp.json() as GetCountryLensProfileResponse;
+  }
+
+  async getEventExposure(req: GetEventExposureRequest, options?: WorldOverviewServiceCallOptions): Promise<GetEventExposureResponse> {
+    let path = "/api/world-overview/v1/get-event-exposure";
+    const params = new URLSearchParams();
+    if (req.templateId != null && req.templateId !== "") params.set("template_id", String(req.templateId));
+    if (req.linkId != null && req.linkId !== "") params.set("link_id", String(req.linkId));
+    if (req.kind != null && req.kind !== "") params.set("kind", String(req.kind));
+    if (req.actor != null && req.actor !== "") params.set("actor", String(req.actor));
+    const url = this.baseURL + path + (params.toString() ? "?" + params.toString() : "");
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...this.defaultHeaders,
+      ...options?.headers,
+    };
+
+    const resp = await this.fetchFn(url, {
+      method: "GET",
+      headers,
+      signal: options?.signal,
+    });
+
+    if (!resp.ok) {
+      return this.handleError(resp);
+    }
+
+    return await resp.json() as GetEventExposureResponse;
   }
 
   async setWorldOverviewMark(req: SetWorldOverviewMarkRequest, options?: WorldOverviewServiceCallOptions): Promise<SetWorldOverviewMarkResponse> {

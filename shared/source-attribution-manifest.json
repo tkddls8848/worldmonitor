@@ -1213,6 +1213,9 @@
       "references": [
         {
           "path": "scripts/seed-displacement-summary.mjs"
+        },
+        {
+          "path": "scripts/seed-world-lens-indicators.mjs"
         }
       ]
     },
@@ -1288,6 +1291,9 @@
         },
         {
           "path": "scripts/seed-wb-indicators.mjs"
+        },
+        {
+          "path": "scripts/seed-world-lens-indicators.mjs"
         },
         {
           "path": "server/worldmonitor/economic/v1/list-world-bank-indicators.ts"
@@ -2294,6 +2300,20 @@
         },
         {
           "path": "server/worldmonitor/supply-chain/v1/_bilateral-hs4-lazy.ts"
+        }
+      ]
+    },
+    {
+      "host": "comtradeplus.un.org",
+      "provider": "comtradeplus.un.org",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit comtradeplus.un.org and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "server/worldmonitor/world-overview/v1/get-event-exposure.ts"
         }
       ]
     },
@@ -12432,6 +12452,20 @@
       "license": "Provider terms; attribution and redistribution require review",
       "attribution": "International Forum of Sovereign Wealth Funds (IFSWF); link to the source.",
       "status": "excluded"
+    },
+    {
+      "host": "www.imf.org",
+      "provider": "www.imf.org",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit www.imf.org and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/seed-world-lens-indicators.mjs"
+        }
+      ]
     },
     {
       "host": "www.in.gr",

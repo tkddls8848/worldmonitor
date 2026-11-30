@@ -47,6 +47,8 @@ export const STANDALONE_INTERVAL_MIN = {
   'imf-cofer': 1440,
   'gpr': 360,
   'oecd-cli': 1440,
+  'world-lens-indicators': 1440,
+  'world-lenses': 30,
   'federal-register': 60,
   'impact-links': 30,
   'dart-disclosures': 30,
@@ -82,15 +84,15 @@ const SCRIPT_ALIASES = { gpsjam: 'fetch-gpsjam.mjs' };
 // brief and decides on its own whether to regenerate the prose this pass.
 
 export const DEFAULT_COLLECTORS = [
-  'news-threat-summary', 'news-events', 'earthquakes', 'natural-events', 'weather-alerts', 'internet-outages', 'cyber-threats',
+  'world-lens-indicators', 'news-threat-summary', 'news-events', 'earthquakes', 'natural-events', 'weather-alerts', 'internet-outages', 'cyber-threats',
   'unrest-events', 'military-flights', 'conflict-intel', 'prediction-markets', 'service-statuses',
   'bundle-market-backup', 'bundle-relay-backup', 'bundle-climate', 'bundle-health',
   'bundle-energy-sources', 'bundle-derived-signals',
   'bundle-macro', 'bundle-yield-curves', 'bundle-ecb-eu', 'bundle-imf-extended',
   'bundle-portwatch', 'bundle-portwatch-port-activity', 'bundle-regional-energy', 'bundle-country-reference', 'bundle-regional',
   'bundle-static-ref', 'bundle-static-ref-heavy',
-  ...Object.keys(STANDALONE_INTERVAL_MIN).filter((name) => !['news-threat-summary', 'news-events', 'weather-alerts', 'cyber-threats', 'impact-links'].includes(name)),
-  'insights', 'world-relations-ai', 'forecasts', 'correlation', 'digest-notifications', 'impact-links', 'world-overview',
+  ...Object.keys(STANDALONE_INTERVAL_MIN).filter((name) => !['world-lens-indicators', 'news-threat-summary', 'news-events', 'weather-alerts', 'cyber-threats', 'impact-links', 'world-lenses'].includes(name)),
+  'insights', 'world-relations-ai', 'forecasts', 'correlation', 'digest-notifications', 'impact-links', 'world-lenses', 'world-overview',
 ];
 
 // The bulk pass can take longer than these cadences even on a healthy machine.
@@ -102,12 +104,12 @@ const FAST_WATCH_GROUPS = [
   // The ticker's quotes expire after 30 minutes, less than one bulk pass can take.
   { names: ['market-quotes', 'commodity-quotes'], every: STANDALONE_INTERVAL_MIN['market-quotes'] },
   // Rebuild from published inputs even while the bulk pass is waiting on providers.
-  { names: ['impact-links'], every: STANDALONE_INTERVAL_MIN['impact-links'] },
+  { names: ['impact-links', 'world-lenses'], before: ['world-lens-indicators'], every: STANDALONE_INTERVAL_MIN['impact-links'] },
 ];
 
 export function collectorWatchGroups(selected, watchMinutes, force) {
   if (force) return [{ names: selected, every: watchMinutes, force }];
-  const fastNames = new Set(FAST_WATCH_GROUPS.flatMap(({ names }) => names));
+  const fastNames = new Set(FAST_WATCH_GROUPS.flatMap(({ names, before = [] }) => [...before, ...names]));
   return [
     ...FAST_WATCH_GROUPS.map((group) => ({ ...group, force: true, fixedCadence: true })),
     { names: selected.filter((name) => !fastNames.has(name)), every: watchMinutes, force: false },
@@ -199,9 +201,10 @@ export async function collectOnce(names, { log = console.log, force = false } = 
   return results;
 }
 
-async function watchCollectors({ names, every, force, fixedCadence = false }) {
+async function watchCollectors({ names, before, every, force, fixedCadence = false }) {
   for (;;) {
     const startedAt = Date.now();
+    if (before) await collectOnce(before);
     await collectOnce(names, { force });
     // Fast loops run at their feed cadence. The bulk loop and explicitly
     // selected collectors retain the configured delay after a pass.

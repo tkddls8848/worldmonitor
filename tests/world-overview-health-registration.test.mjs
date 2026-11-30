@@ -25,6 +25,8 @@ const ROWS = [
   ['worldPairTrends', 'gdelt:bulk:world-pair-trends:v1', 'seed-meta:gdelt:bulk:world-pair-trends', 240],
   ['worldRelationsAi', 'world-overview:ai:v1', 'seed-meta:world-overview:ai', 2160],
   ['impactLinks', 'world:impact-links:v1', 'seed-meta:world:impact-links', 90],
+  ['worldLensIndicators', 'world:lens-indicators:v1', 'seed-meta:world:lens-indicators', 2880],
+  ['worldLenses', 'world:lenses:v1', 'seed-meta:world:lenses', 90],
 ];
 
 test('registers world overview probes as on-demand standalone keys with activation markers', () => {

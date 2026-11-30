@@ -6,6 +6,7 @@ import "sebuf/http/annotations.proto";
 import "worldmonitor/world_overview/v1/get_impact_links.proto";
 import "worldmonitor/world_overview/v1/get_world_overview_snapshot.proto";
 import "worldmonitor/world_overview/v1/set_world_overview_mark.proto";
+import "worldmonitor/world_overview/v1/world_lenses.proto";
 
 // WorldOverviewService reads dated overview snapshots and records owner mark actions.
 service WorldOverviewService {
@@ -19,6 +20,21 @@ service WorldOverviewService {
   // GetImpactLinks returns recent country impact links with dated citations, trend labels, and pressure totals filtered by kind, country, and time window.
   rpc GetImpactLinks(GetImpactLinksRequest) returns (GetImpactLinksResponse) {
     option (sebuf.http.config) = {path: "/get-impact-links", method: HTTP_METHOD_GET};
+  }
+
+  // GetWorldLenses returns the lens catalog and the ranked values for one UTC snapshot.
+  rpc GetWorldLenses(GetWorldLensesRequest) returns (GetWorldLensesResponse) {
+    option (sebuf.http.config) = {path: "/get-world-lenses", method: HTTP_METHOD_GET};
+  }
+
+  // GetCountryLensProfile compares up to three countries and returns their retained lens history.
+  rpc GetCountryLensProfile(GetCountryLensProfileRequest) returns (GetCountryLensProfileResponse) {
+    option (sebuf.http.config) = {path: "/get-country-lens-profile", method: HTTP_METHOD_GET};
+  }
+
+  // GetEventExposure reads the country evidence for a chokepoint template or observed impact links.
+  rpc GetEventExposure(GetEventExposureRequest) returns (GetEventExposureResponse) {
+    option (sebuf.http.config) = {path: "/get-event-exposure", method: HTTP_METHOD_GET};
   }
 
   // SetWorldOverviewMark creates, undoes, or replaces a wrong-data mark. The response uses the fields defined by this RPC's protobuf response message.

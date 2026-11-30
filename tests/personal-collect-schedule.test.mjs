@@ -30,12 +30,21 @@ test('watch keeps time-sensitive collectors on their own cadence during a slow b
   assert.deepEqual(shipping, { names: ['shipping-stress'], every: 15, force: true, fixedCadence: true });
   assert.deepEqual(transit, { names: ['transit-summaries'], every: 10, force: true, fixedCadence: true });
   assert.deepEqual(quotes, { names: ['market-quotes', 'commodity-quotes'], every: 15, force: true, fixedCadence: true });
-  assert.deepEqual(impact, { names: ['impact-links'], every: 30, force: true, fixedCadence: true });
+  assert.deepEqual(impact, { before: ['world-lens-indicators'], names: ['impact-links', 'world-lenses'], every: 30, force: true, fixedCadence: true });
   assert.equal(bulk.names.at(-1), 'world-overview');
-  const scheduled = [digest, news, shipping, transit, quotes, impact, bulk].flatMap((group) => group.names);
+  const scheduled = [digest, news, shipping, transit, quotes, impact, bulk].flatMap((group) => [...(group.before ?? []), ...group.names]);
   assert.equal(scheduled.length, DEFAULT_COLLECTORS.length);
   assert.deepEqual(new Set(scheduled), new Set(DEFAULT_COLLECTORS));
   assert.deepEqual(collectorWatchGroups(['hormuz'], 7, true), [{ names: ['hormuz'], every: 7, force: true }]);
+});
+
+test('the lenses follow annual inputs, monthly feeds and impact links in a full pass', () => {
+  const lenses = DEFAULT_COLLECTORS.indexOf('world-lenses');
+  for (const input of ['world-lens-indicators', 'bundle-macro', 'oecd-cli', 'gpr', 'impact-links']) {
+    const index = DEFAULT_COLLECTORS.indexOf(input);
+    assert.ok(index >= 0 && index < lenses, input);
+  }
+  assert.equal(STANDALONE_INTERVAL_MIN['world-lens-indicators'], 1440);
 });
 
 test('the GPS interference feed is collected through its fetch script', () => {

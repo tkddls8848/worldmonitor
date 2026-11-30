@@ -188,6 +188,113 @@ export interface CountryImpactEvent {
   evidence: ImpactEvidence[];
 }
 
+export interface GetWorldLensesRequest {
+  lens: string;
+  date: string;
+}
+
+export interface GetWorldLensesResponse {
+  catalog: LensDefinition[];
+  lens: string;
+  date: string;
+  availableDates: string[];
+  countries: LensCountryValue[];
+  movers7d: LensCountryValue[];
+  movers30d: LensCountryValue[];
+}
+
+export interface LensDefinition {
+  id: string;
+  label: string;
+  metric: string;
+  unit: string;
+  direction: string;
+  normalization: string;
+  sources: LensSource[];
+  cadence: string;
+  method: string;
+  partial: boolean;
+  coverage: number;
+}
+
+export interface LensSource {
+  name: string;
+  url: string;
+}
+
+export interface LensCountryValue {
+  country: string;
+  value?: number;
+  display?: number;
+  rank?: number;
+  asOf: number;
+  period: string;
+  change7d?: number;
+  change30d?: number;
+  components: Record<string, number>;
+}
+
+export interface GetCountryLensProfileRequest {
+  countries: string;
+  date: string;
+}
+
+export interface GetCountryLensProfileResponse {
+  catalog: LensDefinition[];
+  date: string;
+  availableDates: string[];
+  profiles: CountryLensProfile[];
+}
+
+export interface CountryLensProfile {
+  country: string;
+  lenses: CountryLensSeries[];
+}
+
+export interface CountryLensSeries {
+  lens: string;
+  current?: LensCountryValue;
+  history: LensHistoryPoint[];
+}
+
+export interface LensHistoryPoint {
+  date: string;
+  value?: number;
+  asOf: number;
+  period: string;
+}
+
+export interface GetEventExposureRequest {
+  templateId: string;
+  linkId: string;
+  kind: string;
+  actor: string;
+}
+
+export interface GetEventExposureResponse {
+  method: string;
+  unit: string;
+  countries: CountryEventExposure[];
+  countriesWithEvidence: number;
+  countriesRequested: number;
+  sources: LensSource[];
+}
+
+export interface CountryEventExposure {
+  country: string;
+  value: number;
+  asOf: number;
+  components: ExposureComponent[];
+  partial: boolean;
+}
+
+export interface ExposureComponent {
+  id: string;
+  value: number;
+  basis: string;
+  asOf: number;
+}
+
 export interface SetWorldOverviewMarkRequest {
   itemKind: string;
   itemKey: string;
@@ -259,6 +366,9 @@ export interface RouteDescriptor {
 export interface WorldOverviewServiceHandler {
   getWorldOverviewSnapshot(ctx: ServerContext, req: GetWorldOverviewSnapshotRequest): Promise<GetWorldOverviewSnapshotResponse>;
   getImpactLinks(ctx: ServerContext, req: GetImpactLinksRequest): Promise<GetImpactLinksResponse>;
+  getWorldLenses(ctx: ServerContext, req: GetWorldLensesRequest): Promise<GetWorldLensesResponse>;
+  getCountryLensProfile(ctx: ServerContext, req: GetCountryLensProfileRequest): Promise<GetCountryLensProfileResponse>;
+  getEventExposure(ctx: ServerContext, req: GetEventExposureRequest): Promise<GetEventExposureResponse>;
   setWorldOverviewMark(ctx: ServerContext, req: SetWorldOverviewMarkRequest): Promise<SetWorldOverviewMarkResponse>;
 }
 
@@ -343,6 +453,152 @@ export function createWorldOverviewServiceRoutes(
 
           const result = await handler.getImpactLinks(ctx, body);
           return new Response(JSON.stringify(result as GetImpactLinksResponse), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        } catch (err: unknown) {
+          if (err instanceof ValidationError) {
+            return new Response(JSON.stringify({ violations: err.violations }), {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          if (options?.onError) {
+            return options.onError(err, req);
+          }
+          const message = "Internal server error";
+          return new Response(JSON.stringify({ message }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/world-overview/v1/get-world-lenses",
+      handler: async (req: Request): Promise<Response> => {
+        try {
+          const pathParams: Record<string, string> = {};
+          const url = new URL(req.url, "http://localhost");
+          const params = url.searchParams;
+          const body: GetWorldLensesRequest = {
+            lens: params.get("lens") ?? "",
+            date: params.get("date") ?? "",
+          };
+          if (options?.validateRequest) {
+            const bodyViolations = options.validateRequest("getWorldLenses", body);
+            if (bodyViolations) {
+              throw new ValidationError(bodyViolations);
+            }
+          }
+
+          const ctx: ServerContext = {
+            request: req,
+            pathParams,
+            headers: Object.fromEntries(req.headers.entries()),
+          };
+
+          const result = await handler.getWorldLenses(ctx, body);
+          return new Response(JSON.stringify(result as GetWorldLensesResponse), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        } catch (err: unknown) {
+          if (err instanceof ValidationError) {
+            return new Response(JSON.stringify({ violations: err.violations }), {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          if (options?.onError) {
+            return options.onError(err, req);
+          }
+          const message = "Internal server error";
+          return new Response(JSON.stringify({ message }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/world-overview/v1/get-country-lens-profile",
+      handler: async (req: Request): Promise<Response> => {
+        try {
+          const pathParams: Record<string, string> = {};
+          const url = new URL(req.url, "http://localhost");
+          const params = url.searchParams;
+          const body: GetCountryLensProfileRequest = {
+            countries: params.get("countries") ?? "",
+            date: params.get("date") ?? "",
+          };
+          if (options?.validateRequest) {
+            const bodyViolations = options.validateRequest("getCountryLensProfile", body);
+            if (bodyViolations) {
+              throw new ValidationError(bodyViolations);
+            }
+          }
+
+          const ctx: ServerContext = {
+            request: req,
+            pathParams,
+            headers: Object.fromEntries(req.headers.entries()),
+          };
+
+          const result = await handler.getCountryLensProfile(ctx, body);
+          return new Response(JSON.stringify(result as GetCountryLensProfileResponse), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        } catch (err: unknown) {
+          if (err instanceof ValidationError) {
+            return new Response(JSON.stringify({ violations: err.violations }), {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          if (options?.onError) {
+            return options.onError(err, req);
+          }
+          const message = "Internal server error";
+          return new Response(JSON.stringify({ message }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/world-overview/v1/get-event-exposure",
+      handler: async (req: Request): Promise<Response> => {
+        try {
+          const pathParams: Record<string, string> = {};
+          const url = new URL(req.url, "http://localhost");
+          const params = url.searchParams;
+          const body: GetEventExposureRequest = {
+            templateId: params.get("template_id") ?? "",
+            linkId: params.get("link_id") ?? "",
+            kind: params.get("kind") ?? "",
+            actor: params.get("actor") ?? "",
+          };
+          if (options?.validateRequest) {
+            const bodyViolations = options.validateRequest("getEventExposure", body);
+            if (bodyViolations) {
+              throw new ValidationError(bodyViolations);
+            }
+          }
+
+          const ctx: ServerContext = {
+            request: req,
+            pathParams,
+            headers: Object.fromEntries(req.headers.entries()),
+          };
+
+          const result = await handler.getEventExposure(ctx, body);
+          return new Response(JSON.stringify(result as GetEventExposureResponse), {
             status: 200,
             headers: { "Content-Type": "application/json" },
           });

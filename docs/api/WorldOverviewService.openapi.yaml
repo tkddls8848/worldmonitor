@@ -201,6 +201,231 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
+    /api/world-overview/v1/get-world-lenses:
+        get:
+            tags:
+                - WorldOverviewService
+            summary: GetWorldLenses
+            description: GetWorldLenses returns the lens catalog and the ranked values for one UTC snapshot.
+            operationId: GetWorldLenses
+            parameters:
+                - name: lens
+                  in: query
+                  description: Omit for the default (growth).
+                  required: false
+                  example: "example"
+                  schema:
+                    type: string
+                - name: date
+                  in: query
+                  description: UTC YYYY-MM-DD. Omit for the latest published snapshot.
+                  required: false
+                  example: "2026-01-15"
+                  schema:
+                    type: string
+                - name: jmespath
+                  in: query
+                  description: |-
+                    Optional JMESPath expression applied server-side to project or reduce the JSON response before it is returned (mirrors the MCP jmespath argument). Invalid expressions, expressions larger than 1024 UTF-8 bytes, or projections that exceed the 256 KB output cap return HTTP 400 with a {_jmespath_error, original_keys} envelope. Grammar and worked examples: https://www.worldmonitor.app/docs/mcp-jmespath.
+                  required: false
+                  example: "keys(@)"
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Successful response
+                    content:
+                        application/json:
+                            example:
+                                "availableDates":
+                                    - "2026-01-15"
+                                "catalog":
+                                    - "cadence": "example"
+                                      "coverage": 1
+                                      "direction": "example"
+                                      "id": "example-id"
+                                      "label": "example"
+                                "countries":
+                                    - "asOf": 1
+                                      "change30d": 1.5
+                                      "change7d": 1.5
+                                      "components":
+                                          "exampleKey": 1.5
+                                      "country": "US"
+                                "date": "2026-01-15"
+                                "lens": "example"
+                            schema:
+                                $ref: '#/components/schemas/GetWorldLensesResponse'
+                "400":
+                    description: Validation error
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/ValidationError'
+                                    - $ref: '#/components/schemas/JmespathProjectionError'
+                default:
+                    description: Error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+    /api/world-overview/v1/get-country-lens-profile:
+        get:
+            tags:
+                - WorldOverviewService
+            summary: GetCountryLensProfile
+            description: GetCountryLensProfile compares up to three countries and returns their retained lens history.
+            operationId: GetCountryLensProfile
+            parameters:
+                - name: countries
+                  in: query
+                  description: One to three comma-separated ISO alpha-2 codes.
+                  required: true
+                  example: "example"
+                  schema:
+                    type: string
+                - name: date
+                  in: query
+                  description: UTC YYYY-MM-DD. Defaults to the latest published snapshot.
+                  required: false
+                  example: "2026-01-15"
+                  schema:
+                    type: string
+                - name: jmespath
+                  in: query
+                  description: |-
+                    Optional JMESPath expression applied server-side to project or reduce the JSON response before it is returned (mirrors the MCP jmespath argument). Invalid expressions, expressions larger than 1024 UTF-8 bytes, or projections that exceed the 256 KB output cap return HTTP 400 with a {_jmespath_error, original_keys} envelope. Grammar and worked examples: https://www.worldmonitor.app/docs/mcp-jmespath.
+                  required: false
+                  example: "keys(@)"
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Successful response
+                    content:
+                        application/json:
+                            example:
+                                "availableDates":
+                                    - "2026-01-15"
+                                "catalog":
+                                    - "cadence": "example"
+                                      "coverage": 1
+                                      "direction": "example"
+                                      "id": "example-id"
+                                      "label": "example"
+                                "date": "2026-01-15"
+                                "profiles":
+                                    - "country": "US"
+                                      "lenses":
+                                          - "current":
+                                              "asOf": 1
+                                              "change30d": 1.5
+                                              "change7d": 1.5
+                                              "components":
+                                                  "exampleKey": 1.5
+                                              "country": "US"
+                                            "history":
+                                                - "asOf": 1
+                                                  "date": "2026-01-15"
+                                                  "period": "daily"
+                                                  "value": 1.5
+                                            "lens": "example"
+                            schema:
+                                $ref: '#/components/schemas/GetCountryLensProfileResponse'
+                "400":
+                    description: Validation error
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/ValidationError'
+                                    - $ref: '#/components/schemas/JmespathProjectionError'
+                default:
+                    description: Error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+    /api/world-overview/v1/get-event-exposure:
+        get:
+            tags:
+                - WorldOverviewService
+            summary: GetEventExposure
+            description: GetEventExposure reads the country evidence for a chokepoint template or observed impact links.
+            operationId: GetEventExposure
+            parameters:
+                - name: template_id
+                  in: query
+                  description: Supply one of template_id, link_id, or the pair kind and actor.
+                  required: false
+                  example: "template_id"
+                  schema:
+                    type: string
+                - name: link_id
+                  in: query
+                  required: false
+                  example: "https://example.com/worldmonitor"
+                  schema:
+                    type: string
+                - name: kind
+                  in: query
+                  required: false
+                  example: "example"
+                  schema:
+                    type: string
+                - name: actor
+                  in: query
+                  required: false
+                  example: "example"
+                  schema:
+                    type: string
+                - name: jmespath
+                  in: query
+                  description: |-
+                    Optional JMESPath expression applied server-side to project or reduce the JSON response before it is returned (mirrors the MCP jmespath argument). Invalid expressions, expressions larger than 1024 UTF-8 bytes, or projections that exceed the 256 KB output cap return HTTP 400 with a {_jmespath_error, original_keys} envelope. Grammar and worked examples: https://www.worldmonitor.app/docs/mcp-jmespath.
+                  required: false
+                  example: "keys(@)"
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Successful response
+                    content:
+                        application/json:
+                            example:
+                                "countries":
+                                    - "asOf": 1
+                                      "components":
+                                          - "asOf": 1
+                                            "basis": "example"
+                                            "id": "example-id"
+                                            "value": 1.5
+                                      "country": "US"
+                                      "partial": true
+                                      "value": 1.5
+                                "countriesRequested": 1
+                                "countriesWithEvidence": 1
+                                "method": "example"
+                                "sources":
+                                    - "name": "WorldMonitor Analyst"
+                                      "url": "https://example.com/worldmonitor"
+                            schema:
+                                $ref: '#/components/schemas/GetEventExposureResponse'
+                "400":
+                    description: Validation error
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/ValidationError'
+                                    - $ref: '#/components/schemas/JmespathProjectionError'
+                default:
+                    description: Error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
     /api/world-overview/v1/set-world-overview-mark:
         post:
             tags:
@@ -745,6 +970,248 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/ImpactEvidence'
+        GetWorldLensesRequest:
+            type: object
+            properties:
+                lens:
+                    type: string
+                    description: Omit for the default (growth).
+                date:
+                    type: string
+                    description: UTC YYYY-MM-DD. Omit for the latest published snapshot.
+        GetWorldLensesResponse:
+            type: object
+            properties:
+                catalog:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensDefinition'
+                lens:
+                    type: string
+                date:
+                    type: string
+                    description: Empty if the requested snapshot is unavailable. Consult available_dates.
+                availableDates:
+                    type: array
+                    items:
+                        type: string
+                countries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensCountryValue'
+                movers7d:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensCountryValue'
+                movers30d:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensCountryValue'
+        LensDefinition:
+            type: object
+            properties:
+                id:
+                    type: string
+                label:
+                    type: string
+                metric:
+                    type: string
+                unit:
+                    type: string
+                direction:
+                    type: string
+                    description: Meaning of a higher raw value. Display is always increasing in the raw value.
+                normalization:
+                    type: string
+                sources:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensSource'
+                cadence:
+                    type: string
+                method:
+                    type: string
+                partial:
+                    type: boolean
+                    description: Set for structurally partial lenses or whenever measured coverage is below 100.
+                coverage:
+                    type: integer
+                    format: int32
+        LensSource:
+            type: object
+            properties:
+                name:
+                    type: string
+                url:
+                    type: string
+        LensCountryValue:
+            type: object
+            properties:
+                country:
+                    type: string
+                value:
+                    type: number
+                    format: double
+                    description: Omitted for no data. A measured zero has a value and a rank.
+                display:
+                    type: number
+                    format: double
+                rank:
+                    type: integer
+                    format: int32
+                asOf:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                period:
+                    type: string
+                change7d:
+                    type: number
+                    format: double
+                    description: Raw-unit differences against the exact archived UTC date.
+                change30d:
+                    type: number
+                    format: double
+                components:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: double
+        ComponentsEntry:
+            type: object
+            properties:
+                key:
+                    type: string
+                value:
+                    type: number
+                    format: double
+        GetCountryLensProfileRequest:
+            type: object
+            properties:
+                countries:
+                    type: string
+                    description: One to three comma-separated ISO alpha-2 codes.
+                date:
+                    type: string
+                    description: UTC YYYY-MM-DD. Defaults to the latest published snapshot.
+            required:
+                - countries
+        GetCountryLensProfileResponse:
+            type: object
+            properties:
+                catalog:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensDefinition'
+                date:
+                    type: string
+                availableDates:
+                    type: array
+                    items:
+                        type: string
+                profiles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CountryLensProfile'
+        CountryLensProfile:
+            type: object
+            properties:
+                country:
+                    type: string
+                lenses:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CountryLensSeries'
+        CountryLensSeries:
+            type: object
+            properties:
+                lens:
+                    type: string
+                current:
+                    $ref: '#/components/schemas/LensCountryValue'
+                history:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensHistoryPoint'
+        LensHistoryPoint:
+            type: object
+            properties:
+                date:
+                    type: string
+                value:
+                    type: number
+                    format: double
+                asOf:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                period:
+                    type: string
+        GetEventExposureRequest:
+            type: object
+            properties:
+                templateId:
+                    type: string
+                    description: Supply one of template_id, link_id, or the pair kind and actor.
+                linkId:
+                    type: string
+                kind:
+                    type: string
+                actor:
+                    type: string
+        GetEventExposureResponse:
+            type: object
+            properties:
+                method:
+                    type: string
+                unit:
+                    type: string
+                countries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/CountryEventExposure'
+                countriesWithEvidence:
+                    type: integer
+                    format: int32
+                countriesRequested:
+                    type: integer
+                    format: int32
+                sources:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/LensSource'
+        CountryEventExposure:
+            type: object
+            properties:
+                country:
+                    type: string
+                value:
+                    type: number
+                    format: double
+                asOf:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                components:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ExposureComponent'
+                partial:
+                    type: boolean
+        ExposureComponent:
+            type: object
+            properties:
+                id:
+                    type: string
+                value:
+                    type: number
+                    format: double
+                basis:
+                    type: string
+                asOf:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
         SetWorldOverviewMarkRequest:
             type: object
             properties:

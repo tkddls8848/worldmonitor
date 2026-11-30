@@ -12,7 +12,7 @@ The inventory is **generated, not hand-written**: `scripts/source-attribution.mj
 ## Observed Source Inventory
 
 {/* BEGIN GENERATED SOURCE ATTRIBUTION */}
-This generated inventory covers **758 active source hosts** representing **738 active providers** (**358 structured/API**, **381 feed**, and **30 operational-status** hosts). It is derived from source declarations in `scripts/`, `server/`, `api/`, and `src/`. Each row shows the configured provider identity and where the source is referenced. Syndication transports such as FeedBurner and Google News remain listed as hosts and are not counted as publishers.
+This generated inventory covers **760 active source hosts** representing **740 active providers** (**360 structured/API**, **381 feed**, and **30 operational-status** hosts). It is derived from source declarations in `scripts/`, `server/`, `api/`, and `src/`. Each row shows the configured provider identity and where the source is referenced. Syndication transports such as FeedBurner and Google News remain listed as hosts and are not counted as publishers.
 
 | Provider | Observed surface |
 | --- | --- |
@@ -84,7 +84,7 @@ This generated inventory covers **758 active source hosts** representing **738 a
 | api.telegram.org (api.telegram.org) | Excluded / candidate — No current fetch observed |
 | api.typesafe.ai (api.typesafe.ai) | structured — scripts/lib/internal-links.mjs |
 | api.tzevaadom.co.il (api.tzevaadom.co.il) | structured — scripts/personal-providers.cjs |
-| api.unhcr.org (api.unhcr.org) | structured — scripts/seed-displacement-summary.mjs |
+| api.unhcr.org (api.unhcr.org) | structured — scripts/seed-displacement-summary.mjs, scripts/seed-world-lens-indicators.mjs |
 | api.usaspending.gov (api.usaspending.gov) | Excluded / candidate — No current fetch observed |
 | api.weather.gov (api.weather.gov) | structured — scripts/_weather-alert-select.mjs |
 | api.wto.org (api.wto.org) | structured — scripts/seed-supply-chain-trade.mjs, server/worldmonitor/trade/v1/_shared.ts |
@@ -175,6 +175,7 @@ This generated inventory covers **758 active source hosts** representing **738 a
 | collisionconf.com (collisionconf.com) | Excluded / candidate — No current fetch observed |
 | commodity.worldmonitor.app (commodity.worldmonitor.app) | structured — src/app/panel-layout.ts, src/config/variant-meta.ts |
 | comtradeapi.un.org (comtradeapi.un.org) | structured — scripts/seed-comtrade-bilateral-hs4.mjs, scripts/seed-oil-trade-series.mjs, scripts/seed-recovery-import-hhi.mjs, scripts/seed-supply-vulnerability.mjs, +2 more |
+| comtradeplus.un.org (comtradeplus.un.org) | structured — server/worldmonitor/world-overview/v1/get-event-exposure.ts |
 | confluence.status.atlassian.com (confluence.status.atlassian.com) | operational-status — server/worldmonitor/infrastructure/v1/list-service-statuses.ts |
 | conservationoptimism.org (conservationoptimism.org) | Excluded / candidate — No current fetch observed |
 | contxto.com (contxto.com) | Excluded / candidate — No current fetch observed |
@@ -803,7 +804,7 @@ This generated inventory covers **758 active source hosts** representing **738 a
 | Wired (www.wired.com) | feed — shared/news-catalog.json |
 | wits.worldbank.org (wits.worldbank.org) | structured — scripts/personal-providers.cjs, server/worldmonitor/trade/v1/_tradestats-tariff.ts, server/worldmonitor/trade/v1/get-bilateral-tariff.ts |
 | workos.com (workos.com) | Excluded / candidate — No current fetch observed |
-| World Bank Open Data (api.worldbank.org) | structured — scripts/_defense-industrial-source.mjs, scripts/_demographics-capability-source.mjs, scripts/personal-providers.cjs, scripts/seed-bis-lbs.mjs, +6 more |
+| World Bank Open Data (api.worldbank.org) | structured — scripts/_defense-industrial-source.mjs, scripts/_demographics-capability-source.mjs, scripts/personal-providers.cjs, scripts/seed-bis-lbs.mjs, +7 more |
 | World Bank Open Data (datacatalogfiles.worldbank.org) | structured — scripts/seed-cii-structural-prior.mjs |
 | World Monitor hosted API (api.worldmonitor.app) | structured — scripts/openapi-inject-servers.mjs, scripts/validate-rss-feeds.mjs, scripts/validate-seed-migration.mjs, src/services/runtime.ts |
 | World Monitor proxy (proxy.worldmonitor.app) | structured — src/utils/proxy.ts |
@@ -931,6 +932,7 @@ This generated inventory covers **758 active source hosts** representing **738 a
 | www.iaea.org (www.iaea.org) | feed — shared/news-catalog.json |
 | www.iea.org (www.iea.org) | structured — scripts/seed-energy-intelligence.mjs, src/components/EnergyCrisisPanel.ts |
 | www.iefimerida.gr (www.iefimerida.gr) | feed — shared/news-catalog.json |
+| www.imf.org (www.imf.org) | structured — scripts/seed-world-lens-indicators.mjs |
 | www.in.gr (www.in.gr) | feed — shared/news-catalog.json |
 | www.index.hr (www.index.hr) | feed — shared/news-catalog.json |
 | www.infobae.com (www.infobae.com) | feed — shared/news-catalog.json |

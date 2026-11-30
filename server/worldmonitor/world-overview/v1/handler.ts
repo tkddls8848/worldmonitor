@@ -3,9 +3,14 @@ import type { WorldOverviewServiceHandler } from '../../../../src/generated/serv
 import { getWorldOverviewSnapshot } from './get-world-overview-snapshot';
 import { getImpactLinks } from './get-impact-links';
 import { setWorldOverviewMark } from './set-world-overview-mark';
+import { getCountryLensProfile, getWorldLenses } from './get-world-lenses';
+import { getEventExposure } from './get-event-exposure';
 
 export const worldOverviewHandler: WorldOverviewServiceHandler = {
   getWorldOverviewSnapshot,
   getImpactLinks,
+  getWorldLenses,
+  getCountryLensProfile,
+  getEventExposure,
   setWorldOverviewMark,
 };

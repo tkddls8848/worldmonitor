@@ -1,0 +1,166 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { parseUnhcrOrigins, parseWdi, parseWeo } from '../scripts/seed-world-lens-indicators.mjs';
+import { collectWorldLenses, monthlyInflation, policyPressure } from '../scripts/seed-world-lenses.mjs';
+import {
+  publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY,
+  type LensReading,
+} from '../shared/world-lenses';
+import { getCountryLensProfile, getWorldLenses } from '../server/worldmonitor/world-overview/v1/get-world-lenses';
+import { getEventExposure } from '../server/worldmonitor/world-overview/v1/get-event-exposure';
+import { worldOverviewHandler } from '../server/worldmonitor/world-overview/v1/handler';
+import {
+  createWorldOverviewServiceRoutes, type ServerContext,
+} from '../src/generated/server/worldmonitor/world_overview/v1/service_server';
+import { loadCountryLensProfile, loadEventExposure, loadWorldLenses } from '../src/services/world-lenses';
+import { CHOKEPOINT_EXPOSURE_KEY, CHOKEPOINT_EXPOSURE_SEED_META_KEY } from '../server/_shared/cache-keys';
+
+const date = '2026-11-30';
+const at = Date.parse(date);
+const old = shiftLensDate(date, -30);
+const week = shiftLensDate(date, -7);
+const reading = (value: number): LensReading => [value, at, '2026-11'];
+const initial = publishLensDay(null, { growth: { KR: reading(1), US: reading(2), CN: reading(4) } }, old);
+const lastWeek = publishLensDay(initial, { growth: { KR: reading(3), US: reading(3), CN: reading(0) } }, week);
+const archive = publishLensDay(lastWeek, { growth: { KR: reading(5), US: reading(5), JP: reading(0) } }, date);
+const ctx = {} as ServerContext;
+const readArchive = async (key: string) => {
+  assert.equal(key, WORLD_LENSES_KEY);
+  return archive;
+};
+
+test('annual sources keep actual zero, drop aggregates and reject incomplete pages', () => {
+  const wdi = (countryiso3code: string, date: string, value: number | null) => ({
+    countryiso3code, date, value, indicator: { id: 'WDI' },
+  });
+  assert.deepEqual(parseWdi([{ pages: 1 }, [
+    wdi('KOR', '2025', null), wdi('KOR', '2024', 0), wdi('KOR', '2023', 3), wdi('WLD', '2025', 50),
+  ]], 'WDI', 2025), { KR: [0, Date.UTC(2024, 11, 31), '2024'] });
+  assert.throws(() => parseWdi([{ pages: 2 }, []], 'WDI', 2025), /Incomplete/);
+  assert.deepEqual(parseWeo({
+    indicators: { I: { dataset: 'WEO' } },
+    values: { I: { KOR: { 2025: 0, 2026: 5 }, USA: { 2026: 6 }, WLD: { 2025: 50 } } },
+  }, 'I', 2025), { KR: [0, Date.UTC(2025, 11, 31), '2025'] });
+  assert.deepEqual(parseUnhcrOrigins({ maxPages: 1, items: [
+    { coo_iso: 'KOR', coa_iso: '-', year: 2025, refugees: 117 },
+    { coo_iso: 'JPN', coa_iso: '-', year: 2025, refugees: '-' },
+    { coo_iso: 'USA', coa_iso: 'FRA', year: 2025, refugees: 50 },
+  ] }, 2025), { KR: [117, Date.UTC(2025, 11, 31), '2025'] });
+});
+
+test('monthly inflation requires the same previous-year month and a recent national series', () => {
+  const point = (date: string, value: number) => ({ date, value });
+  const points = [point('2025-09', 100), point('2026-09', 102.5), point('2026-10', 117)];
+  assert.deepEqual(monthlyInflation({
+    KR: { frequency: 'M', points },
+    JP: { frequency: 'Q', points },
+    US: { frequency: 'M', points: [point('2024-10', 99), point('2025-10', 100)] },
+  }, at), { KR: [2.5, Date.parse('2026-09-01'), '2026-09'] });
+});
+
+test('pressure counts only supported, directed, recent incoming policy links', async () => {
+  const link = { actor: 'US', target: 'KR', kind: 'tariffs', magnitude: 8, direction: 'pressure', lastSeen: at - 5 };
+  const impact = { generatedAt: at - 1, links: [
+    link, { ...link, kind: 'sanctions', magnitude: 4 },
+    { ...link, target: 'JP', undirected: true },
+    { ...link, target: 'CA', lastSeen: Date.parse(week) - 1 },
+    { ...link, target: 'CN', kind: 'support' },
+  ] };
+  assert.deepEqual(policyPressure(impact, at), { KR: [12, at - 5, '2026-11-29', { tariffs: 8, sanctions: 4 }] });
+  assert.deepEqual(policyPressure({ ...impact, generatedAt: at - 7_200_000 }, at), {});
+  const seeded = await collectWorldLenses(async (key: string) => ({
+    [WORLD_LENS_INDICATORS_KEY]: { growth: { KR: reading(0) } },
+    'world:impact-links:v1': impact,
+    'economic:oecd-cli:v1': { series: { KR: { value: 101, period: '2026-10' }, EU: { value: 100, period: '2026-09' }, G20: { value: 100, period: '2026-10' } } },
+  })[key] ?? null, at);
+  assert.equal(rankLens(seeded, 'pressure', date)[0]?.value, 12);
+  assert.equal(rankLens(seeded, 'growth', date)[0]?.display, 50);
+  assert.deepEqual(rankLens(seeded, 'cycle', date).map(row => row.country), ['KR']);
+});
+
+test('compact history rewrites the same day, preserves gaps and rolls out expired runs', () => {
+  const next = shiftLensDate(date, 1);
+  const restored = publishLensDay(archive, { growth: { KR: reading(5), CN: reading(0) } }, next);
+  assert.equal(restored.lenses.growth?.KR?.length, 3, 'unchanged reading is not rewritten');
+  assert.equal(readingAt(restored.lenses.growth?.CN, date), undefined);
+  assert.equal(readingAt(restored.lenses.growth?.CN, next)?.[0], 0);
+  const rewritten = publishLensDay(restored, { growth: { CN: reading(2) } }, next);
+  assert.deepEqual(rewritten.dates, [old, week, date, next]);
+  assert.equal(readingAt(rewritten.lenses.growth?.KR, next), undefined);
+  const far = shiftLensDate(next, 89);
+  const pruned = publishLensDay(rewritten, { growth: { CN: reading(2) } }, far);
+  assert.deepEqual(pruned.dates, [next, far]);
+  assert.equal(readingAt(pruned.lenses.growth?.CN, next)?.[0], 2);
+  assert.equal(pruned.lenses.growth?.KR, undefined);
+});
+
+test('world and comparison RPCs retain rank ties, exact-day movers, zero, and missing values', async () => {
+  const ranked = await getWorldLenses(ctx, { lens: 'growth', date }, readArchive);
+  assert.deepEqual(ranked.countries.slice(0, 3).map(row => [row.country, row.value, row.rank, row.display]), [
+    ['KR', 5, 1, 75], ['US', 5, 1, 75], ['JP', 0, 3, 0],
+  ]);
+  assert.equal(ranked.countries.find(row => row.country === 'CN')?.value, undefined);
+  assert.deepEqual(ranked.movers7d.map(row => [row.country, row.change7d]), [['KR', 2], ['US', 2]]);
+  assert.deepEqual(ranked.movers30d.map(row => [row.country, row.change30d]), [['KR', 4], ['US', 3]]);
+  const compared = await getCountryLensProfile(ctx, { countries: 'CN, kr', date }, readArchive);
+  assert.deepEqual(compared.profiles.map(profile => profile.country), ['CN', 'KR']);
+  assert.deepEqual(compared.profiles[0]?.lenses[0]?.history.map(row => row.value), [4, 0, undefined]);
+  assert.equal((await getWorldLenses(ctx, { lens: '', date: '2026-11-29' }, readArchive)).date, '');
+  await assert.rejects(getWorldLenses(ctx, { lens: '', date: '2026-02-30' }, readArchive), /validation/i);
+  await assert.rejects(getCountryLensProfile(ctx, { countries: 'KR,KR', date }, readArchive), /validation/i);
+});
+
+const scenario = { templateId: 'hormuz-tanker-blockade', linkId: '', kind: '', actor: '' };
+const impact = { links: [
+  { id: 'tariffs:US:KR', actor: 'US', target: 'KR', kind: 'tariffs', magnitude: 42, lastSeen: at, undirected: false },
+  { id: 'tension:JP:KR', actor: 'JP', target: 'KR', kind: 'tension', magnitude: 8, lastSeen: at, undirected: true },
+] };
+
+test('event lookups reuse scenario sector scores and directed or explicit bilateral link evidence', async () => {
+  const exposure = await getEventExposure(ctx, scenario, async key => {
+    assert.equal(key, CHOKEPOINT_EXPOSURE_SEED_META_KEY);
+    return { manifestVersion: 1, countryIds: ['KR', 'JP', 'US'], hs2Codes: ['27', '29'] };
+  }, async keys => {
+    assert.equal(keys.length, 6);
+    return new Map([
+      [CHOKEPOINT_EXPOSURE_KEY('KR', '27'), {
+        iso2: 'KR', hs2: '27', coverage: 'flow_weighted', fetchedAt: date,
+        exposures: [{ chokepointId: 'hormuz_strait', exposureScore: 36 }],
+      }],
+      [CHOKEPOINT_EXPOSURE_KEY('JP', '27'), {
+        iso2: 'JP', hs2: '27', coverage: 'country_route_fallback', fetchedAt: date,
+        exposures: [{ chokepointId: 'hormuz_strait', exposureScore: 0 }],
+      }],
+    ]);
+  });
+  assert.equal(exposure.countriesRequested, 3);
+  assert.equal(exposure.countriesWithEvidence, 2);
+  assert.deepEqual(exposure.countries.map(row => [row.country, row.value, row.partial]), [['KR', 36, true]]);
+  const byActor = await getEventExposure(ctx, { ...scenario, templateId: '', kind: 'tariffs', actor: 'US' }, async () => impact);
+  assert.deepEqual(byActor.countries.map(row => [row.country, row.value]), [['KR', 42]]);
+  const bilateral = await getEventExposure(ctx, { ...scenario, templateId: '', linkId: 'tension:JP:KR' }, async () => impact);
+  assert.deepEqual(bilateral.countries.map(row => row.country), ['JP', 'KR']);
+  await assert.rejects(getEventExposure(ctx, { ...scenario, linkId: 'tariffs:US:KR' }), /validation/i);
+});
+
+test('browser services use the generated GET routes and preserve query values', async t => {
+  const routes = createWorldOverviewServiceRoutes({
+    ...worldOverviewHandler,
+    getWorldLenses: (context, request) => getWorldLenses(context, request, readArchive),
+    getCountryLensProfile: (context, request) => getCountryLensProfile(context, request, readArchive),
+    getEventExposure: (context, request) => getEventExposure(context, request, async () => impact),
+  });
+  const queries: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (input: string, init: RequestInit) => {
+    const url = new URL(input, 'http://localhost');
+    queries.push(url.search);
+    assert.equal(init.method, 'GET');
+    const route = routes.find(candidate => candidate.path === url.pathname);
+    assert.ok(route, url.pathname);
+    return route.handler(new Request(url, init));
+  });
+  assert.equal((await loadWorldLenses('growth', date)).countries[0]?.country, 'KR');
+  assert.equal((await loadCountryLensProfile(['KR', 'JP'])).profiles[1]?.country, 'JP');
+  assert.equal((await loadEventExposure({ linkId: 'tariffs:US:KR' })).countries[0]?.value, 42);
+  assert.deepEqual(queries, ['?lens=growth&date=2026-11-30', '?countries=KR%2CJP', '?link_id=tariffs%3AUS%3AKR']);
+});

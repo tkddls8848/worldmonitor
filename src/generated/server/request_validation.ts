@@ -2,7 +2,7 @@
 // Source: proto/worldmonitor/**/*.proto buf.validate annotations.
 
 export const GENERATED_PROTO_VALIDATION_RULE_COUNT = 686;
-export const GENERATED_REQUEST_METHOD_COUNT = 177;
+export const GENERATED_REQUEST_METHOD_COUNT = 180;
 
 export const GENERATED_REQUEST_TYPES = {
   "analyzeStock": "worldmonitor.market.v1.AnalyzeStockRequest",
@@ -34,6 +34,7 @@ export const GENERATED_REQUEST_TYPES = {
   "getCountryFacts": "worldmonitor.intelligence.v1.GetCountryFactsRequest",
   "getCountryHistory": "worldmonitor.intelligence.v1.GetCountryHistoryRequest",
   "getCountryIntelBrief": "worldmonitor.intelligence.v1.GetCountryIntelBriefRequest",
+  "getCountryLensProfile": "worldmonitor.world_overview.v1.GetCountryLensProfileRequest",
   "getCountryPortActivity": "worldmonitor.intelligence.v1.GetCountryPortActivityRequest",
   "getCountryProducts": "worldmonitor.supply_chain.v1.GetCountryProductsRequest",
   "getCountryRisk": "worldmonitor.intelligence.v1.GetCountryRiskRequest",
@@ -48,6 +49,7 @@ export const GENERATED_REQUEST_TYPES = {
   "getEnergyCapacity": "worldmonitor.economic.v1.GetEnergyCapacityRequest",
   "getEnergyCrisisPolicies": "worldmonitor.economic.v1.GetEnergyCrisisPoliciesRequest",
   "getEnergyPrices": "worldmonitor.economic.v1.GetEnergyPricesRequest",
+  "getEventExposure": "worldmonitor.world_overview.v1.GetEventExposureRequest",
   "getFiveFactorScorecard": "worldmonitor.scorecard.v1.GetFiveFactorScorecardRequest",
   "getFoodStocks": "worldmonitor.supply_chain.v1.GetFoodStocksRequest",
   "getForecasts": "worldmonitor.forecast.v1.GetForecastsRequest",
@@ -99,6 +101,7 @@ export const GENERATED_REQUEST_TYPES = {
   "getVesselSnapshot": "worldmonitor.maritime.v1.GetVesselSnapshotRequest",
   "getWingbitsLiveFlight": "worldmonitor.military.v1.GetWingbitsLiveFlightRequest",
   "getWorldCpiMonthly": "worldmonitor.economic.v1.GetWorldCpiMonthlyRequest",
+  "getWorldLenses": "worldmonitor.world_overview.v1.GetWorldLensesRequest",
   "getWorldOverviewSnapshot": "worldmonitor.world_overview.v1.GetWorldOverviewSnapshotRequest",
   "getYoutubeLiveStreamInfo": "worldmonitor.aviation.v1.GetYoutubeLiveStreamInfoRequest",
   "importMonitoredCompanyBatch": "worldmonitor.company_monitoring.v1.ImportMonitoredCompanyBatchRequest",
@@ -3056,6 +3059,38 @@ export const GENERATED_MESSAGE_RULES = {
       }
     }
   },
+  "worldmonitor.world_overview.v1.GetCountryLensProfileRequest": {
+    "fields": {
+      "countries": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      },
+      "date": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      }
+    }
+  },
+  "worldmonitor.world_overview.v1.GetEventExposureRequest": {
+    "fields": {
+      "templateId": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      },
+      "linkId": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      },
+      "kind": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      },
+      "actor": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      }
+    }
+  },
   "worldmonitor.world_overview.v1.GetImpactLinksRequest": {
     "fields": {
       "kind": {
@@ -3067,6 +3102,18 @@ export const GENERATED_MESSAGE_RULES = {
         "stringMaxBytes": 65536
       },
       "window": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      }
+    }
+  },
+  "worldmonitor.world_overview.v1.GetWorldLensesRequest": {
+    "fields": {
+      "lens": {
+        "kind": "string",
+        "stringMaxBytes": 65536
+      },
+      "date": {
         "kind": "string",
         "stringMaxBytes": 65536
       }

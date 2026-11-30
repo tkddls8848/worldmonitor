@@ -346,6 +346,8 @@ const STANDALONE_KEYS = {
   worldRelationsAi: 'world-overview:ai:v1',
   worldRelations: 'world-overview:relations:v1',
   impactLinks: 'world:impact-links:v1',
+  worldLensIndicators: 'world:lens-indicators:v1',
+  worldLenses: 'world:lenses:v1',
   newsImpactEvents: 'news:impact-events:v1',
   // NVD CVE reference store for the CISA KEV subset (#6229). Seeded daily by
   // scripts/seed-cve-reference.mjs; no dashboard consumer yet, so it is
@@ -1680,6 +1682,16 @@ const SEED_META = {
     activationKey: 'seed-activated:world-overview:relations',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world-overview:relations' },
   },
+  worldLensIndicators: {
+    key: 'seed-meta:world:lens-indicators', maxStaleMin: 2880,
+    activationKey: 'seed-activated:world:lens-indicators',
+    cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world:lens-indicators' },
+  },
+  worldLenses: {
+    key: 'seed-meta:world:lenses', maxStaleMin: 90,
+    activationKey: 'seed-activated:world:lenses',
+    cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world:lenses' },
+  },
   impactLinks: {
     key: 'seed-meta:world:impact-links', maxStaleMin: 90,
     activationKey: 'seed-activated:world:impact-links',
@@ -2557,7 +2569,7 @@ const ON_DEMAND_KEYS = new Set([
   // Same bridge for the UNHCR cross-border movements (#9023).
   // Deploy-before-first-tick bridge for the weekly capital-flows seed (#9394).
   'capitalFlows',
-  'crossBorderArrivals', 'worldRelations', 'impactLinks', 'newsImpactEvents', 'borderUk', 'borderCbp', 'borderFrontex', 'borderPanama',
+  'crossBorderArrivals', 'worldRelations', 'impactLinks', 'newsImpactEvents', 'worldLensIndicators', 'worldLenses', 'borderUk', 'borderCbp', 'borderFrontex', 'borderPanama',
   // Same deploy-before-first-tick bridge as cbrRates for the two Canada
   // Softening lifts once the durable activation marker exists.
   'bocValet',
@@ -2757,6 +2769,8 @@ const ACTIVATION_MARKERS = {
   crossBorderArrivals: SEED_META.crossBorderArrivals.activationKey,
   worldRelations: SEED_META.worldRelations.activationKey,
   impactLinks: SEED_META.impactLinks.activationKey,
+  worldLensIndicators: SEED_META.worldLensIndicators.activationKey,
+  worldLenses: SEED_META.worldLenses.activationKey,
   newsImpactEvents: SEED_META.newsImpactEvents.activationKey,
   borderUk: SEED_META.borderUk.activationKey,
   borderCbp: SEED_META.borderCbp.activationKey,
