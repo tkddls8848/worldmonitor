@@ -156,7 +156,7 @@
 .bm-preview :is(.bm-arc, .bm-story-label):not(.bm-preview-link) { opacity: 0.12; }
 .bm-preview :is(.bm-arc, .bm-story-label).bm-preview-link { opacity: 1; }
 .bm-preview .bm-arc.bm-preview-link .bm-arc-core,
-.bm-arc:focus-visible .bm-arc-core { stroke-width: var(--bm-highlight-width); }
+.bm-arc:focus-visible .bm-arc-core { stroke-width: var(--bm-highlight-width, 2px); }
 .bm-story-label, .bm-country-label { font: 650 11px var(--font-sans); }
 .bm-story-label { color: var(--bm-kind); cursor: pointer; }
 .bm-story-label[data-dimmed="true"] { opacity: 0.17; }
