@@ -4,7 +4,7 @@ import { seedAnonymousDashboard } from './bootstrap-request-budget-fixtures';
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
 
-test('mobile world view fits complete ticker items and keeps the date picker in view', async ({ page }) => {
+test('mobile Battle Map scrolls its one-row ticker and opens more tools from the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedAnonymousDashboard(page, 'full');
   await page.addInitScript(() => {
@@ -26,13 +26,26 @@ test('mobile world view fits complete ticker items and keeps the date picker in 
   const lastQuote = ticker.locator('[data-ticker="KRW=X"]');
   await expect(lastQuote).toBeAttached();
   await expect(ticker).toHaveCSS('scrollbar-width', 'thin');
-  expect(await ticker.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(360);
+  expect(await ticker.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(100);
   await ticker.focus();
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => ticker.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   await lastQuote.focus();
   await expect(lastQuote).toBeInViewport({ ratio: 0.99 });
-  await expect(page.locator('.wfs-date-input')).toBeInViewport({ ratio: 0.99 });
+  const more = page.locator('.bm-more-toggle');
+  const panel = page.locator('.bm-more-popover');
+  await expect(panel).toBeHidden();
+  await expect(page.locator('.bm-more-warning')).toBeHidden();
+  await more.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.wfs-date-input')).toBeInViewport({ ratio: 0.99 });
+  await expect(panel.locator('.wfs-ops-clocks')).toBeVisible();
+  for (const clock of await panel.locator('.wfs-ops-clock').all()) await expect(clock).toBeVisible();
+  await expect(panel.locator('.wfs-timelapse')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(more).toBeFocused();
 });
 
 async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecification = {
@@ -226,6 +239,10 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(map).toHaveAttribute('data-world-legend', /\bfill\b/);
     if (renderer === 'svg') await expect(map.locator('.layer-toggles')).toBeHidden();
     const legend = page.locator('.bm-key-plate');
+    const legendToggle = legend.getByRole('button', { name: '범례', exact: true });
+    await expect(legendToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(legend.locator('.wfs-cii-scale')).toBeHidden();
+    await legendToggle.click();
     await expect(legend.locator('.wfs-cii-scale')).toBeVisible();
     await expect(legend.locator('[data-level="4"]')).toHaveCSS('background-color', 'rgb(166, 34, 54)');
     await expect(legend.locator('.bm-line-key')).toHaveText(['충돌', '제재', '관세', '지지 (양자)']);
@@ -249,16 +266,24 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(hiddenStory).toHaveClass(/bm-preview-link/);
     await hiddenChip.blur();
     await expect(hiddenStory).toHaveCount(0);
+    const more = page.locator('.bm-more-toggle');
+    await expect(more).toHaveAttribute('title', '출처 지연 1/1');
+    await more.click();
     await page.locator('.bm-list-toggle').click();
     await expect(page.locator('.bm-link-drawer [data-impact-id="tension:CA:US"]')).toBeVisible();
     await page.keyboard.press('Escape');
     const domestic = page.locator('.bm-country-event[tabindex="0"]');
     const domesticToggle = page.getByRole('button', { name: '국내 사건', exact: true });
     await expect(domestic).toHaveCount(0);
+    await more.click();
     await domesticToggle.click();
     await expect(domestic).toHaveAttribute('aria-label', /국내 무력 사건 · 7건/);
     await page.reload();
-    await expect(domesticToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(domestic).toHaveCount(0);
+    await more.click();
+    await expect(domesticToggle).toHaveAttribute('aria-pressed', 'false');
+    await domesticToggle.click();
+    await more.click();
     await expect(domestic).toBeVisible();
     const conflictFilter = page.locator('.bm-filters button[data-kind="conflict"]');
     await expect(conflictFilter).toHaveText('충돌 1');
@@ -316,6 +341,7 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await brief.getByRole('button', { name: '국가 상세 닫기' }).click();
 
     await page.getByRole('button', { name: '24H', exact: true }).click();
+    await legendToggle.click();
     await expect(page.locator('.bm-arc[data-kind="conflict"]')).toHaveCount(0);
     await expect(legend.locator('.bm-line-key')).toHaveText(['제재', '관세']);
     await conflictFilter.click();
@@ -324,6 +350,10 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(legend.locator('.bm-line-key')).toHaveText(['충돌']);
     await legend.getByRole('button', { name: 'CII', exact: true }).click();
     await expect(legend.locator('[data-level="4"]')).toHaveCSS('background-color', 'rgb(200, 46, 67)');
+    await page.reload();
+    await expect(legendToggle).toHaveAttribute('aria-expanded', 'false');
+    await legendToggle.click();
+    await expect(legend.getByRole('button', { name: 'CII', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
 }
 
@@ -424,7 +454,9 @@ for (const renderer of ['svg', 'deckgl'] as const) {
       if (renderer === 'deckgl' && viewport.width === 1600) {
         // At this zoom the same markers and arrows must be visible in several worlds at once.
         await jump(178, 0);
+        await page.locator('.bm-more-toggle').click();
         await page.locator('.bm-domestic-toggle').click();
+        await page.locator('.bm-more-toggle').click();
         const repeated = page.locator('.bm-arc[data-link-id="tariffs:US:JP"]');
         await expect.poll(() => repeated.locator('.bm-arc-arrow').count()).toBeGreaterThan(1);
         await expect.poll(() => page.locator('.bm-country-event').count()).toBeGreaterThan(1);

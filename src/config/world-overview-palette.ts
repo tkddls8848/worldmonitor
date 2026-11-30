@@ -68,8 +68,4 @@ export const WORLD_HOTSPOT_COLORS: Record<ThemeName, Rgba> = {
 export const WORLD_TARGET_COLOR: Record<ThemeName, Rgba> = {
   light: hex('#8F2633'), dark: hex('#F3C159'),
 };
-export const WORLD_GRID_COLOR: Record<ThemeName, Rgba> = {
-  light: hex('#60716C', 36), dark: hex('#9AB8A8', 22),
-};
-
 export const WORLD_TAG_MAX_DEFAULT = 6;

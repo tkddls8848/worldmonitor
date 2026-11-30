@@ -42,7 +42,10 @@ export class BattleMapChrome {
   readonly status = battleNode('section', 'bm-status');
   readonly counters = battleNode('div', 'bm-counts');
   readonly sources = battleNode('details', 'bm-sources');
+  readonly more = battleNode('div', 'bm-more-popover');
+  readonly moreToggle = battleNode('button', 'bm-button bm-more-toggle', '더보기');
   readonly logToggle: HTMLButtonElement;
+  private readonly sourceWarning = battleNode('span', 'bm-more-warning', '●');
   private readonly filters = battleNode('div', 'bm-filters');
   private readonly chips = battleNode('div', 'bm-strip-chips');
   private readonly title = battleNode('strong', 'bm-strip-title', '오늘의 전황');
@@ -75,6 +78,7 @@ export class BattleMapChrome {
     setCii(enabled: boolean): void;
     toggleDomestic(): void;
     focusFront(): void;
+    resetMap(): void;
     retry(): void;
   }) {
     this.strip.setAttribute('aria-label', '오늘의 전황');
@@ -87,13 +91,13 @@ export class BattleMapChrome {
     next.setAttribute('aria-label', '다음 전황');
     this.logToggle = battleButton('로그', actions.toggleLog, 'bm-button wfs-log-toggle');
     this.logToggle.id = 'logToggleBtn';
-    this.strip.append(this.title, this.chips, prev, next, this.logToggle);
+    this.strip.append(this.title, this.chips, prev, next);
     this.filters.setAttribute('aria-label', '영향선 유형');
     this.all = battleButton('주요 영향선', actions.allKinds);
     this.all.title = '주요 국제 영향선으로 돌아가기';
     this.domestic = battleButton('국내 사건', actions.toggleDomestic);
     this.domestic.classList.add('bm-domestic-toggle');
-    this.filters.append(this.all, this.domestic);
+    this.filters.append(this.all);
     for (const kind of IMPACT_KINDS) {
       const button = battleButton(IMPACT_STYLES[kind].label, () => actions.chooseKind(kind));
       button.dataset.kind = kind;
@@ -103,18 +107,32 @@ export class BattleMapChrome {
     }
     this.list = battleButton('영향선 목록', () => actions.showList(this.list));
     this.list.classList.add('bm-list-toggle');
-    this.shelf.append(this.filters, this.list);
+    this.shelf.append(this.filters);
+    this.more.id = 'battleMapMore';
+    this.more.setAttribute('popover', 'auto');
+    this.more.setAttribute('role', 'group');
+    this.more.setAttribute('aria-label', '전황 지도 도구');
+    this.moreToggle.type = 'button';
+    this.moreToggle.setAttribute('popovertarget', this.more.id);
+    this.sourceWarning.hidden = true;
+    this.sourceWarning.setAttribute('aria-hidden', 'true');
+    this.moreToggle.append(this.sourceWarning);
+    const tools = battleNode('div', 'bm-more-tools');
+    tools.append(this.domestic, this.list, this.logToggle, battleButton('지도 초기화', actions.resetMap));
+    this.more.append(this.counters, tools, this.sources);
     for (const window of ['24h', '7d'] as const) {
       const button = battleButton(window.toUpperCase(), () => actions.setWindow(window));
       this.timeButtons.set(window, button);
       this.windows.append(button);
     }
-    this.legendToggle = battleButton('범례 ▾', () => {
+    this.legendToggle = battleButton('범례', () => {
       const open = this.legend.dataset.open !== 'true';
       this.legend.dataset.open = String(open);
       this.legendToggle.setAttribute('aria-expanded', String(open));
     }, 'bm-button bm-legend-toggle');
     this.legendToggle.setAttribute('aria-expanded', 'false');
+    this.legendToggle.setAttribute('aria-controls', 'battleMapLegend');
+    this.legendContent.id = 'battleMapLegend';
     this.pressure = battleButton('압박도', () => actions.setCii(false));
     this.cii = battleButton('CII', () => actions.setCii(true));
     const keyTitle = battleNode('div', 'bm-key-title');
@@ -234,6 +252,9 @@ export class BattleMapChrome {
 
   setSources(sources: GetImpactLinksResponse['sources'], asOf: number): void {
     const delayed = sources.filter((source) => source.status !== 'available').length;
+    this.sourceWarning.hidden = !delayed;
+    this.moreToggle.title = delayed ? `출처 지연 ${delayed}/${sources.length}` : '';
+    this.moreToggle.setAttribute('aria-label', delayed ? '더보기 · 출처 지연' : '더보기');
     this.sources.hidden = !delayed;
     this.sources.replaceChildren();
     if (!delayed) return;

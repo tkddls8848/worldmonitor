@@ -21,13 +21,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
   if (text !== undefined) node.textContent = text;
   return node;
 }
-function icon(name: 'sun' | 'moon' | 'plus' | 'minus' | 'reset' | 'warning'): string {
+function icon(name: 'sun' | 'moon' | 'plus' | 'minus' | 'warning'): string {
   const paths: Record<string, string> = {
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
     moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
     plus: '<path d="M12 5v14m-7-7h14"/>',
     minus: '<path d="M5 12h14"/>',
-    reset: '<path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/>',
     warning: '<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/>',
   };
   return `<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
@@ -48,7 +47,7 @@ export class WorldMasthead {
       }
     });
     const brand = el('div', 'wfs-brand');
-    brand.append(el('strong', '', 'WorldMonitor'), el('span', '', 'GLOBAL INTELLIGENCE'));
+    brand.append(el('strong', '', 'WorldMonitor'));
     const threatMount = el('div', 'wfs-threat-mount');
     threatMount.dataset.slot = 'threat';
     const theme = el('button', 'wfs-icon-button', '');
@@ -236,13 +235,12 @@ export class WorldKeyPlate {
 
 export class WorldZoomControls {
   readonly element: HTMLElement;
-  constructor(callbacks: { onZoomIn(): void; onZoomOut(): void; onReset(): void }) {
+  constructor(callbacks: { onZoomIn(): void; onZoomOut(): void }) {
     installStyle();
     this.element = el('div', 'zoom-controls');
     for (const [label, name, cb] of [
       ['확대', 'plus', callbacks.onZoomIn],
       ['축소', 'minus', callbacks.onZoomOut],
-      ['초기화', 'reset', callbacks.onReset],
     ] as const) {
       const b = el('button', 'wfs-zoom-button');
       b.type = 'button';
@@ -266,7 +264,8 @@ export class WorldBottomShelf {
   private range = el('input', 'wfs-date-range');
   private dateInput = el('input', 'wfs-date-input');
   private dateLabel = el('output', 'wfs-current-date');
-  constructor(private callbacks: { onFieldsChange?(fields: WorldField[]): void; onDateChange(date: string): void }, battle?: { shelf: HTMLElement; windows: HTMLElement }) {
+  constructor(private callbacks: { onFieldsChange?(fields: WorldField[]): void; onDateChange(date: string): void },
+    battle?: { shelf: HTMLElement; windows: HTMLElement; more: HTMLElement; moreToggle: HTMLElement }) {
     installStyle();
     this.element = el('footer', 'bottom-shelf');
     this.play.type = 'button';
@@ -280,7 +279,10 @@ export class WorldBottomShelf {
       if (this.dates.includes(this.dateInput.value)) this.select(this.dateInput.value);
       else this.dateInput.value = this.current;
     });
-    if (battle) this.element.append(battle.shelf, battle.windows, this.timeline);
+    if (battle) {
+      battle.more.append(this.timeline);
+      this.element.append(battle.shelf, battle.windows, battle.moreToggle, battle.more);
+    }
     else {
       this.element.append(this.fieldBar, this.timeline);
       this.renderFields();

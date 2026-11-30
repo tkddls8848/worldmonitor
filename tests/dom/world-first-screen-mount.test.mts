@@ -46,7 +46,6 @@ function setup() {
   const slots: WorldFirstScreenSlots = {
     root,
     masthead: createSlot('masthead'),
-    telemetry: createSlot('telemetry'),
     dispatch: createSlot('dispatch'),
     stage: createSlot('stage'),
     shelf: createSlot('shelf'),
@@ -71,7 +70,7 @@ describe('mountWorldFirstScreen', () => {
     const { slots, ctx } = setup();
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
     try {
-      await vi.waitFor(() => expect(slots.telemetry.querySelector('[data-gauge="cofer"]')?.textContent).toContain('56.7%'));
+      await vi.waitFor(() => expect(slots.shelf.querySelector('[data-gauge="cofer"]')?.textContent).toContain('56.7%'));
       expect(slots.stage.querySelector('.wfs-status-banner')?.getAttribute('data-state')).toBe('loading');
       expect(mocks.stress).not.toHaveBeenCalled();
     } finally {
@@ -96,10 +95,10 @@ describe('mountWorldFirstScreen', () => {
     const { slots, ctx } = setup();
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
     try {
-      await vi.waitFor(() => expect(slots.telemetry.querySelectorAll('[data-gauge]')).toHaveLength(5));
-      expect(slots.telemetry.querySelector('[data-gauge="cofer"]')?.textContent).toContain('56.7%');
-      expect(slots.telemetry.querySelector('[data-gauge="gpr"]')?.textContent).toContain('300.0 / 180.0');
-      slots.dispatch.querySelector<HTMLButtonElement>('#logToggleBtn')?.click();
+      await vi.waitFor(() => expect(slots.shelf.querySelectorAll('[data-gauge]')).toHaveLength(5));
+      expect(slots.shelf.querySelector('[data-gauge="cofer"]')?.textContent).toContain('56.7%');
+      expect(slots.shelf.querySelector('[data-gauge="gpr"]')?.textContent).toContain('300.0 / 180.0');
+      slots.shelf.querySelector<HTMLButtonElement>('#logToggleBtn')?.click();
       const rows = [...slots.stage.querySelectorAll<HTMLElement>('li[data-kind="global-indicator"]')];
       expect(rows).toHaveLength(4);
       const cliRow = rows.find((row) => row.textContent?.includes('CLI'));
@@ -114,12 +113,18 @@ describe('mountWorldFirstScreen', () => {
     mocks.load.mockResolvedValue({ snapshot: null, archivedDates: [] }); const { slots, map, ctx } = setup();
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} }); await vi.waitFor(() => expect(slots.stage.querySelector('.wfs-status-banner')?.getAttribute('data-state')).toBe('empty'));
     expect(slots.masthead.querySelector('[data-threat="0"]')).not.toBeNull();
-    expect(slots.telemetry.querySelector('.wfs-ops-clocks')).not.toBeNull();
-    expect(slots.telemetry.querySelectorAll('.bm-counts button')).toHaveLength(3);
-    expect(slots.stage.querySelector('.coord-axis-top')).not.toBeNull();
+    expect(slots.shelf.querySelector('.wfs-ops-clocks')).not.toBeNull();
+    expect(slots.shelf.querySelectorAll('.bm-counts button')).toHaveLength(3);
+    expect(slots.stage.querySelector('.coord-axis-top')).toBeNull();
+    const more = slots.shelf.querySelector<HTMLButtonElement>('.bm-more-toggle')!;
+    const panel = slots.shelf.querySelector('.bm-more-popover')!;
+    expect(more.getAttribute('popovertarget')).toBe(panel.id);
+    expect(panel.getAttribute('popover')).toBe('auto');
+    expect(panel.contains(slots.shelf.querySelector('#logToggleBtn'))).toBe(true);
+    expect(panel.contains(slots.shelf.querySelector('.bm-domestic-toggle'))).toBe(true);
     expect(slots.stage.querySelector('.wfs-ops-event-log')?.getAttribute('data-collapsed')).toBe('true');
     expect(slots.masthead.children.length).toBeGreaterThan(0); expect(slots.dispatch.children.length).toBeGreaterThan(0); expect(slots.shelf.children.length).toBeGreaterThan(0); expect(map.setWorldOverviewMode).toHaveBeenCalledWith(true); mounted.destroy();
-    expect(slots.stage.querySelector('.coord-axis-top')).toBeNull();
+    expect(slots.shelf.querySelector('.bm-more-popover')).toBeNull();
   });
   it('recovers from a failed impact request and connects dated evidence to the country brief', async () => {
     const at = Date.now() - 3_600_000;
@@ -144,7 +149,7 @@ describe('mountWorldFirstScreen', () => {
       const chip = () => slots.dispatch.querySelector<HTMLButtonElement>('.bm-chip');
       await vi.waitFor(() => expect(chip()?.textContent).toContain('미국 → 대한민국'));
       expect(slots.dispatch.querySelectorAll('.bm-chip')).toHaveLength(1);
-      expect(slots.telemetry.querySelector('.bm-sources')?.textContent).toContain('출처 지연 1/1');
+      expect(slots.shelf.querySelector('.bm-sources')?.textContent).toContain('출처 지연 1/1');
       chip()!.click();
       const evidence = slots.stage.querySelector('.bm-link-drawer')!;
       expect(evidence.getAttribute('data-state')).toBe('open');
@@ -168,7 +173,7 @@ describe('mountWorldFirstScreen', () => {
       mounted.destroy();
     }
   });
-  it('keeps Korean endpoint labels and remembers the domestic marker toggle across mounts', async () => {
+  it('keeps Korean endpoint labels and resets the domestic marker toggle on a fresh mount', async () => {
     const key = 'worldmonitor-battle-domestic-events';
     localStorage.removeItem(key);
     const at = Date.now();
@@ -180,18 +185,18 @@ describe('mountWorldFirstScreen', () => {
         ({ id: kind, country: 'KR', kind, lastSeen: at, magnitude: 25, eventCount: 1 })),
     });
     try {
-      for (const expected of [false, true]) {
+      for (let visit = 0; visit < 2; visit++) {
         const { slots, ctx } = setup();
         const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
         try {
           const button = slots.shelf.querySelector<HTMLButtonElement>('.bm-domestic-toggle')!;
           await vi.waitFor(() => expect(slots.stage.querySelector('.bm-story-label')?.textContent).toBe('미국 → 한국 관세'));
           expect([...slots.stage.querySelectorAll('.bm-country-label')].map((label) => label.textContent)).toEqual(['한국', '미국']);
-          expect(button.getAttribute('aria-pressed')).toBe(String(expected));
-          expect(slots.stage.querySelectorAll('.bm-country-event')).toHaveLength(expected ? 3 : 0);
+          expect(button.getAttribute('aria-pressed')).toBe('false');
+          expect(slots.stage.querySelectorAll('.bm-country-event')).toHaveLength(0);
           button.click();
-          expect(slots.stage.querySelectorAll('.bm-country-event')).toHaveLength(expected ? 0 : 3);
-          expect(localStorage.getItem(key)).toBe(String(!expected));
+          expect(slots.stage.querySelectorAll('.bm-country-event')).toHaveLength(3);
+          expect(localStorage.getItem(key)).toBeNull();
         } finally {
           mounted.destroy();
         }
@@ -227,10 +232,10 @@ describe('mountWorldFirstScreen', () => {
     mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
     const { slots, ctx } = setup();
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
-    await vi.waitFor(() => expect(slots.telemetry.querySelector('.bm-counts')).not.toBeNull());
-    slots.telemetry.querySelectorAll<HTMLButtonElement>('.bm-counts button')[1]?.click();
+    await vi.waitFor(() => expect(slots.shelf.querySelector('.bm-counts')).not.toBeNull());
+    slots.shelf.querySelectorAll<HTMLButtonElement>('.bm-counts button')[1]?.click();
     expect(slots.shelf.querySelector('.bm-windows [aria-pressed="true"]')?.textContent).toBe('24H');
-    slots.dispatch.querySelector<HTMLButtonElement>('#logToggleBtn')!.click();
+    slots.shelf.querySelector<HTMLButtonElement>('#logToggleBtn')!.click();
     expect(slots.stage.querySelector('.wfs-ops-event-log')?.getAttribute('data-collapsed')).toBe('false');
     const alert = { id: 'alert-1', headline: '긴급 속보', source: '테스트', threatLevel: 'critical', timestamp: new Date(), origin: 'rss_alert', countryCode: 'KR', corroboration: {} };
     document.dispatchEvent(new CustomEvent('wm:breaking-news', { detail: alert }));
@@ -345,7 +350,7 @@ describe('mountWorldFirstScreen', () => {
     const { slots, ctx } = setup();
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
     try {
-      slots.dispatch.querySelector<HTMLButtonElement>('#logToggleBtn')!.click();
+      slots.shelf.querySelector<HTMLButtonElement>('#logToggleBtn')!.click();
       const entries = () => slots.stage.querySelectorAll('li[data-kind="treasury-auction"]');
       await vi.waitFor(() => expect(entries()).toHaveLength(2));
       expect(slots.stage.querySelector('.wfs-ops-event-log')?.getAttribute('data-collapsed')).toBe('false');

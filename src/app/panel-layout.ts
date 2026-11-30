@@ -1014,7 +1014,7 @@ export class PanelLayoutManager implements AppModule {
 
   private async renderWorldFirstScreen(): Promise<void> {
     const root = document.createElement('div');
-    root.className = 'wfs-root';
+    root.className = 'wfs-root battle-map';
     root.id = 'worldFirstScreen';
     const slot = (cls: string): HTMLElement => {
       const el = document.createElement('div');
@@ -1025,7 +1025,6 @@ export class PanelLayoutManager implements AppModule {
     const slots: WorldFirstScreenSlots = {
       root,
       masthead: slot('wfs-slot-masthead'),
-      telemetry: slot('wfs-slot-telemetry'),
       dispatch: slot('wfs-slot-dispatch'),
       stage: slot('wfs-slot-stage atlas-stage'),
       shelf: slot('wfs-slot-shelf'),

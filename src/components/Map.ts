@@ -1764,8 +1764,7 @@ export class MapComponent {
   private updateCountryFills(): void {
     if (!this.baseLayerGroup || !this.countryFeatures) return;
     const view = this.worldOverviewView;
-    this.atlasLayerGroup?.select('.grid').attr('stroke', view ? 'var(--bg-graticule)' : getCSSColor('--map-grid'));
-    this.atlasLayerGroup?.select('.graticule').attr('stroke', view ? 'var(--bg-graticule)' : getCSSColor('--map-stroke'));
+    this.atlasLayerGroup?.selectAll('.grid, .graticule').attr('display', view ? 'none' : null);
     if (view) {
       const theme = getCurrentTheme() === 'dark' ? 'dark' : 'light';
       const numericToIso2 = new Map(Object.keys(view.countries).map((code) => [iso2ToUnCode(code), code]));

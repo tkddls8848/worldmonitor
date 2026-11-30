@@ -350,7 +350,7 @@ export class BattleMapOverlay {
       const { width, height, left, top } = this.element.getBoundingClientRect();
       if (!width) return;
       const projection: Projection = { project, width, period, overscan: this.settle !== null ? PAN_OVERSCAN : 0, arrowZones: [] };
-      const occupied = [...(this.element.parentElement?.querySelectorAll('.bm-key-plate, .zoom-controls') ?? [])]
+      const occupied = [...(this.element.parentElement?.querySelectorAll('.bm-key-plate, .bm-key-content, .zoom-controls') ?? [])]
         .map((node) => node.getBoundingClientRect())
         .filter((rect) => rect.width && rect.height)
         .map((rect) => ({ x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height }));

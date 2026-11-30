@@ -3,7 +3,6 @@ import { WorldMasthead, WorldZoomControls, WorldBottomShelf, WorldStatusBanner }
 import { BattleEvidenceDrawer, BattleMapChrome, battleButton, battleNode } from '@/components/world/BattleMapChrome';
 import { BattleMapOverlay } from '@/components/world/BattleMapOverlay';
 import { WorldCountryDrawer } from '@/components/world/WorldCountryDrawer';
-import { renderCoordAxes } from '@/components/world/WorldCoordAxes';
 import { preloadCountryGeometry } from '@/services/country-geometry';
 import { loadWorldOverview, setWorldMark } from '@/services/world-overview';
 import { buildCountryDrawerData, buildWorldMapView, countryName, endpointCoord } from '@/services/world-overview-view';
@@ -39,8 +38,6 @@ import type { KrDartDisclosure } from '@/services/kr-dart';
 export interface WorldFirstScreenSlots {
   root: HTMLElement;
   masthead: HTMLElement;
-  /** Clocks, gauges, and Battle Map counters. */
-  telemetry: HTMLElement;
   dispatch: HTMLElement;
   stage: HTMLElement;
   shelf: HTMLElement;
@@ -67,13 +64,13 @@ export function mountWorldFirstScreen(
   let selectionTrigger: HTMLElement | SVGElement | null = null;
   let archive = false;
   let latestDate = '';
-  let cii = false;
+  const legendKey = 'worldmonitor-battle-legend';
+  let cii = safeStorageGet(legendKey) === 'cii';
   let linkListOpen = false;
   let frontOnly = false;
   let impactWindow: ImpactWindow = '7d';
   const activeKinds = new Set<ImpactKind>();
-  const domesticKey = 'worldmonitor-battle-domestic-events';
-  let domestic = safeStorageGet(domesticKey) === 'true';
+  let domestic = false;
   let previewedLink: ImpactLink | null = null;
   let previewAdded = false;
   let impactData: GetImpactLinksResponse | null = null;
@@ -120,41 +117,40 @@ export function mountWorldFirstScreen(
     previewLink,
     locate: locateAlert,
     toggleLog: () => {
+      chrome.more.hidePopover?.();
       if (!logOpen) clearSelection(false);
       setLogOpen(!logOpen);
+      if (logOpen) logHeader.querySelector('button')?.focus();
     },
     chooseKind: toggleKind,
     allKinds: () => { activeKinds.clear(); frontOnly = false; applyFilters(); },
     showList: showLinkList,
     setWindow: changeWindow,
-    setCii: (enabled) => { cii = enabled; makeView(); },
+    setCii: (enabled) => { cii = enabled; safeStorageSet(legendKey, cii ? 'cii' : 'pressure'); makeView(); },
     toggleDomestic: () => {
       domestic = !domestic;
-      safeStorageSet(domesticKey, String(domestic));
       makeView();
     },
     focusFront: () => { frontOnly = !frontOnly; applyFilters(); },
+    resetMap: () => { map.resetWorldView(); chrome.more.hidePopover?.(); },
     retry: () => { void refreshImpact(); },
   });
   const threat = new WorldThreatBadge();
   const clocks = new WorldClockStrip();
   const eventLog = new WorldEventLog({ onSelectCountry: selectCountry });
-  const telemetry = document.createElement('div');
-  telemetry.className = 'ops-telemetry-bar';
-  const gaugeInline = battleNode('div', 'bm-gauges-inline');
-  const gaugeDetails = battleNode('details', 'bm-gauges');
-  const gaugeSummary = battleNode('summary', '', '지표');
-  const gauges = battleNode('section', 'bm-gauges-popup');
-  gaugeDetails.hidden = true;
-  gaugeDetails.append(gaugeSummary, gauges);
-  telemetry.append(clocks.element, gaugeInline, gaugeDetails, chrome.counters, chrome.sources);
-  slots.telemetry.append(telemetry);
+  const gauges = battleNode('section', 'bm-gauges');
+  gauges.hidden = true;
+  chrome.more.prepend(clocks.element, gauges);
+  chrome.more.addEventListener('toggle', (event) => {
+    if (event.newState === 'open' && worldShown) clocks.start();
+    else clocks.stop();
+  });
   const threatMount = masthead.element.querySelector<HTMLElement>('[data-slot="threat"]');
   threatMount?.append(threat.element);
   slots.stage.append(eventLog.element);
   const logHeader = document.createElement('header');
   logHeader.className = 'bm-log-header';
-  logHeader.append(document.createTextNode('이벤트 로그'), battleButton('닫기', () => { setLogOpen(false); chrome.logToggle.focus(); }));
+  logHeader.append(document.createTextNode('이벤트 로그'), battleButton('닫기', () => { setLogOpen(false); chrome.moreToggle.focus(); }));
   eventLog.element.prepend(logHeader);
   function setLogOpen(open: boolean): void {
     logOpen = open;
@@ -163,7 +159,6 @@ export function mountWorldFirstScreen(
     chrome.setLog(open, eventLog.element.querySelectorAll('.wfs-ops-event').length);
   }
   setLogOpen(logOpen);
-  clocks.start();
 
   function refreshOps(): void {
     const now = Date.now();
@@ -189,7 +184,7 @@ export function mountWorldFirstScreen(
   };
   document.addEventListener('wm:breaking-news', onBreakingAlert);
   const status = new WorldStatusBanner();
-  const zoom = new WorldZoomControls({ onZoomIn: () => map.zoomBy(+1), onZoomOut: () => map.zoomBy(-1), onReset: () => map.resetWorldView() });
+  const zoom = new WorldZoomControls({ onZoomIn: () => map.zoomBy(+1), onZoomOut: () => map.zoomBy(-1) });
   const shelf = new WorldBottomShelf({ onDateChange: (date) => { void loadDate(date); } }, chrome);
   const drawer = new WorldCountryDrawer({
     onClose: clearSelection,
@@ -202,7 +197,7 @@ export function mountWorldFirstScreen(
   const evidence = new BattleEvidenceDrawer(() => clearSelection(), selectCountry);
   const overlay = new BattleMapOverlay(() => map.worldProjector());
   map.onWorldProjectionChanged(() => overlay.move());
-  const removeCoordAxes = renderCoordAxes(slots.stage);
+  chrome.legend.addEventListener('click', () => overlay.reproject());
 
   slots.masthead.append(masthead.element);
   slots.dispatch.append(chrome.strip);
@@ -384,9 +379,10 @@ export function mountWorldFirstScreen(
   }
 
   function showLinkList(trigger: HTMLElement): void {
+    chrome.more.hidePopover?.();
     clearSelection(false);
     setLogOpen(false);
-    selectionTrigger = trigger;
+    selectionTrigger = chrome.more.contains(trigger) ? chrome.moreToggle : trigger;
     linkListOpen = true;
     evidence.showList(battle.ranked, (link) => openLink(link));
     evidence.element.querySelector<HTMLButtonElement>('header button')?.focus();
@@ -530,7 +526,7 @@ export function mountWorldFirstScreen(
       || (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, [contenteditable="true"]'))) return;
     if (event.key === 'Escape') {
       if (selectedLink || selectedEvent || selectedAlert || linkListOpen) clearSelection();
-      else if (logOpen) { setLogOpen(false); chrome.logToggle.focus(); }
+      else if (logOpen) { setLogOpen(false); chrome.moreToggle.focus(); }
       else if (chrome.legend.dataset.open === 'true') chrome.legend.querySelector<HTMLButtonElement>('.bm-legend-toggle')?.click();
       return;
     }
@@ -558,14 +554,6 @@ export function mountWorldFirstScreen(
     const language = getCurrentLanguage();
     const values = globalIndicatorGauges(data, language);
     renderGlobalGauges(gauges, values, '글로벌 지표');
-    gaugeDetails.hidden = values.length === 0;
-    gaugeSummary.textContent = `지표 ${values.length}`;
-    const shortLabels: Record<string, string> = { cli: 'CLI', gpr: 'GPR', cofer: 'USD', 'pink-energy': '에너지', 'pink-food': '식품' };
-    gaugeInline.replaceChildren(...values.map((gauge) => {
-      const compact = battleNode('span', 'bm-gauge-inline', `${shortLabels[gauge.id] ?? gauge.label} ${gauge.value.split(' · ')[gauge.id === 'cli' ? 1 : 0] ?? gauge.value}`);
-      compact.title = `${gauge.label} ${gauge.value} · ${gauge.period}`;
-      return compact;
-    }));
     refreshOps();
     if (selectedIso2) updateDrawer();
   }
@@ -623,8 +611,7 @@ export function mountWorldFirstScreen(
       tickerTimer = null;
       if (extrasTimer !== null) clearInterval(extrasTimer);
       extrasTimer = null;
-      clocks.destroy(); eventLog.destroy(); threat.element.remove(); telemetry.remove();
-      removeCoordAxes();
+      clocks.destroy(); eventLog.destroy(); threat.element.remove();
       masthead.destroy(); chrome.strip.remove(); shelf.destroy(); drawer.destroy();
       chrome.legend.remove(); chrome.status.remove(); evidence.element.remove(); overlay.destroy();
       zoom.element.remove(); status.element.remove();
@@ -634,7 +621,6 @@ export function mountWorldFirstScreen(
       if (destroyed) return;
       worldShown = true;
       map.setWorldOverviewMode(true);
-      clocks.start();
       startExtrasTimer();
       if (Date.now() - extrasLoadedAt >= RELOAD_AFTER_MS) {
         void refreshIndicators();
@@ -646,6 +632,7 @@ export function mountWorldFirstScreen(
     },
     onLeave(): void {
       worldShown = false;
+      chrome.more.hidePopover?.();
       clocks.stop();
       if (extrasTimer !== null) clearInterval(extrasTimer);
       extrasTimer = null;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildWorldOverviewLayers } from '../src/components/map/world-overview-layers';
-import { WORLD_DIM_OPACITY, WORLD_FILL_COLORS, WORLD_GRID_COLOR, WORLD_HOTSPOT_COLORS, WORLD_TARGET_COLOR } from '../src/config/world-overview-palette';
+import { WORLD_DIM_OPACITY, WORLD_FILL_COLORS, WORLD_HOTSPOT_COLORS, WORLD_TARGET_COLOR } from '../src/config/world-overview-palette';
 import type { WorldMapView, WorldLineView } from '../src/types/world-overview';
 
 const countries: GeoJSON.FeatureCollection = {
@@ -73,7 +73,7 @@ test('empty view yields no world layers', () => {
   assert.deepEqual(buildWorldOverviewLayers(noData, { type: 'FeatureCollection', features: [] }, 'dark', null), []);
 });
 
-test('tactical marks render hotspots, selected brackets and dark-only grid', () => {
+test('tactical marks render hotspots, selected brackets without adding a tactical grid', () => {
   const tacticalView: WorldMapView = {
     ...view,
     hotspots: [{ iso2: 'AA', coord: [12, 34], level: 4 }],
@@ -84,7 +84,7 @@ test('tactical marks render hotspots, selected brackets and dark-only grid', () 
   assert.ok(ids.includes('world-overview-hotspot-labels'));
   assert.ok(ids.includes('world-overview-target'));
   assert.ok(ids.includes('world-overview-target-label'));
-  assert.ok(ids.includes('world-overview-grid'));
+  assert.ok(!ids.includes('world-overview-grid'));
   const hotspot = darkLayers.find((layer) => layer.id === 'world-overview-hotspots')!;
   assert.deepEqual((hotspot.props.getPosition as (item: { coord: [number, number] }) => number[])(tacticalView.hotspots[0]!), [12, 34]);
   assert.equal((hotspot.props.getRadius as (item: { level: number }) => number)(tacticalView.hotspots[0]!), 22);
@@ -104,7 +104,6 @@ test('tactical marks render hotspots, selected brackets and dark-only grid', () 
   assert.ok(Math.abs((hotspot.props.opacity as number) - 0.7) < 1e-9);
   assert.deepEqual(darkLayers.find((layer) => layer.id === 'world-overview-target')!.props.getColor, WORLD_TARGET_COLOR.dark);
   assert.equal((darkLayers.find((layer) => layer.id === 'world-overview-target-label')!.props.getText as (item: { iso2: string }) => string)({ iso2: 'AA' }), 'TARGET // AA');
-  assert.deepEqual(darkLayers.find((layer) => layer.id === 'world-overview-grid')!.props.getColor, WORLD_GRID_COLOR.dark);
   assert.ok(!buildWorldOverviewLayers(tacticalView, countries, 'light', null).some((layer) => layer.id === 'world-overview-grid'));
   assert.ok(!buildWorldOverviewLayers({ ...tacticalView, selectedIso2: null }, countries, 'dark', null).some((layer) => layer.id === 'world-overview-target'));
 });

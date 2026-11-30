@@ -7,7 +7,7 @@ import {
   ALLIANCE_EXTRA_WIDTH, WORLD_ARC_CASING, WORLD_BLOC_COLORS, WORLD_DIM_OPACITY,
   WORLD_FILL_COLORS, WORLD_LAND_STROKE, WORLD_LAND_STROKE_WIDTH, WORLD_RELATION_COLORS,
   WORLD_RELATION_DASH, WORLD_RELATION_END, WORLD_TREND_STROKE, WORLD_UNREST_OUTLINE,
-  WORLD_GRID_COLOR, WORLD_HOTSPOT_COLORS, WORLD_TARGET_COLOR,
+  WORLD_HOTSPOT_COLORS, WORLD_TARGET_COLOR,
 } from '@/config/world-overview-palette';
 
 type CountryFeature = GeoJSON.Feature<Geometry, Record<string, unknown>>;
@@ -145,7 +145,7 @@ export function buildWorldOverviewLayers(
   theme: ThemeName,
   hoverIso2: string | null,
   pulse = 0,
-  /** Ops-room marks (grid, hotspots, target). Off for the first draw: their shader programs compile slowly, so DeckGLMap adds them once the map is idle. */
+  /** Hotspots and target marks are deferred until idle to keep shader compilation off the first draw. */
   tactical = true,
 ): Layer[] {
   if (!countries.features.length) return [];
@@ -172,16 +172,6 @@ export function buildWorldOverviewLayers(
     lineWidthUnits: 'pixels', lineWidthMinPixels: 0.5,
     updateTriggers: { getFillColor: [view, theme], getLineColor: [view, theme, selected, hoverIso2], getLineWidth: [view, selected, hoverIso2] },
   })];
-
-  if (tactical && theme === 'dark') {
-    const grid: [number, number][][] = [];
-    for (let longitude = -180; longitude <= 180; longitude += 15) grid.push([[longitude, -85], [longitude, 85]]);
-    for (let latitude = -75; latitude <= 75; latitude += 15) grid.push([[-180, latitude], [180, latitude]]);
-    layers.push(new PathLayer({
-      id: 'world-overview-grid', data: grid, getPath: (path) => path,
-      getColor: WORLD_GRID_COLOR.dark, getWidth: 0.7, widthUnits: 'pixels', pickable: false,
-    }));
-  }
 
   if (tactical && view.hotspots.length) {
     const hotspotLayer = buildWorldHotspotLayer(view, theme, pulse);

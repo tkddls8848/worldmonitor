@@ -1,6 +1,5 @@
 .wfs-root {
   --bg-ocean: #dce5e4;
-  --bg-graticule: rgba(24, 38, 40, 0.08);
   --surface: #f8f9f6;
   --surface-paper: #fff;
   --surface-subtle: #eff2ee;
@@ -38,7 +37,6 @@
 }
 :root[data-theme="dark"] .wfs-root {
   --bg-ocean: #0b0e0d;
-  --bg-graticule: rgba(154, 184, 168, 0.085);
   --surface: #101513;
   --surface-paper: #141a17;
   --surface-subtle: #1a221e;
@@ -90,7 +88,6 @@
   --ops-threat-4: #38bdf8;
   --ops-threat-5: #22c55e;
   --ops-telemetry-bg: #0e1311;
-  --ops-coord-text: rgba(159, 178, 167, 0.52);
   --ops-hotspot-core: #fb7185;
   --ops-hotspot-ring: rgba(251, 113, 133, 0.72);
   --ops-reticle: #f3c159;
@@ -145,13 +142,6 @@
 :root[data-theme="dark"] .wfs-status-banner { border-color: var(--border-strong); border-radius: var(--radius-xs); box-shadow: var(--ops-shadow-tip); }
 :root[data-theme="dark"] .wfs-status-banner[data-state="error"] { border-color: var(--error); border-left-width: 3px; }
 :root[data-theme="dark"] .wfs-slot-stage { background: radial-gradient(ellipse 74% 68% at 46% 48%, rgba(45, 72, 60, .14), transparent 72%), var(--bg-ocean); }
-.coord-axis-top,
-.coord-axis-left { display: none; }
-:root[data-theme="dark"] .coord-axis-top,
-:root[data-theme="dark"] .coord-axis-left { display: flex; position: absolute; z-index: 4; pointer-events: none; color: var(--ops-coord-text); font: 9.5px var(--font-mono); }
-:root[data-theme="dark"] .coord-axis-top { top: 3px; left: 34px; right: 48px; justify-content: space-between; }
-:root[data-theme="dark"] .coord-axis-left { top: 26px; bottom: 18px; left: 5px; flex-direction: column; justify-content: space-between; }
-:root[data-theme="dark"] .wfs-slot-stage:has(.wfs-ops-event-log:not([data-collapsed="true"])) .coord-axis-top { right: calc(var(--ops-log-width) + 48px); }
 :root[data-theme="dark"] .wfs-slot-stage:has(.wfs-country-drawer[data-state="open"]) .wfs-ops-event-log { transform: translateX(100%); pointer-events: none; }
 .wfs-root button,
 .wfs-root input {
@@ -773,8 +763,6 @@ a.wfs-ticker-item {
   :root[data-theme="dark"] .wfs-brand span { display: none; }
   :root[data-theme="dark"] .wfs-dispatch-time,
   :root[data-theme="dark"] .wfs-page { display: none; }
-  :root[data-theme="dark"] .coord-axis-top,
-  :root[data-theme="dark"] .coord-axis-left { display: none; }
   :root[data-theme="dark"] .atlas-key-plate { left: 8px; top: 8px; bottom: auto; width: 178px; padding: 6px 8px; }
   :root[data-theme="dark"] .zoom-controls { right: 8px; top: 8px; }
   :root[data-theme="dark"] .bottom-shelf { flex-direction: column; height: auto; min-height: 78px; }
