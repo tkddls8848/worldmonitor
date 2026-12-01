@@ -4326,12 +4326,10 @@ export class MapComponent {
     this.wrapper.style.transform = `translate(${tx}px, ${ty}px) scale(${zoom})`;
     this.syncWorldCopies(width, height, tx, zoom);
 
-    let zoomVisibilityChanged = false;
-    let overlayBudgetViewportChanged = false;
     // The lens atlas hides the Full View overlays, so only Full View needs
     // marker scaling, label measurements and zoom-driven visibility updates.
+    const overlayBudgetViewportChanged = !this.worldOverviewView?.lens && this.overlayBudgetPlanIsStale(width, height);
     if (!this.worldOverviewView?.lens) {
-      overlayBudgetViewportChanged = this.overlayBudgetPlanIsStale(width, height);
       // #5080: Rewriting identical zoom variables invalidates every marker
       // and label that reads them, even during a data refresh or plain pan.
       const overlayVarZoom = zoom.toFixed(4);
@@ -4343,10 +4341,9 @@ export class MapComponent {
         this.wrapper.style.setProperty('--marker-scale', String(markerScale));
         this.wrapper.style.setProperty('--zoom', String(zoom));
       }
-
-      if (this.shouldUpdateLabelVisibility()) this.updateLabelVisibility(zoom);
-      zoomVisibilityChanged = this.updateZoomLayerVisibility();
     }
+    if (this.shouldUpdateLabelVisibility()) this.updateLabelVisibility(zoom);
+    const zoomVisibilityChanged = this.updateZoomLayerVisibility();
     this.emitStateChange();
     if (this.worldOverviewView) this.onProjectionChange?.();
     if (rebuildOnZoomVisibilityChange && zoomVisibilityChanged) {
@@ -4441,6 +4438,7 @@ export class MapComponent {
   }
 
   private updateZoomLayerVisibility(): boolean {
+    if (this.worldOverviewView?.lens) return false;
     const zoom = this.state.zoom;
     let visibilityChanged = false;
     (Object.keys(MapComponent.LAYER_ZOOM_THRESHOLDS) as (keyof MapLayers)[]).forEach((layer) => {

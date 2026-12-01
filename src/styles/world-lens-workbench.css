@@ -50,12 +50,12 @@
   height: 6px;
   margin-right: 6px;
   border-radius: 50%;
-  background: var(--wl-lens);
+  background: var(--wl-lens, var(--accent));
 }
 .wl-catalog .wl-button[aria-checked="true"] {
   background: var(--surface-hover);
   color: var(--text-primary);
-  box-shadow: inset 0 -2px var(--wl-lens);
+  box-shadow: inset 0 -2px var(--wl-lens, var(--accent));
   font-weight: 700;
 }
 .wl-catalog > .wl-muted { margin-block: auto; }
@@ -245,7 +245,7 @@
   display: grid;
   align-items: center;
   gap: 7px;
-  grid-template-columns: minmax(62px, .8fr) minmax(55px, 1fr) repeat(var(--wl-columns), minmax(38px, .65fr));
+  grid-template-columns: minmax(62px, .8fr) minmax(55px, 1fr) repeat(var(--wl-columns, 2), minmax(38px, .65fr));
   border-bottom: 1px solid var(--border);
   min-height: 43px;
 }
@@ -264,8 +264,8 @@
 .wl-tooltip {
   position: absolute;
   z-index: 6;
-  top: clamp(0px, calc(var(--wl-y) + 12px), calc(100% - 42px));
-  left: clamp(0px, calc(var(--wl-x) + 12px), calc(100% - 230px));
+  top: clamp(0px, calc(var(--wl-y, 0px) + 12px), calc(100% - 42px));
+  left: clamp(0px, calc(var(--wl-x, 0px) + 12px), calc(100% - 230px));
   max-width: 224px;
   padding: 4px 6px;
   border: 1px solid var(--border-strong);
@@ -277,11 +277,11 @@
 .wl-legend { z-index: 6; inset: auto auto 12px 12px; max-width: min(400px, calc(100% - 24px)); border-top: 2px solid var(--accent); }
 .wl-legend-summary { cursor: pointer; padding: 6px 8px; font-size: 11px; }
 .wl-scale { display: flex; gap: 2px; margin-top: 4px; }
-.wl-scale > span { min-width: 29px; padding: 1px 3px; text-align: center; background: var(--wl-swatch); font: 10px var(--font-mono); }
+.wl-scale > span { min-width: 29px; padding: 1px 3px; text-align: center; background: var(--wl-swatch, var(--surface-subtle)); font: 10px var(--font-mono); }
 .wl-scale > .wl-missing-key {
   color: var(--text-secondary);
   margin-left: 3px;
-  background: repeating-linear-gradient(135deg, var(--wl-swatch) 0 3px, var(--border) 3px 4px);
+  background: repeating-linear-gradient(135deg, var(--wl-swatch, var(--surface-subtle)) 0 3px, var(--border) 3px 4px);
 }
 .wl-legend-body { padding: 0 8px; color: var(--text-secondary); }
 .wl-legend-body p { margin: 5px 0; }
