@@ -10,7 +10,7 @@ import { getCountryAtCoordinates } from '@/services/country-geometry';
 
 const controllers: AbortController[] = [];
 
-function createMap() {
+function createMap(workbench = false) {
   const container = document.createElement('div');
   document.body.append(container);
   const listenerAbort = new AbortController();
@@ -26,6 +26,7 @@ function createMap() {
     state: { zoom: 1, pan: { x: 0, y: 0 } },
     onCountryClick,
     getProjection: () => ({ invert }),
+    worldOverviewView: workbench ? { lens: { id: 'growth' } } : null,
   });
   vi.spyOn(performance, 'now').mockReturnValue(1000);
   map.setupZoomHandlers();
@@ -79,5 +80,15 @@ describe('SVG country click routing', () => {
     expect(map.invert).toHaveBeenCalledWith([200, 100]);
     expect(getCountryAtCoordinates).toHaveBeenCalledWith(48, 2);
     expect(map.onCountryClick).toHaveBeenCalledWith({ lat: 48, lon: 2, code: 'FR', name: 'France' });
+  });
+
+  it('passes the Shift modifier through only for a Workbench country click', () => {
+    for (const workbench of [true, false]) {
+      const map = createMap(workbench);
+      map.container.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 200, clientY: 100, shiftKey: true }));
+      expect(map.onCountryClick).toHaveBeenCalledWith({
+        lat: 48, lon: 2, code: 'FR', name: 'France', ...(workbench ? { shiftKey: true } : {}),
+      });
+    }
   });
 });

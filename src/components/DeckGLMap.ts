@@ -1452,7 +1452,8 @@ export class DeckGLMap {
       // MapLibre always has a click coordinate, including when deck.gl has no pick.
       const { lat, lng } = event.lngLat.wrap();
       const country = this.resolveCountryFromCoordinate(lng, lat);
-      if (country) this.onCountryClick({ lat, lon: lng, code: country.code, name: country.name, shiftKey: event.originalEvent.shiftKey });
+      if (country) this.onCountryClick({ lat, lon: lng, code: country.code, name: country.name,
+        ...(this.worldOverviewView?.lens && event.originalEvent.shiftKey ? { shiftKey: true } : {}) });
       else window.dispatchEvent(new Event('wm:world:empty-map-click'));
     });
   }
