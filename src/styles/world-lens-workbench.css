@@ -295,7 +295,7 @@
 }
 .wl-matrix-row > .wl-button { white-space: normal; word-break: keep-all; padding-inline: 2px; }
 .wl-matrix-row > .wl-track { margin-inline: 6px; }
-.wl-matrix-cell { text-align: right; font: 11px var(--font-mono); }
+.wl-matrix-cell { text-align: right; word-break: keep-all; font: 11px var(--font-mono); }
 .wl-matrix-cell small { display: block; color: var(--text-secondary); font-size: 9px; }
 .wl-compare-exposure-row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); }
 .wl-compare-exposure-row strong { flex: 1; font-size: 11px; }
@@ -370,6 +370,7 @@
   .wl-rank-list { overflow: visible; }
   .wl-rank-content > .wl-panel-meta { display: none; }
   .wl-rank-content .wl-panel-header .wl-button:last-child { display: none; }
+  .wl-matrix-cell { font-size: 10px; }
   .wl-panel[data-view="compare"] { height: min(78dvh, 100%); }
   .wl-panel[data-view="time"] { height: auto; }
   .wl-time-sheet { flex-wrap: wrap; padding: 10px; }
