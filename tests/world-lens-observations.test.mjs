@@ -17,6 +17,7 @@ test('dated FX rates measure USD depreciation, union membership, and dollarizati
   const tables = new Map(fixture.fx.map(row => [row.date, row]));
   const rows = fxReadings(latest, tables);
   assert.equal(rows.KR[0], -0.3253);
+  assert.equal(rows.KR[5], 'KRW');
   assert.deepEqual(rows.KR[4], { 7: 1.5329, 30: -1.815 });
   for (const [left, right] of [['FR', 'DE'], ['CM', 'GA'], ['SN', 'CI'], ['AG', 'DM']]) {
     assert.deepEqual(rows[left], rows[right]);
@@ -53,6 +54,32 @@ test('GDELT uses consecutive complete weeks and country article coverage', () =>
   const noBaseline = structuredClone(fixture.gdelt);
   delete noBaseline.days['2026-11-10'];
   assert.deepEqual(newsTensionReadings(noBaseline, now).KR[4], {});
+});
+
+test('GDELT retains denominators and applies the inclusive floor to each complete week', () => {
+  const snapshot = structuredClone(fixture.gdelt);
+  for (const day of Object.values(snapshot.days)) {
+    for (const code of ['CR', 'HT', 'GT', 'HN']) delete day.countries[code];
+  }
+  const recent = snapshot.days['2026-11-30'].countries;
+  const previous = snapshot.days['2026-11-23'].countries;
+  const baseline = snapshot.days['2026-11-16'].countries;
+  recent.CR = previous.HT = baseline.GT = [299, 0];
+  recent.HT = recent.GT = recent.HN = [300, 30];
+  previous.CR = previous.GT = previous.HN = [300, 60];
+  baseline.CR = baseline.HT = baseline.HN = [300, 0];
+  const rows = newsTensionReadings(snapshot, now);
+  assert.equal(rows.CR[0], null);
+  assert.equal(rows.HT[0], null);
+  assert.equal(rows.GT[0], -10);
+  assert.deepEqual(rows.GT[4], {});
+  assert.equal(rows.HN[0], -10);
+  assert.deepEqual(rows.HN[4], { 7: 20 });
+  assert.deepEqual(rows.GT[3], {
+    currentArticles: 300, currentConflictArticles: 30,
+    previousArticles: 300, previousConflictArticles: 60,
+    baselineArticles: 299, baselineConflictArticles: 0,
+  });
 });
 
 test('NO₂ uses the matching prior-year window and preserves unavailable source comparisons', () => {

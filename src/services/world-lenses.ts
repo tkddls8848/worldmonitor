@@ -1,6 +1,7 @@
 import { WorldOverviewServiceClient } from '@/services/generated-rpc-clients';
 import { getRpcBaseUrl } from '@/services/rpc-client';
 import type { GetWorldLensesResponse, LensCountryValue } from '@/generated/client/worldmonitor/world_overview/v1/service_client';
+import { sharedLensReadingKey } from '../../shared/world-lenses';
 
 export type {
   CountryLensSeries, GetCountryLensProfileResponse, GetEventExposureResponse, GetWorldLensesResponse,
@@ -49,6 +50,41 @@ export function lensChanges(snapshot: GetWorldLensesResponse, horizon: LensHoriz
 export function lensMovers(rows: readonly LensCountryValue[], changes: ReadonlyMap<string, number>) {
   return rows.filter(row => changes.get(row.country))
     .sort((a, b) => Math.abs(changes.get(b.country)!) - Math.abs(changes.get(a.country)!) || a.country.localeCompare(b.country));
+}
+
+export function groupLensRanking(lens: string, rows: readonly LensCountryValue[], changes?: ReadonlyMap<string, number>) {
+  const bySource = new Map<string, LensCountryValue[]>();
+  const ranking: { key: string; members: LensCountryValue[]; rank?: number }[] = [];
+  for (const row of rows) {
+    if (row.value === undefined) continue;
+    const delta = changes?.get(row.country);
+    const key = sharedLensReadingKey(lens, row.sharedSeries, row.asOf, row.period, row.value,
+      ...(delta === undefined ? [] : [delta])) ?? row.country;
+    const members = bySource.get(key);
+    if (members) {
+      members.push(row);
+    } else {
+      const group = [row];
+      bySource.set(key, group);
+      ranking.push({ key, members: group, rank: changes ? ranking.length + 1 : row.rank });
+    }
+  }
+  if (!changes) {
+    const measured = ranking.filter(group => group.rank !== undefined).sort((a, b) => a.rank! - b.rank!);
+    let removed = 0;
+    let priorRank = 0;
+    let priorRemoved = 0;
+    for (const group of measured) {
+      const originalRank = group.rank!;
+      if (originalRank !== priorRank) {
+        priorRank = originalRank;
+        priorRemoved = removed;
+      }
+      group.rank = originalRank - priorRemoved;
+      removed += group.members.length - 1;
+    }
+  }
+  return ranking;
 }
 
 export function resolveLensMode(snapshot: GetWorldLensesResponse, mode: LensMode, horizon: LensChangeHorizon) {

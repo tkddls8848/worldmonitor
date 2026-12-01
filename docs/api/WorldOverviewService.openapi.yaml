@@ -1090,6 +1090,9 @@ components:
                     additionalProperties:
                         type: number
                         format: double
+                sharedSeries:
+                    type: string
+                    description: Identifier within the lens for a source series shared by multiple countries.
         ComponentsEntry:
             type: object
             properties:

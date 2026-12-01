@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { WORLD_LENS_COUNTRIES, WORLD_LENS_DAY, shiftLensDate, utcDay } from '../shared/world-lenses.ts';
+import { NEWS_TENSION_MIN_ARTICLES, WORLD_LENS_COUNTRIES, WORLD_LENS_DAY, shiftLensDate, utcDay } from '../shared/world-lenses.ts';
 import { pointInRing } from './shared/point-in-ring.mjs';
 
 const countries = new Set(WORLD_LENS_COUNTRIES);
@@ -118,10 +118,8 @@ function articleTotals(days, end) {
   return totals;
 }
 
-function coverageShift(recent, previous, code) {
-  const [all, conflict] = recent?.[code] ?? [];
-  const [priorAll, priorConflict] = previous?.[code] ?? [];
-  if (!(all >= 30 && priorAll >= 30)) return undefined;
+function coverageShift([all, conflict], [priorAll, priorConflict]) {
+  if (all < NEWS_TENSION_MIN_ARTICLES || priorAll < NEWS_TENSION_MIN_ARTICLES) return null;
   return Number((100 * (conflict / all - priorConflict / priorAll)).toFixed(4));
 }
 
@@ -136,11 +134,17 @@ export function newsTensionReadings(snapshot, now) {
     const asOf = Date.parse(end);
     const period = range(shiftLensDate(end, -6), end);
     const readings = {};
-    for (const code of Object.keys(weeks[0])) {
-      const value = coverageShift(weeks[0], weeks[1], code);
-      if (value === undefined) continue;
-      const baseline = coverageShift(weeks[1], weeks[2], code);
-      readings[code] = [value, asOf, period, {}, baseline === undefined ? {} : { 7: baseline }];
+    for (const code of countries) {
+      const current = weeks[0][code] ?? [0, 0];
+      const previous = weeks[1][code] ?? [0, 0];
+      const baseline = weeks[2] ? weeks[2][code] ?? [0, 0] : undefined;
+      const value = coverageShift(current, previous);
+      const priorValue = baseline ? coverageShift(previous, baseline) : null;
+      readings[code] = [value, asOf, period, {
+        currentArticles: current[0], currentConflictArticles: current[1],
+        previousArticles: previous[0], previousConflictArticles: previous[1],
+        ...(baseline ? { baselineArticles: baseline[0], baselineConflictArticles: baseline[1] } : {}),
+      }, priorValue === null ? {} : { 7: priorValue }];
     }
     return readings;
   }

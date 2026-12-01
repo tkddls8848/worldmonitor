@@ -27,7 +27,8 @@ export function fxReadings(latest, history) {
       if (baseline !== undefined) comparisons[days] = baseline;
     }
     for (const country of countries.split(' ')) {
-      readings[country] = [value, asOf, `${code.toUpperCase()} · ${start} – ${latest.date}`, {}, comparisons];
+      const currency = code.toUpperCase();
+      readings[country] = [value, asOf, `${currency} · ${start} – ${latest.date}`, {}, comparisons, currency];
     }
   }
   return readings;

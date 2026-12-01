@@ -39,6 +39,8 @@ message LensCountryValue {
   optional double change_7d = 7;
   optional double change_30d = 8;
   map<string, double> components = 9;
+  // Identifier within the lens for a source series shared by multiple countries.
+  optional string shared_series = 10;
 }
 
 message GetWorldLensesRequest {

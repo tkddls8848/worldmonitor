@@ -41479,6 +41479,9 @@ components:
                     additionalProperties:
                         type: number
                         format: double
+                sharedSeries:
+                    type: string
+                    description: Identifier within the lens for a source series shared by multiple countries.
         worldmonitor_world_overview_v1_LensCountryValue_ComponentsEntry:
             type: object
             properties:

@@ -235,6 +235,7 @@ export interface LensCountryValue {
   change7d?: number;
   change30d?: number;
   components: Record<string, number>;
+  sharedSeries?: string;
 }
 
 export interface WorldLensMover {

@@ -1,7 +1,8 @@
 import type { WorldLensMover } from '../../../../src/generated/server/worldmonitor/world_overview/v1/service_server';
 import { lensChangeThresholds, lensDisplay, lensDisplayClass } from '../../../../shared/world-lens-scales';
 import {
-  LENS_CATALOG, lensComparisonBaseline, lensComparisonDates, lensDelta, readingAt,
+  LENS_CATALOG, lensComparisonBaseline, lensComparisonDates, lensDelta, measuredLensReading, readingAt,
+  sharedLensReadingKey, sharedLensSeries,
   type WorldLensArchive,
 } from '../../../../shared/world-lenses';
 
@@ -23,15 +24,14 @@ export function rankWorldLensMovers(archive: WorldLensArchive, date: string) {
     const [noise, goalpost] = lensChangeThresholds(id);
     for (const [country, runs] of Object.entries(archive.lenses[id] ?? {})) {
       const reading = readingAt(runs, date);
-      if (!reading || !Number.isFinite(reading[0])) continue;
+      if (!measuredLensReading(id, reading)) continue;
       const [value, asOf, period] = reading;
       const currentClass = lensDisplayClass(lensDisplay(id, value));
-      // FX observations record the source currency in their period, including older archives.
-      const sharedSeries = id === 'fx-pressure' ? /^([A-Z]{3}) · /.exec(period)?.[1] ?? '' : '';
+      const sharedSeries = sharedLensSeries(id, reading) ?? '';
       let best: Candidate | undefined;
       let groupKey = '';
       for (const horizon of [30, 7] as const) {
-        const baseline = lensComparisonBaseline(runs, reading, horizon, prior[horizon]);
+        const baseline = lensComparisonBaseline(id, runs, reading, horizon, prior[horizon]);
         if (baseline === undefined) continue;
         hasBaseline = true;
         const change = lensDelta(value, baseline);
@@ -41,7 +41,7 @@ export function rankWorldLensMovers(archive: WorldLensArchive, date: string) {
         const candidate = { lens: id, country, countries: [country], sharedSeries, horizon, change, value, score };
         if (best && compare(candidate, best) >= 0) continue;
         best = candidate;
-        groupKey = sharedSeries ? JSON.stringify([id, sharedSeries, asOf, period, horizon, value, baseline]) : `${id}:${country}`;
+        groupKey = sharedLensReadingKey(id, sharedSeries, asOf, period, value, horizon, change) ?? `${id}:${country}`;
       }
       if (!best) continue;
       const group = groups.get(groupKey);

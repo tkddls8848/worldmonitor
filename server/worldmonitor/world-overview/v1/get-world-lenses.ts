@@ -10,8 +10,8 @@ import {
 import { isAssignedCountryCode } from '../../../../shared/country-code-resolve';
 import {
   LENS_CATALOG, WORLD_LENSES_KEY, WORLD_LENS_COUNTRIES,
-  describeLenses, lensPeriod, rankLens, readingAt, utcDay,
-  type LensId, type WorldLensArchive,
+  describeLenses, lensPeriod, measuredLensReading, rankLens, readingAt, utcDay,
+  type LensId, type LensReading, type WorldLensArchive,
 } from '../../../../shared/world-lenses';
 import { getCachedJson } from '../../../_shared/redis';
 import { rankWorldLensMovers } from './world-lens-movers';
@@ -34,12 +34,13 @@ async function readLenses(requestedDate: string, read: ReadSnapshot) {
   const date = requestedDate ? (availableDates.includes(requestedDate) ? requestedDate : '') : availableDates[availableDates.length - 1] ?? '';
   const rank = (lens: LensId) => date ? rankLens(archive, lens, date) : [];
   const coverages = Object.fromEntries(LENS_CATALOG.map(({ id }) => [
-    id, date ? Object.values(archive.lenses[id] ?? {}).filter(runs => readingAt(runs, date)).length : 0,
+    id, date ? Object.values(archive.lenses[id] ?? {}).filter(runs => measuredLensReading(id, readingAt(runs, date))).length : 0,
   ]));
   return { archive, date, availableDates, rank, catalog: describeLenses(coverages) };
 }
 
-const noData = (country: string): LensCountryValue => ({ country, ...lensPeriod(undefined), components: {} });
+const noData = (country: string, lens: LensId, reading?: LensReading): LensCountryValue =>
+  ({ country, ...lensPeriod(lens, reading), components: reading?.[3] ?? {} });
 
 export function selectLensMovers(rows: LensCountryValue[], field: 'change7d' | 'change30d') {
   return rows.filter(row => row[field] !== undefined && row[field] !== 0)
@@ -58,7 +59,8 @@ export async function getWorldLenses(
   const measured = new Set(rows.map(row => row.country));
   return {
     catalog, lens, date, availableDates,
-    countries: [...rows, ...WORLD_LENS_COUNTRIES.filter(country => !measured.has(country)).map(noData)],
+    countries: [...rows, ...WORLD_LENS_COUNTRIES.filter(country => !measured.has(country)).map(country =>
+      noData(country, definition.id, date ? readingAt(archive.lenses[definition.id]?.[country], date) : undefined))],
     movers7d: selectLensMovers(rows, 'change7d'),
     movers30d: selectLensMovers(rows, 'change30d'),
     ...rankWorldLensMovers(archive, date),
@@ -79,8 +81,9 @@ export async function getCountryLensProfile(
     country,
     lenses: LENS_CATALOG.map(({ id }) => ({
       lens: id,
-      current: ranks.get(id)?.find(row => row.country === country) ?? noData(country),
-      history: dates.map(day => ({ date: day, ...lensPeriod(readingAt(archive.lenses[id]?.[country], day)) })),
+      current: ranks.get(id)?.find(row => row.country === country)
+        ?? noData(country, id, date ? readingAt(archive.lenses[id]?.[country], date) : undefined),
+      history: dates.map(day => ({ date: day, ...lensPeriod(id, readingAt(archive.lenses[id]?.[country], day)) })),
     })),
   }));
   return { catalog, date, availableDates, profiles };

@@ -300,6 +300,44 @@ describe('mountWorldFirstScreen', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('expands a shared currency once in the ranking and keeps its members selectable', async () => {
+    mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
+    mocks.lenses.mockResolvedValue({
+      ...fixture('fx-pressure'),
+      countries: [
+        { ...reading('AU', 6, 75, 1), sharedSeries: 'AUD' },
+        { ...reading('NF', 6, 75, 1), sharedSeries: 'AUD' },
+        reading('JP', 3, 65, 3),
+      ],
+    });
+    const { slots, ctx, map } = setup();
+    const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
+    try {
+      const list = await vi.waitFor(() => {
+        const ranking = slots.stage.querySelector('.wl-rank-list');
+        if (!ranking?.querySelector('.wl-rank-group')) throw new Error('FX ranking is loading');
+        return ranking;
+      });
+      const group = list.querySelector<HTMLDetailsElement>('.wl-rank-group')!;
+      const summary = group.querySelector('summary')!;
+      expect(summary.textContent).toContain('호주 달러권 (호주 외 1)');
+      expect(summary.querySelector('.wl-row-rank')?.textContent).toBe('1');
+      expect(list.querySelector(':scope > .wl-ranking-row .wl-row-rank')?.textContent).toBe('2');
+      expect(group.open).toBe(false);
+      summary.click();
+      expect(group.open).toBe(true);
+      const members = Array.from(group.querySelectorAll<HTMLButtonElement>('.wl-rank-group-members [data-country]:not([data-action])'));
+      expect(members.map(member => member.dataset.country)).toEqual(['AU', 'NF']);
+      const countries = map.setWorldOverview.mock.lastCall?.[0].countries;
+      expect(countries.NF.level).toBe(3);
+      expect(countries.AU.level).toBe(countries.NF.level);
+      members[1]?.click();
+      expect(slots.stage.querySelector('.wfs-country-drawer')?.getAttribute('data-state')).toBe('open');
+    } finally {
+      mounted.destroy();
+    }
+  });
+
   it('switches catalog lenses, compares the KR baseline, and shows honest missing and exposure states', async () => {
     mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
     const { slots, ctx, map } = setup();

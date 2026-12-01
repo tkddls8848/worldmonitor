@@ -201,6 +201,27 @@
   border: 0;
   padding: 4px 7px 4px 9px;
 }
+.wl-rank-group > summary {
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px;
+  cursor: pointer;
+  list-style: none;
+}
+.wl-rank-group > summary::-webkit-details-marker { display: none; }
+.wl-rank-group > summary::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid var(--text-muted);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.wl-rank-group[open] > summary::after { transform: rotate(225deg); }
+.wl-rank-group-label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.wl-rank-group-label .wl-row-name { white-space: nowrap; }
+.wl-rank-group-members { padding-inline-start: 14px; background: var(--surface-subtle); }
 .wl-row-rank { flex: 0 0 24px; color: var(--text-muted); font: 10px var(--font-mono); }
 .wl-pinned .wl-row-rank { color: var(--accent-text); }
 .wl-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

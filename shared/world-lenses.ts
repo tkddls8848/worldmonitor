@@ -15,7 +15,7 @@ const wdi = { name: 'World Bank World Development Indicators', url: 'https://dat
 
 export const LENS_CATALOG = [
   { id: 'conflict', domain: 'security', label: 'Recorded conflict deaths', metric: 'UCDP best estimate of deaths from organized violence by event location', unit: 'deaths', direction: 'More recorded deaths', cadence: 'UCDP releases', sources: [{ name: 'Uppsala Conflict Data Program GED and Candidate Events', url: 'https://ucdp.uu.se/downloads/' }], method: 'Sum of UCDP best estimates in the 12 months ending on the latest available event date, using the complete uncapped country-day aggregate. A country with no recorded deaths in that window is measured as zero.' },
-  { id: 'news-tension', domain: 'security', label: 'Conflict news coverage', metric: 'Seven-day conflict-coded article share minus the preceding seven-day share', unit: 'percentage points', direction: 'Greater increase in conflict coverage', cadence: 'Daily UTC windows', sources: [{ name: 'GDELT 2.0 Events', url: 'https://www.gdeltproject.org/data.html' }], method: 'Compare the conflict-coded share of articles located in each country in two successive seven-day periods. Counts are deduplicated per export cohort. Each week needs all 96 cohorts each day and at least 30 article observations in that country. Measures coverage, including geocoding and classification errors.' },
+  { id: 'news-tension', domain: 'security', label: 'Conflict news coverage', metric: 'Seven-day conflict-coded article share minus the preceding seven-day share', unit: 'percentage points', direction: 'Greater increase in conflict coverage', cadence: 'Daily UTC windows', sources: [{ name: 'GDELT 2.0 Events', url: 'https://www.gdeltproject.org/data.html' }], method: 'Compare the conflict-coded share of articles located in each country in two successive seven-day periods. Counts are deduplicated per export cohort. Each week needs all 96 cohorts each day and at least 300 article observations in that country. Changes require both readings to qualify. Measures coverage, including geocoding and classification errors.' },
   { id: 'advisories', domain: 'security', label: 'Travel advisories', metric: 'Highest national travel advisory tier among the US and Australian registers', unit: 'tier', direction: 'More restrictive published advice', cadence: '30 minutes', sources: [{ name: 'US Department of State', url: 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html/' }, { name: 'Australia Smartraveller', url: 'https://www.smartraveller.gov.au/destinations' }], method: 'Maximum country-level tier on the comparable four-tier US and Australian scales. Regional warnings and other registers use different scales. The date is the snapshot date.' },
   { id: 'designation-stock', domain: 'security', label: 'Sanctions designations', metric: 'Active sanctions list associations with a country', unit: 'designations', direction: 'More recorded list associations', cadence: 'Four hours', sources: [{ name: 'US Treasury OFAC Sanctions List Service', url: 'https://ofac.treasury.gov/sanctions-list-service' }, { name: 'Global Affairs Canada SEMA', url: 'https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/index.aspx?lang=eng' }], method: 'Stock of active OFAC and Canadian SEMA entries attributed to each country by the sanctions collector. Countries without an attributed count are unmeasured.' },
   { id: 'pressure', domain: 'security', label: 'Incoming policy pressure', metric: 'Observed sanctions and tariff impact-link magnitude', unit: 'impact-link points', direction: 'More observed pressure', cadence: '30 minutes', partial: true, sources: [{ name: 'World Monitor impact links', url: '/api/world-overview/v1/get-impact-links' }], method: 'Sum of directed sanctions and tariff link magnitudes with evidence in the previous 7 days. Components are observed sums by kind. Coverage follows captured actions.' },
@@ -36,7 +36,9 @@ export const LENS_CATALOG = [
 
 export type LensId = typeof LENS_CATALOG[number]['id'];
 export type LensDomain = typeof LENS_CATALOG[number]['domain'];
-export type LensReading = [value: number, asOf: number, period: string, components?: Record<string, number>, sourceBaseline?: Partial<Record<7 | 30, number>>];
+export const NEWS_TENSION_MIN_ARTICLES = 300;
+export type LensReading = [value: number | null, asOf: number, period: string, components?: Record<string, number>, sourceBaseline?: Partial<Record<7 | 30, number>>, sharedSeries?: string];
+type MeasuredLensReading = LensReading & [value: number, ...metadata: unknown[]];
 type ReadingRun = [date: string, reading?: LensReading];
 export type LensReadings = Partial<Record<LensId, Record<string, LensReading>>>;
 export type WorldLensArchive = {
@@ -54,6 +56,23 @@ export function readingAt(runs: ReadingRun[] | undefined, date: string): LensRea
     if (from <= date) return reading;
   }
   return undefined;
+}
+
+export function measuredLensReading(lens: LensId, reading?: LensReading): reading is MeasuredLensReading {
+  return !!reading && Number.isFinite(reading[0]) && (lens !== 'news-tension'
+    || ((reading[3]?.currentArticles ?? 0) >= NEWS_TENSION_MIN_ARTICLES
+      && (reading[3]?.previousArticles ?? 0) >= NEWS_TENSION_MIN_ARTICLES));
+}
+
+export function sharedLensSeries(lens: LensId, reading: LensReading) {
+  // FX archives created before the explicit key stored the currency in the period.
+  return reading[5] ?? (lens === 'fx-pressure' ? /^([A-Z]{3}) · /.exec(reading[2])?.[1] : undefined);
+}
+
+export function sharedLensReadingKey(
+  lens: string, series: string | undefined, asOf: number, period: string, value: number, ...comparison: number[]
+) {
+  return series ? JSON.stringify([lens, series, asOf, period, value, ...comparison]) : undefined;
 }
 
 /** Store each changed reading once and preserve explicit gaps. Refreshing today replaces today's state. */
@@ -92,8 +111,10 @@ export function describeLenses(coverages: Partial<Record<LensId, number>>) {
   }));
 }
 
-export function lensPeriod(reading: LensReading | undefined) {
-  return reading ? { value: reading[0], asOf: reading[1], period: reading[2] } : { asOf: 0, period: '' };
+export function lensPeriod(lens: LensId, reading: LensReading | undefined) {
+  if (!reading) return { asOf: 0, period: '' };
+  const [, asOf, period] = reading;
+  return { asOf, period, ...(measuredLensReading(lens, reading) ? { value: reading[0] } : {}) };
 }
 
 export function lensComparisonDates(archive: WorldLensArchive, date: string) {
@@ -102,8 +123,15 @@ export function lensComparisonDates(archive: WorldLensArchive, date: string) {
   return { 7: archive.dates.includes(week) ? week : '', 30: archive.dates.includes(month) ? month : '' };
 }
 
-export function lensComparisonBaseline(runs: ReadingRun[], reading: LensReading, horizon: 7 | 30, priorDate: string) {
-  const baseline = (priorDate ? readingAt(runs, priorDate)?.[0] : undefined) ?? reading[4]?.[horizon];
+export function lensComparisonBaseline(lens: LensId, runs: ReadingRun[], reading: MeasuredLensReading, horizon: 7 | 30, priorDate: string) {
+  const prior = priorDate ? readingAt(runs, priorDate) : undefined;
+  if (lens === 'news-tension' && horizon === 7 && reading[3]?.baselineArticles !== undefined) {
+    const baseline = reading[4]?.[7];
+    return reading[3].baselineArticles >= NEWS_TENSION_MIN_ARTICLES && Number.isFinite(baseline) ? baseline : undefined;
+  }
+  const archived = measuredLensReading(lens, prior)
+    && (lens !== 'news-tension' || reading[1] - prior[1] === horizon * WORLD_LENS_DAY) ? prior[0] : undefined;
+  const baseline = archived ?? (lens === 'news-tension' ? undefined : reading[4]?.[horizon]);
   return Number.isFinite(baseline) ? baseline : undefined;
 }
 
@@ -114,7 +142,7 @@ export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) 
   const cells = archive.lenses[lens] ?? {};
   const measured = Object.entries(cells).flatMap(([country, runs]) => {
     const reading = readingAt(runs, date);
-    return reading ? [{ country, reading }] : [];
+    return measuredLensReading(lens, reading) ? [{ country, reading }] : [];
   }).sort((a, b) => b.reading[0] - a.reading[0] || a.country.localeCompare(b.country));
   const prior = lensComparisonDates(archive, date);
   const result = [];
@@ -127,11 +155,12 @@ export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) 
     for (const { country, reading } of measured.slice(start, end)) {
       result.push({
         country,
-        ...lensPeriod(reading),
+        ...lensPeriod(lens, reading),
+        sharedSeries: sharedLensSeries(lens, reading),
         display,
         ...(unranked ? {} : { rank: start + 1 }),
-        ...deltaField('change7d', value, lensComparisonBaseline(cells[country]!, reading, 7, prior[7])),
-        ...deltaField('change30d', value, lensComparisonBaseline(cells[country]!, reading, 30, prior[30])),
+        ...deltaField('change7d', value, lensComparisonBaseline(lens, cells[country]!, reading, 7, prior[7])),
+        ...deltaField('change30d', value, lensComparisonBaseline(lens, cells[country]!, reading, 30, prior[30])),
         components: reading[3] ?? {},
       });
     }

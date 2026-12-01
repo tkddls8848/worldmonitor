@@ -13,7 +13,7 @@ import { worldOverviewHandler } from '../server/worldmonitor/world-overview/v1/h
 import {
   createWorldOverviewServiceRoutes, type ServerContext,
 } from '../src/generated/server/worldmonitor/world_overview/v1/service_server';
-import { lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses, resolveLensMode } from '../src/services/world-lenses';
+import { groupLensRanking, lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses, resolveLensMode } from '../src/services/world-lenses';
 import { CHOKEPOINT_EXPOSURE_KEY, CHOKEPOINT_EXPOSURE_SEED_META_KEY } from '../server/_shared/cache-keys';
 import { lensChangeClass, lensChangeThresholds, lensClassCuts, lensDisplay, WORLD_LENS_SCALES } from '../shared/world-lens-scales';
 import { lensStep } from '../src/config/world-lens-palette';
@@ -155,13 +155,15 @@ test('change selection retains measured zeros, tries the other horizon, and then
 
 const movement = (value: number, baseline: number, period = date): LensReading =>
   [value, at, period, {}, { 7: baseline, 30: baseline }];
+const news = (value: number | null, baseline: number, currentArticles = 300, baselineArticles = 300): LensReading =>
+  [value, at, date, { currentArticles, previousArticles: 300, baselineArticles }, { 7: baseline }];
 const worldMovers = (readings: LensReadings, lens = 'growth') =>
   getWorldLenses(ctx, { lens, date }, async () => publishLensDay(null, readings, date));
 
 test('world movers use noise, log-normalized magnitude, class jumps and deterministic ties', async () => {
   const result = await worldMovers({
     growth: { KR: movement(100, 90), JP: movement(102, 92), US: movement(2, -2), EG: movement(1, 0.8) },
-    'news-tension': { AR: movement(100, 88), MX: movement(4, 4) },
+    'news-tension': { AR: news(100, 88), MX: news(4, 4) },
     stocks: { GB: [7, at, date, {}, { 7: -8, 30: 6 }], CL: reading(20) },
     inflation: { BE: movement(2, 2) },
   });
@@ -169,10 +171,52 @@ test('world movers use noise, log-normalized magnitude, class jumps and determin
   // Class jumps outweigh larger raw moves within a single class.
   assert.deepEqual(result.worldMovers.map(row => [row.lens, row.country, row.horizon, row.change]), [
     ['stocks', 'GB', 7, 15], ['growth', 'US', 30, 4], ['growth', 'JP', 30, 10],
-    ['growth', 'KR', 30, 10], ['news-tension', 'AR', 30, 12],
+    ['growth', 'KR', 30, 10], ['news-tension', 'AR', 7, 12],
   ]);
-  const boundary = await worldMovers({ 'news-tension': { AR: movement(2, 1) } });
+  const boundary = await worldMovers({ 'news-tension': { AR: news(2, 1) } });
   assert.equal(boundary.worldMovers[0]?.change, 1);
+});
+
+test('news coverage and movers share the floor, even with legacy values or an archived comparison', async () => {
+  const qualifiedPrior = news(55, 40);
+  qualifiedPrior[1] -= 7 * WORLD_LENS_DAY;
+  const prior = publishLensDay(null, { 'news-tension': { GT: qualifiedPrior } }, week);
+  const current = publishLensDay(prior, { 'news-tension': {
+    CR: news(null, 60, 299), GT: news(5, 55, 300, 299), HN: news(0, 10),
+    HT: movement(90, 10),
+  } }, date);
+  const read = async () => current;
+  const result = await getWorldLenses(ctx, { lens: 'news-tension', date }, read);
+  assert.equal(result.catalog.find(lens => lens.id === 'news-tension')?.coverage, 2);
+  assert.equal(result.countries.find(row => row.country === 'CR')?.value, undefined);
+  assert.equal(result.countries.find(row => row.country === 'CR')?.components.currentArticles, 299);
+  assert.equal(result.countries.find(row => row.country === 'GT')?.change7d, undefined);
+  assert.equal(result.countries.find(row => row.country === 'HN')?.value, 0);
+  assert.deepEqual(result.movers7d.map(row => row.country), ['HN']);
+  assert.deepEqual(result.worldMovers.map(row => row.country), ['HN']);
+  const profile = await getCountryLensProfile(ctx, { countries: 'CR', date }, read);
+  const series = profile.profiles[0]?.lenses.find(row => row.lens === 'news-tension');
+  assert.equal(series?.current?.components.currentArticles, 299);
+  assert.equal(series?.current?.value, undefined);
+  assert.equal(series?.history.at(-1)?.value, undefined);
+});
+
+test('current ranking counts shared observations once and keeps independent ties and changes distinct', async () => {
+  const aud: LensReading = [7, at, date, {}, { 7: 1 }, 'AUD'];
+  const result = await worldMovers({ 'fx-pressure': {
+    AU: aud, KI: aud, NF: aud,
+    CA: [7, at, date, {}, { 7: 1 }, 'CAD'],
+    NZ: [4, at, date, {}, { 7: 1 }, 'NZD'],
+  } }, 'fx-pressure');
+  const rows = result.countries.filter(row => row.value !== undefined);
+  const groups = groupLensRanking('fx-pressure', rows);
+  assert.deepEqual(groups.map(group => [group.rank, group.members.map(row => row.country)]),
+    [[1, ['AU', 'KI', 'NF']], [1, ['CA']], [3, ['NZ']]]);
+  assert.deepEqual(result.worldMovers.find(row => row.sharedSeries === 'AUD')?.countries, ['AU', 'KI', 'NF']);
+  const changes = lensChanges(result, 7);
+  changes.set('NF', 2);
+  assert.deepEqual(groupLensRanking('fx-pressure', rows, changes).map(group => group.members.map(row => row.country)),
+    [['AU', 'KI'], ['CA'], ['NF'], ['NZ']]);
 });
 
 test('world movers group identical source series and apply both diversity caps before filling slots', async () => {
