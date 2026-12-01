@@ -15,6 +15,8 @@ import {
 } from '../src/generated/server/worldmonitor/world_overview/v1/service_server';
 import { lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses } from '../src/services/world-lenses';
 import { CHOKEPOINT_EXPOSURE_KEY, CHOKEPOINT_EXPOSURE_SEED_META_KEY } from '../server/_shared/cache-keys';
+import { lensClassCuts, lensDisplay, WORLD_LENS_SCALES } from '../shared/world-lens-scales';
+import { lensStep } from '../src/config/world-lens-palette';
 
 const date = '2026-11-30';
 const at = Date.parse(date);
@@ -80,7 +82,35 @@ test('conflict uses exact best estimates by event location and measures zero onl
   const seeded = await collectWorldLenses(async key => key === 'conflict:ucdp-events:v1' ? payload : null, at);
   const response = await getWorldLenses(ctx, { lens: 'conflict', date }, async () => seeded);
   assert.equal(response.catalog.find(lens => lens.id === 'conflict')?.coverage, response.countries.length);
-  assert.equal(response.countries.find(row => row.country === 'KR')?.value, 0);
+  for (const code of ['KR', 'JP']) {
+    const zero = response.countries.find(row => row.country === code);
+    assert.deepEqual([zero?.value, zero?.display, zero?.rank], [0, 0, undefined]);
+  }
+  const profile = await getCountryLensProfile(ctx, { countries: 'KR', date }, async () => seeded);
+  const zero = profile.profiles[0]?.lenses.find(row => row.lens === 'conflict')?.current;
+  assert.deepEqual([zero?.value, zero?.display, zero?.rank], [0, 0, undefined]);
+});
+
+test('fixed goalposts define the same color classes at every date and clamp outliers', () => {
+  for (const lens of Object.keys(WORLD_LENS_SCALES) as (keyof typeof WORLD_LENS_SCALES)[]) {
+    const scale = WORLD_LENS_SCALES[lens];
+    lensClassCuts(scale).forEach((cut, i) => {
+      const next = i + (scale.kind === 'count' ? 2 : 1);
+      assert.equal(lensStep(lensDisplay(lens, cut - 0.00001)), next - 1, lens);
+      assert.equal(lensStep(lensDisplay(lens, cut)), next, lens);
+    });
+    assert.equal(lensDisplay(lens, 1_000_000_000), 100, lens);
+    assert.equal(lensDisplay(lens, scale.kind === 'count' ? 0 : -1_000_000_000), 0, lens);
+  }
+  assert.equal(lensDisplay('growth', 0), 50);
+  assert.equal(lensDisplay('cycle', 100), 50);
+  assert.equal(lensDisplay('conflict', 1), 20);
+  assert.equal(lensDisplay('pressure', 0.25), 20);
+  assert.equal(lensDisplay('conflict', Math.sqrt(10)), 30);
+  const previous = rankLens(archive, 'growth', old).find(row => row.country === 'KR');
+  const next = shiftLensDate(date, 1);
+  const later = publishLensDay(archive, { growth: { KR: reading(1) } }, next);
+  assert.equal(rankLens(later, 'growth', next)[0]?.display, previous?.display);
 });
 
 test('pressure counts only supported, directed, recent incoming policy links', async () => {
@@ -122,7 +152,7 @@ test('compact history rewrites the same day, preserves gaps and rolls out expire
 test('world and comparison RPCs retain rank ties, exact-day movers, zero, and missing values', async () => {
   const ranked = await getWorldLenses(ctx, { lens: 'growth', date }, readArchive);
   assert.deepEqual(ranked.countries.slice(0, 3).map(row => [row.country, row.value, row.rank, row.display]), [
-    ['KR', 5, 1, 75], ['US', 5, 1, 75], ['JP', 0, 3, 0],
+    ['KR', 5, 1, 80], ['US', 5, 1, 80], ['JP', 0, 3, 50],
   ]);
   assert.equal(ranked.countries.find(row => row.country === 'CN')?.value, undefined);
   assert.deepEqual(ranked.movers7d.map(row => [row.country, row.change7d]), [['KR', 2], ['US', 2]]);

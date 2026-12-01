@@ -1,4 +1,5 @@
 import iso2ToIso3 from './iso2-to-iso3.json' with { type: 'json' };
+import { describeLensScale, lensDisplay, WORLD_LENS_SCALES } from './world-lens-scales.ts';
 
 export const WORLD_LENSES_KEY = 'world:lenses:v1';
 export const WORLD_LENS_INDICATORS_KEY = 'world:lens-indicators:v1';
@@ -9,7 +10,6 @@ export const WORLD_LENS_HISTORY_DAYS = 91;
 
 const weo = { name: 'IMF World Economic Outlook via DataMapper', url: 'https://www.imf.org/external/datamapper/datasets/WEO' };
 const wdi = { name: 'World Bank World Development Indicators', url: 'https://data.worldbank.org/' };
-const normalization = 'Midrank percentile among countries with data on this date (0–100). Ties share score and rank. A single value scores 50.';
 
 export const LENS_CATALOG = [
   { id: 'conflict', label: 'Recorded conflict deaths', metric: 'UCDP best estimate of deaths from organized violence by event location', unit: 'deaths', direction: 'More recorded deaths', cadence: 'UCDP releases', sources: [{ name: 'Uppsala Conflict Data Program GED and Candidate Events', url: 'https://ucdp.uu.se/downloads/' }], method: 'Sum of UCDP best estimates in the 12 months ending on the latest available event date, using the complete uncapped country-day aggregate. A country with no recorded deaths in that window is measured as zero.' },
@@ -74,7 +74,7 @@ export function publishLensDay(previous: WorldLensArchive | null, readings: Lens
 export function describeLenses(coverages: Partial<Record<LensId, number>>) {
   return LENS_CATALOG.map(({ sources, ...definition }) => ({
     ...definition,
-    normalization,
+    normalization: describeLensScale(definition.id, definition.unit),
     sources: [...sources],
     coverage: coverages[definition.id] ?? 0,
     partial: ('partial' in definition && definition.partial) || (coverages[definition.id] ?? 0) < 100,
@@ -85,7 +85,7 @@ export function lensPeriod(reading: LensReading | undefined) {
   return reading ? { value: reading[0], asOf: reading[1], period: reading[2] } : { asOf: 0, period: '' };
 }
 
-/** Competition rank and midrank percentile both use the same measured population. */
+/** Rank by raw value, even when outliers have the same clamped display score. */
 export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) {
   const cells = archive.lenses[lens] ?? {};
   const measured = Object.entries(cells).flatMap(([country, runs]) => {
@@ -101,8 +101,8 @@ export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) 
     const value = measured[start]!.reading[0];
     let end = start + 1;
     while (measured[end]?.reading[0] === value) end++;
-    const display = measured.length === 1 ? 50
-      : Number((100 * (measured.length - 1 - (start + end - 1) / 2) / (measured.length - 1)).toFixed(2));
+    const display = lensDisplay(lens, value);
+    const unranked = value === 0 && WORLD_LENS_SCALES[lens].kind === 'count';
     for (const { country, reading } of measured.slice(start, end)) {
       const older7d = compare7d ? readingAt(cells[country], prior7d) : undefined;
       const older30d = compare30d ? readingAt(cells[country], prior30d) : undefined;
@@ -110,7 +110,7 @@ export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) 
         country,
         ...lensPeriod(reading),
         display,
-        rank: start + 1,
+        ...(unranked ? {} : { rank: start + 1 }),
         ...(older7d ? { change7d: Number((value - older7d[0]).toFixed(8)) } : {}),
         ...(older30d ? { change30d: Number((value - older30d[0]).toFixed(8)) } : {}),
         components: reading[3] ?? {},

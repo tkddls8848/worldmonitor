@@ -38,7 +38,26 @@ This inventory uses the Nov 30, 2026 UTC embedded-store snapshot taken before ve
 | `cycle` | OECD CLI, 100 = trend. Higher means the indicator is further above trend. **Partial.** | Latest country month within 120 days. |
 | `gpr` | Caldara–Iacoviello country GPR. Higher means more country-related geopolitical risk coverage in the newspapers analyzed. **Partial.** | Latest country month within 120 days. |
 
-Display scores use percentile midranks from 0 to 100, with equal raw values sharing a score. A singleton scores 50. The rank column uses descending competition rank. The measured population is recalculated for each date, so the same raw value can have a different display score on another date. A missing observation has no raw value, display score or rank. A reported zero participates normally. Annual `asOf` values mark year-end, monthly values identify the first day of the reported month, and policy pressure carries an evidence timestamp.
+### Fixed display scales
+
+The map shows five fixed classes in each lens's original units. The table lists the raw goalposts in order. Count-like lenses score zero at 0 and interpolate logarithmically between the five positive goalposts, which map to 20, 40, 60, 80 and 100. Any smaller positive reading scores 20. Rate and index lenses interpolate linearly between their goalposts. Sequential goalposts map to 0, 20, 40, 60, 80 and 100. Growth and cycle include a midpoint at 50 between the 40 and 60 goalposts. Growth's bands allow for routine positive expansion while keeping zero growth at the center. Display scores clamp at the endpoints. Each class includes its lower cut and stops below its upper cut, except for the separate zero class in the count lenses.
+
+| Lens | Units | Goalposts | Five map classes, low to high |
+| --- | --- | --- | --- |
+| Conflict | Recorded deaths | 1, 10, 100, 1,000, 10,000 | 0 · 1–9 · 10–99 · 100–999 · 1,000+ |
+| Growth | Annual GDP change, % | −6, −2, −0.5, **0**, 2, 5, 10 | <−2 · −2 to <−0.5 · −0.5 to <2 · 2 to <5 · 5+ |
+| Inflation | CPI change, % year over year | −3, 0, 2, 4, 8, 20 | <0 · 0 to <2 · 2 to <4 · 4 to <8 · 8+ |
+| Debt | % of GDP | 0, 30, 50, 70, 100, 150 | <30 · 30 to <50 · 50 to <70 · 70 to <100 · 100+ |
+| Trade | % of GDP | 0, 45, 65, 90, 125, 200 | <45 · 45 to <65 · 65 to <90 · 90 to <125 · 125+ |
+| Fuel imports | % of merchandise imports | 0, 5, 10, 15, 25, 40 | <5 · 5 to <10 · 10 to <15 · 15 to <25 · 25+ |
+| Refugees abroad | People | 1, 100, 1,000, 100,000, 1,000,000 | 0 · 1–99 · 100–999 · 1,000–99,999 · 100,000+ |
+| Policy pressure | Impact-link points | 1, 5, 8, 15, 50 | 0 · >0 to <5 · 5 to <8 · 8 to <15 · 15+ |
+| Economic cycle | OECD CLI index | 97, 99, 99.75, **100**, 100.25, 101, 103 | <99 · 99 to <99.75 · 99.75 to <100.25 · 100.25 to <101 · 101+ |
+| Geopolitical risk | Country GPR index | 0, 0.05, 0.12, 0.25, 0.5, 1.5 | <0.05 · 0.05 to <0.12 · 0.12 to <0.25 · 0.25 to <0.5 · 0.5+ |
+
+Refugees abroad uses absolute counts to answer how many people are living abroad as refugees by origin. A rate per resident could answer a different question about the relative scale of displacement. The embedded demographics snapshot provides working-age population estimates. It lacks a matched all-age population series for the UNHCR reporting year and origin set, so a per-capita join would change the denominator or reduce coverage.
+
+Rankings and profiles show the raw reading first. Descending competition ranks use raw values even past the display cap. Equal raw values share a position. Count-like zero readings remain measured and unranked. A missing observation has no raw value, display score or rank. Annual `asOf` values mark year-end, monthly values identify the first day of the reported month, and policy pressure carries an evidence timestamp.
 
 The archive retains a 90-day span inclusive of both endpoints and writes only changed values, periods and explicit gaps. The latest successful write within a UTC day replaces that day's snapshot. The archive builds from actual collection dates. The source period and the archive date answer different questions. The API provides exact 7-day and 30-day raw changes. The Workbench calculates 90-day changes from the exact archived endpoint. Absent dates or measurements have no delta.
 
@@ -60,7 +79,7 @@ For an impact-link ID, the reader returns the directed target or both endpoints 
 
 ## Live verification
 
-The rebuilt personal server returned Nov 30, 2026 UTC after a focused collector pass. The following values are in the raw units listed above. The last two columns are shown from highest to lowest and lowest to highest, respectively.
+The first live inventory returned a Nov 30, 2026 UTC snapshot after a focused collector pass. The following values are in the raw units listed above. The last two columns are shown from highest to lowest and lowest to highest, respectively.
 
 | Lens | Coverage | Observation period | Highest five | Lowest five |
 | --- | ---: | --- | --- | --- |
@@ -77,21 +96,22 @@ The rebuilt personal server returned Nov 30, 2026 UTC after a focused collector 
 
 Every live mover list was empty because the archive contained one date. Fixture tests exercised exact 7-day and 30-day changes, ties, measured zero, missing days and values, same-day refresh, and the 90-day cutoff.
 
-### Korea profile
+### Fixed-scale map and Korea profile
 
-The comparison RPC returned KR, JP and US in request order. KR's current values follow. Neither change horizon had a live baseline.
+The rebuilt personal server returned the Dec 1, 2026 UTC snapshot after collecting impact links and world lenses. The first five counts follow the legend from low to high. Missing counts cover codes without measurements. Policy pressure had only five observed targets across four classes. The conflict map's brightest class covers 17 countries, led by Ukraine (91,039), Iran (23,728) and Nigeria (8,431). All 158 measured zeros use the first class.
 
-| Lens | Raw value | Period | Display | Rank |
-| --- | ---: | --- | ---: | ---: |
-| Growth | 1.1% | 2025 | 16.41 | 160 / 193 |
-| Inflation | 2.8189% | Oct 2026 | 25.86 | 87 / 117 |
-| Debt | 52.4% of GDP | 2025 | 48.15 | 99 / 190 |
-| Trade | 86.3616% of GDP | 2025 | 54.86 | 80 / 176 |
-| Fuel imports | 22.1810% of merchandise imports | 2025 | 85.37 | 25 / 165 |
-| Refugees abroad | 117 people | 2025 | 26.98 | 148 / 203 |
-| Policy pressure | No data | — | — | — |
-| Economic cycle | 101.9779 | Oct 2026 | 87.50 | 3 / 17 |
-| Geopolitical risk | 0.1505 | Oct 2026 | 55.81 | 20 / 44 |
+| Lens | Five class counts | Missing | KR raw reading | KR observation period | KR rank |
+| --- | --- | ---: | --- | --- | ---: |
+| Conflict | 158 / 20 / 25 / 19 / 17 | 0 | 0 deaths · 기록된 사망 없음 | Nov 2025–Oct 2026 | Unranked |
+| Growth | 2 / 5 / 47 / 89 / 50 | 46 | 1.1% | 2025 | 160 |
+| Inflation | 4 / 16 / 38 / 41 / 18 | 122 | 2.8189% | Oct 2026 | 87 |
+| Debt | 34 / 51 / 50 / 33 / 22 | 49 | 52.4% of GDP | 2025 | 99 |
+| Trade | 29 / 35 / 36 / 40 / 36 | 63 | 86.3616% of GDP | 2025 | 80 |
+| Fuel imports | 14 / 38 / 43 / 53 / 17 | 74 | 22.1810% of merchandise imports | 2025 | 25 |
+| Refugees abroad | 10 / 40 / 49 / 78 / 26 | 36 | 117 people | 2025 | 148 |
+| Policy pressure | 0 / 1 / 2 / 1 / 1 | 234 | No data | — | — |
+| Economic cycle | 2 / 1 / 4 / 3 / 7 | 222 | 101.9779 | Oct 2026 | 3 |
+| Geopolitical risk | 8 / 14 / 8 / 5 / 9 | 195 | 0.1505 | Oct 2026 | 20 |
 
 The Hormuz template read stored Nov 30 evidence for 197 of 197 manifest countries. 68 had positive exposure and 57 of those had at least one flow-weighted component. The five highest scores were BH 90 (route-only fallback), QA 87.3, JP 69, ZA 61, and KR 60.5. KR's flow-weighted scores were 60.5 for HS 27 and 34.1 for HS 29. The existing model uses the union of importer and exporter route overlaps, which can produce a baseline response for a partner without a confirmed passage through Hormuz. The observed-link example `tariffs:US:CN` returned CN at 9 points.
 

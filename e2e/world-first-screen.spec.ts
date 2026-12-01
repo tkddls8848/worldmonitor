@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { StyleSpecification } from 'maplibre-gl';
+import { lensDisplay } from '../shared/world-lens-scales';
+import type { LensId } from '../shared/world-lenses';
 import { seedAnonymousDashboard } from './bootstrap-request-budget-fixtures';
 
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
@@ -16,7 +18,7 @@ test('mobile Workbench opens ranking, profile, time, and secondary tools in shee
   await panel.locator('.wl-pinned button[data-country="KR"]').first().click();
   const profile = page.locator('.wfs-country-drawer:not(.bm-link-drawer)');
   await expect(profile).toHaveAttribute('data-state', 'open');
-  await expect(profile.locator('.wl-profile-row')).toHaveCount(3);
+  await expect(profile.locator('.wl-profile-row')).toHaveCount(4);
   await expect(profile.locator('[data-section="korea-economy"]')).toBeAttached();
   await expect(profile).toHaveCSS('width', '390px');
   await page.keyboard.press('Escape');
@@ -74,12 +76,18 @@ async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecifi
   const catalog = [
     { id: 'pressure', label: 'Pressure', coverage: 2, partial: true, sources: [] },
     { id: 'growth', label: 'Growth', coverage: 3, partial: false, sources: [] },
+    { id: 'conflict', label: 'Conflict', coverage: 3, partial: false, sources: [] },
     { id: 'fixture', label: 'Additional fixture lens', coverage: 0, partial: true, sources: [] },
   ];
-  const reading = (country: string, value?: number, display?: number, rank?: number) =>
-    ({ country, value, display, rank, period: '2025', components: {}, asOf: value === undefined ? 0 : now });
-  const readings = (id: string) => [reading('JP', 4, 100, 1), reading('DE', 0, 50, 2),
-    id === 'pressure' ? reading('KR') : reading('KR', -2, 0, 3)];
+  const reading = (id: LensId, country: string, value?: number, rank?: number) =>
+    ({ country, value, rank, display: value === undefined ? undefined : lensDisplay(id, value),
+      period: '2025', components: {}, asOf: value === undefined ? 0 : now });
+  const readings = (id: string) => {
+    if (id === 'conflict') return [reading(id, 'JP', 1_000, 1), reading(id, 'DE', 0), reading(id, 'KR', 0)];
+    if (id === 'pressure') return [reading(id, 'JP', 4, 1), reading(id, 'DE', 0), reading(id, 'KR')];
+    if (id === 'growth') return [reading(id, 'JP', 4, 1), reading(id, 'DE', 0, 2), reading(id, 'KR', -2, 3)];
+    return [];
+  };
   await page.route('**/api/world-overview/v1/get-world-lenses?*', route => {
     const query = new URL(route.request().url()).searchParams;
     const lens = query.get('lens') || 'pressure';
@@ -285,6 +293,16 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await page.locator('.wl-exposure-banner > button').click();
     await expect(panel).toHaveAttribute('data-view', 'ranking');
 
+    await page.locator('.wl-catalog [data-lens-id="conflict"]').click();
+    await expect(legend.locator('.wl-scale > span')).toHaveText(['0', '1–9', '10–99', '100–999', '1,000+', '자료 없음']);
+    await expect(legend.locator('.wl-scale-unit')).toContainText('명');
+    const zero = panel.locator('.wl-pinned button[data-country="KR"]').first();
+    await expect(zero).toContainText(/0 명.*기록된 사망 없음/);
+    await expect(zero).not.toContainText('#');
+    await zero.click();
+    await expect(page.locator('[data-section="lens-profile"] h3')).toHaveText('분쟁 0 명 · 기록된 사망 없음');
+    await page.keyboard.press('Escape');
+
     const growth = page.locator('.wl-catalog [data-lens-id="growth"]');
     await growth.click();
     await expect(growth).toHaveAttribute('aria-checked', 'true');
@@ -296,7 +314,7 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await rank.locator('..').locator('[data-action="compare"]').click();
     await expect(panel).toHaveAttribute('data-view', 'compare');
     await panel.locator('select').selectOption('DE');
-    await expect(panel.locator('.wl-matrix-row')).toHaveCount(4);
+    await expect(panel.locator('.wl-matrix-row')).toHaveCount(5);
     await expect(panel.locator('.wl-compare-chips').first()).toContainText(/KR.*JP.*DE/);
     await expect(page.locator('.wl-map-marker')).not.toHaveCount(0);
 
@@ -306,7 +324,7 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(page.locator('.wl-modeled-route[d]').first()).toBeAttached();
     await panel.locator('.wl-exposure-row summary').click();
     await panel.locator('.wl-exposure-row button').click();
-    await expect(page.locator('[data-section="lens-profile"] .wl-profile-row')).toHaveCount(3);
+    await expect(page.locator('[data-section="lens-profile"] .wl-profile-row')).toHaveCount(4);
     await page.keyboard.press('Escape');
     await expect(panel).toHaveAttribute('data-view', 'exposure');
 
