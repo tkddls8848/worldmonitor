@@ -16179,8 +16179,8 @@ paths:
                                     - "cadence": "example"
                                       "coverage": 1
                                       "direction": "example"
+                                      "domain": "example"
                                       "id": "example-id"
-                                      "label": "example"
                                 "countries":
                                     - "asOf": 1
                                       "change30d": 1.5
@@ -16248,8 +16248,8 @@ paths:
                                     - "cadence": "example"
                                       "coverage": 1
                                       "direction": "example"
+                                      "domain": "example"
                                       "id": "example-id"
-                                      "label": "example"
                                 "date": "2026-01-15"
                                 "profiles":
                                     - "country": "US"
@@ -41399,6 +41399,13 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/worldmonitor_world_overview_v1_LensCountryValue'
+                worldMovers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/worldmonitor_world_overview_v1_WorldLensMover'
+                lensesWithBaselines:
+                    type: integer
+                    format: int32
         worldmonitor_world_overview_v1_LensDefinition:
             type: object
             properties:
@@ -41429,6 +41436,9 @@ components:
                 coverage:
                     type: integer
                     format: int32
+                domain:
+                    type: string
+                    description: security, economy, trade-energy, or society.
         worldmonitor_world_overview_v1_LensSource:
             type: object
             properties:
@@ -41474,6 +41484,30 @@ components:
             properties:
                 key:
                     type: string
+                value:
+                    type: number
+                    format: double
+        worldmonitor_world_overview_v1_WorldLensMover:
+            type: object
+            properties:
+                lens:
+                    type: string
+                country:
+                    type: string
+                    description: Representative country to focus when opening this reading.
+                countries:
+                    type: array
+                    items:
+                        type: string
+                        description: Members of a shared source series with identical observations.
+                sharedSeries:
+                    type: string
+                horizon:
+                    type: integer
+                    format: int32
+                change:
+                    type: number
+                    format: double
                 value:
                     type: number
                     format: double

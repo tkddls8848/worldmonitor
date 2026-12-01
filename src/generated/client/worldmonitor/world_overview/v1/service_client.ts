@@ -201,6 +201,8 @@ export interface GetWorldLensesResponse {
   countries: LensCountryValue[];
   movers7d: LensCountryValue[];
   movers30d: LensCountryValue[];
+  worldMovers: WorldLensMover[];
+  lensesWithBaselines: number;
 }
 
 export interface LensDefinition {
@@ -215,6 +217,7 @@ export interface LensDefinition {
   method: string;
   partial: boolean;
   coverage: number;
+  domain: string;
 }
 
 export interface LensSource {
@@ -232,6 +235,16 @@ export interface LensCountryValue {
   change7d?: number;
   change30d?: number;
   components: Record<string, number>;
+}
+
+export interface WorldLensMover {
+  lens: string;
+  country: string;
+  countries: string[];
+  sharedSeries: string;
+  horizon: number;
+  change: number;
+  value: number;
 }
 
 export interface GetCountryLensProfileRequest {

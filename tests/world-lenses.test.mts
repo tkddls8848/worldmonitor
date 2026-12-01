@@ -5,7 +5,7 @@ import { collectWorldLenses, conflictDeaths, monthlyInflation, policyPressure } 
 import ucdp from '../scripts/shared/ucdp-candidate.cjs';
 import {
   publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_DAY,
-  type LensReading,
+  LENS_CATALOG, type LensReading, type LensReadings,
 } from '../shared/world-lenses';
 import { getCountryLensProfile, getWorldLenses } from '../server/worldmonitor/world-overview/v1/get-world-lenses';
 import { getEventExposure } from '../server/worldmonitor/world-overview/v1/get-event-exposure';
@@ -13,7 +13,7 @@ import { worldOverviewHandler } from '../server/worldmonitor/world-overview/v1/h
 import {
   createWorldOverviewServiceRoutes, type ServerContext,
 } from '../src/generated/server/worldmonitor/world_overview/v1/service_server';
-import { lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses } from '../src/services/world-lenses';
+import { lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses, resolveLensMode } from '../src/services/world-lenses';
 import { CHOKEPOINT_EXPOSURE_KEY, CHOKEPOINT_EXPOSURE_SEED_META_KEY } from '../server/_shared/cache-keys';
 import { lensChangeClass, lensChangeThresholds, lensClassCuts, lensDisplay, WORLD_LENS_SCALES } from '../shared/world-lens-scales';
 import { lensStep } from '../src/config/world-lens-palette';
@@ -120,6 +120,89 @@ test('change classes are symmetric, including exact thresholds and measured zero
     assert.equal(lensChangeClass(lens, inner / 2), 2);
     assert.equal(lensChangeClass(lens, -inner / 2), 2);
   }
+});
+
+test('the catalog carries ordered domain membership into both Workbench responses', async () => {
+  const expected = {
+    security: ['conflict', 'news-tension', 'advisories', 'designation-stock', 'pressure', 'gpr'],
+    economy: ['fx-pressure', 'stocks', 'inflation', 'growth', 'debt', 'cycle'],
+    'trade-energy': ['trade', 'fuel-imports', 'industrial'],
+    society: ['displacement', 'outbreaks', 'earthquakes'],
+  };
+  assert.equal(LENS_CATALOG.length, 18);
+  assert.equal(new Set(LENS_CATALOG.map(lens => lens.id)).size, 18);
+  for (const result of [
+    await getWorldLenses(ctx, { lens: 'growth', date }, readArchive),
+    await getCountryLensProfile(ctx, { countries: 'KR', date }, readArchive),
+  ]) {
+    for (const [domain, ids] of Object.entries(expected)) {
+      assert.deepEqual(result.catalog.filter(lens => lens.domain === domain).map(lens => lens.id), ids);
+    }
+  }
+});
+
+test('change selection retains measured zeros, tries the other horizon, and then restores level', async () => {
+  const snapshot = await getWorldLenses(ctx, { lens: 'growth', date }, readArchive);
+  const noBaseline = { ...snapshot, countries: [] };
+  const zero = { ...noBaseline, countries: [{ country: 'KR', asOf: at, period: date, value: 0, change7d: 0, components: {} }] };
+  const turned = resolveLensMode(zero, 'change', 30);
+  assert.deepEqual(turned, { mode: 'change', horizon: 7, changes: new Map([['KR', 0]]), fallback: true });
+  assert.equal(resolveLensMode(snapshot, 'change', 30).fallback, false);
+  assert.deepEqual(resolveLensMode(noBaseline, 'change', 30), { mode: 'level', horizon: 30, changes: new Map(), fallback: true });
+  assert.equal(resolveLensMode(zero, 'level', 30).horizon, 30);
+  assert.equal(resolveLensMode(zero, 'level', 30).fallback, false);
+});
+
+const movement = (value: number, baseline: number, period = date): LensReading =>
+  [value, at, period, {}, { 7: baseline, 30: baseline }];
+const worldMovers = (readings: LensReadings, lens = 'growth') =>
+  getWorldLenses(ctx, { lens, date }, async () => publishLensDay(null, readings, date));
+
+test('world movers use noise, log-normalized magnitude, class jumps and deterministic ties', async () => {
+  const result = await worldMovers({
+    growth: { KR: movement(100, 90), JP: movement(102, 92), US: movement(2, -2), EG: movement(1, 0.8) },
+    'news-tension': { AR: movement(100, 88), MX: movement(4, 4) },
+    stocks: { GB: [7, at, date, {}, { 7: -8, 30: 6 }], CL: reading(20) },
+    inflation: { BE: movement(2, 2) },
+  });
+  assert.equal(result.lensesWithBaselines, 4);
+  // Class jumps outweigh larger raw moves within a single class.
+  assert.deepEqual(result.worldMovers.map(row => [row.lens, row.country, row.horizon, row.change]), [
+    ['stocks', 'GB', 7, 15], ['growth', 'US', 30, 4], ['growth', 'JP', 30, 10],
+    ['growth', 'KR', 30, 10], ['news-tension', 'AR', 30, 12],
+  ]);
+  const boundary = await worldMovers({ 'news-tension': { AR: movement(2, 1) } });
+  assert.equal(boundary.worldMovers[0]?.change, 1);
+});
+
+test('world movers group identical source series and apply both diversity caps before filling slots', async () => {
+  const eur = 'EUR · 2026-10-31 – 2026-11-30';
+  const fx = {
+    FR: movement(15, -8, eur), DE: movement(15, -8, eur), PT: movement(15, -8, eur),
+    CA: movement(15, -8, 'CAD · 2026-10-31 – 2026-11-30'),
+    CH: movement(9, -2, 'CHF · 2026-10-31 – 2026-11-30'),
+  };
+  const sparse = await worldMovers({
+    'fx-pressure': fx, growth: { FR: movement(5, 4), JP: movement(2, 0) },
+  });
+  assert.deepEqual(sparse.worldMovers.map(row => [row.lens, row.country]), [
+    ['fx-pressure', 'CA'], ['fx-pressure', 'DE'], ['fx-pressure', 'CH'], ['growth', 'JP'], ['growth', 'FR'],
+  ]);
+  const group = sparse.worldMovers.find(row => row.country === 'DE');
+  assert.deepEqual(group?.countries, ['DE', 'FR', 'PT']);
+  assert.equal(group?.sharedSeries, 'EUR');
+  const abundant = await worldMovers({
+    'fx-pressure': fx,
+    growth: { FR: movement(7, 1), KR: movement(5, 2), JP: movement(2, 0) },
+    advisories: { TR: movement(4, 1), GB: movement(2, 1) },
+    earthquakes: { AU: movement(5, 2), CN: movement(4, 3) },
+  });
+  assert.equal(abundant.worldMovers.length, 7);
+  assert.deepEqual(abundant.worldMovers.filter(row => row.lens === 'fx-pressure').map(row => row.country), ['CA', 'DE']);
+  assert(!abundant.worldMovers.some(row => row.country === 'FR'));
+  const members = abundant.worldMovers.flatMap(row => row.countries);
+  assert.equal(new Set(members).size, members.length);
+  assert.deepEqual((await worldMovers({ growth: { JP: reading(2) } })).worldMovers, []);
 });
 
 test('archive comparisons use an exact day first and source history for missing readings', async () => {

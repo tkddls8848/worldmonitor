@@ -1,4 +1,5 @@
 import type { FillLevel, ThemeName } from '@/types/world-overview';
+import { lensDisplayClass } from '../../shared/world-lens-scales';
 
 const palettes = {
   dark: {
@@ -49,9 +50,7 @@ export function lensPalette(id: string, theme: ThemeName) {
   return { accent, steps };
 }
 
-export function lensStep(score: number): FillLevel {
-  return Math.max(0, Math.min(4, Math.floor(score / 20))) as FillLevel;
-}
+export const lensStep = lensDisplayClass;
 
 export function lensFill(id: string, theme: ThemeName, level: FillLevel | null | undefined): string {
   return level == null ? LENS_NO_DATA[theme] : lensPalette(id, theme).steps[level]!;

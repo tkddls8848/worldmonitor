@@ -4,7 +4,7 @@ import type { GetWorldLensesResponse, LensCountryValue } from '@/generated/clien
 
 export type {
   CountryLensSeries, GetCountryLensProfileResponse, GetEventExposureResponse, GetWorldLensesResponse,
-  LensCountryValue, LensDefinition,
+  LensCountryValue, LensDefinition, WorldLensMover,
 } from '@/generated/client/worldmonitor/world_overview/v1/service_client';
 
 const client = new WorldOverviewServiceClient(getRpcBaseUrl(), { fetch: (...args) => globalThis.fetch(...args) });
@@ -27,6 +27,8 @@ export function loadEventExposure(selector: EventExposureSelector) {
 }
 
 export type LensHorizon = 7 | 30 | 90;
+export type LensChangeHorizon = Exclude<LensHorizon, 90>;
+export type LensMode = 'level' | 'change';
 
 export function lensBaseline(date: string, horizon: LensHorizon): string {
   return date ? new Date(Date.parse(date) - horizon * 86_400_000).toISOString().slice(0, 10) : '';
@@ -47,4 +49,13 @@ export function lensChanges(snapshot: GetWorldLensesResponse, horizon: LensHoriz
 export function lensMovers(rows: readonly LensCountryValue[], changes: ReadonlyMap<string, number>) {
   return rows.filter(row => changes.get(row.country))
     .sort((a, b) => Math.abs(changes.get(b.country)!) - Math.abs(changes.get(a.country)!) || a.country.localeCompare(b.country));
+}
+
+export function resolveLensMode(snapshot: GetWorldLensesResponse, mode: LensMode, horizon: LensChangeHorizon) {
+  const changes = lensChanges(snapshot, horizon);
+  if (mode === 'level' || changes.size) return { mode, horizon, changes, fallback: false };
+  const other: LensChangeHorizon = horizon === 30 ? 7 : 30;
+  const alternative = lensChanges(snapshot, other);
+  if (alternative.size) return { mode, horizon: other, changes: alternative, fallback: true };
+  return { mode: 'level' as const, horizon, changes, fallback: true };
 }

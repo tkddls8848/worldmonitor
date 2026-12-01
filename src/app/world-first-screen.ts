@@ -290,7 +290,7 @@ export function mountWorldFirstScreen(
     if (drawer.isOpen()) drawer.update(data); else drawer.open(data);
   }
 
-  function selectCountry(iso2: string): void {
+  function selectCountry(iso2: string, focusMap = false): void {
     const normalized = iso2.trim().toUpperCase();
     if (!/^[A-Z]{2}$/.test(normalized) || !worldShown) return;
     selectedLink = null;
@@ -306,6 +306,8 @@ export function mountWorldFirstScreen(
     workbench.showProfile(normalized);
     makeView();
     updateDrawer();
+    const at = focusMap ? endpointCoord(normalized, snapshot?.anchors ?? {}) : null;
+    if (at) map.focusWorldEvidence(at, at, drawer.element.getBoundingClientRect());
     drawer.element.querySelector<HTMLElement>('[data-action="close"]')?.focus({ preventScroll: true });
   }
 
@@ -525,7 +527,7 @@ export function mountWorldFirstScreen(
     if (event.key === '[' || event.key === ']') workbench.stepFromKeyboard(event.key === '[' ? -1 : 1);
     if (event.key.toLowerCase() === 'l') workbench.toggleOverlay();
     if (event.key.toLowerCase() === 't') changeWindow(impactWindow === '7d' ? '24h' : '7d');
-    if (/^\d$/.test(event.key)) workbench.selectLensKey(event.key);
+    if (/^[1-4]$/.test(event.key)) workbench.selectDomainKey(event.key);
   };
   document.addEventListener('keydown', onKeyDown);
 

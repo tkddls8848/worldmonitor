@@ -11,14 +11,31 @@ test('mobile Workbench opens ranking, profile, time, and secondary tools in shee
   await openBattleFixture(page);
   const panel = page.locator('.wl-panel');
   await expect(panel).toBeHidden();
-  await expect(page.locator('.wl-catalog')).toBeVisible();
+  const switcher = page.locator('.wl-switcher');
+  await expect(switcher).toHaveAttribute('data-domain', 'economy');
+  await expect(switcher).toHaveAttribute('data-lens', 'fx-pressure');
+  await expect(switcher).toHaveAttribute('data-mode', 'change');
+  await expect(switcher).toHaveAttribute('data-horizon', '30');
+  await expect(switcher.getByRole('tab')).toHaveCount(4);
+  await expect(switcher.locator('.wl-catalog')).toBeVisible();
   await page.locator('.wl-controls > button').first().click();
   await expect(panel).toHaveAttribute('data-view', 'ranking');
-  await expect(panel.locator('.wl-movers')).toContainText(/\(2/);
+  await expect(panel.locator('.wl-movers')).toContainText('기준 데이터 누적 중: 2개 렌즈');
+  const mover = panel.locator('[data-mover="growth:JP"]');
+  await mover.click();
+  await expect(switcher).toHaveAttribute('data-lens', 'growth');
+  await expect(switcher).toHaveAttribute('data-horizon', '7');
+  await expect(page.locator('.wfs-country-drawer:not(.bm-link-drawer)')).toHaveAttribute('data-state', 'open');
+  await page.keyboard.press('Escape');
+  await expect(mover).toBeFocused();
+  await panel.getByRole('tab', { name: '순위' }).click();
+  const map = await page.locator('#mapContainer').boundingBox();
+  const sheet = await panel.boundingBox();
+  expect((sheet!.y - map!.y) / 844).toBeGreaterThanOrEqual(0.59);
   await panel.locator('.wl-pinned button[data-country="KR"]').first().click();
   const profile = page.locator('.wfs-country-drawer:not(.bm-link-drawer)');
   await expect(profile).toHaveAttribute('data-state', 'open');
-  await expect(profile.locator('.wl-profile-row')).toHaveCount(4);
+  await expect(profile.locator('.wl-domain-group')).toHaveCount(4);
   await expect(profile.locator('[data-section="korea-economy"]')).toBeAttached();
   await expect(profile).toHaveCSS('width', '390px');
   await page.keyboard.press('Escape');
@@ -42,13 +59,14 @@ test('mobile Workbench opens ranking, profile, time, and secondary tools in shee
 
 async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecification = {
   version: 8, sources: {}, layers: [{ id: 'background', type: 'background' }],
-}): Promise<void> {
+}, savedLens?: string): Promise<void> {
   await seedAnonymousDashboard(page, 'full');
-  await page.addInitScript(() => {
+  await page.addInitScript((lens) => {
     localStorage.setItem('worldmonitor-first-screen-mode', '"world"');
     localStorage.setItem('wm-locale-explicit', 'ko');
     localStorage.setItem('worldmonitor-theme', 'dark');
-  });
+    if (lens && !localStorage.getItem('worldmonitor-workbench-lens')) localStorage.setItem('worldmonitor-workbench-lens', lens);
+  }, savedLens ?? (seam ? 'pressure' : ''));
   const now = Date.now();
   const date = new Date(now).toISOString().slice(0, 10);
   const snapshot = {
@@ -74,10 +92,13 @@ async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecifi
   await page.route('**/api/**', (route) => route.fulfill({ json: {} }));
   const prior = new Date(now - 86_400_000).toISOString().slice(0, 10);
   const catalog = [
-    { id: 'pressure', label: 'Pressure', coverage: 2, partial: true, sources: [] },
-    { id: 'growth', label: 'Growth', coverage: 3, partial: false, sources: [] },
-    { id: 'conflict', label: 'Conflict', coverage: 3, partial: false, sources: [] },
-    { id: 'fixture', label: 'Additional fixture lens', coverage: 0, partial: true, sources: [] },
+    { id: 'conflict', domain: 'security', label: 'Conflict', coverage: 3, partial: false, sources: [] },
+    { id: 'pressure', domain: 'security', label: 'Pressure', coverage: 2, partial: true, sources: [] },
+    { id: 'fx-pressure', domain: 'economy', cadence: 'Daily', label: 'FX', coverage: 3, partial: false, sources: [] },
+    { id: 'growth', domain: 'economy', cadence: 'Annual', label: 'Growth', coverage: 3, partial: false, sources: [] },
+    { id: 'fixture', domain: 'economy', label: 'Additional fixture lens', coverage: 0, partial: true, sources: [] },
+    { id: 'trade', domain: 'trade-energy', label: 'Trade', coverage: 0, partial: true, sources: [] },
+    { id: 'displacement', domain: 'society', label: 'Refugees', coverage: 0, partial: true, sources: [] },
   ];
   const reading = (id: LensId, country: string, value?: number, rank?: number) =>
     ({ country, value, rank, display: value === undefined ? undefined : lensDisplay(id, value),
@@ -85,6 +106,11 @@ async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecifi
   const readings = (id: string) => {
     if (id === 'conflict') return [reading(id, 'JP', 1_000, 1), reading(id, 'DE', 0), reading(id, 'KR', 0)];
     if (id === 'pressure') return [reading(id, 'JP', 4, 1), reading(id, 'DE', 0), reading(id, 'KR')];
+    if (id === 'fx-pressure') return [
+      { ...reading(id, 'JP', 7, 1), change30d: 1 },
+      { ...reading(id, 'KR', 0, 2), change30d: 0 },
+      reading(id, 'DE', -2, 3),
+    ];
     if (id === 'growth') return [
       { ...reading(id, 'JP', 4, 1), change7d: 2 },
       { ...reading(id, 'DE', 0, 2), change7d: 0 },
@@ -96,7 +122,8 @@ async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecifi
     const query = new URL(route.request().url()).searchParams;
     const lens = query.get('lens') || 'pressure';
     return route.fulfill({ json: { date: query.get('date') || date, availableDates: [prior, date], lens, catalog,
-      countries: readings(lens), movers7d: [], movers30d: [] } });
+      countries: readings(lens), movers7d: [], movers30d: [], lensesWithBaselines: 2,
+      worldMovers: [{ lens: 'growth', country: 'JP', countries: ['JP'], horizon: 7, value: 4, change: 2, sharedSeries: '' }] } });
   });
   await page.route('**/api/world-overview/v1/get-country-lens-profile?*', route => {
     const query = new URL(route.request().url()).searchParams;
@@ -212,6 +239,8 @@ test('Battle Map keeps producing frames during a drag and wheel zoom', async ({ 
   await page.setViewportSize({ width: 390, height: 844 });
   await openBattleFixture(page);
   await expect(page.locator('#mapContainer.svg-mode')).toBeVisible();
+  await page.getByRole('tab', { name: '안보' }).click();
+  await page.locator('[data-lens-id="pressure"]').click();
   const path = page.locator('.bm-arc-core[d]').first();
   await expect(path).toBeAttached();
   await page.evaluate(() => document.fonts.ready);
@@ -271,6 +300,8 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(map).toHaveAttribute('data-world-legend', /\bfill\b/);
     if (renderer === 'svg') await expect(map.locator('.layer-toggles')).toBeHidden();
     const legend = page.locator('.wl-legend');
+    await page.keyboard.press('1');
+    await page.locator('.wl-catalog [data-lens-id="pressure"]').click();
     await expect(legend.locator('.wl-scale > span')).toHaveCount(6);
     await expect(legend.locator('.wl-scale > :nth-child(5)')).toHaveCSS('background-color', 'rgb(224, 40, 72)');
     await legend.locator('summary').click();
@@ -298,6 +329,7 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(panel).toHaveAttribute('data-view', 'ranking');
 
     await page.locator('.wl-catalog [data-lens-id="conflict"]').click();
+    await expect(page.locator('.wl-fallback')).toHaveText('비교 기준 없음 · 수준 표시');
     await expect(legend.locator('.wl-scale > span')).toHaveText(['0', '1–9', '10–99', '100–999', '1,000+', '자료 없음']);
     await expect(legend.locator('.wl-scale-unit')).toContainText('명');
     const zero = panel.locator('.wl-pinned button[data-country="KR"]').first();
@@ -307,6 +339,7 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(page.locator('[data-section="lens-profile"] h3')).toHaveText('분쟁 0 명 · 기록된 사망 없음');
     await page.keyboard.press('Escape');
 
+    await page.keyboard.press('2');
     const growth = page.locator('.wl-catalog [data-lens-id="growth"]');
     await growth.click();
     await expect(growth).toHaveAttribute('aria-checked', 'true');
@@ -317,7 +350,8 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await mode.getByRole('button', { name: '변화' }).click();
     await expect(legend).toContainText('7일 변화');
     await expect(legend.locator('.wl-scale > :nth-child(3)')).toHaveCSS('background-color', 'rgb(70, 83, 79)');
-    await expect(panel.locator('.wl-movers')).toContainText(/JP.*\+2 %p/);
+    await expect(panel.locator('.wl-movers')).toContainText(/\+2%p \(7일\)/);
+    await expect(page.locator('.wl-fallback')).toHaveText('30일 기준 없음 · 7일 변화 표시');
     await expect(panel.locator('.wl-pinned')).toContainText('비교 기준 없음');
     await expect(panel.locator('.wl-rank-list button[data-country="DE"]').first()).toContainText('0 %p');
     await mode.getByRole('button', { name: '수준' }).click();
@@ -326,7 +360,8 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await rank.locator('..').locator('[data-action="compare"]').click();
     await expect(panel).toHaveAttribute('data-view', 'compare');
     await panel.locator('select').selectOption('DE');
-    await expect(panel.locator('.wl-matrix-row')).toHaveCount(5);
+    await expect(panel.locator('.wl-matrix-row')).toHaveCount(8);
+    await expect(panel.locator('.wl-domain-group')).toHaveCount(4);
     await expect(panel.locator('.wl-compare-chips').first()).toContainText(/KR.*JP.*DE/);
     await expect(page.locator('.wl-map-marker')).not.toHaveCount(0);
 
@@ -336,7 +371,7 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(page.locator('.wl-modeled-route[d]').first()).toBeAttached();
     await panel.locator('.wl-exposure-row summary').click();
     await panel.locator('.wl-exposure-row button').click();
-    await expect(page.locator('[data-section="lens-profile"] .wl-profile-row')).toHaveCount(4);
+    await expect(page.locator('[data-section="lens-profile"] .wl-profile-row')).toHaveCount(7);
     await page.keyboard.press('Escape');
     await expect(panel).toHaveAttribute('data-view', 'exposure');
 

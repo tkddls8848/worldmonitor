@@ -14,6 +14,7 @@ import {
   type LensId, type WorldLensArchive,
 } from '../../../../shared/world-lenses';
 import { getCachedJson } from '../../../_shared/redis';
+import { rankWorldLensMovers } from './world-lens-movers';
 
 type ReadSnapshot = (key: string) => Promise<unknown>;
 const readSnapshot: ReadSnapshot = key => getCachedJson(key, true);
@@ -52,7 +53,7 @@ export async function getWorldLenses(
   const lens = req.lens.trim().toLowerCase() || 'growth';
   const definition = LENS_CATALOG.find(item => item.id === lens);
   if (!definition) throw new ValidationError([{ field: 'lens', description: 'Use a lens ID from the catalog.' }]);
-  const { date, availableDates, catalog, rank } = await readLenses(req.date.trim(), read);
+  const { archive, date, availableDates, catalog, rank } = await readLenses(req.date.trim(), read);
   const rows = rank(definition.id);
   const measured = new Set(rows.map(row => row.country));
   return {
@@ -60,6 +61,7 @@ export async function getWorldLenses(
     countries: [...rows, ...WORLD_LENS_COUNTRIES.filter(country => !measured.has(country)).map(noData)],
     movers7d: selectLensMovers(rows, 'change7d'),
     movers30d: selectLensMovers(rows, 'change30d'),
+    ...rankWorldLensMovers(archive, date),
   };
 }
 

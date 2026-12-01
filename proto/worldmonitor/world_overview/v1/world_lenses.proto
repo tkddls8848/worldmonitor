@@ -23,6 +23,8 @@ message LensDefinition {
   // Set for structurally partial lenses or whenever measured coverage is below 100.
   bool partial = 10;
   int32 coverage = 11;
+  // security, economy, trade-energy, or society.
+  string domain = 12;
 }
 
 message LensCountryValue {
@@ -46,6 +48,18 @@ message GetWorldLensesRequest {
   string date = 2 [(sebuf.http.query) = {name: "date"}];
 }
 
+message WorldLensMover {
+  string lens = 1;
+  // Representative country to focus when opening this reading.
+  string country = 2;
+  // Members of a shared source series with identical observations.
+  repeated string countries = 3;
+  string shared_series = 4;
+  int32 horizon = 5;
+  double change = 6;
+  double value = 7;
+}
+
 message GetWorldLensesResponse {
   repeated LensDefinition catalog = 1;
   string lens = 2;
@@ -56,6 +70,9 @@ message GetWorldLensesResponse {
   // Up to ten nonzero changes per period, sorted by absolute raw change.
   repeated LensCountryValue movers_7d = 6;
   repeated LensCountryValue movers_30d = 7;
+  // Up to seven diverse changes across all lenses for this snapshot.
+  repeated WorldLensMover world_movers = 8;
+  int32 lenses_with_baselines = 9;
 }
 
 message GetCountryLensProfileRequest {

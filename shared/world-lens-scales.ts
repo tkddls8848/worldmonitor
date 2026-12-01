@@ -85,6 +85,10 @@ export function lensDisplay(lens: LensId, value: number): number {
   return scores[scores.length - 1]!;
 }
 
+export function lensDisplayClass(score: number): 0 | 1 | 2 | 3 | 4 {
+  return Math.max(0, Math.min(4, Math.floor(score / 20))) as 0 | 1 | 2 | 3 | 4;
+}
+
 export function describeLensScale(lens: LensId, unit: string): string {
   const scale = WORLD_LENS_SCALES[lens];
   if (scale.kind === 'ordinal') return 'The four published tiers are four discrete classes. Equal tiers share a rank.';

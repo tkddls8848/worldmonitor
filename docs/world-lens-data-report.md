@@ -82,6 +82,31 @@ The FX mapping comes from [Unicode CLDR 48.2 currency data](https://github.com/u
 
 The existing IODA cache covers 48 hours and keeps up to 100 detections. A seven-day count or severity comparison cannot be derived from it. The general GDACS cache has alert levels but lacks structured impacted-country codes. The earthquake lens uses the existing USGS provider snapshot, which has a comparable magnitude threshold, an explicit seven-day window, and epicenter coordinates.
 
+## v2 움직임 점수 기준
+
+The inner change threshold is the minimum absolute change for a mover. The outer threshold is the goalpost for normalizing magnitude before applying `log1p`. Both use the same raw units as the change map.
+
+| Lens | Noise threshold | Change goalpost |
+| --- | ---: | ---: |
+| Conflict deaths | 10 | 100 |
+| News tension | 1 | 5 |
+| Travel advisories | 1 | 2 |
+| Sanctions designations | 1 | 10 |
+| Policy pressure | 1 | 5 |
+| Geopolitical risk | 0.05 | 0.25 |
+| Currency pressure | 0.5 | 2 |
+| Equity benchmarks | 1 | 4 |
+| Consumer inflation | 0.25 | 1 |
+| Economic growth | 0.25 | 1 |
+| Government debt | 1 | 5 |
+| Economic cycle | 0.1 | 0.5 |
+| Trade openness | 1 | 5 |
+| Fuel import share | 0.5 | 2 |
+| Industrial activity | 2 | 10 |
+| Refugees abroad | 100 | 1,000 |
+| WHO outbreak reports | 1 | 3 |
+| Earthquakes | 1 | 4 |
+
 ### Event exposure
 
 For a chokepoint template, the reader scans the existing `supply-chain:exposure:{ISO2}:{HS2}:v1` records. It reports the maximum seeded score across the affected chapters and chokepoints, scaled by the template's disruption percentage, and returns each available component. The maximum avoids adding scores for overlapping routes. The basis distinguishes Comtrade flow-weighted route overlap from the country-route fallback. A missing component or fallback makes the result partial. The score is in model points. Results with zero matched route exposure still count toward the number of countries with evidence.
