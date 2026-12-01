@@ -26,6 +26,8 @@ const ROWS = [
   ['worldRelationsAi', 'world-overview:ai:v1', 'seed-meta:world-overview:ai', 2160],
   ['impactLinks', 'world:impact-links:v1', 'seed-meta:world:impact-links', 90],
   ['worldLensIndicators', 'world:lens-indicators:v1', 'seed-meta:world:lens-indicators', 2880],
+  ['worldLensFx', 'world:lens-fx:v1', 'seed-meta:world:lens-fx', 2880],
+  ['worldLensStocks', 'world:lens-stocks:v1', 'seed-meta:world:lens-stocks', 2880],
   ['worldLenses', 'world:lenses:v1', 'seed-meta:world:lenses', 90],
 ];
 

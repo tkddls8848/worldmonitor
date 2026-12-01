@@ -2,6 +2,7 @@ import { isMainModule } from './lib/main-module.mjs';
 import { loadEnvFile, runSeed, sleep } from './_seed-utils.mjs';
 import { fetchYahooJson } from './_yahoo-fetch.mjs';
 import { loadYahooCountryStockIndexes } from './_country-stock-index-registry.mjs';
+import { markActivated } from './_world-overview-io.mjs';
 import { WORLD_LENS_STOCKS_KEY, shiftLensDate } from '../shared/world-lenses.ts';
 
 export function stockReading(chart, index, now) {
@@ -69,5 +70,6 @@ if (isMainModule(import.meta.url, process.argv[1])) {
     declareRecords: rows => Object.keys(rows).length,
     maxStaleMin: 2 * 1440,
     sourceVersion: 'yahoo-country-index-daily-close',
+    afterFreshness: () => markActivated('seed-activated:world:lens-stocks'),
   });
 }

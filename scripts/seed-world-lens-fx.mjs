@@ -1,6 +1,7 @@
 import { isMainModule } from './lib/main-module.mjs';
 import { loadEnvFile, runSeed } from './_seed-utils.mjs';
 import { fetchCurrencyApiSnapshot } from './_currency-api.mjs';
+import { markActivated } from './_world-overview-io.mjs';
 import { WORLD_LENS_FX_KEY, shiftLensDate, utcDay } from '../shared/world-lenses.ts';
 import currencies from './shared/world-lens-currencies.json' with { type: 'json' };
 
@@ -53,5 +54,6 @@ if (isMainModule(import.meta.url, process.argv[1])) {
     declareRecords: rows => Object.keys(rows).length,
     maxStaleMin: 2 * 1440,
     sourceVersion: 'currency-api-usd-daily',
+    afterFreshness: () => markActivated('seed-activated:world:lens-fx'),
   });
 }

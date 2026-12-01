@@ -1689,8 +1689,16 @@ const SEED_META = {
     activationKey: 'seed-activated:world:lens-indicators',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world:lens-indicators' },
   },
-  worldLensFx: { key: 'seed-meta:world:lens-fx', maxStaleMin: 2880 },
-  worldLensStocks: { key: 'seed-meta:world:lens-stocks', maxStaleMin: 2880 },
+  worldLensFx: {
+    key: 'seed-meta:world:lens-fx', maxStaleMin: 2880,
+    activationKey: 'seed-activated:world:lens-fx',
+    cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world:lens-fx' },
+  },
+  worldLensStocks: {
+    key: 'seed-meta:world:lens-stocks', maxStaleMin: 2880,
+    activationKey: 'seed-activated:world:lens-stocks',
+    cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world:lens-stocks' },
+  },
   worldLenses: {
     key: 'seed-meta:world:lenses', maxStaleMin: 90,
     activationKey: 'seed-activated:world:lenses',
@@ -2774,6 +2782,8 @@ const ACTIVATION_MARKERS = {
   worldRelations: SEED_META.worldRelations.activationKey,
   impactLinks: SEED_META.impactLinks.activationKey,
   worldLensIndicators: SEED_META.worldLensIndicators.activationKey,
+  worldLensFx: SEED_META.worldLensFx.activationKey,
+  worldLensStocks: SEED_META.worldLensStocks.activationKey,
   worldLenses: SEED_META.worldLenses.activationKey,
   newsImpactEvents: SEED_META.newsImpactEvents.activationKey,
   borderUk: SEED_META.borderUk.activationKey,
