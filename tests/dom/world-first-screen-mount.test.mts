@@ -301,6 +301,14 @@ describe('mountWorldFirstScreen', () => {
       const panel = slots.stage.querySelector('.wl-panel')!;
       await vi.waitFor(() => expect(panel.textContent).toContain('기준 데이터 누적 중 (2일)'));
       expect(panel.querySelector('.wl-pinned')?.textContent).toContain('자료 없음');
+      const missing = panel.querySelector<HTMLDetailsElement>('.wl-missing')!;
+      expect(missing.querySelector('[data-country="KR"]')).toBeNull();
+      missing.open = true;
+      missing.dispatchEvent(new Event('toggle'));
+      expect(missing.querySelector('[data-country="KR"]')?.textContent).toContain('자료 없음');
+      missing.open = false;
+      missing.dispatchEvent(new Event('toggle'));
+      expect(missing.querySelector('[data-country="KR"]')).toBeNull();
       expect(slots.dispatch.querySelector('[data-lens-id="fixture"]')?.textContent).toContain('추가 렌즈');
       expect(slots.dispatch.querySelector('[data-lens-id="pressure"]')?.textContent).toContain('◐');
       slots.dispatch.querySelector<HTMLButtonElement>('[data-lens-id="growth"]')?.click();

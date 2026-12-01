@@ -721,8 +721,18 @@ export class WorldLensWorkbench {
     if (missing.length) {
       const disclosure = node('details', 'wl-missing');
       disclosure.open = this.includeMissing;
-      disclosure.addEventListener('toggle', () => { this.includeMissing = disclosure.open; });
-      disclosure.append(node('summary', '', `자료 없음 ${missing.length}개국`), ...missing.map(row => this.rankingRow(row, definition)));
+      const contents = node('div', 'wl-missing-rows');
+      const syncContents = () => {
+        if (!disclosure.open) contents.replaceChildren();
+        else if (!contents.childElementCount) contents.append(...missing.map(row => this.rankingRow(row, definition)));
+      };
+      disclosure.addEventListener('toggle', () => {
+        if (!disclosure.isConnected) return;
+        this.includeMissing = disclosure.open;
+        syncContents();
+      });
+      syncContents();
+      disclosure.append(node('summary', '', `자료 없음 ${missing.length}개국`), contents);
       list.append(disclosure);
     }
     if (!date) list.prepend(this.note('아직 게시된 렌즈 스냅샷이 없습니다.'));
