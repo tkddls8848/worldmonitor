@@ -15,7 +15,7 @@ import {
 } from '../src/generated/server/worldmonitor/world_overview/v1/service_server';
 import { lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses } from '../src/services/world-lenses';
 import { CHOKEPOINT_EXPOSURE_KEY, CHOKEPOINT_EXPOSURE_SEED_META_KEY } from '../server/_shared/cache-keys';
-import { lensClassCuts, lensDisplay, WORLD_LENS_SCALES } from '../shared/world-lens-scales';
+import { lensChangeClass, lensChangeThresholds, lensClassCuts, lensDisplay, WORLD_LENS_SCALES } from '../shared/world-lens-scales';
 import { lensStep } from '../src/config/world-lens-palette';
 
 const date = '2026-11-30';
@@ -99,7 +99,7 @@ test('fixed goalposts define the same color classes at every date and clamp outl
       assert.equal(lensStep(lensDisplay(lens, cut - 0.00001)), next - 1, lens);
       assert.equal(lensStep(lensDisplay(lens, cut)), next, lens);
     });
-    assert.equal(lensDisplay(lens, 1_000_000_000), 100, lens);
+    assert.equal(lensDisplay(lens, 1_000_000_000), scale.kind === 'ordinal' ? 60 : 100, lens);
     assert.equal(lensDisplay(lens, scale.kind === 'count' ? 0 : -1_000_000_000), 0, lens);
   }
   assert.equal(lensDisplay('growth', 0), 50);
@@ -111,6 +111,30 @@ test('fixed goalposts define the same color classes at every date and clamp outl
   const next = shiftLensDate(date, 1);
   const later = publishLensDay(archive, { growth: { KR: reading(1) } }, next);
   assert.equal(rankLens(later, 'growth', next)[0]?.display, previous?.display);
+});
+
+test('change classes are symmetric, including exact thresholds and measured zero', () => {
+  for (const lens of Object.keys(WORLD_LENS_SCALES)) {
+    const [inner, outer] = lensChangeThresholds(lens);
+    assert.deepEqual([-outer, -inner, 0, inner, outer].map(delta => lensChangeClass(lens, delta)), [0, 1, 2, 3, 4]);
+    assert.equal(lensChangeClass(lens, inner / 2), 2);
+    assert.equal(lensChangeClass(lens, -inner / 2), 2);
+  }
+});
+
+test('archive comparisons use an exact day first and source history for missing readings', async () => {
+  const prior = publishLensDay(null, { stocks: { KR: reading(0) } }, week);
+  const current = publishLensDay(prior, { stocks: {
+    KR: [2, at, date, {}, { 7: 7, 30: -1 }],
+    JP: [3, at, date, {}, { 7: 3, 30: 4 }],
+    US: [12, at, date],
+  } }, date);
+  const snapshot = await getWorldLenses(ctx, { lens: 'stocks', date }, async () => current);
+  assert.deepEqual(snapshot.movers7d.map(row => [row.country, row.change7d]), [['KR', 2]]);
+  assert.deepEqual([...lensChanges(snapshot, 7)].sort(), [['JP', 0], ['KR', 2]]);
+  assert.deepEqual(snapshot.movers30d.map(row => [row.country, row.change30d]), [['KR', 3], ['JP', -1]]);
+  const profile = await getCountryLensProfile(ctx, { countries: 'KR', date }, async () => current);
+  assert.equal(profile.profiles[0]?.lenses.find(row => row.lens === 'stocks')?.current?.change30d, 3);
 });
 
 test('pressure counts only supported, directed, recent incoming policy links', async () => {

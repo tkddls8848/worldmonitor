@@ -59,9 +59,28 @@ Refugees abroad uses absolute counts to answer how many people are living abroad
 
 Rankings and profiles show the raw reading first. Descending competition ranks use raw values even past the display cap. Equal raw values share a position. Count-like zero readings remain measured and unranked. A missing observation has no raw value, display score or rank. Annual `asOf` values mark year-end, monthly values identify the first day of the reported month, and policy pressure carries an evidence timestamp.
 
-The archive retains a 90-day span inclusive of both endpoints and writes only changed values, periods and explicit gaps. The latest successful write within a UTC day replaces that day's snapshot. The archive builds from actual collection dates. The source period and the archive date answer different questions. The API provides exact 7-day and 30-day raw changes. The Workbench calculates 90-day changes from the exact archived endpoint. Absent dates or measurements have no delta.
+The archive retains a 90-day span inclusive of both endpoints and writes only changed values, periods and explicit gaps. The latest successful write within a UTC day replaces that day's snapshot. The archive builds from actual collection dates. The source period and the archive date answer different questions. The API first compares the exact archived endpoints for 7- and 30-day changes, then uses a like-for-like older observation from source history when available. The Workbench calculates 90-day ranking changes from the exact archived endpoint. Missing observations or comparison bases remain unmeasured.
 
 The API exposes the ranked country set at `get-world-lenses`, profiles and history for one to three countries at `get-country-lens-profile`, and event exposure at `get-event-exposure`, all under `/api/world-overview/v1`. The World Lens RPCs read on demand. Annual inputs refresh daily. The watch collector rebuilds the lens archive after the impact-link collector using the latest published UCDP, CPI, CLI, GPR and annual inputs.
+
+### Recent lenses
+
+| Lens | Native units and measurement | Source cadence | Level goalposts | Change thresholds |
+| --- | --- | --- | --- | --- |
+| Currency pressure | 30-calendar-day loss in the USD price of one unit of local currency, %. USD users are measured at zero. | Daily | −12, −4, −1, 0, 1, 4, 12% | ±0.5, ±2 percentage points |
+| Equity benchmarks | 30-calendar-day local-currency price return, %. Uses previous completed exchange-date bars and the nearest earlier session within five calendar days if a target falls on a market closure. | Daily | −20, −7, −2, 0, 2, 7, 20% | ±1, ±4 percentage points |
+| Conflict news coverage | Recent 7-day share of conflict-coded country article observations minus the preceding 7-day share. Both windows require all 96 export cohorts per day and at least 30 article observations for the country. Article counts are deduplicated within each cohort. | Existing hourly GDELT 2 Events materializer, complete UTC windows | −15, −5, −1, 0, 1, 5, 15 percentage points | ±1, ±5 percentage points |
+| Industrial activity | National tropospheric NO₂, YoY % from NASA OMI. Compares valid daily means over 56 days with the matching calendar days a year earlier, using existing cloud and holiday screens. NO₂ also varies with traffic, weather, and other emissions. | Daily | −50, −20, −5, 0, 5, 20, 50% | ±2, ±10 percentage points |
+| Travel advisories | Highest country-level advisory tier from the US and Australian four-tier registers. Requires both registers to be present. UK and CDC categories and regional advisories use different definitions. | 30 minutes | Discrete tiers 1, 2, 3, 4 | ±1, ±2 tiers |
+| Recent earthquakes | Count of M4.5+ epicenters in mapped national land polygons from the USGS seven-day catalog. Excludes offshore locations and ambiguous matches. Zero means no matched inland epicenters. | 30 minutes | 1, 2, 3, 5, 10 events | ±1, ±4 events |
+| WHO outbreak reports | Observed country-coded WHO Disease Outbreak News notices in the last 30 days of the local feed. The source covers reported notices, and a country with no matched notice is unmeasured. | Daily | 1, 2, 3, 5, 10 notices | ±1, ±3 notices |
+| Sanctions designations | Active OFAC and Canadian SEMA list associations by attributed country. Coverage follows the stored country counts. | Four hours | 1, 10, 100, 1,000, 10,000 associations | ±1, ±10 associations |
+
+Change mode uses five symmetric classes. The neutral class lies between the inner thresholds. The negative and positive classes start at the inner thresholds and intensify at the outer thresholds. A measured zero uses the neutral fill. Countries without a comparison show a missing-data fill and `비교 기준 없음` in the tooltip or ranking. Rankings, movers, and profiles read the same deltas.
+
+The FX mapping comes from [Unicode CLDR 48.2 currency data](https://github.com/unicode-org/cldr-json/blob/48.2.0/cldr-json/cldr-core/supplemental/currencyData.json), used under the [Unicode License](../scripts/shared/world-lens-currencies.LICENSE.txt). Euro, CFA franc, and Eastern Caribbean currency users share their respective series. For multiple legal tenders, the mapping uses BTN in Bhutan, HTG in Haiti, LSL in Lesotho, and NAD in Namibia. Panama uses USD at par with the balboa. The Palestinian territories and Zimbabwe are left unmeasured because one locally representative series cannot be selected from their parallel currencies.
+
+The existing IODA cache covers 48 hours and keeps up to 100 detections. A seven-day count or severity comparison cannot be derived from it. The general GDACS cache has alert levels but lacks structured impacted-country codes. The earthquake lens uses the existing USGS provider snapshot, which has a comparable magnitude threshold, an explicit seven-day window, and epicenter coordinates.
 
 ### Event exposure
 

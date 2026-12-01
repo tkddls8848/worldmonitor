@@ -85,7 +85,11 @@ async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecifi
   const readings = (id: string) => {
     if (id === 'conflict') return [reading(id, 'JP', 1_000, 1), reading(id, 'DE', 0), reading(id, 'KR', 0)];
     if (id === 'pressure') return [reading(id, 'JP', 4, 1), reading(id, 'DE', 0), reading(id, 'KR')];
-    if (id === 'growth') return [reading(id, 'JP', 4, 1), reading(id, 'DE', 0, 2), reading(id, 'KR', -2, 3)];
+    if (id === 'growth') return [
+      { ...reading(id, 'JP', 4, 1), change7d: 2 },
+      { ...reading(id, 'DE', 0, 2), change7d: 0 },
+      reading(id, 'KR', -2, 3),
+    ];
     return [];
   };
   await page.route('**/api/world-overview/v1/get-world-lenses?*', route => {
@@ -309,6 +313,14 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     await expect(page.locator('.wl-impact-controls')).toBeHidden();
     await expect(page.locator('.bm-arc')).toHaveCount(0);
     await expect(page.locator('.wl-catalog [data-lens-id="fixture"]')).toBeVisible();
+    const mode = page.getByRole('group', { name: '지도 표시 방식' });
+    await mode.getByRole('button', { name: '변화' }).click();
+    await expect(legend).toContainText('7일 변화');
+    await expect(legend.locator('.wl-scale > :nth-child(3)')).toHaveCSS('background-color', 'rgb(70, 83, 79)');
+    await expect(panel.locator('.wl-movers')).toContainText(/JP.*\+2 %p/);
+    await expect(panel.locator('.wl-pinned')).toContainText('비교 기준 없음');
+    await expect(panel.locator('.wl-rank-list button[data-country="DE"]').first()).toContainText('0 %p');
+    await mode.getByRole('button', { name: '수준' }).click();
     const rank = panel.locator('.wl-rank-list button[data-country="JP"]').first();
     await expect(rank).toBeVisible();
     await rank.locator('..').locator('[data-action="compare"]').click();

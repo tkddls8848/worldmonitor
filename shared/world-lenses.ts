@@ -3,6 +3,8 @@ import { describeLensScale, lensDisplay, WORLD_LENS_SCALES } from './world-lens-
 
 export const WORLD_LENSES_KEY = 'world:lenses:v1';
 export const WORLD_LENS_INDICATORS_KEY = 'world:lens-indicators:v1';
+export const WORLD_LENS_FX_KEY = 'world:lens-fx:v1';
+export const WORLD_LENS_STOCKS_KEY = 'world:lens-stocks:v1';
 export const WORLD_LENS_COUNTRIES = Object.keys(iso2ToIso3).filter(code => /^[A-Z]{2}$/.test(code)).sort();
 export const WORLD_LENS_DAY = 86_400_000;
 // Include both endpoints of a 90-day comparison.
@@ -13,6 +15,14 @@ const wdi = { name: 'World Bank World Development Indicators', url: 'https://dat
 
 export const LENS_CATALOG = [
   { id: 'conflict', label: 'Recorded conflict deaths', metric: 'UCDP best estimate of deaths from organized violence by event location', unit: 'deaths', direction: 'More recorded deaths', cadence: 'UCDP releases', sources: [{ name: 'Uppsala Conflict Data Program GED and Candidate Events', url: 'https://ucdp.uu.se/downloads/' }], method: 'Sum of UCDP best estimates in the 12 months ending on the latest available event date, using the complete uncapped country-day aggregate. A country with no recorded deaths in that window is measured as zero.' },
+  { id: 'fx-pressure', label: 'Currency pressure', metric: '30-day loss in currency value against USD', unit: '%', direction: 'Greater depreciation against USD', cadence: 'Daily', sources: [{ name: 'Fawaz Ahmed Currency API', url: 'https://github.com/fawazahmed0/exchange-api' }, { name: 'Unicode CLDR currency data', url: 'https://cldr.unicode.org/' }], method: 'Loss in the USD price of one unit of local currency over 30 calendar days. Shared currencies have the same return. USD users have a measured zero. Aggregated reference rates may differ from rates available locally.' },
+  { id: 'stocks', label: 'Equity benchmarks', metric: '30-day local benchmark price return', unit: '%', direction: 'Higher local index return', cadence: 'Daily', sources: [{ name: 'Yahoo Finance', url: 'https://finance.yahoo.com/' }], method: 'Local-currency price return for the benchmark between completed daily closes, using the previous session when the 30-day target is a non-trading day. Dividends and FX are excluded.' },
+  { id: 'news-tension', label: 'Conflict news coverage', metric: 'Seven-day conflict-coded article share minus the preceding seven-day share', unit: 'percentage points', direction: 'Greater increase in conflict coverage', cadence: 'Daily UTC windows', sources: [{ name: 'GDELT 2.0 Events', url: 'https://www.gdeltproject.org/data.html' }], method: 'Compare the conflict-coded share of articles located in each country in two successive seven-day periods. Counts are deduplicated per export cohort. Each week needs all 96 cohorts each day and at least 30 article observations in that country. Measures coverage, including geocoding and classification errors.' },
+  { id: 'industrial', label: 'Industrial activity proxy', metric: 'Satellite-observed national tropospheric NO₂ year-over-year change', unit: '%', direction: 'Higher observed NO₂', cadence: 'Daily', sources: [{ name: 'NASA Aura/OMI OMNO2d', url: 'https://doi.org/10.5067/Aura/OMI/DATA3007' }], method: 'Compare the mean of valid days in the latest 56-day window with the matching calendar window one year earlier. Clouds and holidays are filtered by the source method. Weather, traffic, and other emissions also affect NO₂.' },
+  { id: 'advisories', label: 'Travel advisories', metric: 'Highest national travel advisory tier among the US and Australian registers', unit: 'tier', direction: 'More restrictive published advice', cadence: '30 minutes', sources: [{ name: 'US Department of State', url: 'https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html/' }, { name: 'Australia Smartraveller', url: 'https://www.smartraveller.gov.au/destinations' }], method: 'Maximum country-level tier on the comparable four-tier US and Australian scales. Regional warnings and other registers use different scales. The date is the snapshot date.' },
+  { id: 'earthquakes', label: 'Recent earthquakes', metric: 'Land-based USGS earthquakes M4.5+ in seven days', unit: 'events', direction: 'More recorded inland epicenters', cadence: '30 minutes', sources: [{ name: 'USGS M4.5+ weekly GeoJSON feed', url: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php' }], method: 'Count epicenters inside the dashboard’s country land polygons in the USGS rolling seven-day feed. Offshore events are excluded. Zero means no matched epicenters in a country with mapped land.' },
+  { id: 'outbreaks', label: 'WHO outbreak reports', metric: 'WHO Disease Outbreak News notices in 30 days', unit: 'notices', direction: 'More country-coded WHO notices', cadence: 'Daily', partial: true, sources: [{ name: 'WHO Disease Outbreak News', url: 'https://www.who.int/emergencies/disease-outbreak-news' }], method: 'Count recent country-coded WHO notices retained in the local outbreak feed. A single notice may cover several events or countries; the local country coverage reflects its coded destination. Countries without matched notices are unmeasured.' },
+  { id: 'designation-stock', label: 'Sanctions designations', metric: 'Active sanctions list associations with a country', unit: 'designations', direction: 'More recorded list associations', cadence: 'Four hours', sources: [{ name: 'US Treasury OFAC Sanctions List Service', url: 'https://ofac.treasury.gov/sanctions-list-service' }, { name: 'Global Affairs Canada SEMA', url: 'https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/index.aspx?lang=eng' }], method: 'Stock of active OFAC and Canadian SEMA entries attributed to each country by the sanctions collector. Countries without an attributed count are unmeasured.' },
   { id: 'growth', label: 'Economic growth', metric: 'Real GDP growth', unit: '% annual change', direction: 'Higher growth', cadence: 'Annual', sources: [weo], method: 'Prior calendar year, latest WEO vintage. WEO historical estimates may be revised.' },
   { id: 'inflation', label: 'Consumer inflation', metric: 'National consumer price index, year-over-year change', unit: '% year-over-year', direction: 'Higher inflation', cadence: 'Monthly', sources: [{ name: 'IMF Consumer Price Index', url: 'https://data.imf.org/en/datasets/IMF.STA:CPI' }], method: 'Latest usable month within 120 days, using national CPI for that month and the same month a year earlier. Negative readings indicate deflation.' },
   { id: 'debt', label: 'Public debt', metric: 'General government gross debt', unit: '% of GDP', direction: 'Higher debt ratio', cadence: 'Annual', sources: [weo], method: 'Prior calendar year, latest WEO vintage. A debt stock measure.' },
@@ -25,7 +35,7 @@ export const LENS_CATALOG = [
 ] as const;
 
 export type LensId = typeof LENS_CATALOG[number]['id'];
-export type LensReading = [value: number, asOf: number, period: string, components?: Record<string, number>];
+export type LensReading = [value: number, asOf: number, period: string, components?: Record<string, number>, sourceBaseline?: Partial<Record<7 | 30, number>>];
 type ReadingRun = [date: string, reading?: LensReading];
 export type LensReadings = Partial<Record<LensId, Record<string, LensReading>>>;
 export type WorldLensArchive = {
@@ -111,12 +121,16 @@ export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) 
         ...lensPeriod(reading),
         display,
         ...(unranked ? {} : { rank: start + 1 }),
-        ...(older7d ? { change7d: Number((value - older7d[0]).toFixed(8)) } : {}),
-        ...(older30d ? { change30d: Number((value - older30d[0]).toFixed(8)) } : {}),
+        ...deltaField('change7d', value, older7d?.[0] ?? reading[4]?.[7]),
+        ...deltaField('change30d', value, older30d?.[0] ?? reading[4]?.[30]),
         components: reading[3] ?? {},
       });
     }
     start = end;
   }
   return result;
+}
+
+function deltaField<K extends 'change7d' | 'change30d'>(field: K, value: number, baseline: number | undefined) {
+  return baseline === undefined ? {} : { [field]: Number((value - baseline).toFixed(8)) } as Record<K, number>;
 }

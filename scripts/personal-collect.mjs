@@ -48,6 +48,8 @@ export const STANDALONE_INTERVAL_MIN = {
   'gpr': 360,
   'oecd-cli': 1440,
   'world-lens-indicators': 1440,
+  'world-lens-fx': 1440,
+  'world-lens-stocks': 1440,
   'world-lenses': 30,
   'federal-register': 60,
   'impact-links': 30,

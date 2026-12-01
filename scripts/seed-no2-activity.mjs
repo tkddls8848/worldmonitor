@@ -15,6 +15,7 @@
 // Daily collection requires EARTHDATA_TOKEN. Dry runs never publish or write series.
 
 import { isMainModule } from './lib/main-module.mjs';
+import { pointInRing } from './shared/point-in-ring.mjs';
 import {
   allSettledWithConcurrency,
   getRedisCredentials,
@@ -179,6 +180,17 @@ export function summarizeWindow(series, windowStart, windowEnd, holidayCalendar,
   };
 }
 
+// A shifted window is usable only when the retained series covers each day.
+export function no2YearOverYear(series, current, holidayCalendar, method = NO2_ACTIVITY_METHOD) {
+  const previous = baselineWindow(current, 1);
+  if (![...current.dates, ...previous.dates].every(date => Object.hasOwn(series.days, date))) return undefined;
+  const latest = summarizeWindow(series, current.windowStart, current.windowEnd, holidayCalendar, method);
+  const baseline = summarizeWindow(series, previous.windowStart, previous.windowEnd, holidayCalendar, method);
+  if (latest.validDays < method.minValidDays || baseline.validDays < method.minValidDays
+    || !(baseline.meanNo2MolM2 > 0)) return undefined;
+  return Number((100 * (latest.meanNo2MolM2 / baseline.meanNo2MolM2 - 1)).toFixed(4));
+}
+
 /**
  * One dataset record from a region's stored series. `refreshFailed` says this
  * run's refresh request failed; the region is still judged on what is stored,
@@ -253,16 +265,6 @@ export function redisSeriesStore() {
       return writeExtraKey(key, series, SERIES_TTL_SECONDS);
     },
   };
-}
-
-function pointInRing(lon, lat, ring) {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [x, y] = ring[i];
-    const [otherX, otherY] = ring[j];
-    if ((y > lat) !== (otherY > lat) && lon < x + (otherX - x) * (lat - y) / (otherY - y)) inside = !inside;
-  }
-  return inside;
 }
 
 function ringBounds(ring) {
@@ -528,7 +530,17 @@ export function makeFetchAll({
       markBackfilledYears(item, requiredDates);
       if (writeSeries) await store.writeSeries(keys[index], item);
     }
-    const records = regions.map((region, index) => regionResult(region, series[index], current, baselines, false, method, runMs));
+    const comparisons = [0, 7, 30].map(days => [days, currentWindow(runMs - days * DAY_MS, method)]);
+    const records = regions.map((region, index) => {
+      const item = series[index];
+      const record = regionResult(region, item, current, baselines, false, method, runMs);
+      if (region.kind === 'country') {
+        record.yearOverYear = Object.fromEntries(comparisons.map(([days, window]) =>
+          [days, no2YearOverYear(item, window, region.holidayCalendar, method)])
+          .filter(([, value]) => value !== undefined));
+      }
+      return record;
+    });
     const firstDates = records.map((record) => record.series.firstDate).filter(Boolean).sort();
     log(`  NO2 requests=${usage.requestCount} bytes=${usage.bytesDownloaded}`);
     return {

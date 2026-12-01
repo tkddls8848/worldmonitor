@@ -2485,7 +2485,7 @@
       "kind": "structured",
       "observed": true,
       "license": "CC0-1.0 per the project repository (github.com/fawazahmed0/exchange-api); aggregated daily exchange rates, upstream sources not itemised by the project",
-      "attribution": "Credit the fawazahmed0 currency-api; used only as the second source for a currency whose Yahoo quotes are unreliable.",
+      "attribution": "Credit the fawazahmed0 currency-api for daily USD reference tables in the World Lens and as a fallback for unreliable Yahoo FX quotes.",
       "status": "terms-review",
       "references": [
         {
@@ -7748,6 +7748,9 @@
         },
         {
           "path": "scripts/seed-market-quotes.mjs"
+        },
+        {
+          "path": "scripts/seed-world-lens-stocks.mjs"
         },
         {
           "path": "server/worldmonitor/market/v1/analyze-stock.ts"

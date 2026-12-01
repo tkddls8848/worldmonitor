@@ -42,6 +42,7 @@
 .wl-switcher { display: flex; align-items: stretch; padding-inline: 12px; }
 .wl-catalog { display: flex; align-items: stretch; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .wl-coverage { align-self: center; padding-left: 12px; color: var(--text-secondary); white-space: nowrap; }
+.wl-mode { display: flex; gap: 2px; align-items: center; padding-inline-start: 5px; border-inline-start: 1px solid var(--border); }
 .wl-catalog .wl-button { position: relative; border: 0; border-radius: 0; padding-inline: 11px; scroll-snap-align: start; }
 .wl-catalog .wl-button::before {
   content: "";
@@ -304,6 +305,7 @@
   .wl-switcher { padding-inline: 4px; }
   .wl-catalog { scroll-snap-type: x proximity; mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent); padding-right: 14px; }
   .wl-catalog .wl-button { padding-inline: 8px; }
+  .wl-mode .wl-button { min-height: 32px; }
   .wl-coverage, .wl-controls > .wl-time { display: none; }
   .wl-controls { padding-inline: 6px; justify-content: space-between; }
   .wl-controls > :is(.wl-button, .wl-more),

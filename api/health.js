@@ -347,6 +347,8 @@ const STANDALONE_KEYS = {
   worldRelations: 'world-overview:relations:v1',
   impactLinks: 'world:impact-links:v1',
   worldLensIndicators: 'world:lens-indicators:v1',
+  worldLensFx: 'world:lens-fx:v1',
+  worldLensStocks: 'world:lens-stocks:v1',
   worldLenses: 'world:lenses:v1',
   newsImpactEvents: 'news:impact-events:v1',
   // NVD CVE reference store for the CISA KEV subset (#6229). Seeded daily by
@@ -1687,6 +1689,8 @@ const SEED_META = {
     activationKey: 'seed-activated:world:lens-indicators',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world:lens-indicators' },
   },
+  worldLensFx: { key: 'seed-meta:world:lens-fx', maxStaleMin: 2880 },
+  worldLensStocks: { key: 'seed-meta:world:lens-stocks', maxStaleMin: 2880 },
   worldLenses: {
     key: 'seed-meta:world:lenses', maxStaleMin: 90,
     activationKey: 'seed-activated:world:lenses',
@@ -2569,7 +2573,7 @@ const ON_DEMAND_KEYS = new Set([
   // Same bridge for the UNHCR cross-border movements (#9023).
   // Deploy-before-first-tick bridge for the weekly capital-flows seed (#9394).
   'capitalFlows',
-  'crossBorderArrivals', 'worldRelations', 'impactLinks', 'newsImpactEvents', 'worldLensIndicators', 'worldLenses', 'borderUk', 'borderCbp', 'borderFrontex', 'borderPanama',
+  'crossBorderArrivals', 'worldRelations', 'impactLinks', 'newsImpactEvents', 'worldLensIndicators', 'worldLensFx', 'worldLensStocks', 'worldLenses', 'borderUk', 'borderCbp', 'borderFrontex', 'borderPanama',
   // Same deploy-before-first-tick bridge as cbrRates for the two Canada
   // Softening lifts once the durable activation marker exists.
   'bocValet',

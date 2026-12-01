@@ -86,9 +86,11 @@ Domestic observations appear as country events. Mutual relations have no directi
 
 ### World Lens Workbench
 
-The personal collector builds nine country lenses. It reads year-end real GDP growth and general government gross debt from the [IMF World Economic Outlook DataMapper](https://www.imf.org/external/datamapper/datasets/WEO). It reuses the local monthly IMF national CPI observations to compute year-over-year inflation. The annual input collector also loads [trade as a share of GDP](https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS), [fuel share of merchandise imports](https://data.worldbank.org/indicator/TM.VAL.FUEL.ZS.UN), and the [UNHCR country-of-origin refugee stock](https://api.unhcr.org/docs/refugee-statistics.html). These inputs require no new credentials.
+The personal collector builds country lenses on a 30-minute watch cycle. It reads year-end real GDP growth and general government gross debt from the [IMF World Economic Outlook DataMapper](https://www.imf.org/external/datamapper/datasets/WEO). It reuses the local monthly IMF national CPI observations to compute year-over-year inflation. The annual input collector also loads [trade as a share of GDP](https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS), [fuel share of merchandise imports](https://data.worldbank.org/indicator/TM.VAL.FUEL.ZS.UN), and the [UNHCR country-of-origin refugee stock](https://api.unhcr.org/docs/refugee-statistics.html).
 
-The current policy-pressure, OECD cycle, and country geopolitical risk lenses have explicitly partial coverage. The API returns observation periods, source and method metadata, ranked values, and gaps. Comparisons use the exact dated snapshots retained over the last 90 UTC days. See the [lens methods and verification report](./world-lens-data-report.md).
+The daily FX and stock collectors read [dated USD tables from Fawaz Ahmed’s Currency API](https://github.com/fawazahmed0/exchange-api) and [Yahoo Finance](https://finance.yahoo.com/) country benchmark closes. The other recent lenses reuse local NASA OMI NO₂, US and Australian travel registers, USGS earthquake catalogs, WHO outbreak reports, OFAC and Canadian SEMA designations, and GDELT country event exports. The new collectors require no new credentials. The existing NASA collector uses Earthdata authentication.
+
+The API returns observation periods, source and method metadata, ranked values, and gaps. Change mode compares 7 or 30 days using exact dated archive snapshots or comparable source history. Lenses with fewer than 100 measured countries display partial coverage. See the [lens methods and verification report](./world-lens-data-report.md).
 
 ### Korea Customs Trade
 

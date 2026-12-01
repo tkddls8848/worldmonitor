@@ -1,0 +1,153 @@
+import { readFileSync } from 'node:fs';
+import { WORLD_LENS_COUNTRIES, WORLD_LENS_DAY, shiftLensDate, utcDay } from '../shared/world-lenses.ts';
+import { pointInRing } from './shared/point-in-ring.mjs';
+
+const countries = new Set(WORLD_LENS_COUNTRIES);
+const finiteTime = (at, now, maxAge) => Number.isSafeInteger(at) && at <= now && at >= now - maxAge;
+const range = (start, end) => `${start} – ${end}`;
+
+export function industrialReadings(snapshot, now) {
+  if (!finiteTime(Date.parse(snapshot?.generatedAt), now, 3 * WORLD_LENS_DAY)) return {};
+  const readings = {};
+  for (const row of Object.values(snapshot.regions ?? {})) {
+    const code = row.countryCode;
+    if (row.kind !== 'country' || !countries.has(code)) continue;
+    const current = row.current;
+    const asOf = Date.parse(current?.windowEnd);
+    if (!finiteTime(asOf, now, 10 * WORLD_LENS_DAY)) continue;
+    const { 0: value, 7: week, 30: month } = row.yearOverYear ?? {};
+    if (Number.isFinite(value)) {
+      readings[code] = [value, asOf, range(current.windowStart, current.windowEnd), {}, {
+        ...(Number.isFinite(week) ? { 7: week } : {}), ...(Number.isFinite(month) ? { 30: month } : {}),
+      }];
+    }
+  }
+  return readings;
+}
+
+const TRAVEL_TIER = new Map([['normal', 1], ['caution', 2], ['reconsider', 3], ['do-not-travel', 4]]);
+export function advisoryReadings(snapshot, now) {
+  const asOf = Date.parse(snapshot?.fetchedAt);
+  if (!finiteTime(asOf, now, 2 * 60 * 60_000) || !Array.isArray(snapshot.registerLevels)) return {};
+  const readings = {};
+  const registerCounts = { US: 0, AU: 0 };
+  const date = utcDay(asOf);
+  for (const row of snapshot.registerLevels) {
+    const tier = TRAVEL_TIER.get(row.level);
+    if (!tier || !Object.hasOwn(registerCounts, row.sourceCountry) || !countries.has(row.country)) continue;
+    registerCounts[row.sourceCountry]++;
+    const reading = readings[row.country] ??= [tier, asOf, date, {}];
+    reading[0] = Math.max(reading[0], tier);
+    reading[3][row.sourceCountry] = tier;
+  }
+  // A missing travel register could otherwise look like widespread easing.
+  return registerCounts.US && registerCounts.AU ? readings : {};
+}
+
+export function outbreakReadings(snapshot, now) {
+  const asOf = snapshot?.fetchedAt;
+  if (!finiteTime(asOf, now, 2 * WORLD_LENS_DAY) || !Array.isArray(snapshot.outbreaks)) return {};
+  const start = asOf - 30 * WORLD_LENS_DAY;
+  const period = range(utcDay(start), utcDay(asOf));
+  const seen = new Set();
+  const readings = {};
+  for (const row of snapshot.outbreaks) {
+    if (row.sourceName !== 'WHO' || !countries.has(row.countryCode) || !row.id || seen.has(row.id)
+      || !finiteTime(row.publishedAt, asOf, 30 * WORLD_LENS_DAY)) continue;
+    seen.add(row.id);
+    const reading = readings[row.countryCode] ??= [0, row.publishedAt, period];
+    reading[0]++;
+    reading[1] = Math.max(reading[1], row.publishedAt);
+  }
+  return readings;
+}
+
+export function designationReadings(counts, meta, snapshot, now) {
+  const asOf = Number(snapshot?.datasetDate);
+  const fetchedAt = Number(snapshot?.fetchedAt);
+  if (!finiteTime(meta?.fetchedAt, now, 12 * 60 * 60_000) || !finiteTime(asOf, now, 45 * WORLD_LENS_DAY)
+    || Math.abs(meta.fetchedAt - fetchedAt) > 15 * 60_000 || !Number.isFinite(fetchedAt)) return {};
+  return Object.fromEntries(Object.entries(counts ?? {}).flatMap(([code, value]) =>
+    countries.has(code) && Number.isSafeInteger(value) && value > 0 ? [[code, [value, asOf, utcDay(asOf)]]] : []));
+}
+
+export function landPolygons(features) {
+  return features.flatMap(({ properties, geometry }) => {
+    const code = properties['ISO3166-1-Alpha-2'];
+    if (!countries.has(code)) return [];
+    const polygons = geometry?.type === 'MultiPolygon' ? geometry.coordinates
+      : geometry?.type === 'Polygon' ? [geometry.coordinates] : [];
+    return polygons.length ? [{ code, polygons }] : [];
+  });
+}
+
+let worldLand;
+export function earthquakeReadings(snapshot, now, land) {
+  const asOf = snapshot?.newestAt;
+  if (!finiteTime(asOf, now, 2 * 60 * 60_000) || !Array.isArray(snapshot.earthquakes)) return {};
+  land ??= worldLand ??= landPolygons(JSON.parse(readFileSync(new URL('../public/data/countries.geojson', import.meta.url), 'utf8')).features);
+  const period = range(utcDay(asOf - 7 * WORLD_LENS_DAY), utcDay(asOf));
+  const readings = Object.fromEntries(land.map(({ code }) => [code, [0, asOf, period]]));
+  const ids = new Set();
+  for (const row of snapshot.earthquakes) {
+    if (!row.id || ids.has(row.id) || !(row.magnitude >= 4.5) || !finiteTime(row.occurredAt, asOf, 7 * WORLD_LENS_DAY)) continue;
+    const { longitude: lon, latitude: lat } = row.location ?? {};
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+    ids.add(row.id);
+    const match = new Set(land.filter(({ polygons }) => polygons.some(([outer, ...holes]) =>
+      pointInRing(lon, lat, outer) && !holes.some(hole => pointInRing(lon, lat, hole)))).map(({ code }) => code));
+    if (match.size === 1) readings[[...match][0]][0]++;
+  }
+  return readings;
+}
+
+function articleTotals(days, end) {
+  const totals = {};
+  for (let offset = 0; offset < 7; offset++) {
+    const day = days[shiftLensDate(end, -offset)];
+    if (day?.cohorts !== 96 || !day.countries) return undefined;
+    for (const [code, counts] of Object.entries(day.countries)) {
+      if (!Array.isArray(counts)) continue;
+      const [all, conflict] = counts;
+      if (!countries.has(code) || !Number.isSafeInteger(all) || !Number.isSafeInteger(conflict)
+        || all < 0 || conflict < 0 || conflict > all) continue;
+      const [a, c] = totals[code] ?? [0, 0];
+      totals[code] = [a + all, c + conflict];
+    }
+  }
+  return totals;
+}
+
+function coverageShift(recent, previous, code) {
+  const [all, conflict] = recent?.[code] ?? [];
+  const [priorAll, priorConflict] = previous?.[code] ?? [];
+  if (!(all >= 30 && priorAll >= 30)) return undefined;
+  return Number((100 * (conflict / all - priorConflict / priorAll)).toFixed(4));
+}
+
+export function newsTensionReadings(snapshot, now) {
+  if (!snapshot?.days) return {};
+  const yesterday = shiftLensDate(utcDay(now), -1);
+  // A cohort may be awaiting repair near UTC midnight. Allow yesterday's preceding
+  // day, and compare only complete seven-day windows with the same length.
+  for (const end of [yesterday, shiftLensDate(yesterday, -1)]) {
+    const weeks = [0, 7, 14].map(offset => articleTotals(snapshot.days, shiftLensDate(end, -offset)));
+    if (!weeks[0] || !weeks[1]) continue;
+    const asOf = Date.parse(end);
+    const period = range(shiftLensDate(end, -6), end);
+    const readings = {};
+    for (const code of Object.keys(weeks[0])) {
+      const value = coverageShift(weeks[0], weeks[1], code);
+      if (value === undefined) continue;
+      const baseline = coverageShift(weeks[1], weeks[2], code);
+      readings[code] = [value, asOf, period, {}, baseline === undefined ? {} : { 7: baseline }];
+    }
+    return readings;
+  }
+  return {};
+}
+
+export function freshMarketReadings(snapshot, now, days) {
+  return Object.fromEntries(Object.entries(snapshot ?? {}).filter(([code, row]) =>
+    countries.has(code) && Array.isArray(row) && Number.isFinite(row[0]) && finiteTime(row[1], now, days * WORLD_LENS_DAY)));
+}

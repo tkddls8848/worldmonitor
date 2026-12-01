@@ -45,8 +45,8 @@ The top-level `status` describes user-visible platform availability, not perfect
   "status": "HEALTHY | WARNING | DEGRADED | UNHEALTHY | REDIS_DOWN | REFRESH_PENDING",
   "dataStatus": "OK | DEGRADED | CRITICAL",
   "summary": {
-    "total": 382,
-    "ok": 377,
+    "total": 384,
+    "ok": 379,
     "warn": 0,
     "containedWarn": 0,
     "onDemandWarn": 5,
@@ -122,7 +122,7 @@ This operational contract complements, rather than replaces, the source-quality 
 
 The personal server owns live AIS and OREF polling in-process. Scheduled datasets run through `npm run collect:personal`; no separate relay deployment or relay credentials are needed. Source failures retain the last observation and its timestamp. A failed siren poll is reported as unavailable, not as a successful empty alert list.
 
-`worldLensIndicators` monitors `world:lens-indicators:v1` (daily refresh, 2-day stale threshold). `worldLenses` monitors `world:lenses:v1` (30-minute watch cycle, 90-minute stale threshold). Both are standalone keys. Their seed-meta describes publication freshness. Country observation dates and the measured coverage of each lens are reported by the World Overview RPCs.
+`worldLensIndicators`, `worldLensFx`, and `worldLensStocks` monitor `world:lens-indicators:v1`, `world:lens-fx:v1`, and `world:lens-stocks:v1` (daily refresh, 2-day stale threshold). `worldLenses` monitors `world:lenses:v1` (30-minute watch cycle, 90-minute stale threshold). These are standalone keys. Their seed-meta describes publication freshness. The World Overview RPCs report country observation dates and measured coverage.
 
 ### Key Classifications
 

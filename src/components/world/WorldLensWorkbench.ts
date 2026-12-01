@@ -12,7 +12,7 @@ import { countryName } from '@/services/world-overview-view';
 import { getCurrentTheme } from '@/utils/theme-manager';
 import { safeStorageGet, safeStorageSet } from '@/utils/safe-storage';
 import type { WorldMapView } from '@/types/world-overview';
-import { lensClassCuts, lensScaleFor } from '../../../shared/world-lens-scales';
+import { lensChangeClass, lensChangeThresholds, lensClassCuts, lensScaleFor } from '../../../shared/world-lens-scales';
 import { battleButton, battleNode as node } from './BattleMapChrome';
 import type { LensMapAnnotation } from './BattleMapOverlay';
 
@@ -31,10 +31,14 @@ const CHOKEPOINT_NAMES: Record<string, string> = {
 const SOURCE_LABELS: Record<string, string> = {
   conflict: 'UCDP', growth: 'IMF WEO', inflation: 'IMF CPI', debt: 'IMF WEO', trade: '세계은행',
   'fuel-imports': '세계은행', displacement: 'UNHCR', pressure: 'WorldMonitor', cycle: 'OECD CLI', gpr: 'GPR',
+  'fx-pressure': 'Currency API', stocks: 'Yahoo Finance', 'news-tension': 'GDELT', industrial: 'NASA OMI',
+  advisories: '미국·호주', earthquakes: 'USGS', outbreaks: 'WHO', 'designation-stock': 'OFAC·SEMA',
 };
 const countryLabel = (code: string) => `${code} ${countryName(code, 'ko')}`;
 const lensLabel = (lens: LensDefinition) => WORLD_LENS_LABELS[lens.id]?.name ?? lens.label;
 const direction = (lens: LensDefinition) => WORLD_LENS_LABELS[lens.id]?.direction ?? `높을수록 · ${lens.direction}`;
+const unitOf = (lens: LensDefinition) => WORLD_LENS_LABELS[lens.id]?.unit ?? lens.unit;
+const changeUnit = (lens: LensDefinition) => unitOf(lens).replace(/^%(?: GDP)?$/, '%p');
 const rawValue = (row: LensCountryValue, lens: LensDefinition) => row.value === undefined ? '자료 없음'
   : `${(lens.id === 'gpr' ? GPR_NUMBER : NUMBER).format(row.value)} ${WORLD_LENS_LABELS[lens.id]?.unit ?? lens.unit}`;
 const observation = (row: LensCountryValue, lens: LensDefinition) =>
@@ -50,8 +54,11 @@ const sheetButton = (label: string, action: () => void, selected?: boolean) => {
 const compatible = SCENARIO_TEMPLATES.filter(template => template.affectedChokepointIds.length);
 type View = 'closed' | 'ranking' | 'profile' | 'compare' | 'scenarios' | 'exposure' | 'time' | 'search';
 type Order = 'top' | 'bottom' | 'movers';
+type Mode = 'level' | 'change';
 
 function profileChange(series: CountryLensSeries, date: string, horizon: LensHorizon) {
+  if (horizon === 7) return series.current?.change7d;
+  if (horizon === 30) return series.current?.change30d;
   const prior = series.history.find(point => point.date === lensBaseline(date, horizon))?.value;
   return prior === undefined || series.current?.value === undefined ? undefined : series.current.value - prior;
 }
@@ -64,16 +71,25 @@ function deltaText(delta: number | undefined) {
 function legendClasses(id: string): string[] {
   const scale = lensScaleFor(id);
   if (!scale) return ['0–<20', '20–<40', '40–<60', '60–<80', '80+'];
+  if (scale.kind === 'ordinal') return scale.knots.map(String);
   const cuts = lensClassCuts(scale);
   const [first, ...rest] = cuts.map(value => NUMBER.format(value));
   const top = `${rest[rest.length - 1]}+`;
-  if (id === 'conflict' || id === 'displacement') {
-    return ['0', ...cuts.map((upper, i) => `${NUMBER.format(cuts[i - 1] ?? 1)}–${NUMBER.format(upper - 1)}`), top];
+  if (scale.kind === 'count' && id !== 'pressure') {
+    return ['0', ...cuts.map((upper, i) => {
+      const lower = cuts[i - 1] ?? 1;
+      return lower === upper - 1 ? NUMBER.format(lower) : `${NUMBER.format(lower)}–${NUMBER.format(upper - 1)}`;
+    }), top];
   }
   return [
     ...(scale.kind === 'count' ? ['0', `>0–<${first}`] : [`<${first}`]),
     ...rest.map((upper, i) => `${NUMBER.format(cuts[i]!)}–<${upper}`), top,
   ];
+}
+
+function changeClasses(id: string): string[] {
+  const [inner, outer] = lensChangeThresholds(id).map(value => NUMBER.format(value));
+  return [`≤−${outer}`, `(−${outer}, −${inner}]`, `(−${inner}, +${inner})`, `[+${inner}, +${outer})`, `≥+${outer}`];
 }
 
 function overlayPreferences(): Record<string, boolean> {
@@ -129,6 +145,8 @@ export class WorldLensWorkbench {
   private readonly legendSummary = node('summary', 'wl-legend-summary');
   private readonly legendBody = node('div', 'wl-legend-body');
   private readonly catalogRow = node('div', 'wl-catalog');
+  private readonly levelButton: HTMLButtonElement;
+  private readonly changeButton: HTMLButtonElement;
   private readonly coverage = node('div', 'wl-coverage');
   private readonly profileData = new Map<string, Promise<GetCountryLensProfileResponse>>();
   private readonly exposureCache = new Map<string, Promise<GetEventExposureResponse>>();
@@ -137,7 +155,8 @@ export class WorldLensWorkbench {
   private changes = new Map<string, number>();
   private lens = INITIAL_LENS;
   private date = '';
-  private horizon: LensHorizon = 30;
+  private horizon: LensHorizon = 7;
+  private mode: Mode = 'level';
   private order: Order = 'top';
   private view: View = matchMedia('(max-width: 700px)').matches ? 'closed' : 'ranking';
   private fromProfile: View = 'ranking';
@@ -175,7 +194,13 @@ export class WorldLensWorkbench {
     this.catalogRow.setAttribute('role', 'radiogroup');
     this.catalogRow.setAttribute('aria-label', '세계 분석 렌즈');
     this.live.setAttribute('role', 'status');
-    this.switcher.append(this.style, this.catalogRow, this.coverage, this.live);
+    const mode = node('div', 'wl-mode');
+    mode.setAttribute('role', 'group');
+    mode.setAttribute('aria-label', '지도 표시 방식');
+    this.levelButton = sheetButton('수준', () => this.setMode('level'), true);
+    this.changeButton = sheetButton('변화', () => this.setMode('change'), false);
+    mode.append(this.levelButton, this.changeButton);
+    this.switcher.append(this.style, this.catalogRow, mode, this.coverage, this.live);
     this.legend.append(this.legendSummary, this.legendBody);
     this.panel.setAttribute('aria-label', '세계 분석 워크벤치');
     this.profile.dataset.section = 'lens-profile';
@@ -186,6 +211,9 @@ export class WorldLensWorkbench {
 
   get overlayOn() { return this.overlay[this.lens] ?? this.lens === 'pressure'; }
   get overlayVisible() { return this.overlayOn && !this.date && this.view !== 'exposure'; }
+
+  private get isChangeMap() { return this.mode === 'change' && this.view !== 'exposure'; }
+  private get mapLens() { return this.view === 'exposure' ? 'exposure' : this.isChangeMap ? 'change' : this.lens; }
 
   private get scenario() {
     if (!this.exposureSelector || !('templateId' in this.exposureSelector)) return undefined;
@@ -202,7 +230,7 @@ export class WorldLensWorkbench {
     return {
       date: this.response?.date ?? '',
       countries: this.countryLevels,
-      lens: { id: this.view === 'exposure' ? 'exposure' : this.lens,
+      lens: { id: this.mapLens,
         compare: this.view === 'compare' ? this.compare : NO_COMPARISONS, hovered: this.hovered },
     };
   }
@@ -240,7 +268,8 @@ export class WorldLensWorkbench {
       this.tooltip.textContent = `${country} · ${exposure ? `${NUMBER.format(exposure.value * this.exposureScale)}점 · ${dataDay(exposure.asOf)}` : '노출 근거 없음'}`;
     } else {
       this.tooltip.textContent = `${country} · ${definition && reading?.value !== undefined
-        ? `${rawValue(reading, definition)} · ${observation(reading, definition)}` : '자료 없음'}`;
+        ? `${rawValue(reading, definition)} · ${observation(reading, definition)}${this.isChangeMap ? ` · ${this.countryChange(point.code, definition)}` : ''}`
+        : '자료 없음'}`;
     }
     this.tooltip.style.setProperty('--wl-x', `${Math.round(point.x)}px`);
     this.tooltip.style.setProperty('--wl-y', `${Math.round(point.y)}px`);
@@ -248,13 +277,35 @@ export class WorldLensWorkbench {
   }
 
   private updateMap(): void {
-    const scores = this.view === 'exposure'
-      ? this.exposure?.countries.map(row => [row.country, row.asOf ? row.value * this.exposureScale : undefined] as const)
-      : this.response?.countries.map(row => [row.country, row.display] as const);
-    this.countryLevels = Object.fromEntries((scores ?? []).map(([iso2, score]) => [
-      iso2, { iso2, level: score === undefined ? null : lensStep(score), unrestOutline: false, blocIds: [] },
+    const rows = this.view === 'exposure'
+      ? this.exposure?.countries.map(row => [row.country, row.asOf ? lensStep(row.value * this.exposureScale) : null] as const)
+      : this.response?.countries.map(row => {
+        const delta = this.changes.get(row.country);
+        const level = this.isChangeMap
+          ? delta === undefined ? null : lensChangeClass(this.lens, delta)
+          : row.display === undefined ? null : lensStep(row.display);
+        return [row.country, level] as const;
+      });
+    this.countryLevels = Object.fromEntries((rows ?? []).map(([iso2, level]) => [
+      iso2, { iso2, level, unrestOutline: false, blocIds: [] },
     ]));
     this.actions.impactChanged();
+  }
+
+  private setMode(mode: Mode): void {
+    if (this.mode === mode) return;
+    this.mode = mode;
+    this.rankScroll = 0;
+    if (this.mode === 'change' && this.horizon === 90) this.horizon = 7;
+    if (this.response) this.changes = lensChanges(this.response, this.horizon, this.baseline);
+    this.tooltip.hidden = true;
+    this.render();
+    this.updateMap();
+  }
+
+  private countryChange(code: string, lens: LensDefinition): string {
+    const delta = this.changes.get(code);
+    return delta === undefined ? '비교 기준 없음' : `${deltaText(delta)} ${changeUnit(lens)}`;
   }
 
   refresh(): void {
@@ -503,6 +554,10 @@ export class WorldLensWorkbench {
 
   private renderSwitcher(): void {
     this.switcher.dataset.lens = this.lens;
+    this.switcher.dataset.mode = this.mode;
+    this.levelButton.setAttribute('aria-pressed', String(this.mode === 'level'));
+    this.changeButton.setAttribute('aria-pressed', String(this.mode === 'change'));
+    this.levelButton.disabled = this.changeButton.disabled = this.view === 'exposure' || !this.response;
     this.switcher.setAttribute('aria-busy', String(this.loading));
     const theme = getCurrentTheme();
     const focused = (document.activeElement as HTMLElement | null)?.dataset.lensId;
@@ -536,7 +591,7 @@ export class WorldLensWorkbench {
     this.catalogRow.scrollLeft = scroll;
     if (focused) buttons.find(button => button.dataset.lensId === focused)?.focus({ preventScroll: true });
     this.coverage.textContent = this.definition
-      ? `${this.definition.coverage}개국${this.definition.partial ? ' · 부분' : ''} · ${this.response?.date || '자료 없음'}` : '';
+      ? `${this.isChangeMap ? this.changes.size : this.definition.coverage}개국${this.definition.partial ? ' · 부분' : ''} · ${this.response?.date || '자료 없음'}` : '';
   }
 
   private renderControls(): void {
@@ -557,10 +612,12 @@ export class WorldLensWorkbench {
       this.horizon = days;
       if (this.response) this.changes = lensChanges(this.response, days, this.baseline);
       this.render();
+      if (this.isChangeMap) this.updateMap();
       void this.loadBaseline();
     };
     const period = node('div', 'wl-period');
-    for (const days of [7, 30, 90] as const) period.append(sheetButton(`${days}일`, () => change(days), days === this.horizon));
+    const horizons: readonly LensHorizon[] = this.isChangeMap ? [7, 30] : [7, 30, 90];
+    for (const days of horizons) period.append(sheetButton(`${days}일`, () => change(days), days === this.horizon));
     const date = node('input', 'wl-date');
     date.type = 'date';
     date.setAttribute('aria-label', '보관 날짜 선택');
@@ -610,29 +667,29 @@ export class WorldLensWorkbench {
     target.append(date);
     if (this.date) target.append(sheetButton('최신으로', () => { this.stopPlayback(); void this.load(this.lens, ''); }));
     const collected = dates.filter(day => day <= (this.response?.date ?? '')).length;
-    if (collected < 8) target.append(node('small', 'wl-accumulating', collecting(collected)));
+    if (collected < 8 && !this.changes.size) target.append(node('small', 'wl-accumulating', collecting(collected)));
     target.append(period);
   }
 
   private renderLegend(): void {
     const definition = this.definition;
-    const id = this.view === 'exposure' ? 'exposure' : this.lens;
+    const id = this.mapLens;
     const theme = getCurrentTheme();
     const { steps } = lensPalette(id, theme);
     const title = id === 'exposure' ? '노출도 · 높을수록 노출이 큼' : definition
-      ? `${lensLabel(definition)} · ${direction(definition)}` : '세계 분석 렌즈';
+      ? `${lensLabel(definition)} · ${this.isChangeMap ? `${this.horizon}일 변화` : direction(definition)}` : '세계 분석 렌즈';
     const scale = node('span', 'wl-scale');
-    const labels = legendClasses(id);
+    const labels = this.isChangeMap ? changeClasses(this.lens) : legendClasses(id);
     for (const [i, color] of steps.entries()) {
       const swatch = node('span', '', labels[i]);
       swatch.style.setProperty('--wl-swatch', color);
       swatch.style.color = swatchText(color);
       scale.append(swatch);
     }
-    const missing = node('span', 'wl-missing-key', '자료 없음');
+    const missing = node('span', 'wl-missing-key', this.isChangeMap ? '자료 또는 비교 기준 없음' : '자료 없음');
     missing.style.setProperty('--wl-swatch', LENS_NO_DATA[theme]);
     scale.append(missing);
-    const unit = id === 'exposure' ? '점' : WORLD_LENS_LABELS[id]?.unit ?? definition?.unit;
+    const unit = id === 'exposure' ? '점' : definition && (this.isChangeMap ? changeUnit(definition) : unitOf(definition));
     this.legendSummary.replaceChildren(node('strong', '', title));
     if (unit) this.legendSummary.append(node('span', 'wl-scale-unit', ` · ${unit}`));
     this.legendSummary.append(scale);
@@ -640,9 +697,10 @@ export class WorldLensWorkbench {
       this.legendBody.replaceChildren(node('p', '', '0–100 색 구간 · 링크 강도 또는 시나리오 추정 노출 점수. 지도는 양의 노출 근거가 있는 국가를 강조합니다.'));
     } else if (definition) {
       this.legendBody.replaceChildren(
-        node('p', '', `${definition.coverage}개국${definition.partial ? ' · ◐ 부분 집계' : ''} · 최신 자료 기준 ${this.latestObservation}`),
-        node('p', '', '색 구간은 고정된 원시값을 기준으로 합니다. 원시값이 같으면 순위도 같습니다.'),
-        node('p', '', `${WORLD_LENS_LABELS[id]?.method ?? definition.method} · 단위 ${WORLD_LENS_LABELS[id]?.unit ?? definition.unit}`),
+        node('p', '', `${this.isChangeMap ? this.changes.size : definition.coverage}개국${definition.partial ? ' · ◐ 부분 집계' : ''} · 최신 자료 기준 ${this.latestObservation}`),
+        node('p', '', this.isChangeMap ? '현재 지표에서 비교 시점의 같은 지표를 뺀 값입니다. 파랑은 감소, 주황은 증가입니다.'
+          : '색 구간은 고정된 원시값을 기준으로 합니다. 원시값이 같으면 순위도 같습니다.'),
+        node('p', '', `${WORLD_LENS_LABELS[this.lens]?.method ?? definition.method} · 단위 ${unitOf(definition)}`),
         sourceLinks(definition.sources),
       );
     }
@@ -731,16 +789,20 @@ export class WorldLensWorkbench {
     const movers = lensMovers(measured, this.changes);
     const headline = node('div', 'wl-movers');
     headline.append(node('h3', '', `급변 · ${this.horizon}일`));
-    if (!availableDates.includes(lensBaseline(date, this.horizon))) headline.append(this.note(collecting(availableDates.filter(day => day <= date).length)));
-    else if (!this.changes.size) headline.append(this.note('비교 가능한 관측값 없음'));
+    if (!this.changes.size) {
+      headline.append(this.note('비교 기준 없음'));
+      if (!availableDates.includes(lensBaseline(date, this.horizon))) headline.append(this.note(collecting(availableDates.filter(day => day <= date).length)));
+    }
     else if (!movers.length) headline.append(this.note('비교 가능한 지표의 변동 없음'));
     else if (this.order !== 'movers') headline.append(...movers.slice(0, 3).map(row => this.rankingRow(row, definition, true)));
     const kr = countries.find(row => row.country === 'KR');
     const pinned = node('div', 'wl-pinned');
     if (kr) pinned.append(this.rankingRow(kr, definition, false, true));
     const list = node('div', 'wl-rank-list');
-    const rows = this.order === 'bottom' ? [...measured].sort((a, b) => a.value! - b.value! || a.country.localeCompare(b.country))
-      : this.order === 'movers' ? movers : measured;
+    const comparable = this.isChangeMap ? measured.filter(row => this.changes.has(row.country)) : measured;
+    const rows = this.order === 'movers' ? movers : this.isChangeMap
+      ? comparable.sort((a, b) => (this.order === 'bottom' ? 1 : -1) * (this.changes.get(a.country)! - this.changes.get(b.country)!) || a.country.localeCompare(b.country))
+      : this.order === 'bottom' ? [...measured].sort((a, b) => a.value! - b.value! || a.country.localeCompare(b.country)) : measured;
     list.append(...rows.map(row => this.rankingRow(row, definition, this.order === 'movers')));
     if (missing.length) {
       const disclosure = node('details', 'wl-missing');
@@ -773,14 +835,14 @@ export class WorldLensWorkbench {
     const button = sheetButton('', () => this.actions.selectCountry(row.country));
     button.dataset.country = row.country;
     button.title = `${countryLabel(row.country)} · ${rawValue(row, lens)}${row.asOf ? ` · ${observation(row, lens)}` : ''}`;
-    button.append(node('span', 'wl-row-rank', pinned ? '★' : String(row.rank ?? '—')),
+    button.append(node('span', 'wl-row-rank', pinned ? '★' : this.isChangeMap ? '—' : String(row.rank ?? '—')),
       node('span', 'wl-row-name', countryLabel(row.country)));
     const delta = this.changes.get(row.country);
     if (row.value === undefined) button.append(node('small', 'wl-muted', '자료 없음'));
     else {
       button.append(node('strong', 'wl-score', rawValue(row, lens)));
       if (lens.id === 'conflict' && row.value === 0) button.append(node('small', 'wl-muted', observation(row, lens)));
-      if (delta !== undefined) button.append(node('small', 'wl-delta', deltaText(delta)));
+      if (delta !== undefined || this.isChangeMap) button.append(node('small', 'wl-delta', this.countryChange(row.country, lens)));
       else if (pinned && row.rank !== undefined) button.append(node('small', 'wl-muted', `#${row.rank}`));
     }
     if (showMover && delta) {

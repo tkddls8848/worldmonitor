@@ -16,15 +16,22 @@
  *
  * The collector runs after its inputs. UTC snapshots retain both ends of a 90-day span.
  */
-import { pathToFileURL } from 'node:url';
+import { isMainModule } from './lib/main-module.mjs';
 import { IMPACT_LINKS_KEY } from '../shared/impact-links.ts';
 import countryNames from '../shared/country-name-to-iso2.cjs';
 import {
   WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_COUNTRIES, WORLD_LENS_DAY,
+  WORLD_LENS_FX_KEY, WORLD_LENS_STOCKS_KEY,
   publishLensDay, utcDay,
 } from '../shared/world-lenses.ts';
 import { loadEnvFile, readCanonicalValue, runSeed } from './_seed-utils.mjs';
 import { markActivated } from './_world-overview-io.mjs';
+import { GDELT_BULK_COUNTRY_EVENTS_KEY } from './_gdelt-bulk-contract.mjs';
+import { EARTHQUAKE_PROVIDERS_KEY } from './seismology/nrcan-atom.mjs';
+import {
+  advisoryReadings, designationReadings, earthquakeReadings, freshMarketReadings,
+  industrialReadings, newsTensionReadings, outbreakReadings,
+} from './_world-lens-observations.mjs';
 
 const countries = new Set(WORLD_LENS_COUNTRIES);
 const PRESSURE_KINDS = new Set(['sanctions', 'tariffs']);
@@ -110,9 +117,13 @@ export function monthlyInflation(series, now) {
 }
 
 export async function collectWorldLenses(read = key => readCanonicalValue(key, { strict: true }), now = Date.now()) {
-  const [annual, impact, cli, gpr, cpi, ucdp, previous] = await Promise.all([
+  const [annual, impact, cli, gpr, cpi, ucdp, previous, no2, advisories, quakes, outbreaks,
+    sanctions, sanctionsMeta, sanctionsStock, fx, stocks, gdelt] = await Promise.all([
     WORLD_LENS_INDICATORS_KEY, IMPACT_LINKS_KEY, 'economic:oecd-cli:v1', 'economic:gpr:v1',
     'economic:world-cpi:imf:latest:v1', 'conflict:ucdp-events:v1', WORLD_LENSES_KEY,
+    'economic:no2-activity:v1', 'intelligence:advisories:v1', EARTHQUAKE_PROVIDERS_KEY, 'health:disease-outbreaks:v1',
+    'sanctions:country-counts:v1', 'seed-meta:sanctions:country-counts', 'sanctions:pressure:v1',
+    WORLD_LENS_FX_KEY, WORLD_LENS_STOCKS_KEY, GDELT_BULK_COUNTRY_EVENTS_KEY,
   ].map(read));
   const readings = {
     ...annual,
@@ -121,12 +132,20 @@ export async function collectWorldLenses(read = key => readCanonicalValue(key, {
     cycle: monthlyLens(cli?.series, now),
     gpr: monthlyLens(gpr?.countries, now),
     inflation: monthlyInflation(cpi?.countries, now),
+    industrial: industrialReadings(no2, now),
+    advisories: advisoryReadings(advisories, now),
+    earthquakes: earthquakeReadings(quakes?.usgs, now),
+    outbreaks: outbreakReadings(outbreaks, now),
+    'designation-stock': designationReadings(sanctions, sanctionsMeta, sanctionsStock, now),
+    'fx-pressure': freshMarketReadings(fx, now, 4),
+    stocks: freshMarketReadings(stocks, now, 6),
+    'news-tension': newsTensionReadings(gdelt, now),
   };
   if (!Object.values(readings).some(rows => Object.keys(rows).length)) throw new Error('No country lens inputs in the personal store');
   return publishLensDay(previous, readings, utcDay(now));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainModule(import.meta.url, process.argv[1])) {
   loadEnvFile(import.meta.url);
   await runSeed('world', 'lenses', WORLD_LENSES_KEY, () => collectWorldLenses(), {
     // An operator can leave the server down between runs. Observations still age normally.
