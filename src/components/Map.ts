@@ -4325,37 +4325,27 @@ export class MapComponent {
     this.wrapper.style.transform = `translate(${tx}px, ${ty}px) scale(${zoom})`;
     this.syncWorldCopies(width, height, tx, zoom);
 
-    // The lens atlas hides the Full View overlays. Their label measurement
-    // and zoom policy do not belong on the atlas camera's interaction path.
-    if (this.worldOverviewView?.lens) {
-      this.emitStateChange();
-      this.onProjectionChange?.();
-      return;
-    }
-    const overlayBudgetViewportChanged = this.overlayBudgetPlanIsStale(width, height);
-    // Set CSS variable for counter-scaling labels/markers
-    // Labels: max 1.5x scale, so counter-scale = min(1.5, zoom) / zoom
-    // Markers: fixed size, so counter-scale = 1 / zoom
-    // #5080 slice 2: write the vars ONLY when zoom actually changed.
-    // applyTransform() also runs on every render/data pass at unchanged zoom,
-    // and each setProperty — even with an identical value — invalidates every
-    // var() consumer: invalidation tracking measured thousands of per-marker
-    // style recalcs in a single tap window (earthquake-marker 4356,
-    // hotspot-marker 1694, conflict-zone 1210) — the dominant mobile tap
-    // presentation cost.
-    const overlayVarZoom = zoom.toFixed(4);
-    if (this.lastOverlayVarZoom !== overlayVarZoom) {
-      this.lastOverlayVarZoom = overlayVarZoom;
-      const labelScale = Math.min(1.5, zoom) / zoom;
-      const markerScale = 1 / zoom;
-      this.wrapper.style.setProperty('--label-scale', String(labelScale));
-      this.wrapper.style.setProperty('--marker-scale', String(markerScale));
-      this.wrapper.style.setProperty('--zoom', String(zoom));
-    }
+    let zoomVisibilityChanged = false;
+    let overlayBudgetViewportChanged = false;
+    // The lens atlas hides the Full View overlays, so only Full View needs
+    // marker scaling, label measurements and zoom-driven visibility updates.
+    if (!this.worldOverviewView?.lens) {
+      overlayBudgetViewportChanged = this.overlayBudgetPlanIsStale(width, height);
+      // #5080: Rewriting identical zoom variables invalidates every marker
+      // and label that reads them, even during a data refresh or plain pan.
+      const overlayVarZoom = zoom.toFixed(4);
+      if (this.lastOverlayVarZoom !== overlayVarZoom) {
+        this.lastOverlayVarZoom = overlayVarZoom;
+        const labelScale = Math.min(1.5, zoom) / zoom;
+        const markerScale = 1 / zoom;
+        this.wrapper.style.setProperty('--label-scale', String(labelScale));
+        this.wrapper.style.setProperty('--marker-scale', String(markerScale));
+        this.wrapper.style.setProperty('--zoom', String(zoom));
+      }
 
-    // Smart label hiding based on zoom level and overlap
-    if (this.shouldUpdateLabelVisibility()) this.updateLabelVisibility(zoom);
-    const zoomVisibilityChanged = this.updateZoomLayerVisibility();
+      if (this.shouldUpdateLabelVisibility()) this.updateLabelVisibility(zoom);
+      zoomVisibilityChanged = this.updateZoomLayerVisibility();
+    }
     this.emitStateChange();
     if (this.worldOverviewView) this.onProjectionChange?.();
     if (rebuildOnZoomVisibilityChange && zoomVisibilityChanged) {
@@ -4444,7 +4434,7 @@ export class MapComponent {
   }
 
   private resumeMobileLabelVisibility(): void {
-    if (this.worldOverviewView?.lens || !this.isMobile || this.mobileLabelVisibilityArmed) return;
+    if (!this.isMobile || this.mobileLabelVisibilityArmed) return;
     this.mobileLabelVisibilityArmed = true;
     this.updateLabelVisibility(this.state.zoom);
   }
@@ -4492,6 +4482,7 @@ export class MapComponent {
   }
 
   private updateLabelVisibility(zoom: number): void {
+    if (this.worldOverviewView?.lens) return;
     this.pendingLabelVisibilityZoom = zoom;
     if (this.labelVisibilityScheduled) return;
     this.labelVisibilityScheduled = true;
