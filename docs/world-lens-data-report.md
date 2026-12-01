@@ -45,15 +45,15 @@ The map shows five fixed classes in each lens's original units. The table lists 
 | Lens | Units | Goalposts | Five map classes, low to high |
 | --- | --- | --- | --- |
 | Conflict | Recorded deaths | 1, 10, 100, 1,000, 10,000 | 0 · 1–9 · 10–99 · 100–999 · 1,000+ |
-| Growth | Annual GDP change, % | −6, −2, −0.5, **0**, 2, 5, 10 | <−2 · −2 to <−0.5 · −0.5 to <2 · 2 to <5 · 5+ |
-| Inflation | CPI change, % year over year | −3, 0, 2, 4, 8, 20 | <0 · 0 to <2 · 2 to <4 · 4 to <8 · 8+ |
-| Debt | % of GDP | 0, 30, 50, 70, 100, 150 | <30 · 30 to <50 · 50 to <70 · 70 to <100 · 100+ |
-| Trade | % of GDP | 0, 45, 65, 90, 125, 200 | <45 · 45 to <65 · 65 to <90 · 90 to <125 · 125+ |
-| Fuel imports | % of merchandise imports | 0, 5, 10, 15, 25, 40 | <5 · 5 to <10 · 10 to <15 · 15 to <25 · 25+ |
+| Growth | Annual GDP change, % | −6, −2, −0.5, **0**, 2, 5, 10 | &lt;−2 · −2 to &lt;−0.5 · −0.5 to &lt;2 · 2 to &lt;5 · 5+ |
+| Inflation | CPI change, % year over year | −3, 0, 2, 4, 8, 20 | &lt;0 · 0 to &lt;2 · 2 to &lt;4 · 4 to &lt;8 · 8+ |
+| Debt | % of GDP | 0, 30, 50, 70, 100, 150 | &lt;30 · 30 to &lt;50 · 50 to &lt;70 · 70 to &lt;100 · 100+ |
+| Trade | % of GDP | 0, 45, 65, 90, 125, 200 | &lt;45 · 45 to &lt;65 · 65 to &lt;90 · 90 to &lt;125 · 125+ |
+| Fuel imports | % of merchandise imports | 0, 5, 10, 15, 25, 40 | &lt;5 · 5 to &lt;10 · 10 to &lt;15 · 15 to &lt;25 · 25+ |
 | Refugees abroad | People | 1, 100, 1,000, 100,000, 1,000,000 | 0 · 1–99 · 100–999 · 1,000–99,999 · 100,000+ |
-| Policy pressure | Impact-link points | 1, 5, 8, 15, 50 | 0 · >0 to <5 · 5 to <8 · 8 to <15 · 15+ |
-| Economic cycle | OECD CLI index | 97, 99, 99.75, **100**, 100.25, 101, 103 | <99 · 99 to <99.75 · 99.75 to <100.25 · 100.25 to <101 · 101+ |
-| Geopolitical risk | Country GPR index | 0, 0.05, 0.12, 0.25, 0.5, 1.5 | <0.05 · 0.05 to <0.12 · 0.12 to <0.25 · 0.25 to <0.5 · 0.5+ |
+| Policy pressure | Impact-link points | 1, 5, 8, 15, 50 | 0 · &gt;0 to &lt;5 · 5 to &lt;8 · 8 to &lt;15 · 15+ |
+| Economic cycle | OECD CLI index | 97, 99, 99.75, **100**, 100.25, 101, 103 | &lt;99 · 99 to &lt;99.75 · 99.75 to &lt;100.25 · 100.25 to &lt;101 · 101+ |
+| Geopolitical risk | Country GPR index | 0, 0.05, 0.12, 0.25, 0.5, 1.5 | &lt;0.05 · 0.05 to &lt;0.12 · 0.12 to &lt;0.25 · 0.25 to &lt;0.5 · 0.5+ |
 
 Refugees abroad uses absolute counts to answer how many people are living abroad as refugees by origin. A rate per resident could answer a different question about the relative scale of displacement. The embedded demographics snapshot provides working-age population estimates. It lacks a matched all-age population series for the UNHCR reporting year and origin set, so a per-capita join would change the denominator or reduce coverage.
 
