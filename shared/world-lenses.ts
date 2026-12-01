@@ -1,11 +1,11 @@
-import iso2ToIso3 from './iso2-to-iso3.json' with { type: 'json' };
+import { GEOMETRY_ISO2_CODES } from './geometry-iso2-codes.ts';
 import { describeLensScale, lensDisplay, WORLD_LENS_SCALES } from './world-lens-scales.ts';
 
 export const WORLD_LENSES_KEY = 'world:lenses:v1';
 export const WORLD_LENS_INDICATORS_KEY = 'world:lens-indicators:v1';
 export const WORLD_LENS_FX_KEY = 'world:lens-fx:v1';
 export const WORLD_LENS_STOCKS_KEY = 'world:lens-stocks:v1';
-export const WORLD_LENS_COUNTRIES = Object.keys(iso2ToIso3).filter(code => /^[A-Z]{2}$/.test(code)).sort();
+export const WORLD_LENS_COUNTRIES = GEOMETRY_ISO2_CODES;
 export const WORLD_LENS_DAY = 86_400_000;
 // Include both endpoints of a 90-day comparison.
 export const WORLD_LENS_HISTORY_DAYS = 91;

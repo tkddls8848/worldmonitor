@@ -86,9 +86,8 @@ describe('Vercel handler bundle graph rejects JSON import attributes', () => {
   it('reaches deep into shared/ from at least one handler (guards the walker)', () => {
     // If the resolver silently returned null for every specifier, the closures
     // below would be single-file and the assertion after them vacuous.
-    const digestConsumers = entries.filter((entry) =>
-      [...importClosure(entry)].some((f) => f.endsWith('shared/publisher-families.js')),
-    );
+    const publisherFamilies = resolve(ROOT, 'shared', 'publisher-families.js');
+    const digestConsumers = entries.filter(entry => importClosure(entry).has(publisherFamilies));
     assert.ok(
       digestConsumers.length > 0,
       'no api/ entrypoint reaches shared/publisher-families.js — the import walker is broken, ' +
