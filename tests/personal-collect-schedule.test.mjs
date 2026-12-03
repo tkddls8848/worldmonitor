@@ -28,7 +28,7 @@ test('watch keeps time-sensitive collectors on their own cadence during a slow b
   assert.deepEqual(news, { names: ['news-events'], every: 5, force: true, fixedCadence: true });
   assert.equal(STANDALONE_INTERVAL_MIN['news-events'], 5);
   assert.deepEqual(shipping, { names: ['shipping-stress'], every: 15, force: true, fixedCadence: true });
-  assert.deepEqual(transit, { names: ['transit-summaries'], every: 10, force: true, fixedCadence: true });
+  assert.deepEqual(transit, { before: ['bundle-portwatch'], names: ['transit-summaries'], every: 10, force: true, fixedCadence: true });
   assert.deepEqual(quotes, { names: ['market-quotes', 'commodity-quotes'], every: 15, force: true, fixedCadence: true });
   assert.deepEqual(impact, { before: ['world-lens-indicators'], names: ['impact-links', 'world-lenses'], every: 30, force: true, fixedCadence: true });
   assert.equal(bulk.names.at(-1), 'world-overview');
@@ -36,6 +36,20 @@ test('watch keeps time-sensitive collectors on their own cadence during a slow b
   assert.equal(scheduled.length, DEFAULT_COLLECTORS.length);
   assert.deepEqual(new Set(scheduled), new Set(DEFAULT_COLLECTORS));
   assert.deepEqual(collectorWatchGroups(['hormuz'], 7, true), [{ names: ['hormuz'], every: 7, force: true }]);
+});
+
+test('PortWatch, GDELT and fire detections run before their dependent collectors', () => {
+  const bulk = collectorWatchGroups(DEFAULT_COLLECTORS, 15, false).at(-1).names;
+  for (const [producer, consumer] of [
+    ['bundle-portwatch', 'transit-summaries'],
+    ['gdelt-bulk-materializer', 'unrest-events'],
+    ['fire-detections', 'thermal-escalation'],
+  ]) {
+    const passes = producer === 'bundle-portwatch' ? [DEFAULT_COLLECTORS] : [DEFAULT_COLLECTORS, bulk];
+    for (const pass of passes) {
+      assert.ok(pass.indexOf(producer) >= 0 && pass.indexOf(producer) < pass.indexOf(consumer), consumer);
+    }
+  }
 });
 
 test('the lenses follow annual inputs, monthly feeds and impact links in a full pass', () => {

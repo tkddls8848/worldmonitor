@@ -23,7 +23,7 @@ function pacedFetch(url, options, fetchImpl) {
   return request;
 }
 
-function rowsFromJson(data) {
+function rowsFromJson(data, allowUnpublished) {
   const root = data?.response ?? data;
   const header = root?.header ?? root?.response?.header;
   if (header && String(header.resultCode ?? '') !== '00') {
@@ -33,11 +33,17 @@ function rowsFromJson(data) {
   if (serialized.includes('SERVICE_KEY_IS_NOT_REGISTERED')) throw new Error('data.go.kr SERVICE_KEY_IS_NOT_REGISTERED (newly approved service keys may take time to activate)');
   const serviceMessage = root?.cmmMsgHeader?.returnAuthMsg ?? root?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg;
   if (serviceMessage) throw new Error(`data.go.kr ${serviceMessage}`);
-  const items = root?.body?.items?.item ?? root?.body?.items ?? root?.items?.item ?? root?.items ?? [];
-  return Array.isArray(items) ? items : items ? [items] : [];
+  const bodyItems = root?.body?.items;
+  const bodyRows = bodyItems?.item ?? bodyItems;
+  const items = bodyRows ?? root?.items?.item ?? root?.items ?? [];
+  const rows = Array.isArray(items) ? items : items ? [items] : [];
+  if (rows.length && rows.every((row) => row && typeof row === 'object' && !Array.isArray(row))) return rows;
+  if (allowUnpublished && String(header?.resultCode) === '00'
+    && (bodyRows === '' || (Array.isArray(bodyRows) && bodyRows.length === 0))) return [];
+  throw new Error('data.go.kr returned no usable trade rows');
 }
 
-export function parseTradeResponse(body) {
+export function parseTradeResponse(body, { allowUnpublished = false } = {}) {
   const source = typeof body === 'string' ? body.trim() : body;
   let json;
   if (typeof source === 'string') {
@@ -47,7 +53,7 @@ export function parseTradeResponse(body) {
       try { json = parser.parse(source); } catch { throw new Error('Malformed data.go.kr XML response'); }
     }
   } else json = source;
-  return rowsFromJson(json);
+  return rowsFromJson(json, allowUnpublished);
 }
 
 export function percentChange(current, previous) { return previous > 0 ? ((current - previous) / previous) * 100 : null; }
@@ -60,16 +66,14 @@ const yoy = percentChange;
 const monthString = (date) => `${date.getUTCFullYear()}${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 const priorYear = (month) => `${Number(month.slice(0, 4)) - 1}${month.slice(4)}`;
 
-async function fetchRows(service, operation, params, apiKey, fetchImpl) {
+async function fetchRows(service, operation, params, apiKey, fetchImpl, options) {
   const url = new URL(`${BASE}/${service}/${operation}`);
   url.searchParams.set('serviceKey', apiKey);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   const response = await pacedFetch(url, { headers: { Accept: 'application/json, application/xml, text/xml', 'User-Agent': UA }, signal: AbortSignal.timeout(30_000) }, fetchImpl);
   const body = await response.text();
   if (!response.ok) throw new Error(`data.go.kr HTTP ${response.status}`);
-  const rows = parseTradeResponse(body);
-  if (!rows.length) throw new Error('data.go.kr returned no trade rows');
-  return rows;
+  return parseTradeResponse(body, options);
 }
 
 function aggregateRows(rows, codeField) {
@@ -103,14 +107,23 @@ export function countryFromRows(rows, iso2) {
 export async function buildSnapshot({ apiKey, fetchImpl = fetch, now = new Date() }) {
   if (!apiKey) throw new Error('DATA_GO_KR_SERVICE_KEY is not configured');
   const currentMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
-  const month = monthString(currentMonth);
-  const previousMonth = priorYear(month);
+  let month = monthString(currentMonth);
   const monthParams = (value) => ({ strtYymm: value, endYymm: value });
 
   // Itemtrade is the all-country monthly table; nitemtrade adds the required partner filter.
-  const [totalRows, previousTotalRows, ...countryResults] = await Promise.all([
-    fetchRows('Itemtrade', 'getItemtradeList', monthParams(month), apiKey, fetchImpl),
-    fetchRows('Itemtrade', 'getItemtradeList', monthParams(previousMonth), apiKey, fetchImpl),
+  const fetchTotal = (period, options) => fetchRows('Itemtrade', 'getItemtradeList', monthParams(period), apiKey, fetchImpl, options);
+  let totalRows = await fetchTotal(month, { allowUnpublished: true });
+  if (totalRows.length === 0) {
+    // The detailed monthly tables can lag the calendar by several days.
+    currentMonth.setUTCMonth(currentMonth.getUTCMonth() - 1);
+    const lastPublishedMonth = monthString(currentMonth);
+    console.log(`[kr-customs-trade] ${month} monthly table is empty; checking ${lastPublishedMonth}`);
+    month = lastPublishedMonth;
+    totalRows = await fetchTotal(month);
+  }
+  const previousMonth = priorYear(month);
+  const [previousTotalRows, ...countryResults] = await Promise.all([
+    fetchTotal(previousMonth),
     ...COUNTRIES.flatMap((iso2) => [month, previousMonth].map((period) => fetchRows('nitemtrade', 'getNitemtradeList', { ...monthParams(period), cntyCd: iso2 }, apiKey, fetchImpl).then((rows) => ({ iso2, period, rows }))))
   ]);
 

@@ -10,6 +10,51 @@ test('parses XML and JSON payloads and rejects data.go.kr error envelopes', () =
   assert.equal(countryFromRows([{ year: '총계', expDlr: '250', impDlr: '80' }, { statCd: 'US', statCdCntnKor1: '미국' }], 'US').iso2, 'US');
 });
 
+test('an unpublished month falls back to a single coherent set of monthly tables', async () => {
+  const requests = [];
+  const snapshot = await buildSnapshot({
+    apiKey: 'fixture-only',
+    now: new Date('2026-12-03T00:00:00Z'),
+    fetchImpl: async (url) => {
+      const month = url.searchParams.get('strtYymm');
+      const service = url.pathname.split('/')[2];
+      requests.push({ service, month });
+      if (month === '202611' || service.startsWith('prlstMmUtPrvi')) {
+        return new Response('<response><header><resultCode>00</resultCode></header><body><items/></body></response>');
+      }
+      assert.ok(['202610', '202510'].includes(month));
+      const iso2 = url.searchParams.get('cntyCd');
+      const exportUsd = month === '202610' ? 120 : 100;
+      const item = iso2 ? { statCd: iso2, expDlr: exportUsd } : { hsCode: '8542', expDlr: exportUsd };
+      return Response.json({ response: { header: { resultCode: '00' }, body: { items: { item } } } });
+    },
+  });
+  assert.equal(snapshot.month, '202610');
+  assert.equal(snapshot.total.exportYoyPct, 20);
+  assert.equal(snapshot.partners.length, 10);
+  assert.equal(snapshot.partners[0].exportYoyPct, 20);
+  assert.deepEqual(requests.filter(({ month }) => month === '202611'), [{ service: 'Itemtrade', month: '202611' }]);
+});
+
+test('a denied or malformed monthly probe never triggers fallback', async () => {
+  for (const [response, expected] of [
+    [new Response('', { status: 429 }), /HTTP 429/],
+    [Response.json({ response: { header: { resultCode: '00' }, body: {} } }), /no usable trade rows/],
+    [Response.json({ response: { header: { resultCode: '30', resultMsg: 'SERVICE_KEY_IS_NOT_REGISTERED' } } }), /SERVICE_KEY_IS_NOT_REGISTERED/],
+  ]) {
+    const months = [];
+    await assert.rejects(buildSnapshot({
+      apiKey: 'fixture-only',
+      now: new Date('2026-12-03T00:00:00Z'),
+      fetchImpl: async (url) => {
+        months.push(url.searchParams.get('strtYymm'));
+        return response;
+      },
+    }), expected);
+    assert.deepEqual(months, ['202611']);
+  }
+});
+
 test('calculates YoY safely and creates monthly and provisional USD snapshot from fixtures', async () => {
   assert.equal(percentChange(120, 100), 20);
   assert.equal(percentChange(120, 0), null);

@@ -37,8 +37,8 @@ export const STANDALONE_INTERVAL_MIN = {
   'trade-flows': 960, 'comtrade-bilateral-hs4': 1440, 'hs2-chokepoint-exposure': 1440,
   'grocery-basket': 1440, 'sanctions-pressure': 240, 'regulatory-actions': 120,
   'gdelt-intel': 15, 'gdelt-bulk-materializer': 60, 'security-advisories': 30, 'ukmto-incidents': 20,
-  'thermal-escalation': 120, 'military-cii': 15, 'military-maritime-news': 60, 'infra': 15,
-  'aviation': 30, 'notam-nms': 30, 'ioda-outages': 30, 'fire-detections': 60, 'radiation-watch': 15,
+  'military-cii': 15, 'military-maritime-news': 60, 'infra': 15,
+  'aviation': 30, 'notam-nms': 30, 'ioda-outages': 30, 'fire-detections': 60, 'thermal-escalation': 120, 'radiation-watch': 15,
   'imd-cyclone-marine': 60, 'no2-activity': 1440, 'cve-reference': 720, 'research': 45,
   'country-history': 1440, 'forecast-resolutions': 720, 'forecast-bets': 720,
   'funding-stress': 240,
@@ -87,13 +87,13 @@ const SCRIPT_ALIASES = { gpsjam: 'fetch-gpsjam.mjs' };
 
 export const DEFAULT_COLLECTORS = [
   'news-threat-summary', 'news-events', 'world-lens-indicators', 'earthquakes', 'natural-events', 'weather-alerts', 'internet-outages', 'cyber-threats',
-  'unrest-events', 'military-flights', 'conflict-intel', 'prediction-markets', 'service-statuses',
+  'gdelt-bulk-materializer', 'unrest-events', 'military-flights', 'conflict-intel', 'prediction-markets', 'service-statuses',
   'bundle-market-backup', 'bundle-relay-backup', 'bundle-climate', 'bundle-health',
   'bundle-energy-sources', 'bundle-derived-signals',
   'bundle-macro', 'bundle-yield-curves', 'bundle-ecb-eu', 'bundle-imf-extended',
   'bundle-portwatch', 'bundle-portwatch-port-activity', 'bundle-regional-energy', 'bundle-country-reference', 'bundle-regional',
   'bundle-static-ref', 'bundle-static-ref-heavy',
-  ...Object.keys(STANDALONE_INTERVAL_MIN).filter((name) => !['world-lens-indicators', 'news-threat-summary', 'news-events', 'weather-alerts', 'cyber-threats', 'impact-links', 'world-lenses'].includes(name)),
+  ...Object.keys(STANDALONE_INTERVAL_MIN).filter((name) => !['world-lens-indicators', 'news-threat-summary', 'news-events', 'weather-alerts', 'cyber-threats', 'gdelt-bulk-materializer', 'impact-links', 'world-lenses'].includes(name)),
   'insights', 'world-relations-ai', 'forecasts', 'correlation', 'digest-notifications', 'impact-links', 'world-lenses', 'world-overview',
 ];
 
@@ -102,7 +102,7 @@ const FAST_WATCH_GROUPS = [
   { names: ['news-threat-summary'], every: STANDALONE_INTERVAL_MIN['news-threat-summary'] },
   { names: ['news-events'], every: STANDALONE_INTERVAL_MIN['news-events'] },
   { names: ['shipping-stress'], every: STANDALONE_INTERVAL_MIN['shipping-stress'] },
-  { names: ['transit-summaries'], every: STANDALONE_INTERVAL_MIN['transit-summaries'] },
+  { names: ['transit-summaries'], before: ['bundle-portwatch'], every: STANDALONE_INTERVAL_MIN['transit-summaries'] },
   // The ticker's quotes expire after 30 minutes, less than one bulk pass can take.
   { names: ['market-quotes', 'commodity-quotes'], every: STANDALONE_INTERVAL_MIN['market-quotes'] },
   // Rebuild from published inputs even while the bulk pass is waiting on providers.
