@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WorldClockStrip, WorldEventLog, WorldOpsCounters, WorldThreatBadge } from '@/components/world/WorldOps';
-import type { OpsEvent, OpsMetrics } from '@/types/world-overview';
+import type { OpsEvent } from '@/types/world-overview';
 
 const created: Array<{ destroy?: () => void; element: HTMLElement }> = [];
 afterEach(() => {
@@ -10,19 +10,42 @@ afterEach(() => {
 });
 
 describe('world ops components', () => {
-  it('renders and clears the threat level and score', () => {
+  it('renders the Korean threat breakdown and exposes it from the badge button', () => {
     const badge = new WorldThreatBadge();
     created.push(badge);
-    badge.setMetrics({ threatLevel: 2, threatScore: 61, counters: {} as OpsMetrics['counters'] });
-    expect(badge.element.dataset.level).toBe('2');
-    expect(badge.element.dataset.threat).toBe('2');
+    document.body.append(badge.element);
+    const button = badge.element.querySelector('button')!;
+    expect(button.disabled).toBe(true);
+    badge.setMetrics({
+      threatLevel: 3, threatScore: 48,
+      counters: { wars: 2, highConflicts: 11, worsening: 66, sanctionPairs: 200, aiRelations: 54, breaking24h: 0, outages: 0 },
+      threatPoints: { wars: 16, highConflicts: 22, worsening: 6, sanctionPairs: 4, breaking24h: 0, outages: 0 },
+    });
+    expect(button.disabled).toBe(false);
+    expect(button.dataset.level).toBe('3');
+    expect(button.dataset.threat).toBe('3');
     expect(badge.element.querySelectorAll('.wfs-ops-threat-bar')).toHaveLength(5);
-    expect(badge.element.querySelector('.wfs-ops-threat-level')?.textContent).toBe('2');
-    expect(badge.element.querySelector('.wfs-ops-threat-score')?.textContent).toContain('61');
-    expect(badge.element.querySelector('.wfs-ops-threat-label')?.textContent).toBeTruthy();
+    expect(button.textContent).toBe('3경계점수 48');
+    expect(button.getAttribute('aria-label')).toBe('세계 위협 수준 3 · 경계 · 점수 48 · 점수 내역');
+    const breakdown = document.getElementById(button.getAttribute('aria-controls')!)!;
+    expect(button.getAttribute('popovertarget')).toBe(breakdown.id);
+    expect(breakdown.getAttribute('popover')).toBe('auto');
+    expect([...breakdown.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
+      '진행 중 전쟁 2개 · 16점', '고강도 분쟁 11개 · 22점', '악화 관계 66개 · 6점',
+      '제재 쌍 200개 · 4점', '최근 24시간 속보 0개 · 0점', '인터넷 차단 0개 · 0점',
+    ]);
+    expect(breakdown.querySelector('p')?.textContent).toBe(
+      '단계 기준 · 최고 위기 80점 이상 / 고위험 60점 이상 / 경계 40점 이상 / 주의 20점 이상 / 평시 0점 이상',
+    );
+    breakdown.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    breakdown.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'closed' }));
+    expect(button.getAttribute('aria-expanded')).toBe('false');
     badge.setMetrics(null);
-    expect(badge.element.hasAttribute('data-level')).toBe(false);
-    expect(badge.element.textContent).toContain('—');
+    expect(button.disabled).toBe(true);
+    expect(button.hasAttribute('data-level')).toBe(false);
+    expect(button.textContent).toContain('—');
+    expect(breakdown.querySelectorAll('li')).toHaveLength(0);
   });
 
   it('shows the six visible counters and uses an em dash for missing data', () => {

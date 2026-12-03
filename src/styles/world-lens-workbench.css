@@ -366,7 +366,8 @@
     grid-template-rows: 42px auto minmax(0, 1fr) var(--bm-shelf-height);
   }
   .world-lens .masthead-bar { gap: 5px; padding-inline: 8px; }
-  .world-lens .wfs-threat-mount, .world-lens .masthead-bar .wfs-ticker { display: none; }
+  .world-lens .masthead-bar .wfs-ticker { display: none; }
+  .world-lens .wfs-ops-threat { min-height: 28px; }
   .wl-switcher { padding-inline: 4px; }
   .wl-domains, .wl-catalog {
     scroll-snap-type: x proximity;

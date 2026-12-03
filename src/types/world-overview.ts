@@ -180,6 +180,7 @@ export interface OpsMetrics {
   /** 0–100 score behind the level (higher = more severe). */
   threatScore: number;
   counters: OpsCounters;
+  threatPoints: Record<Exclude<keyof OpsCounters, 'aiRelations'>, number>;
 }
 
 export type OpsEventSeverity = 'low' | 'medium' | 'high' | 'critical';

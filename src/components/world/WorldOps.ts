@@ -1,5 +1,5 @@
 import type { OpsCounters, OpsEvent, OpsMetrics, ThreatLevel } from '@/types/world-overview';
-import { THREAT_LEVEL_LABEL_KO } from '@/services/world-ops';
+import { THREAT_LEVEL_LABEL_KO, THREAT_LEVEL_THRESHOLDS } from '@/services/world-ops';
 import { getCurrentLanguage } from '@/services/i18n';
 import '@/styles/world-ops.css';
 
@@ -10,46 +10,109 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
   return element;
 }
 
+const THREAT_FIELDS = {
+  wars: '진행 중 전쟁',
+  highConflicts: '고강도 분쟁',
+  worsening: '악화 관계',
+  sanctionPairs: '제재 쌍',
+  breaking24h: '최근 24시간 속보',
+  outages: '인터넷 차단',
+} satisfies Record<keyof OpsMetrics['threatPoints'], string>;
+
+const threatNumber = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
+
 export class WorldThreatBadge {
-  readonly element = node('section', 'wfs-ops-threat');
+  readonly element = node('div', 'wfs-ops-threat-wrap');
+  private readonly button = node('button', 'wfs-ops-threat threat-badge');
   private readonly level = node('strong', 'wfs-ops-threat-level');
   private readonly label = node('span', 'wfs-ops-threat-label');
   private readonly score = node('span', 'wfs-ops-threat-score');
   private readonly bars = node('span', 'wfs-ops-threat-bars');
   private readonly status = node('span', 'wfs-ops-threat-status');
+  private readonly breakdown = node('section', 'wfs-ops-threat-breakdown');
+  private readonly heading = node('h2', 'wfs-ops-threat-heading');
+  private readonly contributions = node('ul', 'wfs-ops-threat-contributions');
+  private mouseInside = false;
 
   constructor() {
-    this.element.setAttribute('aria-label', '세계 위협 수준');
-    this.element.classList.add('threat-badge');
-    this.element.append(this.level, this.label, this.bars, this.score, this.status);
+    this.button.type = 'button';
+    this.breakdown.id = 'world-threat-breakdown';
+    this.heading.id = 'world-threat-breakdown-heading';
+    this.breakdown.setAttribute('popover', 'auto');
+    this.breakdown.setAttribute('aria-labelledby', this.heading.id);
+    this.button.setAttribute('popovertarget', this.breakdown.id);
+    this.button.setAttribute('aria-controls', this.breakdown.id);
+    this.button.setAttribute('aria-expanded', 'false');
+    this.bars.setAttribute('aria-hidden', 'true');
+    this.button.append(this.level, this.label, this.bars, this.score, this.status);
+    this.element.append(this.button, this.breakdown);
     for (let index = 0; index < 5; index++) this.bars.append(node('i', 'wfs-ops-threat-bar'));
+    const thresholds = THREAT_LEVEL_THRESHOLDS.map(({ level, minimum }) =>
+      `${THREAT_LEVEL_LABEL_KO[level]} ${minimum}점 이상`);
+    this.breakdown.append(this.heading, this.contributions, node('p', 'wfs-ops-threat-thresholds',
+      `단계 기준 · ${thresholds.join(' / ')}`));
+    this.breakdown.addEventListener('beforetoggle', (event) => {
+      if (event.newState === 'open') {
+        const { left, bottom } = this.button.getBoundingClientRect();
+        this.breakdown.style.setProperty('--threat-left', `${left}px`);
+        this.breakdown.style.top = `${bottom}px`;
+      }
+      this.button.setAttribute('aria-expanded', String(event.newState === 'open'));
+    });
+    this.element.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      this.mouseInside = true;
+      if (!this.button.disabled) this.breakdown.showPopover?.();
+    });
+    this.element.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      this.mouseInside = false;
+      if (!this.button.matches(':focus-visible')) this.breakdown.hidePopover?.();
+    });
+    this.button.addEventListener('focus', () => {
+      if (this.button.matches(':focus-visible')) this.breakdown.showPopover?.();
+    });
+    this.button.addEventListener('blur', () => {
+      if (!this.mouseInside) this.breakdown.hidePopover?.();
+    });
     this.setMetrics(null);
   }
 
   setMetrics(metrics: OpsMetrics | null): void {
     if (!metrics) {
-      this.element.removeAttribute('data-level');
-      this.element.dataset.threat = '0';
-      this.element.style.setProperty('--ops-lit-width', '0px');
+      this.breakdown.hidePopover?.();
+      this.button.disabled = true;
+      this.button.removeAttribute('data-level');
+      this.button.dataset.threat = '0';
+      this.button.style.setProperty('--ops-lit-width', '0px');
       this.level.textContent = '—';
       this.label.textContent = '';
       this.score.textContent = '';
       this.status.textContent = this.status.textContent === '수신 오류' ? '수신 오류' : '산출 대기';
+      this.button.setAttribute('aria-label', `세계 위협 수준 · ${this.status.textContent}`);
+      this.contributions.replaceChildren();
       return;
     }
-    this.element.dataset.level = String(metrics.threatLevel);
-    this.element.dataset.threat = String(metrics.threatLevel);
-    this.element.style.removeProperty('--ops-lit-width');
-    this.element.style.removeProperty('--ops-threat-color');
+    this.button.disabled = false;
+    this.button.dataset.level = String(metrics.threatLevel);
+    this.button.dataset.threat = String(metrics.threatLevel);
+    this.button.style.removeProperty('--ops-lit-width');
+    this.button.style.removeProperty('--ops-threat-color');
     this.level.textContent = String(metrics.threatLevel);
     this.label.textContent = THREAT_LEVEL_LABEL_KO[metrics.threatLevel];
     this.score.textContent = `점수 ${metrics.threatScore}`;
     this.status.textContent = '';
+    const summary = `${this.label.textContent} · ${this.score.textContent}`;
+    this.button.setAttribute('aria-label', `세계 위협 수준 ${metrics.threatLevel} · ${summary} · 점수 내역`);
+    this.heading.textContent = summary;
+    this.contributions.replaceChildren(...(Object.keys(THREAT_FIELDS) as Array<keyof typeof THREAT_FIELDS>).map((key) =>
+      node('li', 'wfs-ops-threat-contribution', `${THREAT_FIELDS[key]} ${threatNumber.format(metrics.counters[key])}개 · ${threatNumber.format(metrics.threatPoints[key])}점`)));
   }
   setError(): void {
     this.setMetrics(null);
-    this.element.style.setProperty('--ops-threat-color', 'var(--ops-threat-1)');
+    this.button.style.setProperty('--ops-threat-color', 'var(--ops-threat-1)');
     this.status.textContent = '수신 오류';
+    this.button.setAttribute('aria-label', '세계 위협 수준 · 수신 오류');
   }
 }
 

@@ -62,28 +62,61 @@ test('computes counters from the complete snapshot and applies threat score thre
   assert.deepEqual(metrics.counters, {
     wars: 1, highConflicts: 1, worsening: 2, sanctionPairs: 2, aiRelations: 1, breaking24h: 2, outages: 2,
   });
-  assert.equal(metrics.threatScore, 13.4);
+  assert.equal(metrics.threatScore, 11.9);
   assert.equal(metrics.threatLevel, 5);
   assert.deepEqual(Object.keys(THREAT_LEVEL_LABEL_KO).map(Number), [1, 2, 3, 4, 5]);
 });
 
-test('caps threat score and maps all score bands to threat levels', () => {
-  const levels: Array<[number, ThreatLevel]> = [[0, 5], [2, 5], [3, 4], [5, 3], [8, 2], [10, 1]];
-  for (const [wars, level] of levels) {
-    const result = computeOpsMetrics(snapshot({
-      countries: Object.fromEntries(Array.from({ length: wars }, (_, i) => [`C${i}`, {
-        level: 'war', deaths: null, cii: null, demonstrations: null, unrest: false, blocs: [], inNews: false, issue: null,
-      }])) as WorldOverviewSnapshot['countries'],
-    }), [], nowMs);
+function scoreFixture(wars: number, high: number, worsening = 0, sanctions = 0): WorldOverviewSnapshot {
+  return snapshot({
+    countries: Object.fromEntries(Array.from({ length: wars + high }, (_, i) => [`C${i}`, {
+      level: i < wars ? 'war' : 'high', deaths: null, cii: null, demonstrations: null,
+      unrest: false, blocs: [], inNews: false, issue: null,
+    }])),
+    relations: [
+      ...Array.from({ length: worsening }, (_, i) => relation({ id: `ai-${i}`, origin: 'ai', trend: { state: 'rising' } })),
+      ...Array.from({ length: sanctions }, (_, i) => relation({ id: `sanction-${i}`, kind: 'sanction' })),
+    ] as WorldOverviewSnapshot['relations'],
+  });
+}
+
+test('scores the live snapshot as 경계 and keeps the conflict baseline at 고위험', () => {
+  const live = computeOpsMetrics(scoreFixture(2, 11, 66, 200), [], nowMs);
+  assert.deepEqual(live.threatPoints, { wars: 16, highConflicts: 22, worsening: 6, sanctionPairs: 4, breaking24h: 0, outages: 0 });
+  assert.equal(live.threatScore, 48);
+  assert.equal(live.threatLevel, 3);
+
+  const baseline = computeOpsMetrics(scoreFixture(4, 17), [], nowMs);
+  assert.equal(baseline.threatScore, 66);
+  assert.equal(baseline.threatLevel, 2);
+});
+
+test('keeps worsening relations monotone and caps the inflated AI relation count', () => {
+  for (const [worsening, score] of [[0, 42], [12, 45], [24, 48], [66, 48], [2000, 48]]) {
+    const metrics = computeOpsMetrics(scoreFixture(2, 11, worsening, 200), [], nowMs);
+    assert.equal(metrics.counters.worsening, worsening);
+    assert.equal(metrics.threatScore, score);
+  }
+});
+
+test('maps threshold boundaries and caps each contribution in an extreme world', () => {
+  const bands: Array<[number, number, number, ThreatLevel]> = [
+    [0, 0, 0, 5], [2, 1, 18, 5], [2, 2, 20, 4], [3, 7, 38, 4], [3, 8, 40, 3],
+    [4, 13, 58, 3], [4, 14, 60, 2], [6, 15, 78, 2], [6, 16, 80, 1],
+  ];
+  for (const [wars, high, score, level] of bands) {
+    const result = computeOpsMetrics(scoreFixture(wars, high), [], nowMs);
+    assert.equal(result.threatScore, score);
     assert.equal(result.threatLevel, level);
   }
-  const capped = computeOpsMetrics(snapshot({
-    countries: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [`W${i}`, {
-      level: 'war', deaths: null, cii: null, demonstrations: null, unrest: false, blocs: [], inNews: false, issue: null,
-    }])) as WorldOverviewSnapshot['countries'],
-  }), [], nowMs);
-  assert.equal(capped.threatScore, 100);
-  assert.equal(capped.threatLevel, 1);
+  const outages = Array.from({ length: 20 }, (_, i) => ({
+    id: `outage-${i}`, iso2: `O${i}`, start: nowMs, end: null,
+    severity: 'high' as const, signals: ['bgp'], url: 'https://ioda.example/',
+  }));
+  const extreme = computeOpsMetrics(scoreFixture(20, 50, 100, 500), Array(50).fill(nowMs), nowMs, outages);
+  assert.deepEqual(extreme.threatPoints, { wars: 48, highConflicts: 34, worsening: 6, sanctionPairs: 4, breaking24h: 4, outages: 4 });
+  assert.equal(extreme.threatScore, 100);
+  assert.equal(extreme.threatLevel, 1);
 });
 
 test('builds stable, newest-first events with source links and caps the log at 50', () => {

@@ -5,6 +5,7 @@
   color: var(--ops-text, var(--text-primary, #141a1c));
 }
 
+.wfs-ops-threat-wrap { display: flex; flex: none; }
 .wfs-ops-threat {
   --ops-threat-color: var(--accent, #1d4ed8);
   position: relative;
@@ -19,6 +20,35 @@
   background: color-mix(in srgb, var(--ops-threat-color) 14%, var(--surface, #f8f9f6));
   font: 10.5px var(--font-mono, monospace);
   white-space: nowrap;
+}
+.wfs-ops-threat:not(:disabled) { cursor: pointer; }
+.wfs-ops-threat:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wfs-ops-threat-breakdown {
+  --threat-width: min(252px, calc(100vw - 16px));
+  position: fixed;
+  inset: auto auto auto clamp(8px, var(--threat-left, 8px), calc(100vw - 8px - var(--threat-width)));
+  box-sizing: border-box;
+  width: var(--threat-width);
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-paper);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px #0004;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+}
+.wfs-ops-threat-heading { margin: 0 0 6px; font-size: 13px; }
+.wfs-ops-threat-contributions { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.wfs-ops-threat-thresholds {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  word-break: keep-all;
 }
 .wfs-ops-threat[data-level='1'], .wfs-ops-threat[data-threat='1'] { --ops-threat-color: var(--ops-threat-1, #e11d48); }
 .wfs-ops-threat[data-level='2'], .wfs-ops-threat[data-threat='2'] { --ops-threat-color: var(--ops-threat-2, #ea580c); }

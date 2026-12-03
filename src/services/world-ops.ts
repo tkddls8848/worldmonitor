@@ -17,12 +17,16 @@ export const THREAT_LEVEL_LABEL_KO: Record<ThreatLevel, string> = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export const THREAT_LEVEL_THRESHOLDS = [
+  { level: 1, minimum: 80 },
+  { level: 2, minimum: 60 },
+  { level: 3, minimum: 40 },
+  { level: 4, minimum: 20 },
+  { level: 5, minimum: 0 },
+] as const;
+
 function levelForScore(score: number): ThreatLevel {
-  if (score >= 80) return 1;
-  if (score >= 60) return 2;
-  if (score >= 40) return 3;
-  if (score >= 20) return 4;
-  return 5;
+  return THREAT_LEVEL_THRESHOLDS.find(({ minimum }) => score >= minimum)?.level ?? 5;
 }
 
 export function computeOpsMetrics(
@@ -42,17 +46,19 @@ export function computeOpsMetrics(
     breaking24h: breakingAlertTimes.filter((at) => at >= nowMs - DAY_MS && at <= nowMs).length,
     outages: activeOutages(outages, nowMs).length,
   };
-  // Calibrated so the late-2026 baseline (4 wars, ~17 high-intensity conflicts) reads 고위험 (2), not saturated.
-  const raw = Math.min(100,
-    8 * counters.wars
-      + 2 * counters.highConflicts
-      + 1 * counters.worsening
-      + 0.2 * counters.breaking24h
-      + 0.02 * counters.sanctionPairs
-      + 0.5 * counters.outages,
-  );
-  const threatScore = Math.round(raw * 10) / 10;
-  return { threatLevel: levelForScore(threatScore), threatScore, counters };
+  // Conflict accounts for up to 82 of 100 points. The late-2026 baseline of
+  // 4 wars and 17 high-intensity conflicts scores 66 before modifiers (고위험).
+  // Worsening relations cap at 24 entries so a surge in AI extraction has limited influence.
+  const threatPoints: OpsMetrics['threatPoints'] = {
+    wars: Math.min(48, 8 * counters.wars),
+    highConflicts: Math.min(34, 2 * counters.highConflicts),
+    worsening: Math.min(6, 0.25 * counters.worsening),
+    sanctionPairs: Math.min(4, 0.02 * counters.sanctionPairs),
+    breaking24h: Math.min(4, 0.2 * counters.breaking24h),
+    outages: Math.min(4, 0.5 * counters.outages),
+  };
+  const threatScore = Math.round(Object.values(threatPoints).reduce((sum, points) => sum + points, 0) * 10) / 10;
+  return { threatLevel: levelForScore(threatScore), threatScore, counters, threatPoints };
 }
 
 export function buildOpsEvents(

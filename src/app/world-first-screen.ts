@@ -515,7 +515,8 @@ export function mountWorldFirstScreen(
   const onKeyDown = (event: KeyboardEvent): void => {
     if (!worldShown || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape') {
-      if (typeof chrome.more.hidePopover === 'function' && chrome.more.matches(':popover-open')) return;
+      if (typeof chrome.more.hidePopover === 'function'
+        && (chrome.more.matches(':popover-open') || threat.element.querySelector(':popover-open'))) return;
       if (selectedIso2 || selectedLink || selectedEvent || selectedAlert || linkListOpen) clearSelection();
       else if (logOpen) { setLogOpen(false); chrome.moreToggle.focus(); }
       else if (workbench.legend.open) workbench.legend.open = false;
