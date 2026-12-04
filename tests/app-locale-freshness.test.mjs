@@ -36,7 +36,13 @@ const NEW_TRANSLATED_KEYS = [
   'preferences.followGlobalFontScale',
   ...['waiting', 'offline', 'updated', 'saved', 'savedOffline', 'emptySaved', 'localSignals']
     .map(key => `components.correlation.${key}`),
+  'components.deckgl.layers.aircraftEmergencies',
+  'mobileNavigation.primary',
+  'personalChrome.activeMission',
+  ...Object.keys(enFlat).filter(key => key.startsWith('components.operationalWorksheet.')),
 ];
+
+const interpolations = (value) => [...value.matchAll(/\{\{[^{}]+\}\}/g)].map(([slot]) => slot).sort();
 
 // Current English-identity counts plus three values of reviewable headroom.
 // A translation improvement should lower its locale's ceiling. A legitimate
@@ -118,6 +124,15 @@ describe('app locale freshness', () => {
       }
     }
     assert.deepEqual(placeholders, [], 'translate these labels instead of copying English values');
+  });
+
+  it('preserves the interpolation slots in new labels', () => {
+    for (const locale of LOCALES) {
+      const translated = flatten(readJson(`${LOCALES_DIR}/${locale}.json`));
+      for (const key of NEW_TRANSLATED_KEYS) {
+        assert.deepEqual(interpolations(translated[key]), interpolations(enFlat[key]), `${locale} ${key}`);
+      }
+    }
   });
 
   it('does not let a locale drift toward untranslated English', () => {
