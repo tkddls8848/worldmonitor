@@ -118,7 +118,7 @@ test.describe('bootstrap request budget (#7046)', () => {
 
   test('energy startup requests every registry once and renders populated map and panels', async ({ page }) => {
     const log = await installBootstrapAccounting(page);
-    await seedAnonymousDashboard(page, 'energy');
+    await seedAnonymousDashboard(page, 'energy', { localStorage: { 'wm-inspector-tab-v1': 'markets' } });
     await waitForStartup(page);
 
     for (const key of ENERGY_KEYS) {

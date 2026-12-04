@@ -235,6 +235,10 @@ const FRESHNESS_STATES = {
   error: 'panel-freshness-badge panel-freshness-error',
 };
 
+// Resolve the corners of an 8px dot even when flex layout lands on fractional
+// CSS pixels. At DPR 1 the sample can hit the antialiased outer edge.
+const BADGE_PROBE_DPR = 3;
+
 interface TapTarget { control: string; box: string; misses: string[] }
 
 // Probes each header control at the corners, edge midpoints and center of a
@@ -264,7 +268,9 @@ function measureTapTargets(page: Page, key = 'politics', controls = ['panel-clos
 test('panel headers keep the title readable with nothing overlapping', async ({ browser }, testInfo) => {
   test.setTimeout(240_000);
   for (const { mobile, ...viewport } of VIEWPORTS) {
-    const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, colorScheme: 'dark' });
+    const context = await browser.newContext({
+      viewport, isMobile: mobile, hasTouch: mobile, colorScheme: 'dark', deviceScaleFactor: BADGE_PROBE_DPR,
+    });
     const page = await context.newPage();
     const settings = { politics: { name: 'World News', enabled: true, priority: 0 } };
     await seedAnonymousDashboard(page, 'full', {
@@ -415,7 +421,9 @@ const MARKETS_BADGE = '#panelsGrid .panel[data-panel="markets"] .panel-header > 
 test('a header with a watchlist button keeps a long title readable beside a cached badge', async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
   for (const { mobile, ...viewport } of WATCHLIST_VIEWPORTS) {
-    const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, colorScheme: 'dark' });
+    const context = await browser.newContext({
+      viewport, isMobile: mobile, hasTouch: mobile, colorScheme: 'dark', deviceScaleFactor: BADGE_PROBE_DPR,
+    });
     const page = await context.newPage();
     const settings = { politics: { name: 'World News', enabled: true, priority: 0 }, markets: { name: 'Markets', enabled: true, priority: 0 } };
     await seedAnonymousDashboard(page, 'full', { localStorage: { 'worldmonitor-panels': JSON.stringify(settings) } });

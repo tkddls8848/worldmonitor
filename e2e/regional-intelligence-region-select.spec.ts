@@ -18,7 +18,7 @@ for (const { name, viewport, theme, touch } of CASES) {
     const page = await context.newPage();
     await page.addInitScript((selectedTheme) => {
       localStorage.setItem('worldmonitor-variant', 'full');
-    localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
+      localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
       localStorage.setItem('worldmonitor-theme', selectedTheme);
       localStorage.setItem('wm-pro-key', 'e2e-regional-intelligence');
       localStorage.setItem('wm-layer-warning-dismissed', 'true');
@@ -36,10 +36,12 @@ for (const { name, viewport, theme, touch } of CASES) {
     await expect(page.locator('html')).toHaveAttribute('data-wm-event-handlers-ready', 'true', { timeout: 45_000 });
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const panel = page.locator('[data-panel="regional-intelligence"]').first();
-    await panel.scrollIntoViewIfNeeded();
+    // Scrolling the deferred shell triggers hydration, which may immediately
+    // replace it. Measure the real control after that replacement.
+    await panel.evaluate(el => el.scrollIntoView({ block: 'nearest' }));
     const select = page.locator('.panel[data-panel="regional-intelligence"]').getByLabel('Region', { exact: true });
-    await select.scrollIntoViewIfNeeded();
     await expect(select).toBeVisible();
+    await select.scrollIntoViewIfNeeded();
 
     const look = await select.evaluate((el) => {
       const probe = document.createElement('div');

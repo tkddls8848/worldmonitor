@@ -96,6 +96,12 @@ for (const width of [1280, 390]) for (const addedIds of [0, 5]) {
   test(`mixed-source sanctions attribution ${addedIds} added IDs ${width}`, async ({ page, countryBrief }, testInfo) => {
     void countryBrief;
     await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => {
+      localStorage.setItem('wm-inspector-tab-v1', 'all');
+      localStorage.setItem('worldmonitor-panels', JSON.stringify({
+        'sanctions-pressure': { name: 'Sanctions Pressure', enabled: true, priority: 1 },
+      }));
+    });
     const title = `50 sanctions designations; ${addedIds} additions since prior snapshot`;
     const entries = Array.from({ length: 50 }, (_, index) => ({
       id: `${index < 25 ? 'SDN' : 'sema-ca'}:${index}`, name: `Controlled mixed-source entity ${index}`,
@@ -126,15 +132,14 @@ for (const width of [1280, 390]) for (const addedIds of [0, 5]) {
       await route.fulfill({ json: { countryCode: 'CN', family: 'COUNTRY_SIGNAL_FAMILY_SANCTIONS', windowIndex: 0,
         outcomeJson: JSON.stringify(outcome) } });
     });
-    await page.route('**/api/bootstrap?*', async route => {
-      const keys = new URL(route.request().url()).searchParams.get('keys') ?? '';
-      if (!keys.split(',').includes('sanctionsPressure')) return route.fallback();
+    await page.route('**/api/sanctions/v1/list-sanctions-pressure?*', async route => {
       reads++;
-      await route.fulfill({ json: { data: { sanctionsPressure: sanctions }, missing: [] } });
+      await route.fulfill({ json: sanctions });
     });
     await page.goto('/dashboard?layers=sanctions');
     await expect(page.locator('html')).toHaveAttribute('data-wm-event-handlers-ready', 'true');
     await expect(page.locator('html')).toHaveAttribute('data-wm-initial-data-ready', 'true');
+    await page.locator('[data-panel="sanctions-pressure"]').scrollIntoViewIfNeeded();
     await expect.poll(() => reads).toBeGreaterThan(0);
     await page.locator(width < 768 ? '[data-mobile-tab="search"]' : '#searchBtn').click();
     await page.locator('.search-overlay .search-input').fill('China');

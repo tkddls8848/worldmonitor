@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('keyword spike modal/badge flow', () => {
   test('injects synthetic headlines and renders keyword_spike end-to-end', async ({ page }) => {
-    await page.goto('/tests/runtime-harness.html');
+    await page.goto('/tests/runtime-harness.html?lang=en');
 
     const setup = await page.evaluate(async () => {
       const { initI18n } = await import('/src/services/i18n.ts');

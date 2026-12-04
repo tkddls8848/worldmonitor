@@ -152,7 +152,7 @@ test('panels fit the narrowest sidebar column without scrolling sideways', async
 // rebuilds the panel body, and a rebuilt bar starts scrolled to the left, so
 // the tab the user just picked must be scrolled back into view.
 test('a selected Commodities tab stays visible in the narrow tab bar', async ({ page }) => {
-  await page.goto('/tests/runtime-harness.html');
+  await page.goto('/tests/runtime-harness.html?lang=en');
 
   const result = await page.evaluate(async () => {
     await import('/src/styles/main.css');
@@ -223,7 +223,7 @@ for (const { mode, width, hydrate } of [
       fallbackRequests += 1;
       await route.fulfill({ json: { data: { techReadiness: legacyTechReadiness }, missing: [] } });
     });
-    await page.goto('/tests/runtime-harness.html');
+    await page.goto('/tests/runtime-harness.html?lang=en');
     await page.evaluate(async ({ hydrate, width, fixture }) => {
       await import('/src/styles/main.css');
       const { initI18n } = await import('/src/services/i18n.ts');
