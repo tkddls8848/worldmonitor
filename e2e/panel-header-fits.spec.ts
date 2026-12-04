@@ -171,7 +171,7 @@ async function dotShape(page: Page, selector: string): Promise<string> {
   const pad = 3;
   const clip = { x: Math.floor(box.x) - pad, y: Math.floor(box.y) - pad, width: Math.ceil(box.width) + 2 * pad + 1, height: Math.ceil(box.height) + 2 * pad + 1 };
   const png = (await page.screenshot({ clip, animations: 'disabled' })).toString('base64');
-  return page.evaluate(async ({ png, clip, box }) => {
+  return page.evaluate(async (png) => {
     const img = new Image();
     img.src = `data:image/png;base64,${png}`;
     await img.decode();
@@ -180,21 +180,46 @@ async function dotShape(page: Page, selector: string): Promise<string> {
     canvas.height = img.height;
     const ctx = canvas.getContext('2d')!;
     ctx.drawImage(img, 0, 0);
-    const scale = img.width / clip.width;
-    const pixel = (x: number, y: number) => ctx.getImageData(Math.floor((x - clip.x) * scale), Math.floor((y - clip.y) * scale), 1, 1).data;
-    const background = pixel(clip.x + 0.5, clip.y + 0.5);
-    const distance = (p: Uint8ClampedArray) => Math.max(...[0, 1, 2].map((i) => Math.abs(p[i]! - background[i]!)));
+    const pixels = ctx.getImageData(0, 0, img.width, img.height).data;
+    const contrast = new Uint8Array(img.width * img.height);
     let strongest = 0;
-    for (let y = box.y; y < box.y + box.height; y += 0.5 / scale) {
-      for (let x = box.x; x < box.x + box.width; x += 0.5 / scale) strongest = Math.max(strongest, distance(pixel(x, y)));
+    for (let index = 0; index < contrast.length; index++) {
+      const start = index * 4;
+      const distance = Math.max(
+        Math.abs(pixels[start]! - pixels[0]!),
+        Math.abs(pixels[start + 1]! - pixels[1]!),
+        Math.abs(pixels[start + 2]! - pixels[2]!),
+      );
+      contrast[index] = distance;
+      strongest = Math.max(strongest, distance);
     }
     if (strongest < 48) return 'invisible';
-    const ink = (dx: number, dy: number) => distance(pixel(box.x + dx, box.y + dy)) / strongest;
-    const mid = box.width / 2;
-    const middle = (ink(mid - 0.5, mid - 0.5) + ink(mid + 0.5, mid - 0.5) + ink(mid - 0.5, mid + 0.5) + ink(mid + 0.5, mid + 0.5)) / 4;
-    const corner = (ink(0.75, 0.75) + ink(box.width - 0.75, 0.75) + ink(0.75, box.height - 0.75) + ink(box.width - 0.75, box.height - 0.75)) / 4;
+
+    // Chrome can round a screenshot clip and the drawn badge differently.
+    // Sample the painted bounds rather than projecting the DOM box into it.
+    let left = img.width;
+    let top = img.height;
+    let right = 0;
+    let bottom = 0;
+    for (let y = 0; y < img.height; y++) {
+      for (let x = 0; x < img.width; x++) {
+        if (contrast[y * img.width + x]! <= strongest / 2) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    }
+    const ink = (x: number, y: number) => {
+      const column = Math.round(left + (right - left) * x);
+      const row = Math.round(top + (bottom - top) * y);
+      return contrast[row * img.width + column]! / strongest;
+    };
+    const average = (lo: number, hi: number) => (ink(lo, lo) + ink(lo, hi) + ink(hi, lo) + ink(hi, hi)) / 4;
+    const middle = average(0.4, 0.6);
+    const corner = average(0.08, 0.92);
     return `${middle > 0.5 ? 'filled' : 'hollow'} ${corner > 0.5 ? 'square' : 'circle'}`;
-  }, { png, clip, box });
+  }, png);
 }
 
 // Sets a header badge to a state the way Panel.ts does and reads its dot.
