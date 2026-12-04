@@ -275,6 +275,8 @@ test.describe('Display segmented controls', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(page.locator('[data-settings-nav="display"] [data-settings-summary]')).toHaveText('Light');
 
+    await page.locator('#us-font-family input[value="mono"]').check();
+    await expect(page.locator('html')).toHaveAttribute('data-font', 'mono');
     await page.locator('#us-font-family label', { hasText: 'System Default' }).click();
     await expect(page.locator('#us-font-family input[value="system"]')).toBeChecked();
     expect(await page.evaluate(() => localStorage.getItem('wm-font-family'))).toBe('system');

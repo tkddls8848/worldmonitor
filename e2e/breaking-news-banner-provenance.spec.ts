@@ -25,7 +25,7 @@ async function loadHarness(
 ): Promise<void> {
   await page.setViewportSize(viewport);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/tests/breaking-news-banner-harness.html');
+  await page.goto('/tests/breaking-news-banner-harness.html?lang=en');
   await expect
     .poll(async () => {
       return await page.evaluate(() => {

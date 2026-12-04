@@ -4,6 +4,7 @@ import { seedAnonymousDashboard } from './bootstrap-request-budget-fixtures';
 for (const refreshed of [false, true]) {
   test(`population exposure handles ${refreshed ? 'current' : 'legacy'} bootstrap fields`, async ({ page }, testInfo) => {
     await seedAnonymousDashboard(page, 'full', { localStorage: {
+      'wm-inspector-tab-v1': 'all',
       'worldmonitor-panels': JSON.stringify({ 'population-exposure': { name: 'Population Exposure', enabled: true, priority: 0 } }),
     } });
     await page.route(/^https?:\/\/(?!(127\.0\.0\.1:\d+|localhost:\d+)(?:\/|$)).*/i, route => route.abort());
@@ -60,6 +61,7 @@ for (const refreshed of [false, true]) {
 
 test('population exposure keeps Eilat and Gaza densities without borrowing for neighbours', async ({ page }, testInfo) => {
   await seedAnonymousDashboard(page, 'full', { localStorage: {
+    'wm-inspector-tab-v1': 'all',
     'worldmonitor-panels': JSON.stringify({ 'population-exposure': { name: 'Population Exposure', enabled: true, priority: 0 } }),
   } });
   await page.route(/^https?:\/\/(?!(127\.0\.0\.1:\d+|localhost:\d+)(?:\/|$)).*/i, route => route.abort());
@@ -103,6 +105,7 @@ test('focused exposure loads beyond the worldwide cut and Show all restores othe
   await seedAnonymousDashboard(page, 'full', { initializeOnce: {
     sessionKey: 'population-exposure-focus-seeded',
     localStorage: {
+      'wm-inspector-tab-v1': 'all',
       'worldmonitor-panels': JSON.stringify(settings),
       'worldmonitor-tabs-v1:full': JSON.stringify({ activeTabId: tabId, tabs: [{
         id: tabId, name: 'Yemen exposure', panelSettings: settings, panelOrder: ['population-exposure'], bottomSet: [],

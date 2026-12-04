@@ -46,7 +46,7 @@ const PARTIAL_DIGEST_COVERAGE_TEXT =
   '(no completed feed: politics, military, economy, climate, …) ' +
   '(some categories had no completed feed in this cycle)';
 
-const installLcpDebug = async (page: Page): Promise<void> => {
+const installLcpDebug = async (page: Page, fullView: boolean): Promise<void> => {
   await page.route(DIGEST_GLOB, (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -82,12 +82,14 @@ const installLcpDebug = async (page: Page): Promise<void> => {
       },
     }),
   }));
-  await page.addInitScript(() => {
+  await page.addInitScript((showFullView) => {
+    if (showFullView) localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
+    localStorage.setItem('wm-locale-explicit', 'en');
     localStorage.setItem('wm_lcp_debug', '1');
     localStorage.setItem('wm-layer-warning-dismissed', 'true');
     localStorage.setItem('wm-pro-banner-launched-dismissed', String(Date.now()));
     localStorage.setItem('worldmonitor-mission-preset-dismissed-v1', '1');
-  });
+  }, fullView);
 };
 
 const CORE_MARKS = [
@@ -99,12 +101,12 @@ const CORE_MARKS = [
   'wm:map:shell-shown',
 ];
 
-const expectLcpDebug = async (page: Page): Promise<LcpDebugSnapshot> => {
+const expectLcpDebug = async (page: Page, readySelector = '.header'): Promise<LcpDebugSnapshot> => {
   await expect.poll(async () => page.evaluate(() => Boolean(window.__wmLcpDebug?.enabled)), {
     message: 'LCP debug should install when explicitly enabled',
   }).toBe(true);
 
-  await expect(page.locator('.header')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(readySelector).first()).toBeVisible({ timeout: 30000 });
   await expect.poll(async () => page.evaluate(() => window.__wmLcpDebug?.getSnapshot().entries.length ?? 0), {
     message: 'LCP debug should capture at least one LCP entry',
     timeout: 10000,
@@ -246,7 +248,7 @@ const expectMeaningfulCandidate = (latest: LcpDebugSnapshot['entries'][number]):
 
 test.describe('dashboard LCP attribution debug', () => {
   test.beforeEach(async ({ page }) => {
-    await installLcpDebug(page);
+    await installLcpDebug(page, true);
   });
 
   test('reports fatal constructor failures to global error monitors', async ({ page }) => {
@@ -289,7 +291,7 @@ test.describe('dashboard LCP attribution debug on mobile', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await installLcpDebug(page);
+    await installLcpDebug(page, true);
   });
 
   test('captures final LCP candidate and boot marks on mobile', async ({ page }) => {
@@ -306,4 +308,15 @@ test.describe('dashboard LCP attribution debug on mobile', () => {
     await expectCoverageRowContract(page, 'clipped-to-screen-readers');
     expect(latest!.context.viewport.width).toBeGreaterThan(0);
   });
+});
+
+test('captures the Workbench LCP candidate and boot marks on a cold visit', async ({ page }) => {
+  await installLcpDebug(page, false);
+  await page.goto('/dashboard?wm_lcp_debug=1', { waitUntil: 'domcontentloaded' });
+  const snapshot = await expectLcpDebug(page, '.wl-catalog [data-lens-id]');
+  expectCoreMarks(snapshot);
+  expectContext(snapshot);
+  const latest = snapshot.entries.at(-1)!;
+  expect(latest.size).toBeGreaterThan(0);
+  expectMeaningfulCandidate(latest);
 });

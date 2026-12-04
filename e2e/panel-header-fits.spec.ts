@@ -200,14 +200,25 @@ async function dotShape(page: Page, selector: string): Promise<string> {
 // Sets a header badge to a state the way Panel.ts does and reads its dot.
 async function badgeShapes(page: Page, selector: string, states: Record<string, string>): Promise<Record<string, string>> {
   const shapes: Record<string, string> = {};
-  for (const [state, className] of Object.entries(states)) {
-    await page.evaluate(({ selector, className, state }) => {
-      const badge = document.querySelector<HTMLElement>(selector)!;
-      badge.className = className;
-      badge.textContent = state.toUpperCase();
-      badge.title = state;
-    }, { selector, className, state });
-    shapes[state] = await dotShape(page, selector);
+  const original = await page.locator(selector).elementHandle();
+  // Keep the real badge's CSS and position while async panel refreshes update
+  // the original badge. A refresh must not change the state being sampled.
+  const probe = await original.evaluateHandle((badge) => {
+    const clone = badge.cloneNode(true) as HTMLElement;
+    badge.replaceWith(clone);
+    return clone;
+  });
+  try {
+    for (const [state, className] of Object.entries(states)) {
+      await probe.evaluate((badge, next) => {
+        badge.className = next.className;
+        badge.textContent = next.state.toUpperCase();
+        badge.title = next.state;
+      }, { className, state });
+      shapes[state] = await dotShape(page, selector);
+    }
+  } finally {
+    await probe.evaluate((badge, originalBadge) => badge.replaceWith(originalBadge), original);
   }
   return shapes;
 }
