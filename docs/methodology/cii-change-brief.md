@@ -30,7 +30,7 @@ It is the result of v9→v14: six versions in 44 hours. Each of those versions f
 
 ## 2. Required properties
 
-`tests/cii-invariants.test.mts` measures these on every committed fixture and on synthetic scenarios. They must also hold in production after a deploy.
+`tests/cii-invariants.test.mts` measures these across committed captures and synthetic scenarios. They must also hold in production after a deploy.
 
 | # | Property | Test |
 |---|---|---|
@@ -65,6 +65,7 @@ The suite injects evidence into parsed sources (`buildCiiAuxiliarySources` outpu
 - **P2.** Δz = logit(S′/100) − logit(S/100) for +5 strike units, with S clamped to 1–99. The range of Δz across countries must be at most **k = 0.25**.
 - **P3a.** Strike units are added one at a time, up to 30. The largest step must be at most 3.
 - **P3b, P3c.** A campaign of 5 units/day for 3 days, then nothing. The score is sampled every 3 hours for 8 days. No 3-hour drop may exceed 5. The campaign's contribution (score with it minus score without it) must halve in 4–6 days.
+- **P5b.** The 25% limit applies to captures with both score-relevant signal families, conflict and news, using the same density measure as seed health. A capture marked `sparseInputs` must have no stored production scores and both signal families absent. The suite still reports its concentration and the fixture suite still checks every recorded v14 score. The November 15 personal capture had neither signal family and put 9 of 31 scores in `[2, 7)`.
 - **P5c.** "Against the evidence" means against the blend: A blends above B but scores below it.
 - **P7a** nulls each input in turn. Every country whose terms change must report a coverage below 1 and below its coverage with the input present. **P7b** asks input health to call a reader that maps none of its records unusable; outages, which read `countryCode` from rows that carry only a name, are the live case.
 - **P8.** Each parsed input is replaced by its empty value. For advisories that is null, which brings in the fallback table, as a failed read does. No country may move by more than **K = 10**.

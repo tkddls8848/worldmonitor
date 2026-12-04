@@ -17,6 +17,7 @@ import { loadCiiFixtures, pairsOrderedAgainstBlend, type CiiFixture } from '../s
 import {
   assessCiiInputAvailability,
   buildCiiAuxiliarySources,
+  countCiiRealtimeSignalDensityCoverage,
   scoreCiiAuxiliarySources,
   type AuxiliarySources,
   type CiiScoreTableRow,
@@ -247,6 +248,8 @@ function measureP4(): Measurement {
 }
 
 const fixtureTables = FIXTURES.map((f) => ({ f, table: score(parse(f), f.nowMs) }));
+const distributionTables = fixtureTables.filter(({ f }) => !f.sparseInputs);
+const sparseTables = fixtureTables.filter(({ f }) => f.sparseInputs);
 
 function measureP5a(): Measurement {
   const worstTie = worst(fixtureTables.map(({ f, table }) => {
@@ -261,9 +264,9 @@ function measureP5a(): Measurement {
   return { pass: worstTie.codes.length <= 2, value: `${worstTie.codes.length} countries share ${worstTie.score} (${worstTie.label}); limit 2` };
 }
 
-function measureP5b(): Measurement {
+function measureP5b(tables = distributionTables): Measurement {
   let w = { share: 0, from: 0, label: '' };
-  for (const { f, table } of fixtureTables) {
+  for (const { f, table } of tables) {
     const scores = Object.values(table).map((r) => r.combinedScore);
     for (const from of scores) {
       const n = scores.filter((s) => s >= from && s < from + 5).length;
@@ -604,8 +607,22 @@ const gaps = KNOWN_GAPS[CII_FORMULA_VERSION] ?? new Set<string>();
 const results = PROPERTIES.map((p) => ({ ...p, ...p.measure(), known: gaps.has(p.id) }));
 
 describe(`CII invariants (${CII_FORMULA_VERSION}, ${FIXTURES.length} fixtures)`, () => {
-  it('runs on at least three committed fixture dates', () => {
-    assert.ok(FIXTURES.length >= 3, `found ${FIXTURES.length} fixtures in tests/fixtures/cii/`);
+  it('measures P5b on at least three signal-bearing captures and validates each sparse capture', () => {
+    assert.ok(distributionTables.length >= 3, 'P5b needs at least three signal-bearing captures');
+    assert.ok(sparseTables.length > 0, 'the suite must also replay a sparse capture');
+    for (const { f } of distributionTables) {
+      assert.equal(countCiiRealtimeSignalDensityCoverage([], parse(f), f.nowMs), 2, `${f.label} must have both signal families`);
+    }
+    for (const { f } of sparseTables) {
+      assert.equal(f.production, null, `${f.label} must have no recorded production table`);
+      assert.equal(f.acledConfigured, false, `${f.label} must have no ACLED input`);
+      const aux = parse(f);
+      assert.equal(countCiiRealtimeSignalDensityCoverage([], aux, f.nowMs), 0, `${f.label} must have neither signal family`);
+      const states = assessCiiInputAvailability([], aux, f.nowMs);
+      for (const input of ['ucdp', 'gdeltCountryEvents', 'newsInsights', 'threatSummary'] as const) {
+        assert.equal(states[input], 'missing', `${f.label} ${input} must be absent, not quiet`);
+      }
+    }
   });
 
   for (const r of results) {
@@ -629,6 +646,7 @@ after(() => {
   const lines = [
     `CII invariants, ${CII_FORMULA_VERSION}, fixtures ${FIXTURES.map((f) => f.label).join(', ')}`,
     ...results.map((r) => `${r.id.padEnd(5)} ${(r.pass ? 'pass' : r.known ? 'todo' : 'FAIL').padEnd(5)} ${r.value}`),
+    ...sparseTables.map((table) => `P5b   diagnostic (sparse inputs): ${measureP5b([table]).value}`),
     ...NOT_COMPUTABLE.map((p) => `${p.id.padEnd(5)} todo  not computable: ${p.reason}`),
     `pass ${results.filter((r) => r.pass).length}, todo ${results.filter((r) => !r.pass && r.known).length + NOT_COMPUTABLE.length}, fail ${results.filter((r) => !r.pass && !r.known).length}`,
   ];

@@ -69,6 +69,8 @@ export interface CiiFixture {
   /** Omitted for legacy/released-set captures to preserve their bytes. */
   captureTargets?: string[];
   calibration?: boolean;
+  /** Diagnostic capture taken without score-relevant conflict or news inputs. */
+  sparseInputs?: true;
   /** The seam's output per formula version, keyed by CII_FORMULA_VERSION. */
   expected: Record<string, Record<string, CiiFixtureExpectedRow>>;
   /** The table production stored at the same time, when it was captured. */
