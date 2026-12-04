@@ -373,6 +373,7 @@ async function seedHydrationDashboard(
         // Partial panel settings: App.ts merges every other key at its variant
         // default, so this only overrides the panel named here.
         'worldmonitor-panels': JSON.stringify(promotedPanels),
+        'wm-inspector-tab-v1': 'all',
       },
     },
     // markLcpDebug() is a no-op without this supported recorder flag. Apply it

@@ -109,6 +109,7 @@ test.describe('variant live reliability smoke', () => {
       consoleIssues.push({ type: msg.type(), text: msg.text() });
     });
 
+    await page.addInitScript(() => localStorage.setItem('wm-inspector-tab-v1', 'all'));
     await page.goto('/?variantSmoke=1', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).toBeVisible();
     await page.locator('.wfs-full-view').click();

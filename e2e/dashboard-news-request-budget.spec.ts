@@ -51,11 +51,11 @@ async function settleAfterInitialFanout(page: Page): Promise<void> {
   await page.waitForTimeout(POST_FANOUT_QUIET_MS);
 }
 
-// A Tech news panel customized into a `full` session: absent from FULL_FEEDS, so
-// it resolves as a CUSTOM category and reads the tech digest. Priority 1 keeps
+// A Commodity news panel customized into a `full` session: absent from FULL_FEEDS,
+// so it resolves as a custom category and reads the commodity digest. Priority 1 keeps
 // it inside the 40-panel free-tier cap (FULL_PANELS enables 39 priority-1
 // panels).
-const CUSTOM_CATEGORY_KEY = 'startups';
+const CUSTOM_CATEGORY_KEY = 'commodity-news';
 
 // A full-variant preset news panel that sits below the fold, so it mounts after the
 // news load rather than during it. The digest stub carries no bucket for it.
@@ -193,6 +193,7 @@ async function seedFreshAnonymousFullVariant(
     localStorage.setItem('worldmonitor-variant', 'full');
     localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
     localStorage.setItem('wm-locale-explicit', 'en');
+    localStorage.setItem('wm-inspector-tab-v1', 'all');
     // Overlays that would otherwise steal focus/paint during the load window.
     localStorage.setItem('wm-layer-warning-dismissed', 'true');
     localStorage.setItem('wm-pro-banner-launched-dismissed', String(Date.now()));
@@ -387,7 +388,7 @@ test.describe('dashboard news request budget (#5376)', () => {
   // feeds directly.
   test('a cross-edition panel whose edition digest lacks its category makes zero direct feed requests', async ({ page }) => {
     await seedFreshAnonymousFullVariant(page, {
-      [CUSTOM_CATEGORY_KEY]: { name: 'Startups & VC', enabled: true, priority: 1 },
+      [CUSTOM_CATEGORY_KEY]: { name: 'Commodity News', enabled: true, priority: 1 },
     });
     const log = await installNewsRequestAccounting(page);
 
@@ -414,7 +415,7 @@ test.describe('dashboard news request budget (#5376)', () => {
     ).toEqual([]);
 
     // The only extra request a cross-edition panel may add is ONE digest read
-    // for the edition that places its category (tech, for `startups`). A second
+    // for the edition that places its category (commodity). A second
     // full-edition digest would mean the whole news load re-ran.
     const editions = log.digestUrls.map((url) => new URL(url).searchParams.get('variant') ?? 'full');
     expect(
@@ -424,22 +425,22 @@ test.describe('dashboard news request budget (#5376)', () => {
     expect(
       editions.filter((edition) => edition !== 'full'),
       'a cross-edition panel reads exactly one digest of the edition that places its category',
-    ).toEqual(['tech']);
+    ).toEqual(['commodity']);
   });
 
   // The intended path since every category became digest-served: a
   // cross-edition panel reads the digest of the edition that places it, and
   // makes no direct feed requests at all.
   test('a cross-edition panel is served by its edition digest with zero direct feed fetches', async ({ page }) => {
-    const headline = 'Cross-edition startups headline from the tech digest';
+    const headline = 'Cross-edition metals headline from the commodity digest';
     await seedFreshAnonymousFullVariant(page, {
-      [CUSTOM_CATEGORY_KEY]: { name: 'Startups & VC', enabled: true, priority: 1 },
+      [CUSTOM_CATEGORY_KEY]: { name: 'Commodity News', enabled: true, priority: 1 },
     });
     const log = await installNewsRequestAccounting(page, {
       editionDigests: {
-        tech: {
+        commodity: {
           categories: [CUSTOM_CATEGORY_KEY],
-          headlines: { [CUSTOM_CATEGORY_KEY]: { source: 'TechCrunch Startups', title: headline } },
+          headlines: { [CUSTOM_CATEGORY_KEY]: { source: 'Kitco News', title: headline } },
         },
       },
     });
@@ -460,15 +461,15 @@ test.describe('dashboard news request budget (#5376)', () => {
     }
     await settleAfterInitialFanout(page);
 
-    const startupsPanel = await mountDeferredPanel(page, CUSTOM_CATEGORY_KEY);
+    const commodityPanel = await mountDeferredPanel(page, CUSTOM_CATEGORY_KEY);
     await expect(
-      startupsPanel.getByText(headline).first(),
+      commodityPanel.getByText(headline).first(),
       'the item the edition digest carries must render in the panel',
     ).toBeAttached();
     expect(distinctProxiedFeeds(log.rssProxyUrls), 'no source is fetched feed by feed').toEqual([]);
     const editions = log.digestUrls.map((url) => new URL(url).searchParams.get('variant') ?? 'full');
     expect(editions.filter((edition) => edition === 'full').length).toBe(1);
-    expect(editions.filter((edition) => edition !== 'full')).toEqual(['tech']);
+    expect(editions.filter((edition) => edition !== 'full')).toEqual(['commodity']);
   });
 
   // The other outage shape, and the one that actually happens: the digest answers
