@@ -902,11 +902,12 @@ function webMcpDevSecurityHeadersPlugin(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+  const isE2E = process.env.VITE_E2E === '1';
+  const env = isE2E ? process.env : loadEnv(mode, process.cwd(), '');
   // Inject environment variables from .env files into process.env.
   // This ensures that API keys and other secrets in .env.local are
   // available to the dev server plugins and server-side handlers.
-  Object.assign(process.env, env);
+  if (!isE2E) Object.assign(process.env, env);
 
   // Dev-server port: DEV_PORT overrides the 3000 default. Reject non-integer or
   // out-of-range values (fall back to 3000) so a typo can't crash Vite's listen()
@@ -917,13 +918,15 @@ export default defineConfig(({ mode }) => {
       ? parsedDevPort
       : 3000;
 
-  const isE2E = process.env.VITE_E2E === '1';
   const activeVariant = process.env.VITE_VARIANT || 'full';
   const activeMeta = VARIANT_META[activeVariant] || VARIANT_META.full;
   // Production deploys never publish maps; see shared/source-map-policy.ts.
   const emitPublicSourceMaps = shouldEmitPublicSourceMaps(process.env);
 
   return {
+    // Run Playwright with the explicitly supplied environment, including on
+    // machines with personal dev-server credentials in the repository root.
+    envDir: isE2E ? false : undefined,
     html: {
       cspNonce: STATIC_SCRIPT_NONCE,
     },

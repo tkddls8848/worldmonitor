@@ -192,6 +192,7 @@ async function seedFreshAnonymousFullVariant(
     sessionStorage.clear();
     localStorage.setItem('worldmonitor-variant', 'full');
     localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
+    localStorage.setItem('wm-locale-explicit', 'en');
     // Overlays that would otherwise steal focus/paint during the load window.
     localStorage.setItem('wm-layer-warning-dismissed', 'true');
     localStorage.setItem('wm-pro-banner-launched-dismissed', String(Date.now()));

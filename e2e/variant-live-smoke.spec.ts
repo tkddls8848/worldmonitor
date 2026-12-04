@@ -111,6 +111,7 @@ test.describe('variant live reliability smoke', () => {
 
     await page.goto('/?variantSmoke=1', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body')).toBeVisible();
+    await page.locator('.wfs-full-view').click();
 
     await expect
       .poll(async () => page.locator('[data-panel]').count(), { timeout: 60_000 })

@@ -13,6 +13,8 @@ void defaultBrowserType;
 async function seed(page: Page): Promise<void> {
   await page.addInitScript(() => {
     localStorage.removeItem('mobile-map-collapsed');
+    localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
+    localStorage.setItem('wm-locale-explicit', 'en');
     localStorage.setItem('wm-layer-warning-dismissed', 'true');
     localStorage.setItem('wm-pro-banner-launched-dismissed', String(Date.now()));
     localStorage.setItem('worldmonitor-mission-preset-dismissed-v1', '1');

@@ -25,6 +25,8 @@ async function seedDashboard(page: Page): Promise<void> {
     sessionStorage.clear();
     sessionStorage.setItem('__settings_live_apply_seeded__', '1');
     localStorage.setItem('worldmonitor-variant', 'full');
+    localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
+    localStorage.setItem('wm-locale-explicit', 'en');
     // Pro: the free tier clamps to FREE_MAX_PANELS (40) and the full variant
     // already defaults over that, so a free profile has zero headroom and the
     // modal would refuse the toggle with a cap toast before reaching the bug.

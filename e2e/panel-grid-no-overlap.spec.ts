@@ -26,6 +26,7 @@ test('pinned dashboard panels do not overlap their grid neighbours', async ({ pa
   await page.addInitScript((panels: string[]) => {
     if (sessionStorage.getItem('__panel_overlap_e2e_init__')) return;
     localStorage.setItem('worldmonitor-variant', 'full');
+    localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
     localStorage.setItem('worldmonitor-mission-preset-dismissed-v1', '1');
     localStorage.setItem('wm-layer-warning-dismissed', 'true');
     localStorage.setItem('wm-inspector-tab-v1', 'all');

@@ -88,6 +88,7 @@ async function seedProFullVariant(page: Page, returningProfile = false, locale =
     sessionStorage.clear();
     sessionStorage.setItem('__settings_source_live_apply_seeded__', '1');
     localStorage.setItem('worldmonitor-variant', 'full');
+    localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
     localStorage.setItem('wm-locale-explicit', language);
     // Pro so boot leaves the source selection alone. A free profile runs
     // reconcileSourceLimitForTier (App.ts), which auto-disables sources down to

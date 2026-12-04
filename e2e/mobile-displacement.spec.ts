@@ -93,7 +93,7 @@ test.describe('Dashboard displacement data path', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test('loads IDMC bootstrap and DTM/UNHCR RPC data into the SVG map from a shared layer URL', async ({ page }, testInfo) => {
     const { seedAnonymousDashboard } = await import('./bootstrap-request-budget-fixtures');
-    await seedAnonymousDashboard(page, 'full', { localStorage: {
+    await seedAnonymousDashboard(page, 'full', { firstScreen: 'world', localStorage: {
       // Keep coverage of shared links for viewers who saved a collapsed map.
       'mobile-map-collapsed': 'true',
       'worldmonitor-panels': JSON.stringify({ displacement: { name: 'Displacement', enabled: true, priority: 0 } }),
@@ -120,6 +120,7 @@ test.describe('Dashboard displacement data path', () => {
         originLocation: { latitude: 49, longitude: 32 }, asylumLocation: { latitude: 51, longitude: 10 } }],
     } } }));
     await page.goto('/dashboard?layers=displacement&lat=25&lon=15&zoom=2.7');
+    await page.locator('.wfs-full-view').click();
     await page.locator('.map-collapse-btn').click();
     await expect(page.locator('#mapContainer.svg-mode')).toBeVisible();
     await expect(page.locator('.displacement-marker')).toHaveCount(4);

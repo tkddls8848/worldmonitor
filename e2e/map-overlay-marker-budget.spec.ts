@@ -230,6 +230,7 @@ async function loadColdDashboard(page: Page): Promise<ColdDashboardLoad> {
     localStorage.clear();
     sessionStorage.clear();
     localStorage.setItem('worldmonitor-variant', 'full');
+    localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
   });
   await installLocalOnlyNetwork(page);
   let inflight = 0;

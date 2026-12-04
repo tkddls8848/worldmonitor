@@ -174,7 +174,8 @@ export default defineConfig({
   webServer: webMcpProduction
     ? undefined
     : {
-        command: 'VITE_E2E=1 npm run dev -- --host 127.0.0.1 --port 4173',
+        command: 'npm run dev -- --host 127.0.0.1 --port 4173',
+        env: { VITE_E2E: '1' },
         url: 'http://127.0.0.1:4173/tests/map-harness.html',
         reuseExistingServer: false,
         timeout: 120000,

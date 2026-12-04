@@ -9,8 +9,8 @@ type HarnessWindow = Window & {
   };
 };
 const setCamera = (page: Page, camera: Camera) => page.evaluate(camera => (window as HarnessWindow).__mapHarness?.setCamera(camera), camera);
-const ready = async (page: Page, query = '') => {
-  await page.goto(`/tests/map-harness.html${query}`);
+const ready = async (page: Page, language = 'en') => {
+  await page.goto(`/tests/map-harness.html?lang=${language}`);
   await page.waitForFunction(() => (window as HarnessWindow).__mapHarness?.ready);
   await page.evaluate(() => document.body.classList.remove('e2e-deterministic'));
 };
@@ -57,7 +57,7 @@ for (const [name, a, b, km] of [
   ['dateline', [179.9, 0], [-179.9, 0], 22.2],
 ] as const) {
   test(`ruler measures ${name} coordinates and converts km to miles`, async ({ page }) => {
-    await ready(page, name === 'legacy locale' ? '?lang=en_US' : '');
+    await ready(page, name === 'legacy locale' ? 'en_US' : 'en');
     await page.getByRole('button', { name: 'Measure distance', exact: true }).click();
     for (const [lon, lat] of [a, b]) {
       // With world copies disabled, low zoom constrains the center away from ±180.
@@ -114,9 +114,7 @@ test('scale reflects latitude and resized light and dark panels', async ({ page 
 });
 
 test('German ruler supports cancelling a partial selection', async ({ page }) => {
-  await page.goto('/tests/map-harness.html?lang=de');
-  await page.waitForFunction(() => (window as HarnessWindow).__mapHarness?.ready);
-  await page.evaluate(() => document.body.classList.remove('e2e-deterministic'));
+  await ready(page, 'de');
   await page.getByRole('button', { name: 'Entfernung messen', exact: true }).click();
   await page.keyboard.press('Enter');
   await expect(page.locator('.map-distance-status')).toContainText('Punkt B');

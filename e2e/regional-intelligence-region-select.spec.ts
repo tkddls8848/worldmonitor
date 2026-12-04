@@ -18,6 +18,7 @@ for (const { name, viewport, theme, touch } of CASES) {
     const page = await context.newPage();
     await page.addInitScript((selectedTheme) => {
       localStorage.setItem('worldmonitor-variant', 'full');
+    localStorage.setItem('worldmonitor-first-screen-mode', '"full"');
       localStorage.setItem('worldmonitor-theme', selectedTheme);
       localStorage.setItem('wm-pro-key', 'e2e-regional-intelligence');
       localStorage.setItem('wm-layer-warning-dismissed', 'true');

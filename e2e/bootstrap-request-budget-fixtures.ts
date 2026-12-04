@@ -92,6 +92,8 @@ export function requestedKeys(url: string): string[] {
 }
 
 type AnonymousDashboardSeedOptions = {
+  /** Most callers exercise the inspector and its cold-start request budget. */
+  firstScreen?: 'world' | 'full';
   /** Values written on every document before the app starts. */
   localStorage?: Record<string, string>;
   /**
@@ -129,6 +131,9 @@ export async function seedAnonymousDashboard(
     localStorage.setItem('wm-pro-banner-launched-dismissed', String(Date.now()));
     localStorage.setItem('worldmonitor-mission-preset-dismissed-v1', '1');
     localStorage.setItem('worldmonitor-variant', selectedVariant);
+    if (shouldInitialize && localStorage.getItem('worldmonitor-first-screen-mode') === null) {
+      localStorage.setItem('worldmonitor-first-screen-mode', JSON.stringify(seedOptions.firstScreen ?? 'full'));
+    }
 
     if (shouldInitialize && initializeOnce) {
       for (const [key, value] of Object.entries(initializeOnce.localStorage ?? {})) {

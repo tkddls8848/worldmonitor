@@ -24,6 +24,7 @@ import {
 
 async function loadDashboard(page: Page): Promise<void> {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('.wfs-full-view').click();
   await page.waitForFunction(
     () => document.documentElement.dataset.wmInitialDataReady === 'true',
     undefined,
@@ -78,6 +79,17 @@ function assertOnlyKnownViolations(
 }
 
 test.describe('a11y — axe-core WCAG A/AA scan', () => {
+  test('the default World Lens Workbench passes the WCAG A/AA scan', async ({ page }) => {
+    await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.wl-catalog [data-lens-id]').first()).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .exclude('vite-error-overlay')
+      .analyze();
+    expect(results.passes.reduce((count, rule) => count + rule.nodes.length, 0)).toBeGreaterThan(100);
+    assertOnlyKnownViolations(results, {}, 'the World Lens Workbench');
+  });
+
   test('dashboard has no axe violations outside the known backlog', async ({ page }) => {
     await loadDashboard(page);
 

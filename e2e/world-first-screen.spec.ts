@@ -60,9 +60,8 @@ test('mobile Workbench opens ranking, profile, time, and secondary tools in shee
 async function openBattleFixture(page: Page, seam = false, basemap: StyleSpecification = {
   version: 8, sources: {}, layers: [{ id: 'background', type: 'background' }],
 }, savedLens?: string): Promise<void> {
-  await seedAnonymousDashboard(page, 'full');
+  await seedAnonymousDashboard(page, 'full', { firstScreen: 'world' });
   await page.addInitScript((lens) => {
-    localStorage.setItem('worldmonitor-first-screen-mode', '"world"');
     localStorage.setItem('wm-locale-explicit', 'ko');
     localStorage.setItem('worldmonitor-theme', 'dark');
     if (lens && !localStorage.getItem('worldmonitor-workbench-lens')) localStorage.setItem('worldmonitor-workbench-lens', lens);
