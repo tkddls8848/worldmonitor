@@ -414,6 +414,10 @@ describe('NASA NO2 date-based collection', () => {
     assert.ok(Number.isFinite(yoy[0]), 'headline comparison must not need the unpublished day');
     assert.ok(Number.isFinite(yoy[7]) && Number.isFinite(yoy[30]));
     assert.ok(lagging.calls.grids.includes('2026-09-22'), 'the 30-day comparison window is collected');
+    const windows = data.regions[DE.id].yearOverYearWindows;
+    assert.equal(windows[0].end, '2026-10-22', 'effective end is the newest published day, not the nominal 2026-10-23');
+    assert.equal(windows[0].baselineEnd, '2025-10-22');
+    assert.ok(windows[0].start < windows[0].end && windows[30].end < windows[0].end);
   });
 
   it('preserves last-good on failed authentication or a fully failed refresh', async () => {

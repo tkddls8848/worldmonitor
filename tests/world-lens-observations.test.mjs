@@ -98,6 +98,10 @@ test('NO₂ uses the matching prior-year window and preserves unavailable source
     KR: [20, Date.parse(current.windowEnd), `${current.windowStart} – ${current.windowEnd}`, {}, { 7: 11 }],
   });
   assert.deepEqual(industrialReadings(data, now + 4 * day), {});
+  // Effective windows (newest stored day) override the nominal window end; old payloads above still read.
+  const effective = { start: '2026-10-06', end: '2026-11-30', baselineStart: '2025-10-06', baselineEnd: '2025-11-30' };
+  const fresh = { ...data, regions: { country: { ...row, yearOverYearWindows: { 0: effective } } } };
+  assert.deepEqual(industrialReadings(fresh, now).KR.slice(0, 3), [20, Date.parse('2026-11-30'), '10-06 ~ 11-30 vs 전년 동기']);
 });
 
 test('travel levels use the highest comparable national register and reject a missing register', () => {

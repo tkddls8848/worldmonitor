@@ -12,12 +12,15 @@ export function industrialReadings(snapshot, now) {
   for (const row of Object.values(snapshot.regions ?? {})) {
     const code = row.countryCode;
     if (row.kind !== 'country' || !countries.has(code)) continue;
-    const current = row.current;
+    // Older payloads carry no effective windows; fall back to the nominal current window.
+    const effective = row.yearOverYearWindows?.[0];
+    const current = effective?.start && effective?.end ? { windowStart: effective.start, windowEnd: effective.end } : row.current;
     const asOf = Date.parse(current?.windowEnd);
     if (!finiteTime(asOf, now, 10 * WORLD_LENS_DAY)) continue;
     const { 0: value, 7: week, 30: month } = row.yearOverYear ?? {};
     if (Number.isFinite(value)) {
-      readings[code] = [value, asOf, range(current.windowStart, current.windowEnd), {}, {
+      const period = effective?.start && effective?.end ? `${effective.start.slice(5)} ~ ${effective.end.slice(5)} vs 전년 동기` : range(current.windowStart, current.windowEnd);
+      readings[code] = [value, asOf, period, {}, {
         ...(Number.isFinite(week) ? { 7: week } : {}), ...(Number.isFinite(month) ? { 30: month } : {}),
       }];
     }

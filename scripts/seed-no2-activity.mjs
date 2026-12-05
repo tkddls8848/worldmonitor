@@ -543,9 +543,15 @@ export function makeFetchAll({
       const item = series[index];
       const record = regionResult(region, item, current, baselines, false, method, runMs);
       if (region.kind === 'country') {
-        record.yearOverYear = Object.fromEntries(comparisons.map(([days, window]) =>
-          [days, no2YearOverYear(item, window, region.holidayCalendar, method)])
-          .filter(([, value]) => value !== undefined));
+        const values = comparisons.map(([days, window]) => [days, no2YearOverYear(item, window, region.holidayCalendar, method)])
+          .filter(([, value]) => value !== undefined);
+        record.yearOverYear = Object.fromEntries(values);
+        // The dates each value actually covers (anchored on the newest stored day, not the nominal window).
+        record.yearOverYearWindows = Object.fromEntries(values.map(([days]) => {
+          const window = comparisons.find(([key]) => key === days)[1];
+          const previous = baselineWindow(window, 1);
+          return [days, { start: window.windowStart, end: window.windowEnd, baselineStart: previous.windowStart, baselineEnd: previous.windowEnd }];
+        }));
       }
       return record;
     });
