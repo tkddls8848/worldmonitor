@@ -229,7 +229,6 @@ const HOST_ORIGINS = Object.freeze({
   'api.opensanctions.org': 'DE',
   'api.ossinsight.io': 'CN',
   'api.planespotters.net': 'DE',
-  'api.rainviewer.com': 'US',
   'api.safecast.org': 'JP',
   'api.search.brave.com': 'US',
   'api.spdrgoldshares.com': 'US',

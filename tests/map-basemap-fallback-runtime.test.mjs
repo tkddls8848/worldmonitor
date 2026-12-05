@@ -76,7 +76,7 @@ async function createHarness({ failReplacement = true, scheduleMicrotask = queue
     layerCache: new Map(),
   });
   for (const name of ['settleViewportMovement', 'stopTradeAnimation', 'stopPulseAnimation',
-    'stopDayNightTimer', 'stopWeatherRadar', 'stopLiveTankersLoop', 'removeWorldPulseListeners']) map[name] = () => {};
+    'stopDayNightTimer', 'stopLiveTankersLoop', 'removeWorldPulseListeners']) map[name] = () => {};
   for (const name of ['debouncedRebuildLayers', 'debouncedFetchBases', 'debouncedFetchAircraft',
     'rafUpdateLayers', 'heavyGate']) map[name] = { cancel() {} };
   await map.initMapLibre();

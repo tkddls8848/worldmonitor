@@ -980,15 +980,10 @@
       "host": "api.rainviewer.com",
       "provider": "api.rainviewer.com",
       "kind": "structured",
-      "observed": true,
+      "observed": false,
       "license": "Provider terms for this upstream API/dataset; verify before redistribution",
       "attribution": "Credit api.rainviewer.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
-      "references": [
-        {
-          "path": "src/components/DeckGLMap.ts"
-        }
-      ]
+      "status": "excluded"
     },
     {
       "host": "api.reliefweb.int",

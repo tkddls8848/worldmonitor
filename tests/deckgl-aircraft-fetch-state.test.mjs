@@ -66,7 +66,7 @@ function createHarness() {
     deckFrameProvider: { wake() {}, dispose() {} },
   });
   for (const name of ['settleViewportMovement', 'stopTradeAnimation', 'stopPulseAnimation',
-    'stopDayNightTimer', 'stopWeatherRadar', 'stopLiveTankersLoop', 'detachMapLibreInteractionHandlers',
+    'stopDayNightTimer', 'stopLiveTankersLoop', 'detachMapLibreInteractionHandlers',
     'removeWorldPulseListeners']) {
     instance[name] = () => {};
   }

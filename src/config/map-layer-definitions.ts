@@ -92,7 +92,6 @@ export const LAYER_REGISTRY: Record<keyof MapLayers, LayerDefinition> = {
   miningSites:              def('miningSites', '&#128301;', 'miningSites', 'Mining Sites', ['deck']),
   processingPlants:         def('processingPlants', '&#127981;', 'processingPlants', 'Processing Plants', ['deck']),
   commodityPorts:           def('commodityPorts', '&#9973;', 'commodityPorts', 'Commodity Ports', ['deck']),
-  // weatherRadar removed — radar tiles now auto-start when Weather Alerts layer is toggled on
   diseaseOutbreaks:         def('diseaseOutbreaks', '&#129440;', 'diseaseOutbreaks', 'Disease Outbreaks', ['deck']),
   // DeckGL-only layers: `renderers: ['deck']` hides them from the SVG/mobile
   // fallback's CMD+K dispatch (Map.ts has no SVG render path for either

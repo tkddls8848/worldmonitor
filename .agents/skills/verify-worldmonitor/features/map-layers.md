@@ -10,7 +10,7 @@ The layer controls under the map decide what a user sees on it — conflicts, ho
 - `layer-explain` opens the per-layer explanation from `.layer-explain-btn[data-layer="…"]`.
 - `layer-svg-cap` disables further layers at 9 active in the SVG renderer (`limit-reached`).
 - `layer-dimension` switches renderer between 2D and 3D from `#mapDimensionToggle`.
-- Weather Alerts enables RainViewer radar on the deck.gl Full View map. The Battle Map omits the radar and restores it on return to Full View if Weather Alerts is still enabled. The weather radar case in `e2e/world-first-screen.spec.ts` uses a fixture for the RainViewer metadata and tiles.
+- Weather Alerts draws alert markers only; there is no precipitation radar raster (RainViewer was removed). The `Weather Alerts never draws or fetches a RainViewer radar raster` case in `e2e/world-first-screen.spec.ts` guards against it returning.
 - `aircraft-emergencies` enables the separate 7500/7600/7700 layer on SVG and DeckGL, opens aircraft details, and checks conflict, missing position, unavailable, expiry, and successful empty states. The globe does not offer this layer.
 
 - `notam-airspace` enables the Aviation layer, proves the on-demand `notamAirspace` key (FAA NMS airspace areas) is fetched only once Aviation is on and only on deck.gl, hovers a drawn restriction for its tooltip, and checks there is no separate NOTAM toggle.
