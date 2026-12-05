@@ -925,6 +925,7 @@ export class WorldLensWorkbench {
       list.append(disclosure);
     }
     if (!date) list.prepend(this.note('아직 게시된 렌즈 스냅샷이 없습니다.'));
+    if (!definition.coverage && !this.lensError && !this.isChangeMap) list.prepend(this.note('자료 준비 중 · 수집기가 이 렌즈의 최신 값을 아직 게시하지 않았습니다.'));
     ranking.append(rankMeta, order, pinned, list);
     list.scrollTop = this.rankScroll;
     if (active instanceof HTMLButtonElement && active.dataset.country) {

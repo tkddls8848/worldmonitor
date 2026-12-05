@@ -503,9 +503,18 @@ export function makeFetchAll({
       }
     };
     const missing = (date) => series.some((item) => !item.days[date] || item.days[date][1] === null);
+    // The year-over-year comparisons end at the latest date NASA has published
+    // (it can trail the nominal lag), and the 7/30-day ones reach before the
+    // current window; collect those dates too so each comparison is covered.
+    const latestDate = series.flatMap((item) => Object.keys(item.days)).filter((date) => date <= current.windowEnd).sort().at(-1) ?? current.windowEnd;
+    const anchorMs = dateMs(latestDate) + method.windowEndLagDays * DAY_MS;
+    const comparisons = [0, 7, 30].map(days => [days, currentWindow(anchorMs - days * DAY_MS, method)]);
+    const comparisonWindows = comparisons.flatMap(([, window]) => [window, baselineWindow(window, 1)])
+      .filter((window, index, all) => !windows.some((known) => known.windowStart === window.windowStart && known.windowEnd === window.windowEnd)
+        && all.findIndex((other) => other.windowStart === window.windowStart && other.windowEnd === window.windowEnd) === index);
     if (backfillDays > 0) {
       recordCatalogGaps(current, catalog);
-      const historical = baselines.filter((window) => window.dates.some(missing));
+      const historical = [...baselines, ...comparisonWindows].filter((window) => window.dates.some(missing));
       const catalogs = await allSettledWithConcurrency(historical, concurrency, (window) => source.catalog(window));
       catalogs.forEach((result, index) => {
         if (result.status === 'fulfilled') {
@@ -515,7 +524,7 @@ export function makeFetchAll({
           log(`  NO2 catalog ${historical[index].year} failed: ${result.reason.message}`);
         }
       });
-      const queue = windows.flatMap((window) => [...window.dates].reverse())
+      const queue = [...new Set([...windows, ...comparisonWindows].flatMap((window) => [...window.dates].reverse()))]
         .filter((date) => date < refresh.from && catalog.get(date) && missing(date)).slice(0, backfillDays);
       await fetchDates(queue, catalog, 'backfill');
     }
@@ -530,7 +539,6 @@ export function makeFetchAll({
       markBackfilledYears(item, requiredDates);
       if (writeSeries) await store.writeSeries(keys[index], item);
     }
-    const comparisons = [0, 7, 30].map(days => [days, currentWindow(runMs - days * DAY_MS, method)]);
     const records = regions.map((region, index) => {
       const item = series[index];
       const record = regionResult(region, item, current, baselines, false, method, runMs);

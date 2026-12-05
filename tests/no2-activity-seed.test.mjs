@@ -405,6 +405,17 @@ describe('NASA NO2 date-based collection', () => {
     assert.equal(second.regions[JJJ.id].baseline.years[0].validDays, 4);
   });
 
+  it('anchors the country year-over-year comparisons on the newest published day and collects their windows', async () => {
+    const { store } = stubStore();
+    // NASA has not published the nominal window end (2026-10-23) yet.
+    const lagging = stubNasa({ unlisted: ['2026-10-23', '2025-10-23'] });
+    const data = await fixtureFetch(store, lagging.fetchImpl, { backfillDays: 60 })();
+    const yoy = data.regions[DE.id].yearOverYear;
+    assert.ok(Number.isFinite(yoy[0]), 'headline comparison must not need the unpublished day');
+    assert.ok(Number.isFinite(yoy[7]) && Number.isFinite(yoy[30]));
+    assert.ok(lagging.calls.grids.includes('2026-09-22'), 'the 30-day comparison window is collected');
+  });
+
   it('preserves last-good on failed authentication or a fully failed refresh', async () => {
     const { store, writes } = stubStore();
     const redirected = stubNasa({ ddsStatus: 302 });
