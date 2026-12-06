@@ -41,8 +41,8 @@ export function hasSufficientFreshQuoteCoverage(
 }
 
 /**
- * @typedef {{ price: number; change: number; sparkline: number[] }} NormalizedQuote
- * @typedef {{ symbol: string; name: string; display: string; price: number; change: number; sparkline: number[] }} SeedQuote
+ * @typedef {{ price: number; change: number; sparkline: number[]; priceAt?: number }} NormalizedQuote
+ * @typedef {{ symbol: string; name: string; display: string; price: number; change: number; sparkline: number[]; priceAt?: number }} SeedQuote
  */
 
 /**
@@ -59,6 +59,8 @@ export function toSeedQuote(symbol, q, meta = {}) {
     price: q.price,
     change: q.change,
     sparkline: Array.isArray(q.sparkline) ? q.sparkline : [],
+    // Yahoo's market time, when it gave one. Readers use it to date a closed or thinly traded market.
+    ...(Number.isFinite(q.priceAt) && q.priceAt > 0 ? { priceAt: q.priceAt } : {}),
   };
 }
 

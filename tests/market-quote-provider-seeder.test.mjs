@@ -35,6 +35,14 @@ describe('toSeedQuote', () => {
       { symbol: 'AAPL', name: 'Apple', display: 'AAPL', price: 1, change: 2, sparkline: [1, 2] },
     );
   });
+
+  it('keeps the provider market time only when it is a positive number', () => {
+    const at = Date.parse('2026-12-03T12:19:59Z');
+    assert.equal(toSeedQuote('^TASI.SR', { price: 1, change: 2, sparkline: [], priceAt: at }).priceAt, at);
+    for (const priceAt of [undefined, 0, NaN, null]) {
+      assert.ok(!Object.hasOwn(toSeedQuote('X', { price: 1, change: 2, sparkline: [], priceAt }), 'priceAt'));
+    }
+  });
 });
 
 describe('fetchFinnhubEquityQuote', () => {

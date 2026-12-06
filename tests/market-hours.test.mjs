@@ -90,6 +90,14 @@ describe('isUsEquityMarketOpen / isUsEquityTradingDay (#4922d)', () => {
     assert.equal(isMultiMarketEquityTradingDay(new Date('2026-11-26T17:00:00Z')), true);
     assert.equal(isMultiMarketEquityTradingDay(new Date('2026-07-11T16:00:00Z')), false);
   });
+
+  it('multi-market gate keeps Tadawul live on Sunday and skips only when Riyadh is also closed', () => {
+    // Sunday 2026-12-06 is dead for NYSE and Shanghai but a Tadawul session day.
+    assert.equal(isMultiMarketEquityTradingDay(new Date('2026-12-06T07:00:00Z')), true);
+    // Saturday is dead everywhere. Friday is dead in Riyadh but a Shanghai weekday.
+    assert.equal(isMultiMarketEquityTradingDay(new Date('2026-12-05T07:00:00Z')), false);
+    assert.equal(isMultiMarketEquityTradingDay(new Date('2026-12-04T07:00:00Z')), true);
+  });
 });
 
 describe('server TS twin stays in lockstep with the .cjs helper', () => {

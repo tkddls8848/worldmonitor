@@ -272,5 +272,7 @@ export async function fetchYahooQuoteChart(symbol, {
     const { sparkline: values, ...labels } = buildQuoteSparkline(chart, history);
     sparkline = { sparkline: roundSparkline(values), ...labels };
   }
-  return { ...quote, ...sparkline, ...crudeOilQuoteProvenance(symbol, 'Yahoo Finance', 'futures', lastTradeAt * 1000) };
+  // The quote's own market time lets readers show how old a thinly traded or closed market's print is.
+  const priceAt = Number.isFinite(lastTradeAt) && lastTradeAt > 0 ? { priceAt: lastTradeAt * 1000 } : {};
+  return { ...quote, ...sparkline, ...priceAt, ...crudeOilQuoteProvenance(symbol, 'Yahoo Finance', 'futures', lastTradeAt * 1000) };
 }

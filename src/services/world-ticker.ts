@@ -1,12 +1,22 @@
 import type { TickerItem } from '@/types/world-overview';
 import { isTreasuryBenchmark, treasuryAuctionTitle, treasuryCalendarUrl, treasuryDemandLabel, treasuryResultsUrl, type TreasuryAuctions } from '@/services/treasury-auctions';
 
-type Instrument = { id: string; label: string; digits: number; unit?: string; aliases: string[]; source: 'marketQuotes' | 'commodityQuotes' | 'macroSignals' };
+type Instrument = {
+  id: string; label: string; digits: number; unit?: string; aliases: string[]; source: 'marketQuotes' | 'commodityQuotes' | 'macroSignals';
+  /** Always show the quote's date: Yahoo serves one dated print for this market. Others show it only when it is stale. */
+  dated?: boolean;
+};
+const STALE_QUOTE_MS = 20 * 3_600_000;
 const instruments: Instrument[] = [
   { id: '^TNX', label: '미 10년물 금리', digits: 2, unit: '%', aliases: ['^TNX', 'US10Y', 'DGS10', 'treasury10y', 'us10y'], source: 'macroSignals' },
   { id: '^GSPC', label: 'S&P 500', digits: 0, aliases: ['^GSPC', 'SPX', 'SP500'], source: 'marketQuotes' },
   { id: '^IXIC', label: '나스닥', digits: 0, aliases: ['^IXIC', 'IXIC', 'NASDAQ'], source: 'marketQuotes' },
   { id: '^KS11', label: 'KOSPI', digits: 2, aliases: ['^KS11', 'KS11', 'KOSPI'], source: 'marketQuotes' },
+  { id: '^N225', label: '닛케이 225', digits: 0, aliases: ['^N225', 'N225'], source: 'marketQuotes' },
+  { id: '000001.SS', label: '상하이종합', digits: 0, aliases: ['000001.SS', 'SSEC'], source: 'marketQuotes' },
+  { id: '^HSI', label: '항셍', digits: 0, aliases: ['^HSI', 'HSI'], source: 'marketQuotes' },
+  { id: '^GDAXI', label: 'DAX', digits: 0, aliases: ['^GDAXI', 'DAX'], source: 'marketQuotes' },
+  { id: '^TASI.SR', label: '사우디 TASI', digits: 0, aliases: ['^TASI.SR', 'TASI'], source: 'marketQuotes', dated: true },
   { id: 'CL=F', label: 'WTI', digits: 2, unit: '$', aliases: ['CL=F', 'WTI'], source: 'commodityQuotes' },
   { id: 'GC=F', label: '금', digits: 2, unit: '$', aliases: ['GC=F', 'GOLD'], source: 'commodityQuotes' },
   { id: 'KRW=X', label: '원/달러', digits: 2, aliases: ['KRW=X', 'USD/KRW', 'USDKRW'], source: 'marketQuotes' },
@@ -50,14 +60,18 @@ function numberFrom(row: Record<string, unknown> | undefined, keys: string[]): n
   }
   return null;
 }
-export function buildTickerItems(src: { marketQuotes?: unknown; commodityQuotes?: unknown; macroSignals?: unknown }, extras: TickerExtras = {}, language = 'en'): TickerItem[] {
+const quoteDate = (at: number) => new Date(at).toISOString().slice(5, 10);
+
+export function buildTickerItems(src: { marketQuotes?: unknown; commodityQuotes?: unknown; macroSignals?: unknown }, extras: TickerExtras = {}, language = 'en', now = Date.now()): TickerItem[] {
   const all = src as Record<SourceKey, unknown>;
   const items: TickerItem[] = instruments.map((instrument) => {
     // A few feeds expose the Treasury yield as a market quote rather than a macro signal.
     const row = findQuote(all, instrument) ?? (instrument.id === '^TNX' ? findQuote({ ...all, macroSignals: src.marketQuotes }, instrument) : undefined);
     const sourceSymbol = row && [row.symbol, row.id, row.key].find((value): value is string => typeof value === 'string');
+    const priceAt = numberFrom(row, ['priceAt']);
+    const showDate = priceAt !== null && (instrument.dated || now - priceAt > STALE_QUOTE_MS);
     return {
-      id: sourceSymbol ?? instrument.id, label: instrument.label, value: numberFrom(row, ['price', 'value', 'yield', 'last', 'close', ...instrument.aliases]),
+      id: sourceSymbol ?? instrument.id, label: showDate ? `${instrument.label} ${quoteDate(priceAt)}` : instrument.label, value: numberFrom(row, ['price', 'value', 'yield', 'last', 'close', ...instrument.aliases]),
       changePct: numberFrom(row, ['changePct', 'changePercent', 'change', 'change_percent']), digits: instrument.digits,
       ...(instrument.unit ? { unit: instrument.unit } : {}),
     };
@@ -104,6 +118,11 @@ const TICKER_STOCKS = [
   { symbol: '^GSPC', name: 'S&P 500', display: 'SPX' },
   { symbol: '^IXIC', name: 'NASDAQ Composite', display: 'COMP' },
   { symbol: '^KS11', name: 'KOSPI', display: 'KOSPI' },
+  { symbol: '^N225', name: 'Nikkei 225', display: 'N225' },
+  { symbol: '000001.SS', name: 'Shanghai Composite', display: 'SSEC' },
+  { symbol: '^HSI', name: 'Hang Seng', display: 'HSI' },
+  { symbol: '^GDAXI', name: 'DAX', display: 'DAX' },
+  { symbol: '^TASI.SR', name: 'Tadawul All Share', display: 'TASI' },
   { symbol: 'KRW=X', name: 'USD/KRW', display: 'USDKRW' },
 ] as const;
 const TICKER_COMMODITIES = [

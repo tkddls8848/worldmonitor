@@ -47,6 +47,12 @@ export class WorldMasthead {
         event.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
       }
     });
+    // The row holds more indexes than fit: let a vertical wheel turn move it sideways.
+    this.ticker.addEventListener('wheel', (event) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || this.ticker.scrollWidth <= this.ticker.clientWidth) return;
+      event.preventDefault();
+      this.ticker.scrollLeft += event.deltaY;
+    }, { passive: false });
     const brand = el('div', 'wfs-brand');
     brand.append(el('strong', '', 'WorldMonitor'));
     const threatMount = el('div', 'wfs-threat-mount');

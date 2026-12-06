@@ -28,6 +28,7 @@ const ET_PARTS_FMT = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
+const RIYADH_WEEKDAY_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Riyadh', weekday: 'short' });
 const SHANGHAI_WEEKDAY_FMT = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Shanghai',
   weekday: 'short',
@@ -182,13 +183,16 @@ function isUsEquityTradingDay(date = new Date()) {
   return !isFullHoliday(p.year, p.month, p.day);
 }
 
-// The shared stock basket spans the US, India, mainland China, and Hong Kong.
-// A full NYSE holiday cannot suppress Asian weekday refreshes, so the mixed
-// seeder only skips when both the US and Shanghai calendars are on dead days.
+// The shared stock basket spans the US, India, mainland China, Hong Kong and
+// Saudi Arabia. A full NYSE holiday cannot suppress Asian weekday refreshes, and
+// Tadawul trades Sunday to Thursday, so the mixed seeder only skips when the US,
+// Shanghai and Riyadh calendars are all on dead days.
 function isMultiMarketEquityTradingDay(date = new Date()) {
   if (isUsEquityTradingDay(date)) return true;
   const shanghaiWeekday = SHANGHAI_WEEKDAY_FMT.format(date);
-  return shanghaiWeekday !== 'Sat' && shanghaiWeekday !== 'Sun';
+  if (shanghaiWeekday !== 'Sat' && shanghaiWeekday !== 'Sun') return true;
+  const riyadhWeekday = RIYADH_WEEKDAY_FMT.format(date);
+  return riyadhWeekday !== 'Fri' && riyadhWeekday !== 'Sat';
 }
 
 module.exports = {

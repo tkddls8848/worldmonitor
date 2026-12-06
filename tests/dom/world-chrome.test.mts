@@ -16,6 +16,18 @@ describe('world screen chrome', () => {
     expect(masthead.element.querySelector('.is-down')).toBeTruthy();
     masthead.destroy();
   });
+  it('turns a vertical wheel over an overflowing ticker into sideways scrolling', () => {
+    const masthead = new WorldMasthead({ onToggleTheme() {}, onOpenFullView() {}, onTickerClick() {} });
+    const ticker = masthead.element.querySelector<HTMLElement>('.wfs-ticker')!;
+    const wheel = (deltaY: number, deltaX = 0) => { const event = new WheelEvent('wheel', { deltaY, deltaX, cancelable: true }); ticker.dispatchEvent(event); return event; };
+    expect(wheel(40).defaultPrevented).toBe(false); // nothing overflows yet
+    Object.defineProperty(ticker, 'scrollWidth', { value: 3000, configurable: true });
+    Object.defineProperty(ticker, 'clientWidth', { value: 1000, configurable: true });
+    expect(wheel(40).defaultPrevented).toBe(true);
+    expect(ticker.scrollLeft).toBe(40);
+    expect(wheel(0, 30).defaultPrevented).toBe(false); // a sideways gesture keeps its native handling
+    masthead.destroy();
+  });
   it('keeps the last breaking alert and locates it', () => {
     const onLocate = vi.fn(); const bar = new WorldDispatchBar({ onLocate }); document.body.append(bar.element);
     expect(bar.element.querySelector('.wfs-dispatch-headline')?.textContent).toBe('아직 수신한 속보가 없습니다.');

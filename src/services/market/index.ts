@@ -29,6 +29,7 @@ const emptySectorFallback: GetSectorSummaryResponse = { sectors: [] };
 // ---- Proto -> legacy adapters ----
 
 function toMarketData(proto: ProtoMarketQuote, meta?: { name?: string; display?: string }): MarketData {
+  const { priceAt } = proto as ProtoMarketQuote & { priceAt?: unknown };
   return {
     symbol: proto.symbol,
     name: meta?.name || proto.name,
@@ -36,6 +37,8 @@ function toMarketData(proto: ProtoMarketQuote, meta?: { name?: string; display?:
     price: proto.price != null ? proto.price : null,
     change: proto.change ?? null,
     sparkline: proto.sparkline.length > 0 ? proto.sparkline : undefined,
+    // Seeded Yahoo quotes carry their market time; the generated type predates the field.
+    ...(typeof priceAt === 'number' ? { priceAt } : {}),
   };
 }
 
