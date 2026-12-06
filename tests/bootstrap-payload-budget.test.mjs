@@ -79,7 +79,7 @@ test('production byte ledger accounts for retired tier members', () => {
   );
   assert.equal(
     tierPayloadBytesFromLedger(CAPTURED_BASE_TIER_KEYS.slow),
-    PRODUCTION_CAPTURE.tiers.slow.decodedBytes - 9_516, // Removed value, key, and JSON punctuation.
+    PRODUCTION_CAPTURE.tiers.slow.decodedBytes - 17_593, // Removed values (incl. the 8,059-byte breadth history), keys, and JSON punctuation.
     `SLOW ledger no longer matches projected captured body ${PRODUCTION_CAPTURE.tiers.slow.sha256}`,
   );
 });
