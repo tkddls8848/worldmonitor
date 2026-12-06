@@ -127,6 +127,95 @@ For an impact-link ID, the reader returns the directed target or both endpoints 
 | [UN Comtrade account and API key](https://comtradeplus.un.org/en/api-docs) | More complete bilateral product series and fewer route-only fallbacks where trade reporters publish detail. |
 | [EIA API key](https://www.eia.gov/opendata/register.php) | Additional international energy series and more timing detail for some energy exposures. |
 
+## Coverage audit
+
+Audit date: Dec 6, 2026 UTC, against the running personal server. `node scripts/audit-world-lens-coverage.mjs` reprints the table below from `get-world-lenses` and names the priority countries without a value. The universe is the 239 country codes the lenses map. The priority set is 62 countries: the G20 members present in the lens geometry, Russia, the Gulf and wider Middle East, China, Korea's neighbours (JP, KP, TW, HK, MN, VN) and the conflict states (UA, SD, SS, MM, AF, ET, LY, NG, ML, BF, SO, CD).
+
+Every gap is placed in one class:
+
+- **(a) No upstream data.** The source does not publish the country, or the value is older than the lens freshness rule.
+- **(b) Our code drops it.** The source has a value and a mapping, filter or curated list discards it.
+- **(c) The source blocks it.** Sanctions, delisting, geo-blocking, bot walls or a trust-chain failure stop collection.
+- **(d) A keyed, paid or per-exchange feed is needed.** No keyless feed was found.
+
+### Coverage by lens
+
+Measured counts are of 239. The gap classes count the priority countries without a value after the fixes below. Rows with a before value changed in this audit.
+
+| Lens | Measured (before → now) | Priority measured | (a) | (b) | (c) | (d) | Why the rest are missing |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Conflict deaths | 239 | 62 / 62 | 0 | 0 | 0 | 0 | Complete |
+| Conflict news coverage | 52 | 40 / 62 | 22 | 0 | 0 | 0 | GDELT has fewer than 300 conflict-coded article observations in a week (AR 217, KW 135, BH 105, MM 58, ML 28 and others). The floor is a fixed lens rule |
+| Travel advisories | 212 | 62 / 62 | 0 | 0 | 0 | 0 | Complete |
+| Sanctions designations | 177 | 62 / 62 | 0 | 0 | 0 | 0 | Complete |
+| Policy pressure | 24 | 20 / 62 | 42 | 0 | 0 | 0 | Needs a directed sanctions or tariff link seen in the last seven days |
+| Geopolitical risk | 44 | 33 / 62 | 29 | 0 | 0 | 0 | Caldara–Iacoviello publishes 44 countries |
+| Currency pressure | 236 | 61 / 62 | 1 | 0 | 0 | 0 | PS: no single representative currency, by design |
+| Equity benchmarks | 32 → 35 | 23 → 26 / 62 | 8 | 9 | 1 | 18 | See the equity table below |
+| Consumer inflation | 120 | 43 / 62 | 18 | 1 | 0 | 0 | The IMF newest print is older than the 120-day rule for 18 countries (SY 2019, YE 2015, SD 2023, MM 2020, CD 2017, AF Jan 2025, SS 2025, QA Aug 2025, AE Dec 2025; LB, ET, NG, TH and PS at Aug 2026 are 127 days old; KW, SO Jul 2026). AU is pinned to its quarterly series on purpose (b). TW and KP are not in the IMF CPI dataset |
+| Economic growth | 193 → 195 | 59 → 60 / 62 | 2 | 0 | 0 | 0 | SY and KP are not in the WEO. PS and XK were dropped by a code mapping bug, fixed |
+| Public debt | 190 → 192 | 57 → 58 / 62 | 4 | 0 | 0 | 0 | SY, YE, SO, KP are not in the WEO debt series. PS and XK fixed |
+| Economic cycle | 17 | 17 / 62 | 45 | 0 | 0 | 0 | The OECD CLI dataflow returns 17 countries plus five aggregates. RU, SA and AR are absent from the response. Requests for NL, PL, CH, NO and SE return nothing |
+| Trade openness | 176 | 53 / 62 | 9 | 0 | 0 | 0 | WDI has no 2023–2025 value for QA (latest 2022), JO, NG, YE, SY, SS, MM, KP, TW |
+| Fuel import share | 165 | 51 / 62 | 11 | 0 | 0 | 0 | WDI has no recent value: RU stops at 2021, BY 2020, BD 2018, and others have none |
+| Industrial activity proxy | 165 | 59 / 62 | 0 | 3 | 0 | 0 | BH, HK and BY are not in the curated NO₂ region list (b) |
+| Refugees abroad | 203 | 61 / 62 | 1 | 0 | 0 | 0 | UNHCR has no Taiwan origin row |
+| WHO outbreak reports | 5 | 5 / 62 | 57 | 0 | 0 | 0 | Event-driven: only countries named in a WHO notice in the last 30 days |
+| Recent earthquakes | 168 | 60 / 62 | 0 | 2 | 0 | 0 | The country polygon file has no geometry for micro-territories such as BH and HK (b) |
+| **All lenses** | | | **249** | **15** | **1** | **18** | 283 priority gaps in 18 lenses |
+
+### Equity benchmarks per country
+
+| Class | Countries | Detail |
+| --- | --- | --- |
+| Measured now | RU, IR, NO plus 32 already measured (35) | RU from the Moscow Exchange ISS, IR from TSETMC, NO from the Oslo Børs Benchmark. Every reading names its provider |
+| (b) Fixed, filling | SA, AE, QA, KW, EG, VN, TH, PH, PL (and HU outside the priority set) | Yahoo returns only the latest dated quote for these indexes. The collector now keeps its own daily closes and reports once 30 days exist, which is about Jan 3–6, 2027 for the first of them |
+| (c) | AR | Yahoo's last MERVAL bar is dated Oct 16, 2026, so the ledger cannot advance |
+| (a) | SS, AF, SO, KP, ET, YE, CD, MM | No operating national benchmark index feed |
+| (d) | BH, OM, IQ, SY, LB, JO, PS, LY, NG, ML, BF, MN, PK, BD, KZ, BY, SD, UA | An exchange index exists, but no keyless free feed was found. Saudi Exchange returned 403 to a plain request |
+
+Values now in the lens (30-day local-currency return, source in the period):
+
+| Country | Benchmark | Return | Provider |
+| --- | --- | ---: | --- |
+| RU | MOEX Russia Index | −7.2275% | Moscow Exchange ISS |
+| IR | TEDPIX | +20.6109% | TSETMC |
+| IL | TA-125 | +7.0528% | Yahoo Finance |
+| TR | BIST 100 | −4.8405% | Yahoo Finance |
+| CN | SSE Composite | −1.8307% | Yahoo Finance |
+| IN | BSE Sensex | +8.4029% | Yahoo Finance |
+| KR | KOSPI | −7.7809% | Yahoo Finance |
+| SA, AE, EG | Tadawul, DFM General, EGX 30 | Pending | Yahoo Finance daily ledger, first closes recorded Dec 3–4, 2026 |
+
+### What changed
+
+- **Russia, lens (b).** The lens seeder skipped every entry that was not Yahoo-sourced, so RU was never read even though the country index registry lists it. It now reads the ISS history.
+- **Russia, trust chain (c).** `iss.moex.com` chains to the Russian Trusted Root CA, which Node and the public stores reject (`SELF_SIGNED_CERT_IN_CHAIN`). That also stopped the country profile snapshot. `scripts/_moex-fetch.mjs` trusts only that committed root, checks its SHA-256 fingerprint, and only for `iss.moex.com`. A direct snapshot fetch returned IMOEX 2,275.51 with a −2.71% week. The stored `market:stock-index:v1:RU` key is written by the next market-quotes pass on an open-market day, which the Dec 6 weekend run skipped.
+- **Iran.** TEDPIX history comes from `cdn.tsetmc.com`, the Tehran exchange's own front-end API, with no key. Only one of its three addresses answers from this network, so the lens waits 2 seconds per address instead of undici's 250 ms. The terms of use were not found in an accessible language and the host has no `robots.txt`; the pass makes one request a day.
+- **Latest-quote-only markets.** Yahoo serves a single dated quote for Tadawul, DFM, SET, PSEi, WIG20, BUX, EGX 30, the QE index, Boursa Kuwait and the VN-Index, so no 30-day return was possible. The stocks payload now carries `_closes`, a ledger of daily closes capped at 100 calendar days. Qatar, Kuwait, Egypt and Vietnam use lens-only symbols; Poland, Hungary and Egypt were flagged unavailable in the public enum and stay there.
+- **Norway.** `^OSEAX` returns 404. The registry now uses `OSEBX.OL`, the Oslo Børs Benchmark.
+- **WEO mapping (b).** The IMF files the West Bank and Gaza as `WBG` and Kosovo as `UVK`; neither is in the ISO table. PS and XK now have growth and debt. The IMF CPI collector had the same gap for `WBG` and now keeps it, although the series is older than the inflation rule.
+- **Provenance.** The stocks period text now reads "benchmark · source · start – end", and the lens catalog names Yahoo Finance, the Moscow Exchange ISS and TSETMC.
+
+### Remaining gaps and what would close them
+
+| Gap | What would close it |
+| --- | --- |
+| Gulf, Levant and North African equity (BH, OM, IQ, JO, LB, SY, LY) | A licensed market data feed, or each exchange's own terms-permitted feed. None was found keyless |
+| NG, PK, BD, KZ, MN, BY, UA equity | The same, plus a keyed aggregator such as Twelve Data or Financial Modeling Prep |
+| AR equity | Yahoo to resume MERVAL history, or a keyed feed |
+| Inflation lag (TH, NG, ET, LB, KW, SO) | A looser freshness rule (150 days would admit TH, NG, ET and LB), which would change the documented lens contract, or national statistics offices' own feeds |
+| Economic cycle for RU, SA, AR and non-G20 | The OECD stopped publishing them in this dataflow; no keyless alternative has the same definition |
+| News coverage for 22 priority countries | More GDELT cohorts per week (the 300-observation floor is a fixed rule) |
+| Industrial activity for BH, HK, BY and earthquakes for micro-territories | Add curated NO₂ regions with a multi-year OMI backfill; add land polygons for the micro-territories |
+| Country risk (CII), sanctions and supply vulnerability on the country profile | `riskScores` is EMPTY in `/api/health`, with ACLED keyed and GDELT throttled; `supplyVulnerability` is on demand. This is (d) and predates this audit |
+
+### Other features
+
+- **Header ticker.** Seven Yahoo instruments (US 10Y, S&P 500, Nasdaq, KOSPI, USD/KRW, WTI, gold) plus OFR stress, SOFR, Treasury auctions, EU gas flows, KR 10Y and KR exports. It has no Japan, China, Europe or Gulf instrument by design (a). The `northAfrica` gas origin is computed and never shown (b).
+- **Country profile.** The stock index section answers for the 45-country enum only: 31 had a value at the start of the audit, and RU, SA, AE, IR and EG did not. KR's profile returns every section except the risk score, supply vulnerability and Comtrade flows (the flows reader serves six reporters, none of them KR).
+- **Impact links.** Sanctions actors are limited to the US and Canada lists and tariff actors to the Federal Register, so other actors and quiet countries have no link (a, b).
+
 ## Live verification
 
 The first live inventory returned a Nov 30, 2026 UTC snapshot after a focused collector pass. The following values are in the raw units listed above. The last two columns are shown from highest to lowest and lowest to highest, respectively.
