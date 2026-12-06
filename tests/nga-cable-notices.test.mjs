@@ -21,6 +21,11 @@ DNC 10.
    25-41.95N 050-45.27E.
    500 METER BERTH REQUESTED.`;
 
+// The same notice naming a cable the OpenStreetMap catalog holds: with no mapped cable near Bahrain,
+// the proximity fallback finds nothing, so repair-activity tests name one.
+const BAHRAIN_MV_NAMED = `${BAHRAIN_MV}
+   CABLE ELLALINK.`;
+
 // Real NGA HYDROLANT 827/24 text: a seismic streamer survey, not cable work.
 const SEISMIC = `IRISH SEA.
 ENGLAND.
@@ -46,7 +51,7 @@ describe('NGA cable notices — ship matcher', () => {
   });
 
   it('recognizes fiber-optic repair vessels and emits repair activity', () => {
-    const notice = BAHRAIN_MV.replace('CABLE OPERATIONS', 'FIBER OPTIC REPAIR');
+    const notice = BAHRAIN_MV_NAMED.replace('CABLE OPERATIONS', 'FIBER OPTIC REPAIR');
     assert.equal(isCableRelatedNotice(notice), true);
     assert.equal(extractCableShipName(notice), 'HALL-1');
     assert.ok(processNgaSignals([{ text: notice, issueDate: '181200Z OCT 2026' }], NOW)
@@ -79,7 +84,7 @@ describe('NGA cable notices — ship matcher', () => {
 
   it('does not emit an advisory for an incidental reference even when a cable name matches', () => {
     const signals = processNgaSignals([{
-      text: 'M/V EVER GIVEN AGROUND NEAR CABLE AREA. MAREA.', issueDate: '181200Z OCT 2026',
+      text: 'M/V EVER GIVEN AGROUND NEAR CABLE AREA. ELLALINK.', issueDate: '181200Z OCT 2026',
     }], NOW);
     assert.deepEqual(signals, []);
   });
@@ -87,12 +92,12 @@ describe('NGA cable notices — ship matcher', () => {
   it('keeps cable work and fault or damage subjects alongside location references', () => {
     for (const text of [
       'CABLE OPERATIONS IN CABLE AREA',
-      'FAULT REPORTED ON SUBMARINE CABLE MAREA',
-      'CABLE DAMAGE REPORTED IN CABLE AREA NEAR MAREA',
-      'DAMAGE TO MAREA CABLE IN CABLE AREA',
+      'FAULT REPORTED ON SUBMARINE CABLE ELLALINK',
+      'CABLE DAMAGE REPORTED IN CABLE AREA NEAR ELLALINK',
+      'DAMAGE TO ELLALINK CABLE IN CABLE AREA',
     ]) assert.equal(isCableRelatedNotice(text), true, text);
     assert.ok(processNgaSignals([{
-      text: 'FAULT REPORTED ON SUBMARINE CABLE MAREA', issueDate: '181200Z OCT 2026',
+      text: 'FAULT REPORTED ON SUBMARINE CABLE ELLALINK', issueDate: '181200Z OCT 2026',
     }], NOW).some(signal => signal.kind === 'operator_fault'));
   });
 });
@@ -116,7 +121,7 @@ describe('NGA cable notices — staleness', () => {
     const stale = processNgaSignals([{ text: BAHRAIN_MV, issueDate: '132159Z SEP 2023' }], NOW);
     assert.equal(stale.length, 0);
 
-    const fresh = processNgaSignals([{ text: BAHRAIN_MV, issueDate: '181200Z OCT 2026' }], NOW);
+    const fresh = processNgaSignals([{ text: BAHRAIN_MV_NAMED, issueDate: '181200Z OCT 2026' }], NOW);
     assert.ok(fresh.some(s => s.kind === 'repair_activity'), 'fresh M/V cable operations count as repair activity');
 
     const seismic = processNgaSignals([{ text: SEISMIC, issueDate: '181200Z OCT 2026' }], NOW);

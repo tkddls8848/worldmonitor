@@ -136,7 +136,7 @@ describe('getCableHealth cache publication', { concurrency: 1 }, () => {
       }
       if (url.startsWith('https://msi.nga.mil/')) {
         return upstreamAvailable
-          ? Response.json([{ text: 'FAULT REPORTED ON SUBMARINE CABLE MAREA', issueDate: currentNgaDate() }])
+          ? Response.json([{ text: 'FAULT REPORTED ON SUBMARINE CABLE ELLALINK', issueDate: currentNgaDate() }])
           : new Response('upstream unavailable', { status: 503 });
       }
       throw new Error(`unexpected fetch: ${url}`);
@@ -145,7 +145,7 @@ describe('getCableHealth cache publication', { concurrency: 1 }, () => {
     const first = await getCableHealth({} as never, {} as never);
     assert.ok(Object.keys(first.cables).length > 0);
     assert.deepEqual(Object.keys(first).sort(), ['cables', 'generatedAt']);
-    assert.deepEqual(cableHealthToDigestInput(first), [{ name: 'marea', status: first.cables.marea!.status }]);
+    assert.deepEqual(cableHealthToDigestInput(first), [{ name: 'ellalink', status: first.cables.ellalink!.status }]);
 
     store.delete(CACHE_KEY);
     store.delete(NGA_CACHE_KEY);

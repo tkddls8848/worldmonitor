@@ -351,7 +351,6 @@ test('the issue audit providers are represented by named attribution rows', () =
     'Financial Action Task Force (FATF)',
     'OpenSanctions',
     'Element84 Earth Search STAC',
-    'TeleGeography Submarine Cable Map',
     'Firecrawl',
     'Brave Search API',
     'SerpAPI',

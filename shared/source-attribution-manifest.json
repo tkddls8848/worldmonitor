@@ -7253,12 +7253,15 @@
       "provider": "overpass-api.de",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit overpass-api.de and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Open Database License (ODbL) 1.0; Overpass API fair-use policy. Conditions: one bulk query per week with an identifying User-Agent; attribute OpenStreetMap contributors and share-alike any published derived database. Checked 2026-12-06.",
+      "attribution": "© OpenStreetMap contributors (ODbL); link to https://www.openstreetmap.org/copyright.",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/fetch-osm-bases.mjs"
+        },
+        {
+          "path": "scripts/seed-submarine-cables.mjs"
         }
       ]
     },
@@ -13925,23 +13928,6 @@
       "references": [
         {
           "path": "shared/news-catalog.json"
-        }
-      ]
-    },
-    {
-      "host": "www.submarinecablemap.com",
-      "provider": "TeleGeography Submarine Cable Map",
-      "kind": "structured",
-      "observed": true,
-      "license": "Unresolved: maps, URLs and screenshots are CC BY-SA 4.0 (TeleGeography citation page), but access to the underlying databases is stated as restricted to paying subscribers and no personal-use statement covers the API data. Fetched weekly for personal, non-commercial display. Checked 2026-12-06.",
-      "attribution": "Submarine Cable Map by TeleGeography (CC BY-SA 4.0); link to www.submarinecablemap.com.",
-      "status": "terms-review",
-      "references": [
-        {
-          "path": "scripts/check-submarine-cable-gaps.mjs"
-        },
-        {
-          "path": "scripts/seed-submarine-cables.mjs"
         }
       ]
     },

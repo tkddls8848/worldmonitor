@@ -614,16 +614,16 @@ describe('parseCoordinates', () => {
 // ========================================================================
 
 describe('matchCableByName', () => {
-  it('matches known cable MAREA', () => {
-    assert.equal(matchCableByName('DAMAGE TO MAREA CABLE SYSTEM'), 'marea');
+  it('matches known cable ELLALINK', () => {
+    assert.equal(matchCableByName('DAMAGE TO ELLALINK CABLE SYSTEM'), 'ellalink');
   });
 
-  it('matches 2AFRICA', () => {
-    assert.equal(matchCableByName('2AFRICA cable repair operations'), '2africa');
+  it('matches APOLLO NORTH', () => {
+    assert.equal(matchCableByName('APOLLO NORTH cable repair operations'), 'apollo_north');
   });
 
   it('matches GRACE HOPPER', () => {
-    assert.equal(matchCableByName('GRACE HOPPER cable laying'), 'grace_hopper');
+    assert.equal(matchCableByName('APOLLO SOUTH cable laying'), 'apollo_south');
   });
 
   it('returns null for unknown cables', () => {
@@ -631,7 +631,7 @@ describe('matchCableByName', () => {
   });
 
   it('is case insensitive', () => {
-    assert.equal(matchCableByName('marea cable advisory'), 'marea');
+    assert.equal(matchCableByName('ellalink cable advisory'), 'ellalink');
   });
 });
 
@@ -641,10 +641,10 @@ describe('matchCableByName', () => {
 // ========================================================================
 
 describe('findNearestCable', () => {
-  it('finds marea near Virginia Beach (36.85, -75.98)', () => {
-    const result = findNearestCable(36.85, -75.98);
+  it('finds ellalink near Sines (37.99, -8.86)', () => {
+    const result = findNearestCable(37.99, -8.86);
     assert.ok(result);
-    assert.equal(result.cableId, 'marea');
+    assert.equal(result.cableId, 'ellalink');
     assert.ok(result.distanceKm < 10);
   });
 
@@ -654,10 +654,10 @@ describe('findNearestCable', () => {
     assert.equal(result, null);
   });
 
-  it('finds a cable near Singapore (1.35, 103.82)', () => {
-    const result = findNearestCable(1.35, 103.82);
+  it('finds a cable near the Sines landing (37.99, -8.86)', () => {
+    const result = findNearestCable(37.99, -8.86);
     assert.ok(result);
-    // Multiple cables land in Singapore
+    // EllaLink lands at Sines
     assert.ok(result.distanceKm < 10);
   });
 });
@@ -705,17 +705,17 @@ describe('processNgaSignals', () => {
 
   it('produces a signal for a cable-related warning with known cable name', () => {
     const warnings = [{
-      text: 'CABLE OPERATIONS NEAR MAREA CABLE SYSTEM. VESSELS ADVISED TO KEEP CLEAR.',
+      text: 'CABLE OPERATIONS NEAR ELLALINK CABLE SYSTEM. VESSELS ADVISED TO KEEP CLEAR.',
       issueDate: '151430Z MAR 2025',
     }];
     const signals = processNgaSignals(warnings, NOW);
     assert.ok(signals.length >= 1);
-    assert.equal(signals[0]!.cableId, 'marea');
+    assert.equal(signals[0]!.cableId, 'ellalink');
   });
 
   it('produces fault signal when FAULT keyword is present', () => {
     const warnings = [{
-      text: 'FAULT REPORTED ON SUBMARINE CABLE MAREA. REPAIR VESSEL EN ROUTE.',
+      text: 'FAULT REPORTED ON SUBMARINE CABLE ELLALINK. REPAIR VESSEL EN ROUTE.',
       issueDate: '151430Z MAR 2025',
     }];
     const signals = processNgaSignals(warnings, NOW);
@@ -726,7 +726,7 @@ describe('processNgaSignals', () => {
 
   it('produces repair_activity signal when ship name pattern matches', () => {
     const warnings = [{
-      text: 'CABLESHIP ILE DE BATZ CABLE OPERATIONS ON STATION NEAR MAREA CABLE SYSTEM.',
+      text: 'CABLESHIP ILE DE BATZ CABLE OPERATIONS ON STATION NEAR ELLALINK CABLE SYSTEM.',
       issueDate: '151430Z MAR 2025',
     }];
     const signals = processNgaSignals(warnings, NOW);
@@ -757,7 +757,7 @@ describe('computeHealthMap', () => {
   it('computes FAULT status for high-severity operator fault signal', () => {
     const now = Date.now();
     const signals = [{
-      cableId: 'marea',
+      cableId: 'ellalink',
       ts: now - 1000, // 1 second ago
       severity: 1.0,
       confidence: 0.9,
@@ -766,8 +766,8 @@ describe('computeHealthMap', () => {
       evidence: [{ source: 'NGA', summary: 'Fault reported', ts: now - 1000 }],
     }];
     const result = computeHealthMap(signals);
-    assert.ok(result['marea']);
-    assert.equal(result['marea']!.status, 'CABLE_HEALTH_STATUS_FAULT');
+    assert.ok(result['ellalink']);
+    assert.equal(result['ellalink']!.status, 'CABLE_HEALTH_STATUS_FAULT');
   });
 
   it('computes DEGRADED status for medium-score signals', () => {
@@ -794,7 +794,7 @@ describe('computeHealthMap', () => {
   it('drops signals that have expired (beyond TTL)', () => {
     const now = Date.now();
     const signals = [{
-      cableId: 'marea',
+      cableId: 'ellalink',
       ts: now - (6 * 86400 * 1000), // 6 days ago
       severity: 1.0,
       confidence: 0.9,
@@ -811,7 +811,7 @@ describe('computeHealthMap', () => {
     const now = Date.now();
     const signals = [
       {
-        cableId: 'marea',
+        cableId: 'ellalink',
         ts: now - 1000,
         severity: 0.6,
         confidence: 0.8,
@@ -830,7 +830,7 @@ describe('computeHealthMap', () => {
       },
     ];
     const result = computeHealthMap(signals);
-    assert.ok(result['marea']);
+    assert.ok(result['ellalink']);
     assert.ok(result['faster']);
   });
 });

@@ -2260,6 +2260,7 @@ ${isFeatureAvailable('wingbitsEnrichment') ? `<div class="wingbits-live-section"
       </div>
       <div class="popup-body">
         <div class="popup-subtitle">${t('popups.cable.subtitle')}</div>
+        <div class="popup-subtitle">${t('popups.source')}: © OpenStreetMap contributors (ODbL)</div>
         <div class="popup-stats">
           <div class="popup-stat">
             <span class="stat-label">${t('popups.type')}</span>
@@ -2268,6 +2269,14 @@ ${isFeatureAvailable('wingbitsEnrichment') ? `<div class="wingbits-live-section"
           <div class="popup-stat">
             <span class="stat-label">${t('popups.waypoints')}</span>
             <span class="stat-value">${cable.points.length}</span>
+          </div>
+          <div class="popup-stat">
+            <span class="stat-label">${t('popups.operator')}</span>
+            <span class="stat-value">${cable.owners?.length ? escapeHtml(cable.owners.join(', ')) : t('popups.mapPopup.noData')}</span>
+          </div>
+          <div class="popup-stat">
+            <span class="stat-label">${t('components.investments.year')}</span>
+            <span class="stat-value">${cable.rfsYear ?? t('popups.mapPopup.noData')}</span>
           </div>
           <div class="popup-stat">
             <span class="stat-label">${t('popups.status')}</span>

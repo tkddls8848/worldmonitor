@@ -1697,21 +1697,23 @@ export class MapComponent {
       const healthClass = healthRecord?.status === 'fault' ? 'cable-health-fault' : healthRecord?.status === 'degraded' ? 'cable-health-degraded' : '';
       const highlightClass = isHighlighted ? 'asset-highlight asset-highlight-cable' : '';
 
-      const path = cableGroup
-        .append('path')
-        .attr('class', `cable-path ${advisoryClass} ${healthClass} ${highlightClass}`.trim())
-        .attr('d', lineGenerator(cable.points));
+      (cable.paths ?? [cable.points]).forEach((points) => {
+        const path = cableGroup
+          .append('path')
+          .attr('class', `cable-path ${advisoryClass} ${healthClass} ${highlightClass}`.trim())
+          .attr('d', lineGenerator(points));
 
-      path.append('title').text(cable.name);
+        path.append('title').text(cable.name);
 
-      path.on('click', (event: MouseEvent) => {
-        event.stopPropagation();
-        const rect = this.container.getBoundingClientRect();
-        this.popup.show({
-          type: 'cable',
-          data: cable,
-          x: event.clientX - rect.left,
-          y: event.clientY - rect.top,
+        path.on('click', (event: MouseEvent) => {
+          event.stopPropagation();
+          const rect = this.container.getBoundingClientRect();
+          this.popup.show({
+            type: 'cable',
+            data: cable,
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top,
+          });
         });
       });
     });

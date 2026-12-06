@@ -751,7 +751,7 @@ export interface CountryCableExposure {
 }
 
 export const CABLE_EXPOSURE_NOTE =
-  'Counts come from the seeded TeleGeography cable table: cables with a landing point in the country, grouped ' +
+  'Counts come from the seeded OpenStreetMap cable table (© OpenStreetMap contributors, ODbL; partial worldwide coverage, no capacity or owner data): cables with a landing point in the country, grouped ' +
   'by landing city. Chokepoint crossings use simplified route geometry. Health lists only cables the NGA ' +
   'notice monitor flags FAULT or DEGRADED; no incident does not confirm a cable is healthy. No measured ' +
   'capacity is used.';

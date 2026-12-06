@@ -1,342 +1,220 @@
 #!/usr/bin/env node
 
-import { loadEnvFile, CHROME_UA, runSeed } from './_seed-utils.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { loadEnvFile, runSeed } from './_seed-utils.mjs';
 
 loadEnvFile(import.meta.url);
 
-const BASE = 'https://www.submarinecablemap.com/api/v3';
+// Submarine cables from OpenStreetMap (ODbL, © OpenStreetMap contributors),
+// fetched with ONE bulk Overpass query per run (the collector runs it weekly).
+// OSM carries only part of the world's cables (mostly Europe and the Atlantic);
+// owners, ready-for-service year and landing countries are filled only when the
+// data supports them and are otherwise left empty.
+export const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+export const OVERPASS_USER_AGENT = 'worldmonitor-personal/1.0 (single-user dashboard; one bulk query per week)';
+export const OVERPASS_QUERY = '[out:json][timeout:240];('
+  + 'way["communication"="line"]["location"="underwater"];'
+  + 'way["telecom"="line"]["location"="underwater"];'
+  + 'way["communication"="line"]["submarine"="yes"];'
+  + 'way["telecom"="line"]["submarine"="yes"];'
+  + ');out tags geom;';
+export const OSM_ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
+
 export const CANONICAL_KEY = 'infrastructure:submarine-cables:v1';
-export const CACHE_TTL = 21 * 24 * 3600; // 21 days — keeps last-good data through the 17.5-day stale window
+export const CACHE_TTL = 21 * 24 * 3600; // 21 days — keeps last-good data through the stale window
+export const MIN_CABLES = 40;
 
-// Strategic cable list — TeleGeography slugs organized by region.
-// Find slugs at: https://www.submarinecablemap.com/api/v3/cable/all.json
-// NOTE: TeleGeography renames/splits slugs over time (e.g. the combined
-// "Unity/EAC-Pacific" was split into 'unity' + 'eac-c2c'). A stale slug returns
-// HTTP 200 with the SPA's HTML shell (not JSON); per-cable fetches tolerate this
-// (see fetchSubmarineCables), but it silently drops the cable — verify slugs
-// against cable/all.json when the fetched count drifts below the region total.
-export const CABLE_REGIONS = [
-  {
-    label: 'TRANS-ATLANTIC',
-    ids: [
-      'marea', 'grace-hopper', 'havfrueaec-2', 'dunant', 'amitie',
-      'atlantic-crossing-1-ac-1', 'apollo', 'nuvem', 'flag-atlantic-1-fa-1',
-      'tata-tgn-atlantic-south', 'tata-tgn-western-europe',
-      'exa-north-and-south',
-    ],
-  },
-  {
-    label: 'TRANS-PACIFIC',
-    ids: [
-      'faster', 'southern-cross-cable-network-sccn', 'curie',
-      'trans-pacific-express-tpe-cable-system', 'new-cross-pacific-ncp-cable-system',
-      'pacific-light-cable-network-plcn', 'jupiter', 'unity',
-      'pacific-crossing-1-pc-1', 'topaz', 'echo', 'southern-cross-next', 'hawaiki',
-    ],
-  },
-  {
-    label: 'ASIA-EUROPE',
-    ids: [
-      'seamewe-6', 'seamewe-4', 'seamewe-5', 'asia-africa-europe-1-aae-1',
-      'imewe', 'europe-india-gateway-eig', 'peace-cable',
-      'seacomtata-tgn-eurasia', 'te-northtgn-eurasiaseacomalexandrosmedex',
-      'fea', 'middle-east-north-africa-mena-cable-systemgulf-bridge-international',
-    ],
-  },
-  {
-    label: 'AFRICA',
-    ids: [
-      '2africa', 'west-africa-cable-system-wacs', 'eastern-africa-submarine-system-eassy',
-      'equiano', 'africa-coast-to-europe-ace', 'mainone', 'safe', 'sat-3wasc',
-      'the-east-african-marine-system-teams', 'lower-indian-ocean-network-lion',
-      'djibouti-africa-regional-express-1-dare-1',
-    ],
-  },
-  {
-    label: 'AMERICAS',
-    ids: [
-      'south-america-1-sam-1', 'ellalink', 'brusa', 'monet', 'seabras-1',
-      'firmina', 'south-atlantic-cable-system-sacs', 'south-atlantic-inter-link-sail',
-      'arcos', 'america-movil-submarine-cable-system-1-amx-1', 'globenet', 'malbec',
-      'south-american-crossing-sac', 'pan-american-crossing-pac',
-    ],
-  },
-  {
-    label: 'ASIA-PACIFIC',
-    ids: [
-      'asia-pacific-gateway-apg', 'indigo-west', 'southeast-asia-japan-cable-sjc',
-      'asia-america-gateway-aag-cable-system', 'southeast-asia-japan-cable-2-sjc2',
-      'asia-direct-cable-adc', 'bifrost', 'apricot', 'apcn-2',
-      'australia-japan-cable-ajc', 'australia-singapore-cable-asc',
-      'japan-guam-australia-south-jga-s', 'sea-us', 'india-asia-xpress-iax', 'raman',
-      'eac-c2c', 'asia-submarine-cable-express-asecahaya-malaysia', 'mist',
-      'bay-of-bengal-gateway-bbg', 'oman-australia-cable-oac',
-    ],
-  },
-  {
-    label: 'ARCTIC / EUROPE',
-    ids: [
-      'farice-1', 'c-lion1', 'no-uk', 'havhingstennorth-sea-connect-nsc',
-      'danice', 'greenland-connect', 'shefa-2', 'baltica',
-    ],
-  },
-  {
-    label: 'MIDDLE EAST',
-    ids: [
-      'falcon', 'tata-tgn-gulf', 'fiber-optic-gulf-fog', 'omranepeg',
-      'gulf-bridge-international-cable-systemmiddle-east-north-africa-cable-system-gbicsmena',
-      'uae-iran', 'kuwait-iran',
-    ],
-  },
-  {
-    label: 'HYPERSCALER / STRATEGIC',
-    ids: ['project-waterworth', 'blue'],
-  },
-];
-
-const COUNTRY_CODES = {
-  'Afghanistan': 'AF', 'Albania': 'AL', 'Algeria': 'DZ', 'Angola': 'AO', 'Argentina': 'AR',
-  'Australia': 'AU', 'Austria': 'AT', 'Bahrain': 'BH', 'Bangladesh': 'BD', 'Belgium': 'BE',
-  'Belize': 'BZ', 'British Indian Ocean Territory': 'IO', 'Cocos (Keeling) Islands': 'CC', 'Benin': 'BJ', 'Bermuda': 'BM', 'Brazil': 'BR', 'Brunei': 'BN',
-  'Bulgaria': 'BG', 'Cameroon': 'CM', 'Canada': 'CA', 'Cayman Islands': 'KY',
-  'Chile': 'CL', 'China': 'CN', 'Colombia': 'CO', 'Comoros': 'KM',
-  'Costa Rica': 'CR', 'Croatia': 'HR', 'Cuba': 'CU', "Côte d'Ivoire": 'CI', 'Cyprus': 'CY',
-  'Czech Republic': 'CZ', 'Democratic Republic of the Congo': 'CD', 'Denmark': 'DK',
-  'Djibouti': 'DJ', 'Dominican Republic': 'DO', 'Ecuador': 'EC', 'Egypt': 'EG',
-  'El Salvador': 'SV', 'Equatorial Guinea': 'GQ', 'Eritrea': 'ER', 'Estonia': 'EE',
-  'Ethiopia': 'ET', 'Faroe Islands': 'FO', 'Fiji': 'FJ', 'Finland': 'FI', 'France': 'FR',
-  'French Polynesia': 'PF', 'Gabon': 'GA', 'Gambia': 'GM', 'Georgia': 'GE', 'Germany': 'DE',
-  'Ghana': 'GH', 'Greece': 'GR', 'Greenland': 'GL', 'Guam': 'GU', 'Guatemala': 'GT',
-  'Guinea': 'GN', 'Guinea-Bissau': 'GW', 'Guyana': 'GY', 'Haiti': 'HT', 'Honduras': 'HN',
-  'Hong Kong': 'HK', 'Hungary': 'HU', 'Iceland': 'IS', 'India': 'IN', 'Indonesia': 'ID',
-  'Iran': 'IR', 'Iraq': 'IQ', 'Ireland': 'IE', 'Israel': 'IL', 'Italy': 'IT',
-  'Jamaica': 'JM', 'Japan': 'JP', 'Jordan': 'JO', 'Kenya': 'KE', 'Kuwait': 'KW',
-  'Latvia': 'LV', 'Lebanon': 'LB', 'Liberia': 'LR', 'Libya': 'LY', 'Lithuania': 'LT',
-  'Madagascar': 'MG', 'Malaysia': 'MY', 'Maldives': 'MV', 'Malta': 'MT', 'Mauritania': 'MR',
-  'Mauritius': 'MU', 'Mexico': 'MX', 'Monaco': 'MC', 'Morocco': 'MA', 'Mozambique': 'MZ',
-  'Myanmar': 'MM', 'Namibia': 'NA', 'Netherlands': 'NL', 'New Zealand': 'NZ',
-  'Nicaragua': 'NI', 'Niger': 'NE', 'Nigeria': 'NG', 'Norway': 'NO', 'Oman': 'OM',
-  'Pakistan': 'PK', 'Panama': 'PA', 'Papua New Guinea': 'PG', 'Peru': 'PE',
-  'Philippines': 'PH', 'Poland': 'PL', 'Portugal': 'PT', 'Puerto Rico': 'PR',
-  'Qatar': 'QA', 'Republic of the Congo': 'CG', 'Romania': 'RO', 'Russia': 'RU',
-  'Réunion': 'RE', 'São Tomé and Príncipe': 'ST', 'Saudi Arabia': 'SA', 'Senegal': 'SN',
-  'Shetland Islands': 'GB', 'Sierra Leone': 'SL', 'Singapore': 'SG', 'Somalia': 'SO',
-  'South Africa': 'ZA', 'South Korea': 'KR', 'Spain': 'ES', 'Sri Lanka': 'LK',
-  'Sudan': 'SD', 'Suriname': 'SR', 'Sweden': 'SE', 'Taiwan': 'TW', 'Tanzania': 'TZ',
-  'Thailand': 'TH', 'Togo': 'TG', 'Trinidad and Tobago': 'TT', 'Tunisia': 'TN',
-  'Turkey': 'TR', 'Turkmenistan': 'TM', 'Uganda': 'UG', 'Ukraine': 'UA',
-  'United Arab Emirates': 'AE', 'United Kingdom': 'GB', 'United States': 'US',
-  'Uruguay': 'UY', 'Venezuela': 'VE', 'Vietnam': 'VN', 'Yemen': 'YE',
-  'American Samoa': 'AS', 'Bahamas': 'BS', 'Cambodia': 'KH', 'Cape Verde': 'CV',
-  'Christmas Island': 'CX', 'Congo, Dem. Rep.': 'CD', 'Congo, Rep.': 'CG',
-  'Curaçao': 'CW', 'French Guiana': 'GF', 'Gibraltar': 'GI', 'Kiribati': 'KI',
-  'Micronesia': 'FM', 'Palau': 'PW', 'Sao Tome and Principe': 'ST',
-  'Saint Helena, Ascension and Tristan da Cunha': 'SH', 'Seychelles': 'SC',
-  'Tokelau': 'TK', 'Tonga': 'TO', 'Turks and Caicos Islands': 'TC',
-};
-
-function r1(n) { return Math.round(n * 10) / 10; }
 function r2(n) { return Math.round(n * 100) / 100; }
 
-function simplifyRoute(coords) {
-  if (!coords || coords.length === 0) return [];
-  if (coords.length <= 6) return coords.map(c => [r1(c[0]), r1(c[1])]);
-  const result = [];
-  const step = Math.max(1, Math.floor(coords.length / 5));
-  for (let i = 0; i < coords.length; i += step) {
-    result.push([r1(coords[i][0]), r1(coords[i][1])]);
-  }
+// OSM maps one cable as several ways ("DANICE Seg.1", "SHEFA-2 Seg 7-1"); fold the
+// segment suffix away so the segments form a single cable with several paths.
+export function baseCableName(raw) {
+  const name = String(raw || '').trim();
+  return name
+    .replace(/\s*[-–]?\s*\bseg(?:ment)?\.?\s*[\w.\-]*\s*$/i, '')
+    .replace(/\s*\(?\bseg\.?\s*[\w.\-]+\)?\s*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function cableId(name) {
+  return name.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '');
+}
+
+function decimate(coords, maxPoints = 40) {
+  const out = [];
+  const step = Math.max(1, Math.ceil((coords.length - 1) / (maxPoints - 1)));
+  for (let i = 0; i < coords.length; i += step) out.push(coords[i]);
   const last = coords[coords.length - 1];
-  const lastR = [r1(last[0]), r1(last[1])];
-  const prev = result[result.length - 1];
-  if (prev[0] !== lastR[0] || prev[1] !== lastR[1]) result.push(lastR);
-  return result;
+  const tail = out[out.length - 1];
+  if (tail[0] !== last[0] || tail[1] !== last[1]) out.push(last);
+  return out;
 }
 
-function slugToId(slug) { return slug.replace(/-/g, '_'); }
+function pathLengthDeg(path) {
+  let sum = 0;
+  for (let i = 1; i < path.length; i++) sum += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+  return sum;
+}
 
-const _warnedCountries = new Set();
-function getCountryCode(countryName) {
-  if (!countryName) return 'XX';
-  const code = COUNTRY_CODES[countryName];
-  if (code) return code;
-  if (!_warnedCountries.has(countryName)) {
-    _warnedCountries.add(countryName);
-    console.warn(`  Unknown country "${countryName}" — add to COUNTRY_CODES`);
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
   }
-  return countryName.slice(0, 2).toUpperCase();
+  return inside;
 }
 
-function minimumCableCount() {
-  const allCount = CABLE_REGIONS.reduce((s, r) => s + r.ids.length, 0);
-  return Math.floor(allCount * 0.9);
-}
+/** Build a lookup (lon, lat) -> { code, name } | null from a country FeatureCollection. */
+export function createCountryLocator(featureCollection, maxCoastGapDeg = 0.6) {
+  const countries = featureCollection.features.filter((f) => f.geometry && f.properties).map((f) => {
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    let minLon = 180, maxLon = -180, minLat = 90, maxLat = -90;
+    for (const poly of polys) for (const [lon, lat] of poly[0]) {
+      if (lon < minLon) minLon = lon; if (lon > maxLon) maxLon = lon;
+      if (lat < minLat) minLat = lat; if (lat > maxLat) maxLat = lat;
+    }
+    return { code: f.properties['ISO3166-1-Alpha-2'], name: f.properties.name, polys, bbox: [minLon, minLat, maxLon, maxLat] };
+  }).filter((c) => /^[A-Z]{2}$/.test(c.code || ''));
 
-async function readJsonResponse(resp, label) {
-  const contentType = typeof resp.headers?.get === 'function'
-    ? resp.headers.get('content-type')
-    : '';
-  const text = await resp.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    const snippet = text.slice(0, 80).replace(/\s+/g, ' ').trim();
-    const type = contentType ? ` content-type=${contentType}` : '';
-    const suffix = snippet ? ` (${snippet})` : '';
-    throw new Error(`${label}: invalid JSON${type}${suffix}`);
-  }
-}
-
-export async function fetchSubmarineCables() {
-  const allIds = CABLE_REGIONS.flatMap(r => r.ids);
-  console.log(`  Fetching ${allIds.length} strategic cables from TeleGeography...`);
-
-  // Bulk endpoints
-  const cableGeoResp = await fetch(`${BASE}/cable/cable-geo.json`, {
-    headers: { 'User-Agent': CHROME_UA },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!cableGeoResp.ok) throw new Error(`cable-geo.json: HTTP ${cableGeoResp.status}`);
-  const cableGeo = await readJsonResponse(cableGeoResp, 'cable-geo.json');
-
-  const allIdSet = new Set(allIds);
-  const routeMap = new Map();
-  for (const feat of cableGeo.features) {
-    const id = feat.properties?.id;
-    if (id) {
-      const stripped = id.replace(/-\d+$/, '');
-      const baseId = allIdSet.has(stripped) ? stripped : id;
-      if (!routeMap.has(baseId)) routeMap.set(baseId, []);
-      if (feat.geometry?.type === 'MultiLineString') {
-        for (const segment of feat.geometry.coordinates) {
-          routeMap.get(baseId).push(...segment);
-        }
+  return (lon, lat) => {
+    for (const c of countries) {
+      const [a, b, x, y] = c.bbox;
+      if (lon < a || lon > x || lat < b || lat > y) continue;
+      if (c.polys.some((poly) => pointInRing(lon, lat, poly[0]) && !poly.slice(1).some((h) => pointInRing(lon, lat, h)))) {
+        return { code: c.code, name: c.name };
       }
     }
-  }
-  console.log(`  ${routeMap.size} cable routes`);
-
-  const lpGeoResp = await fetch(`${BASE}/landing-point/landing-point-geo.json`, {
-    headers: { 'User-Agent': CHROME_UA },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!lpGeoResp.ok) throw new Error(`landing-point-geo.json: HTTP ${lpGeoResp.status}`);
-  const lpGeo = await readJsonResponse(lpGeoResp, 'landing-point-geo.json');
-
-  const lpCoords = new Map();
-  for (const feat of lpGeo.features) {
-    const id = feat.properties?.id;
-    if (id && feat.geometry?.coordinates) {
-      lpCoords.set(id, {
-        lon: feat.geometry.coordinates[0],
-        lat: feat.geometry.coordinates[1],
-        name: feat.properties.name,
-      });
+    // Cable ends sit at the shoreline, so coarse coastlines can leave them just offshore:
+    // take the nearest border vertex within a small gap, otherwise leave the country unknown.
+    let best = null;
+    let bestD = maxCoastGapDeg;
+    for (const c of countries) {
+      const [a, b, x, y] = c.bbox;
+      if (lon < a - maxCoastGapDeg || lon > x + maxCoastGapDeg || lat < b - maxCoastGapDeg || lat > y + maxCoastGapDeg) continue;
+      for (const poly of c.polys) for (const [vx, vy] of poly[0]) {
+        const d = Math.hypot(vx - lon, vy - lat);
+        if (d < bestD) { bestD = d; best = c; }
+      }
     }
-  }
-  console.log(`  ${lpCoords.size} landing points`);
+    return best ? { code: best.code, name: best.name } : null;
+  };
+}
 
-  // Fetch individual cable details in batches of 5
+function yearOf(value) {
+  const m = /^(\d{4})/.exec(String(value || ''));
+  const y = m ? Number(m[1]) : NaN;
+  return y >= 1850 && y <= 2100 ? y : null;
+}
+
+/**
+ * Pure transform: Overpass `out tags geom` elements -> cable records.
+ * Unnamed ways are skipped (nothing to show or match them by).
+ */
+export function buildCablesFromOverpass(overpass, locateCountry) {
+  const groups = new Map();
+  for (const el of overpass?.elements || []) {
+    if (el.type !== 'way' || !Array.isArray(el.geometry) || el.geometry.length < 2) continue;
+    const tags = el.tags || {};
+    if (tags.disused === 'yes' || tags['seamark:cable_submarine:status'] === 'disused') continue;
+    const raw = tags.name || tags['seamark:cable_submarine:name'] || '';
+    const name = baseCableName(raw);
+    if (!name || /^(seg(ment)?\.?\s*)?\d+$/i.test(name) || /^segment\s*\d+$/i.test(name)) continue;
+    const id = cableId(name);
+    if (!id) continue;
+    const coords = el.geometry.filter((p) => p && Number.isFinite(p.lon) && Number.isFinite(p.lat)).map((p) => [p.lon, p.lat]);
+    if (coords.length < 2) continue;
+    let g = groups.get(id);
+    if (!g) { g = { id, name, ways: [], owners: new Set(), years: [] }; groups.set(id, g); }
+    g.ways.push(coords);
+    for (const o of String(tags.operator || '').split(/[;,]/)) { const v = o.trim(); if (v) g.owners.add(v); }
+    const y = yearOf(tags.start_date);
+    if (y) g.years.push(y);
+  }
+
   const cables = [];
-  const failed = [];
+  for (const g of groups.values()) {
+    const paths = g.ways.map((w) => decimate(w).map(([lon, lat]) => [r2(lon), r2(lat)]));
+    paths.sort((a, b) => pathLengthDeg(b) - pathLengthDeg(a));
 
-  for (let i = 0; i < allIds.length; i += 5) {
-    const batch = allIds.slice(i, i + 5);
-    const results = await Promise.all(batch.map(async (id) => {
-      try {
-        const resp = await fetch(`${BASE}/cable/${id}.json`, {
-          headers: { 'User-Agent': CHROME_UA },
-          signal: AbortSignal.timeout(15_000),
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        return { id, data: await readJsonResponse(resp, `cable/${id}.json`) };
-      } catch (err) {
-        failed.push({ id, reason: err?.message || String(err) });
-        return null;
-      }
-    }));
-
-    for (const result of results) {
-      if (!result) continue;
-      const { id, data } = result;
-
-      let points = simplifyRoute(routeMap.get(id) || []);
-      const landingPoints = [];
-
-      if (data.landing_points) {
-        for (const lp of data.landing_points) {
-          const coords = lpCoords.get(lp.id);
-          if (coords) {
-            landingPoints.push({
-              country: getCountryCode(lp.country || coords.name?.split(',').pop()?.trim() || ''),
-              countryName: lp.country || '',
-              city: (coords.name || lp.name || 'Unknown').split(',')[0].trim(),
-              lat: r2(coords.lat),
-              lon: r2(coords.lon),
-            });
-          }
-        }
-      }
-
-      if (points.length === 0 && landingPoints.length >= 2) {
-        points = landingPoints.map(lp => [r1(lp.lon), r1(lp.lat)]);
-      }
-
-      const countries = [...new Set(landingPoints.map(lp => lp.country))];
-      const share = countries.length > 0 ? Math.min(Math.round(100 / countries.length) / 100, 0.30) : 0;
-
-      // Find which region this cable belongs to
-      const region = CABLE_REGIONS.find(r => r.ids.includes(id))?.label || '';
-
-      cables.push({
-        id: slugToId(id),
-        name: data.name,
-        points,
-        major: true,
-        rfsYear: data.rfs_year ?? null,
-        owners: Array.isArray(data.owners) ? data.owners : (typeof data.owners === 'string' ? data.owners.split(',').map(s => s.trim()).filter(Boolean) : []),
-        landingPoints,
-        countriesServed: countries.map(cc => ({
-          country: cc,
-          capacityShare: share,
-          isRedundant: true,
-        })),
-        region,
-      });
+    // Landing candidates: way ends not shared with another way of the same cable.
+    const endCounts = new Map();
+    const key = (p) => `${Math.round(p[0] * 20)},${Math.round(p[1] * 20)}`;
+    for (const w of g.ways) for (const p of [w[0], w[w.length - 1]]) endCounts.set(key(p), (endCounts.get(key(p)) || 0) + 1);
+    const landingPoints = [];
+    const seen = new Set();
+    for (const w of g.ways) for (const p of [w[0], w[w.length - 1]]) {
+      if (endCounts.get(key(p)) !== 1) continue;
+      const hit = locateCountry(p[0], p[1]);
+      if (!hit) continue;
+      const lp = { country: hit.code, countryName: hit.name, lat: r2(p[1]), lon: r2(p[0]) };
+      const dedupe = `${lp.country}:${lp.lat}:${lp.lon}`;
+      if (seen.has(dedupe)) continue;
+      seen.add(dedupe);
+      landingPoints.push(lp);
     }
+    const countries = [...new Set(landingPoints.map((lp) => lp.country))];
+    // Capacity is not published by OSM: shares are an even split across landing countries (an estimate).
+    const share = countries.length > 0 ? Math.min(Math.round(100 / countries.length) / 100, 0.30) : 0;
 
-    if (i + 5 < allIds.length) await new Promise(r => setTimeout(r, 150));
+    const cable = {
+      id: g.id,
+      name: g.name,
+      points: paths[0],
+      paths,
+      owners: [...g.owners],
+      landingPoints,
+      countriesServed: countries.map((cc) => ({ country: cc, capacityShare: share, isRedundant: true })),
+    };
+    if (g.years.length) cable.rfsYear = Math.min(...g.years);
+    cables.push(cable);
   }
+  cables.sort((a, b) => a.name.localeCompare(b.name));
+  return cables;
+}
 
-  console.log(`  Fetched ${cables.length}/${allIds.length} cables`);
-  if (failed.length) {
-    const preview = failed
-      .slice(0, 10)
-      .map(f => `${f.id} (${f.reason})`)
-      .join(', ');
-    console.warn(`  Failed details (${failed.length}): ${preview}${failed.length > 10 ? ', ...' : ''}`);
+let _locator = null;
+function defaultLocator() {
+  if (!_locator) {
+    const file = fileURLToPath(new URL('../public/data/countries.geojson', import.meta.url));
+    _locator = createCountryLocator(JSON.parse(readFileSync(file, 'utf8')));
   }
+  return _locator;
+}
 
-  const minCount = minimumCableCount();
-  if (cables.length < minCount) {
-    const failedIds = failed.map(f => f.id).join(', ');
-    throw new Error(`Fetched ${cables.length}/${allIds.length} cables, below minimum ${minCount}; failed details: ${failedIds || 'none'}`);
-  }
+export async function fetchOverpassCables() {
+  console.log('  Fetching submarine cables from OpenStreetMap (Overpass, one bulk query)...');
+  const resp = await fetch(OVERPASS_URL, {
+    method: 'POST',
+    headers: { 'User-Agent': OVERPASS_USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `data=${encodeURIComponent(OVERPASS_QUERY)}`,
+    signal: AbortSignal.timeout(280_000),
+  });
+  if (!resp.ok) throw new Error(`Overpass: HTTP ${resp.status}`);
+  const text = await resp.text();
+  let json;
+  try { json = JSON.parse(text); } catch { throw new Error(`Overpass: invalid JSON (${text.slice(0, 80).replace(/\s+/g, ' ')})`); }
+  if (json.remark && /error|timed out|out of memory/i.test(json.remark)) throw new Error(`Overpass remark: ${json.remark}`);
+  return json;
+}
 
-  // Collision check
-  const seenIds = new Map();
-  for (const cable of cables) {
-    if (seenIds.has(cable.id)) {
-      throw new Error(`ID collision: '${cable.id}' from '${seenIds.get(cable.id)}' and current`);
-    }
-    seenIds.set(cable.id, cable.name);
-  }
+export function assembleCables(data) {
+  const cables = buildCablesFromOverpass(data, defaultLocator());
+  console.log(`  ${cables.length} cables, ${cables.reduce((s, c) => s + c.paths.length, 0)} paths`);
+  if (cables.length < MIN_CABLES) throw new Error(`Only ${cables.length} cables from OpenStreetMap, below minimum ${MIN_CABLES}`);
+  return { cables, fetchedAt: Date.now(), source: 'OpenStreetMap contributors (ODbL)' };
+}
 
-  return { cables, fetchedAt: Date.now(), source: 'TeleGeography Submarine Cable Map' };
+// runSeed passes its own arguments to the fetch function, so this takes none.
+export async function fetchSubmarineCables() {
+  return assembleCables(await fetchOverpassCables());
 }
 
 export function validate(data) {
-  return data?.cables?.length >= minimumCableCount();
+  return data?.cables?.length >= MIN_CABLES;
 }
 
 export function declareRecords(data) {
@@ -346,9 +224,9 @@ export function declareRecords(data) {
 export const SUBMARINE_CABLES_SEED_OPTIONS = {
   validateFn: validate,
   ttlSeconds: CACHE_TTL,
-  sourceVersion: 'telegeography-v3',
+  sourceVersion: 'osm-overpass-v1',
   declareRecords,
-  schemaVersion: 1,
+  schemaVersion: 2,
   maxStaleMin: 25200,
 };
 

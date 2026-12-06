@@ -496,6 +496,8 @@ export interface UnderseaCable {
   id: string;
   name: string;
   points: [number, number][];
+  /** Every mapped segment of the cable (OSM maps one cable as several ways); points is the longest. */
+  paths?: [number, number][][];
   major?: boolean;
   // Enhanced fields for cascade analysis
   landingPoints?: CableLandingPoint[];

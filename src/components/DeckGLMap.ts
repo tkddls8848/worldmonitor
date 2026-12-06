@@ -2321,7 +2321,7 @@ export class DeckGLMap {
     const health = this.healthByCableId;
     const layer = new PathLayer({
       id: cacheKey,
-      data: UNDERSEA_CABLES,
+      data: UNDERSEA_CABLES.flatMap((cable) => (cable.paths ?? [cable.points]).map((points) => ({ ...cable, points }))),
       getPath: (d) => d.points,
       getColor: (d) => {
         if (highlightedCables.has(d.id)) return COLORS.cableHighlight;

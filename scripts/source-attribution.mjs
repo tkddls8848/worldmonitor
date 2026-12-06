@@ -736,11 +736,10 @@ const PROVIDER_OVERRIDES = {
     attribution: 'Element84 Earth Search; preserve the collection license and link to the item.',
     status: 'reviewed',
   },
-  'www.submarinecablemap.com': {
-    provider: 'TeleGeography Submarine Cable Map',
-    license: 'Unresolved: maps, URLs and screenshots are CC BY-SA 4.0 (TeleGeography citation page), but access to the underlying databases is stated as restricted to paying subscribers and no personal-use statement covers the API data. Fetched weekly for personal, non-commercial display. Checked 2026-12-06.',
-    attribution: 'Submarine Cable Map by TeleGeography (CC BY-SA 4.0); link to www.submarinecablemap.com.',
-    status: 'terms-review',
+  'overpass-api.de': {
+    license: 'Open Database License (ODbL) 1.0; Overpass API fair-use policy. Conditions: one bulk query per week with an identifying User-Agent; attribute OpenStreetMap contributors and share-alike any published derived database. Checked 2026-12-06.',
+    attribution: '© OpenStreetMap contributors (ODbL); link to https://www.openstreetmap.org/copyright.',
+    status: 'reviewed',
   },
   'api.firecrawl.dev': {
     provider: 'Firecrawl',
@@ -1076,7 +1075,9 @@ const PROVIDER_OVERRIDES = {
 // a provider-bearing override a separate, explicit lifecycle event instead of
 // something `--write` can silently normalize into the manifest.
 export const PROVIDER_IDENTITY_REVIEW = Object.freeze({
-  sha256: '71c90495ed69a49b935dedbd0b5a390c131ddc33ba27bd65224d47de183fa5b4',
+  sha256: '49afe4bdf82732c25098fdfcee216fe2528ce08d23f8506be8e3ad02fe7eba87',
+  // 2026-12-06: retire the TeleGeography Submarine Cable Map identity; submarine cables now come
+  // from OpenStreetMap through the existing overpass-api.de host (ODbL).
   // 2026-11-27: remove the provider identities exclusive to the retired Canadian local-data bundle.
   // 2026-11-22: identify the OpenDART API and DART viewer as distinct
   // Financial Supervisory Service disclosure endpoints; reuse terms remain under review.

@@ -550,7 +550,7 @@ const HOST_ORIGINS = Object.freeze({
   'www.silverseek.com': 'US',
   'www.spdrgoldshares.com': 'US',
   'www.stimson.org': 'US',
-  'www.submarinecablemap.com': 'US',
+  'overpass-api.de': 'DE',
   'www.sunnyskyz.com': 'US',
   'www.swfinstitute.org': 'US',
   'www.techinasia.com': 'SG',
