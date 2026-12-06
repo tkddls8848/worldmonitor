@@ -27,6 +27,9 @@
         },
         {
           "path": "scripts/profile-news-hybrid-clustering-7782-dashboard.mjs"
+        },
+        {
+          "path": "scripts/seed-risk-scores.mjs"
         }
       ]
     },
