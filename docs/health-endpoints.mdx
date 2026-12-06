@@ -45,8 +45,8 @@ The top-level `status` describes user-visible platform availability, not perfect
   "status": "HEALTHY | WARNING | DEGRADED | UNHEALTHY | REDIS_DOWN | REFRESH_PENDING",
   "dataStatus": "OK | DEGRADED | CRITICAL",
   "summary": {
-    "total": 385,
-    "ok": 380,
+    "total": 383,
+    "ok": 378,
     "warn": 0,
     "containedWarn": 0,
     "onDemandWarn": 5,
@@ -121,6 +121,12 @@ This operational contract complements, rather than replaces, the source-quality 
 ### Personal data collection
 
 The personal server owns live AIS and OREF polling in-process. Scheduled datasets run through `npm run collect:personal`; no separate relay deployment or relay credentials are needed. Source failures retain the last observation and its timestamp. A failed siren poll is reported as unavailable, not as a successful empty alert list.
+
+### Known limits of the personal setup
+
+`scripts/personal-known-limits.mjs` lists sources this machine cannot fetch: no AIS stream key, no ENTSO-E token, no consumer-prices service, no Exa key, no ICAO key, no egress proxy for the Taiwan MND and Japan MOD pages, Orbital Watch switched off, and an ACLED account whose data API answers 403. While one applies, each collector pass publishes `seed-meta` with `sourceState: "unavailable"` for the affected keys, so the check reads `NOT_CONFIGURED` instead of `EMPTY`; the check stays in the list and the collector log names the reason. An entry applies only while the credential or access is missing (the ACLED probe repeats every six hours). Once it is supplied the real collector writes its own meta, and a source that is configured but failing keeps its `EMPTY`, `STALE_SEED` or `SEED_ERROR` status. The collectors that cannot publish without the credential (`electricity-prices`, `grocery-basket`) are skipped while it is missing.
+
+The relay loop heartbeats (`relay:heartbeat:chokepoint-flows`, `relay:heartbeat:climate-news`) are no longer checked: no relay runs in this setup, so nothing writes them.
 
 `worldLensIndicators`, `worldLensFx`, and `worldLensStocks` monitor `world:lens-indicators:v1`, `world:lens-fx:v1`, and `world:lens-stocks:v1` (daily refresh, 2-day stale threshold). `worldLenses` monitors `world:lenses:v1` (30-minute watch cycle, 90-minute stale threshold). `riskScores` (country risk, CII) is built by the RPC handler on request, not by a seeder. The personal collector's `risk-scores` pass asks the local server for it every collector pass, so the cache and seed-meta stay fresh with the dashboard closed; without it the stale copy expired after an hour and the key read `EMPTY`. An input that fails does not reject the build: ACLED answering 403 is reported as `unusable` in `ciiInputs` and the scores come from UCDP, GDELT country events, news and threat summaries, advisories, climate, fires, GPS jamming, displacement, sanctions and military activity. With ACLED unusable and GDELT past its budget the conflict family is unfed, so the key reads `COVERAGE_DEGRADED`, not `EMPTY`.
 

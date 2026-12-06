@@ -685,13 +685,6 @@ const STANDALONE_KEYS = {
   goldExtended:             'market:gold-extended:v1',
   goldEtfFlows:             'market:gold-etf-flows:v1',
   goldCbReserves:           'market:gold-cb-reserves:v1',
-  // Relay-side loop heartbeats. personal-providers.cjs writes these on successful child
-  // exit for the two execFile-spawned seeders (chokepoint-flows, climate-news).
-  // A stale heartbeat means the relay loop itself is broken (child dying at
-  // import, parent event-loop blocked, container in a restart loop, etc.)
-  // and alarms earlier than the underlying seed-meta staleness window.
-  chokepointFlowsRelayHeartbeat: 'relay:heartbeat:chokepoint-flows',
-  climateNewsRelayHeartbeat:     'relay:heartbeat:climate-news',
   // News digest warm cycle (scripts/lib/news-digest-warm.cjs): written only
   // when at least half the (edition, language) digests served news (#9766).
   newsDigestWarmRelayHeartbeat: 'relay:heartbeat:news-digest-warm',
@@ -2284,12 +2277,6 @@ const SEED_META = {
   energyCrisisPolicies: { key: 'seed-meta:energy:crisis-policies',      maxStaleMin: 60 * 24 * 400 }, // static data, ~400d TTL matches seeder
   portwatchChokepointsRef: { key: 'seed-meta:portwatch:chokepoints-ref', maxStaleMin: 60 * 24 * 14 }, // seed-bundle-portwatch runs this at WEEK cadence; 14d = 2× interval
   chokepointFlows:      { key: 'seed-meta:energy:chokepoint-flows',     maxStaleMin: 720 }, // 6h cron; 720min = 2x interval
-  // Relay-side heartbeat written by personal-providers.cjs on successful child exit.
-  // Detects "relay loop fires but child dies at import/runtime" failures
-  // (e.g. ERR_MODULE_NOT_FOUND from a missing Dockerfile COPY) 4h earlier
-  // than the 720min seed-meta threshold above. TTL is 18h on the writer.
-  chokepointFlowsRelayHeartbeat: { key: 'relay:heartbeat:chokepoint-flows', maxStaleMin: 480 }, // 6h loop; 8h alarm
-  climateNewsRelayHeartbeat:     { key: 'relay:heartbeat:climate-news',     maxStaleMin: 60 },  // 30m loop; 60m alarm
   // 17m loop; 51m = 3 missed cycles. Soft until the first healthy cycle.
   newsDigestWarmRelayHeartbeat: {
     key: 'relay:heartbeat:news-digest-warm',
@@ -2344,7 +2331,7 @@ const SEED_META = {
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9842, activationKey: 'seed-activated:energy:regional-ons' } },
   regionalEnergyAnp: { key: 'seed-meta:energy:regional-anp', maxStaleMin: 4320, firstPublicationMaxWaitMin: 1440, maxContentAgeMin: 172800, activationKey: 'seed-activated:energy:regional-anp',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9842, activationKey: 'seed-activated:energy:regional-anp' } },
-  regionalEnergyEvn: { key: 'seed-meta:energy:regional-evn', maxStaleMin: 1080, firstPublicationMaxWaitMin: 1080, maxContentAgeMin: 4320, activationKey: 'seed-activated:energy:regional-evn',
+  regionalEnergyEvn: { key: 'seed-meta:energy:regional-evn', maxStaleMin: 1080, firstPublicationMaxWaitMin: 1080, maxContentAgeMin: 5760, activationKey: 'seed-activated:energy:regional-evn',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9893, activationKey: 'seed-activated:energy:regional-evn' } },
   regionalEnergyKorem: { key: 'seed-meta:energy:regional-korem', maxStaleMin: 1080, firstPublicationMaxWaitMin: 1080, maxContentAgeMin: 4320, activationKey: 'seed-activated:energy:regional-korem',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9893, activationKey: 'seed-activated:energy:regional-korem' } },

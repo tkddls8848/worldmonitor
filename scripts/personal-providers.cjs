@@ -2475,6 +2475,9 @@ setInterval(() => {
 }, SNAPSHOT_INTERVAL_MS).unref?.();
 
 async function seedChokepointTransits() {
+  // Without an AIS key the tracker observes nothing, and publishing zero coverage
+  // would read as a fault. personal-known-limits.mjs reports that case instead.
+  if (!API_KEY) return;
   const now = Date.now();
   const unavailable = await transitTracker.flush(now);
   if (unavailable.size) console.warn(`[Transit] Capacity-limited waterways: ${[...unavailable].join(', ')}`);

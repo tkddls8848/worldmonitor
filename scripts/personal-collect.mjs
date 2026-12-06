@@ -11,6 +11,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SOURCE_SKIPPED_EXIT_CODE } from './_seed-utils.mjs';
 import { PERSONAL_TASKS } from './seed-personal-task.mjs';
+import { activeKnownLimits, publishKnownLimits } from './personal-known-limits.mjs';
 
 const SCRIPTS = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.resolve(SCRIPTS, '..', '.personal', 'collect-state.json');
@@ -29,7 +30,7 @@ export const STANDALONE_INTERVAL_MIN = {
   'shipping-stress': 15,
   'news-threat-summary': 15,
   'news-events': NEWS_EVENT_INTERVAL_SECONDS / 60,
-  'market-breadth': 1440, 'cot': 1440, 'earnings-calendar': 360,
+  'cot': 1440, 'earnings-calendar': 360,
   'economic-calendar': 360, 'economy': 45, 'fred-rates': 60, 'fx-rates': 1440, 'fx-yoy': 480,
   'fuel-prices': 1440, 'electricity-prices': 360, 'ember-electricity': 1440, 'energy-spine': 1440,
   'energy-intelligence': 240, 'chokepoint-flows': 240, 'hormuz': 720, 'supply-chain-trade': 360,
@@ -39,7 +40,7 @@ export const STANDALONE_INTERVAL_MIN = {
   'gdelt-intel': 15, 'gdelt-bulk-materializer': 60, 'security-advisories': 30, 'ukmto-incidents': 20,
   'military-cii': 15, 'military-maritime-news': 60, 'infra': 15,
   'aviation': 30, 'notam-nms': 30, 'ioda-outages': 30, 'fire-detections': 60, 'thermal-escalation': 120, 'radiation-watch': 15,
-  'imd-cyclone-marine': 60, 'no2-activity': 1440, 'cve-reference': 720, 'research': 45,
+  'imd-cyclone-marine': 15, 'no2-activity': 1440, 'cve-reference': 720, 'research': 45,
   'country-history': 1440, 'forecast-resolutions': 720, 'forecast-bets': 720,
   'funding-stress': 240,
   'treasury-auctions': 60,
@@ -178,7 +179,22 @@ export async function collectOnce(names, { log = console.log, force = false } = 
   const due = force ? names : dueCollectors(names, state);
   if (due.length < names.length) log(`아직 신선한 수집기 ${names.length - due.length}개는 건너뜁니다.`);
   const results = [];
+  // A source this machine lacks the credential or access for is reported by
+  // personal-known-limits.mjs instead of failing every pass.
+  const limitState = readState();
+  const limits = await activeKnownLimits(process.env, { state: limitState }).catch((error) => {
+    log(`known-limit check failed: ${error.message}`);
+    return [];
+  });
+  writeState({ ...readState(), 'known-limit:acled': limitState['known-limit:acled'] });
+  const limitOf = (name) => limits.find((limit) => limit.collectors.includes(name));
   for (const name of due) {
+    const limit = limitOf(name);
+    if (limit) {
+      results.push({ name, ok: true, skipped: true, code: SOURCE_SKIPPED_EXIT_CODE, seconds: 0, tail: '' });
+      log(`SKIP ${name} (${limit.reason})`);
+      continue;
+    }
     const result = await runOne(name, collectorTimeoutMs(name), log);
     results.push(result);
     if (result.code === SOURCE_SKIPPED_EXIT_CODE) {
@@ -201,6 +217,11 @@ export async function collectOnce(names, { log = console.log, force = false } = 
       log(`      ${reason.slice(0, 300) || `exit ${result.code}`}`);
     }
   }
+  const published = await publishKnownLimits(limits).catch((error) => {
+    log(`known-limit publish failed: ${error.message}`);
+    return [];
+  });
+  if (published.length) log(`알려진 제한 ${limits.length}건을 health에 ${published.length}개 키로 게시했습니다.`);
   const failed = results.filter((r) => !r.ok).length;
   const skipped = results.filter((r) => r.skipped).length;
   log(`완료: 성공 ${results.length - failed - skipped}개, 실패 ${failed}개${skipped ? `, 건너뜀 ${skipped}개` : ''}`);

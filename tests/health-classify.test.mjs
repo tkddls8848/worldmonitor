@@ -1855,8 +1855,6 @@ test('classifyKey: expired transitional producers fail closed when missing or em
   const graduatedNames = [
     'fxYoy',
     'hyperliquidFlow',
-    'chokepointFlowsRelayHeartbeat',
-    'climateNewsRelayHeartbeat',
     'eiaPetroleum',
     'digestNotifications',
   ];
