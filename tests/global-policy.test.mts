@@ -12,7 +12,7 @@ import { buildImpactLinks } from '../scripts/seed-impact-links.mjs';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/global-policy/${name}`, import.meta.url), 'utf8');
 const parsed = {
   EU: PARSERS.EU(fixture('eu-fsf.xml')), GB: PARSERS.GB(fixture('uk-sanctions-list.xml')),
-  UN: PARSERS.UN(fixture('un-consolidated.xml')), CH: PARSERS.CH(fixture('seco-sanctions-list.xml')),
+  UN: PARSERS.UN(fixture('un-consolidated.xml')),
 };
 const sparql = JSON.parse(fixture('cellar-trade-defence.json')).results.bindings;
 const DAY = 86_400_000;
@@ -37,7 +37,7 @@ test('EU entries date from the first regulation and take regime state, then citi
   assert.deepEqual(byId['EU.5701.88'].countries, ['CN']);
 });
 
-test('UK, UN and Swiss entries parse their own date, regime and country fields', () => {
+test('UK and UN entries parse their own date, regime and country fields', () => {
   const uk = Object.fromEntries(parsed.GB.entries.map((entry: any) => [entry.id, entry]));
   assert.deepEqual([uk.RUS3812.listedAt, uk.RUS3812.state], [Date.parse('2026-12-02'), 'RU']);
   assert.equal(uk.LIB0080.state, 'LY');
@@ -45,8 +45,6 @@ test('UK, UN and Swiss entries parse their own date, regime and country fields',
   const un = Object.fromEntries(parsed.UN.entries.map((entry: any) => [entry.id, entry]));
   assert.deepEqual([un['LYe.007'].listedAt, un['LYe.007'].state], [Date.parse('2026-11-24'), 'LY']);
   assert.deepEqual([un['QDi.001'].state, un['QDi.001'].countries], [null, ['EG']]);
-  // A target that was listed and then de-listed is not an active designation.
-  assert.deepEqual(parsed.CH.entries.map((entry: any) => [entry.id, entry.state, entry.countries]), [['45754', 'BY', ['BY']]]);
 });
 
 test('groups new designations by regime and day and counts the whole list per country', () => {
@@ -64,7 +62,6 @@ test('groups new designations by regime and day and counts the whole list per co
   assert.deepEqual(eu.actions, []);
   assert.deepEqual(eu.stock, { IR: 1, RU: 1, CN: 1 });
   assert.deepEqual(summarizeList(parsed.UN, now).actions.map((a: any) => a.targets), [{ LY: 1 }]);
-  assert.equal(summarizeList(parsed.CH, now).actions.length, 0);
 });
 
 test('trade defence keeps duty-imposing regulations and drops corrections and terminated parties', () => {
@@ -80,10 +77,10 @@ test('trade defence keeps duty-imposing regulations and drops corrections and te
 });
 
 test('a failed list keeps its last summary as retained, then expires', () => {
-  const first = buildGlobalPolicy({ lists: { EU: parsed.EU, GB: parsed.GB, UN: parsed.UN, CH: parsed.CH }, tradeDefence: { items: [] }, previous: null, now });
-  assert.deepEqual(Object.values(first.lists).map((list: any) => list.status), ['ok', 'ok', 'ok', 'ok']);
+  const first = buildGlobalPolicy({ lists: { EU: parsed.EU, GB: parsed.GB, UN: parsed.UN }, tradeDefence: { items: [] }, previous: null, now });
+  assert.deepEqual(Object.values(first.lists).map((list: any) => list.status), ['ok', 'ok', 'ok']);
   const later = now + 2 * DAY;
-  const retained = buildGlobalPolicy({ lists: { EU: { error: new Error('HTTP 503') }, GB: parsed.GB, UN: parsed.UN, CH: parsed.CH },
+  const retained = buildGlobalPolicy({ lists: { EU: { error: new Error('HTTP 503') }, GB: parsed.GB, UN: parsed.UN },
     tradeDefence: { error: new Error('HTTP 500') }, previous: first, now: later });
   assert.equal(retained.lists.EU.status, 'retained');
   assert.equal(retained.lists.EU.fetchedAt, now);
@@ -98,7 +95,7 @@ test('the collector publishes whatever sources answer and fails only when none d
   const quiet = { log() {}, warn() {} };
   const body = (url: string) => url.includes('sparql') ? JSON.stringify({ results: { bindings: sparql } })
     : url.includes('webgate') ? fixture('eu-fsf.xml') : url.includes('fcdo') ? fixture('uk-sanctions-list.xml')
-      : url.includes('scsanctions') ? fixture('un-consolidated.xml') : fixture('seco-sanctions-list.xml');
+      : fixture('un-consolidated.xml');
   // The fixtures are far smaller than a real list, so only the entry-count guard is bypassed here.
   const okFetch = async (url: URL | string) => new Response(body(String(url)));
   const down = await collectGlobalPolicy({ fetchFn: async () => new Response('no', { status: 503 }), now, log: quiet }).catch((error: Error) => error);
@@ -108,11 +105,11 @@ test('the collector publishes whatever sources answer and fails only when none d
   });
   assert.equal(partial.tradeDefence.status, 'ok');
   assert.ok(partial.tradeDefence.items.length >= 5);
-  assert.deepEqual(Object.values(partial.lists).map((list: any) => list.status), ['unavailable', 'unavailable', 'unavailable', 'unavailable']);
+  assert.deepEqual(Object.values(partial.lists).map((list: any) => list.status), ['unavailable', 'unavailable', 'unavailable']);
 });
 
 const globalInputs = () => ({
-  globalPolicy: buildGlobalPolicy({ lists: { EU: parsed.EU, GB: parsed.GB, UN: parsed.UN, CH: parsed.CH },
+  globalPolicy: buildGlobalPolicy({ lists: { EU: parsed.EU, GB: parsed.GB, UN: parsed.UN },
     tradeDefence: { items: parseTradeDefence(sparql, now) }, previous: null, now }),
 });
 
@@ -152,12 +149,12 @@ test('an unavailable list creates no link and a retained one still does', () => 
   assert.ok(buildImpactLinks({ globalPolicy: { ...inputs.globalPolicy, lists: retained } }, now).links.some((link: any) => link.actor === 'GB'));
 });
 
-test('the sanctions designation lens adds the EU, UK, UN and Swiss stock with provenance', () => {
+test('the sanctions designation lens adds the EU, UK and UN stock with provenance', () => {
   const { globalPolicy } = globalInputs();
   const snapshot = { fetchedAt: now - 100, datasetDate: now - DAY };
   const base = designationReadings({ RU: 100 }, { fetchedAt: now }, snapshot, now, globalPolicy);
   assert.deepEqual(base.RU.slice(0, 1), [100 + 2 + 1]);
-  assert.equal(base.RU[2], `${new Date(globalPolicy.lists.UN.publishedAt).toISOString().slice(0, 10)} · OFAC·SEMA·EU·UK·UN·Switzerland`);
+  assert.equal(base.RU[2], `${new Date(globalPolicy.lists.UN.publishedAt).toISOString().slice(0, 10)} · OFAC·SEMA·EU·UK·UN`);
   assert.deepEqual(base.RU[3], { 'OFAC·SEMA': 100, EU: 1, GB: 2 });
   assert.deepEqual(base.IR.slice(0, 1), [1]);
   // Without a fresh OFAC snapshot the other lists still produce readings.

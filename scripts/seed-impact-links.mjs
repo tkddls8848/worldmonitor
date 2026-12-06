@@ -136,7 +136,7 @@ function sanctionsChanges(payload, add, now) {
   }
 }
 
-/** EU, UK, UN and Swiss designations and EU trade-defence regulations (policy:global-actions:v1). */
+/** EU, UK and UN designations and EU trade-defence regulations (policy:global-actions:v1). */
 function globalPolicy(payload, add) {
   for (const list of Object.values(payload?.lists ?? {})) {
     if (!['ok', 'retained'].includes(list?.status)) continue;

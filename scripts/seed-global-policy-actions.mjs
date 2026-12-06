@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Non-US sanctions designations (EU, UK, UN, Switzerland) and EU trade-defence
+// Non-US sanctions designations (EU, UK, UN) and EU trade-defence
 // regulations. See _global-policy.mjs for sources and how targets are derived.
 import { pathToFileURL } from 'node:url';
 import { loadEnvFile, readCanonicalValue, runSeed } from './_seed-utils.mjs';

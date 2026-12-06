@@ -65,11 +65,11 @@ export function outbreakReadings(snapshot, now) {
   return readings;
 }
 
-const GLOBAL_STOCK_LISTS = [['EU', 'EU'], ['GB', 'UK'], ['UN', 'UN'], ['CH', 'Switzerland']];
+const GLOBAL_STOCK_LISTS = [['EU', 'EU'], ['GB', 'UK'], ['UN', 'UN']];
 
 /**
  * Stock of active list entries attributed to each country. OFAC and Canada's
- * SEMA come from the sanctions collector; the EU, UK, UN and Swiss lists come
+ * SEMA come from the sanctions collector; the EU, UK and UN lists come
  * from policy:global-actions:v1 and join while their copy is under three days
  * old. The value counts list associations, so one person on two lists counts twice.
  */

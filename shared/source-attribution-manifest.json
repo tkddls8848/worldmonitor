@@ -13771,20 +13771,6 @@
       "status": "excluded"
     },
     {
-      "host": "www.sesam.search.admin.ch",
-      "provider": "www.sesam.search.admin.ch",
-      "kind": "structured",
-      "observed": true,
-      "license": "Unresolved: SESAM carries no licence. The admin.ch copyright notice says downloading does not transfer rights and any reproduction needs the copyright holder's prior written consent; contact sanctions@seco.admin.ch. The XML list page reported itself unavailable on 2026-12-06. Personal display only.",
-      "attribution": "SECO (Swiss State Secretariat for Economic Affairs), SESAM sanctions list.",
-      "status": "terms-review",
-      "references": [
-        {
-          "path": "scripts/_global-policy.mjs"
-        }
-      ]
-    },
-    {
       "host": "www.seznamzpravy.cz",
       "provider": "www.seznamzpravy.cz",
       "kind": "feed",

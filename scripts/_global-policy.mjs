@@ -1,10 +1,9 @@
 // Non-US sanctions designations and trade-defence measures: parsers and builders.
 //
-// Four keyless official lists feed `policy:global-actions:v1`:
+// Three keyless official lists feed `policy:global-actions:v1`:
 //   EU  Financial Sanctions Files (Commission FSF, regulation publication dates)
 //   GB  UK Sanctions List (FCDO, DateDesignated)
 //   UN  Security Council consolidated list (LISTED_ON)
-//   CH  SECO Swiss sanctions list (modification type "listed")
 // plus EU anti-dumping and countervailing regulations from the Publications
 // Office (Cellar) SPARQL endpoint. Tests import this module, not the seeder.
 //
@@ -40,9 +39,6 @@ export const LISTS = Object.freeze({
   UN: { actor: 'UN', source: 'UN Security Council consolidated list',
     url: 'https://scsanctions.un.org/resources/xml/en/consolidated.xml',
     page: 'https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list' },
-  CH: { actor: 'CH', source: 'SECO Swiss sanctions list',
-    url: 'https://www.sesam.search.admin.ch/sesam-search-web/pages/downloadXmlGesamtliste.xhtml?lang=en&action=downloadXmlGesamtlisteAction',
-    page: 'https://www.sesam.search.admin.ch/sesam-search-web/pages/search.xhtml' },
 });
 
 export const CELLAR_SPARQL = 'https://publications.europa.eu/webapi/rdf/sparql';
@@ -80,7 +76,6 @@ const UN_LIST_STATE = {
   DRC: 'CD', Iraq: 'IQ', Libya: 'LY', Somalia: 'SO', CAR: 'CF', Sudan: 'SD', Yemen: 'YE', Haiti: 'HT',
   SouthSudan: 'SS', Taliban: 'AF', DPRK: 'KP', Iran: 'IR', GB: 'GW',
 };
-const CH_PROGRAM_OVERRIDE = { Congo: 'CD', Taliban: 'AF', Guinea: 'GN' };
 // These regimes protect the named state; its own nationals are not their target.
 const EU_PROTECTED = { UKR: 'UA' };
 
@@ -163,37 +158,7 @@ export function parseUnList(xml) {
   return toList('UN', entries, Number.isFinite(generated) ? generated : 0);
 }
 
-/** SECO: the newest "listed" modification dates an active target; a later "de-listed" drops it. */
-export function parseSecoList(xml) {
-  const programs = new Map();
-  for (const [, body] of String(xml).matchAll(/<sanctions-program\b[^>]*>([\s\S]*?)<\/sanctions-program>/g)) {
-    const key = decode(/<program-key lang="eng">([^<]*)</.exec(body)?.[1]);
-    for (const [, ssid] of body.matchAll(/<sanctions-set ssid="(\d+)" lang="eng"/g)) programs.set(ssid, key);
-  }
-  const published = Date.parse(/<swiss-sanctions-list [^>]*\bdate="([^"]+)"/.exec(xml)?.[1] ?? '');
-  const entries = [];
-  for (const block of String(xml).split('<target ').slice(1)) {
-    const ssid = /^ssid="(\d+)"/.exec(block)?.[1];
-    const mods = [...block.matchAll(/<modification\b[^>]*>/g)].map(([tag]) => ({
-      type: attr(tag, 'modification-type'), at: Date.parse(attr(tag, 'effective-date')),
-    })).filter((mod) => Number.isFinite(mod.at));
-    const listings = mods.filter((mod) => mod.type === 'listed');
-    if (!ssid || !listings.length) continue;
-    const newest = mods.reduce((a, b) => (b.at > a.at ? b : a));
-    if (newest.type === 'de-listed') continue;
-    const program = programs.get(/<sanctions-set-id>(\d+)</.exec(block)?.[1] ?? '') ?? '';
-    const state = CH_PROGRAM_OVERRIDE[program] ?? resolveCountry(program);
-    const head = block.slice(0, block.search(/<modification\b/) > 0 ? block.search(/<modification\b/) : undefined);
-    const countries = new Set([...head.matchAll(/<country iso-code="([A-Z]{2})"/g)].map((m) => iso2(m[1])).filter(Boolean));
-    entries.push({
-      id: ssid, listedAt: Math.max(...listings.map((mod) => mod.at)), regime: program || 'CH', state, excluded: null,
-      countries: [...countries], url: `https://www.sesam.search.admin.ch/sesam-search-web/pages/search.xhtml#${ssid}`,
-    });
-  }
-  return toList('CH', entries, Number.isFinite(published) ? published : 0);
-}
-
-export const PARSERS = { EU: parseEuFsf, GB: parseUkList, UN: parseUnList, CH: parseSecoList };
+export const PARSERS = { EU: parseEuFsf, GB: parseUkList, UN: parseUnList };
 
 /** Countries a designation is aimed at, never the actor itself. */
 export function entryTargets(entry, actor) {
