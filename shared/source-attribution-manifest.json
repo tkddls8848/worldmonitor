@@ -3729,6 +3729,20 @@
       "status": "excluded"
     },
     {
+      "host": "eur-lex.europa.eu",
+      "provider": "eur-lex.europa.eu",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit eur-lex.europa.eu and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/_global-policy.mjs"
+        }
+      ]
+    },
+    {
       "host": "euractiv.com",
       "provider": "euractiv.com",
       "kind": "feed",
@@ -6012,6 +6026,20 @@
       ]
     },
     {
+      "host": "main.un.org",
+      "provider": "main.un.org",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit main.un.org and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/_global-policy.mjs"
+        }
+      ]
+    },
+    {
       "host": "makstat.stat.gov.mk",
       "provider": "makstat.stat.gov.mk",
       "kind": "structured",
@@ -7652,6 +7680,20 @@
       ]
     },
     {
+      "host": "publications.europa.eu",
+      "provider": "publications.europa.eu",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit publications.europa.eu and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/_global-policy.mjs"
+        }
+      ]
+    },
+    {
       "host": "publicreporting.cftc.gov",
       "provider": "CFTC Commitments of Traders",
       "kind": "structured",
@@ -8228,6 +8270,9 @@
       "status": "reviewed",
       "references": [
         {
+          "path": "scripts/_global-policy.mjs"
+        },
+        {
           "path": "scripts/_world-sanctions.mjs"
         }
       ]
@@ -8324,6 +8369,9 @@
       "attribution": "Credit and link to the UN Security Council Consolidated List.",
       "status": "reviewed",
       "references": [
+        {
+          "path": "scripts/_global-policy.mjs"
+        },
         {
           "path": "scripts/_world-sanctions.mjs"
         }
@@ -10337,6 +10385,20 @@
       ]
     },
     {
+      "host": "webgate.ec.europa.eu",
+      "provider": "webgate.ec.europa.eu",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit webgate.ec.europa.eu and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/_global-policy.mjs"
+        }
+      ]
+    },
+    {
       "host": "websummit.com",
       "provider": "websummit.com",
       "kind": "structured",
@@ -12314,6 +12376,9 @@
       "status": "terms-review",
       "references": [
         {
+          "path": "scripts/_global-policy.mjs"
+        },
+        {
           "path": "scripts/lib/border-route-sources.mjs"
         },
         {
@@ -13593,6 +13658,20 @@
       ]
     },
     {
+      "host": "www.sanctionsmap.eu",
+      "provider": "www.sanctionsmap.eu",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit www.sanctionsmap.eu and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/_global-policy.mjs"
+        }
+      ]
+    },
+    {
       "host": "www.schneier.com",
       "provider": "www.schneier.com",
       "kind": "feed",
@@ -13686,6 +13765,20 @@
       "license": "Provider terms for this feed publisher; verify before redistribution",
       "attribution": "Credit www.sequoiacap.com and link to the original feed publisher.",
       "status": "excluded"
+    },
+    {
+      "host": "www.sesam.search.admin.ch",
+      "provider": "www.sesam.search.admin.ch",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit www.sesam.search.admin.ch and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/_global-policy.mjs"
+        }
+      ]
     },
     {
       "host": "www.seznamzpravy.cz",

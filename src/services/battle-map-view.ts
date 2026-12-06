@@ -2,7 +2,7 @@ import { COUNTRY_EVENT_LABELS, isImpactKind, IMPACT_STYLES, type ImpactKind } fr
 import type { CountryImpactEvent, ImpactLink } from '@/services/impact-links';
 import { countryName, endpointCoord } from '@/services/world-overview-view';
 import type { FillLevel } from '@/types/world-overview';
-import { IMPACT_DAY_MS as DAY } from '../../shared/impact-links';
+import { IMPACT_DAY_MS as DAY, impactInWindow } from '../../shared/impact-links';
 
 export type ImpactWindow = '24h' | '7d';
 type Coordinate = [number, number];
@@ -80,8 +80,7 @@ export function pressureLevel(score: number): FillLevel {
 }
 
 export function filterImpactWindow<T extends { kind: string; lastSeen: number }>(items: readonly T[], window: ImpactWindow, asOf: number): T[] {
-  const since = asOf - (window === '24h' ? 1 : 7) * DAY;
-  return items.filter((item) => isImpactKind(item.kind) && (item.lastSeen >= since || (window === '7d' && item.kind === 'conflict')));
+  return items.filter((item) => isImpactKind(item.kind) && impactInWindow(item, window, asOf));
 }
 
 export function buildCountryEventMarkers(events: readonly CountryImpactEvent[], anchors: Record<string, Coordinate>): BattleEventMarker[] {

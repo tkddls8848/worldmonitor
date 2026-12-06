@@ -4,7 +4,7 @@ import {
   type GetImpactLinksResponse,
   type ServerContext,
 } from '../../../../src/generated/server/worldmonitor/world_overview/v1/service_server';
-import { IMPACT_DAY_MS, IMPACT_KINDS, IMPACT_LINKS_KEY, summarizeImpactLinks } from '../../../../shared/impact-links';
+import { IMPACT_KINDS, IMPACT_LINKS_KEY, impactInWindow, summarizeImpactLinks } from '../../../../shared/impact-links';
 import { isAssignedCountryCode } from '../../../../shared/country-code-resolve';
 import { getCachedJson } from '../../../_shared/redis';
 
@@ -35,8 +35,7 @@ export async function getImpactLinks(
   if (!data || !Number.isSafeInteger(data.generatedAt) || !Array.isArray(data.links)) {
     return { generatedAt: 0, links: [], summary: { today: [], byCountry: {} }, sources: [], countryEvents: [] };
   }
-  const since = data.generatedAt - (window === '24h' ? 1 : 7) * IMPACT_DAY_MS;
-  const inWindow = (item: { lastSeen: number; kind: string }) => item.lastSeen >= since || (window === '7d' && item.kind === 'conflict');
+  const inWindow = (item: { lastSeen: number; kind: string }) => impactInWindow(item, window, data.generatedAt);
   // A pre-upgrade cache may contain loops and mirrored, unvalidated relations.
   const currentSchema = Array.isArray(data.countryEvents);
   const links = data.links.filter((link) => link.actor !== link.target && inWindow(link)

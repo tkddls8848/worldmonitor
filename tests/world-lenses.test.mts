@@ -269,7 +269,7 @@ test('pressure counts only supported, directed, recent incoming policy links', a
   const impact = { generatedAt: at - 1, links: [
     link, { ...link, kind: 'sanctions', magnitude: 4 },
     { ...link, target: 'JP', undirected: true },
-    { ...link, target: 'CA', lastSeen: Date.parse(week) - 1 },
+    { ...link, target: 'CA', lastSeen: Date.parse(old) - 1 },
     { ...link, target: 'CN', kind: 'support' },
   ] };
   assert.deepEqual(policyPressure(impact, at), { KR: [12, at - 5, '2026-11-29', { tariffs: 8, sanctions: 4 }] });

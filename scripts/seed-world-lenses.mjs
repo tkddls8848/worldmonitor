@@ -18,6 +18,7 @@
  */
 import { isMainModule } from './lib/main-module.mjs';
 import { IMPACT_LINKS_KEY } from '../shared/impact-links.ts';
+import { GLOBAL_POLICY_KEY } from './_global-policy.mjs';
 import countryNames from '../shared/country-name-to-iso2.cjs';
 import {
   WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_COUNTRIES, WORLD_LENS_DAY,
@@ -74,7 +75,7 @@ export function policyPressure(snapshot, now) {
     if (!countries.has(link.target) || !PRESSURE_KINDS.has(link.kind) || link.undirected
       || link.actor === link.target || link.direction !== 'pressure' || !Number.isFinite(link.magnitude)
       || link.magnitude < 0 || !Number.isSafeInteger(link.lastSeen)
-      || link.lastSeen < now - 7 * WORLD_LENS_DAY || link.lastSeen > now) continue;
+      || link.lastSeen < now - 30 * WORLD_LENS_DAY || link.lastSeen > now) continue;
     const row = results[link.target] ??= [0, link.lastSeen, utcDay(link.lastSeen), {}];
     row[0] += link.magnitude;
     if (link.lastSeen > row[1]) {
@@ -118,12 +119,12 @@ export function monthlyInflation(series, now) {
 
 export async function collectWorldLenses(read = key => readCanonicalValue(key, { strict: true }), now = Date.now()) {
   const [annual, impact, cli, gpr, cpi, ucdp, previous, no2, advisories, quakes, outbreaks,
-    sanctions, sanctionsMeta, sanctionsStock, fx, stocks, gdelt] = await Promise.all([
+    sanctions, sanctionsMeta, sanctionsStock, fx, stocks, gdelt, globalPolicy] = await Promise.all([
     WORLD_LENS_INDICATORS_KEY, IMPACT_LINKS_KEY, 'economic:oecd-cli:v1', 'economic:gpr:v1',
     'economic:world-cpi:imf:latest:v1', 'conflict:ucdp-events:v1', WORLD_LENSES_KEY,
     'economic:no2-activity:v1', 'intelligence:advisories:v1', EARTHQUAKE_PROVIDERS_KEY, 'health:disease-outbreaks:v1',
     'sanctions:country-counts:v1', 'seed-meta:sanctions:country-counts', 'sanctions:pressure:v1',
-    WORLD_LENS_FX_KEY, WORLD_LENS_STOCKS_KEY, GDELT_BULK_COUNTRY_EVENTS_KEY,
+    WORLD_LENS_FX_KEY, WORLD_LENS_STOCKS_KEY, GDELT_BULK_COUNTRY_EVENTS_KEY, GLOBAL_POLICY_KEY,
   ].map(read));
   const readings = {
     ...annual,
@@ -136,7 +137,7 @@ export async function collectWorldLenses(read = key => readCanonicalValue(key, {
     advisories: advisoryReadings(advisories, now),
     earthquakes: earthquakeReadings(quakes?.usgs, now),
     outbreaks: outbreakReadings(outbreaks, now),
-    'designation-stock': designationReadings(sanctions, sanctionsMeta, sanctionsStock, now),
+    'designation-stock': designationReadings(sanctions, sanctionsMeta, sanctionsStock, now, globalPolicy),
     'fx-pressure': freshMarketReadings(fx, now, 4),
     stocks: freshMarketReadings(stocks, now, 6),
     'news-tension': newsTensionReadings(gdelt, now),

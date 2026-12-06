@@ -27,7 +27,7 @@ export function impactRow(link: ImpactLink, action: () => void): HTMLButtonEleme
 }
 
 const SOURCE_LABELS: Record<string, string> = {
-  federalRegister: '미 연방관보', sanctionsChanges: '제재 변경 기록', ucdp: 'UCDP',
+  federalRegister: '미 연방관보', sanctionsChanges: '제재 변경 기록', globalPolicy: 'EU·영국·UN 제재와 EU 무역방어', ucdp: 'UCDP',
   relations: '외교 관계', energyNews: '에너지 뉴스', disruptions: '에너지 공급 차질',
   shortages: '연료 부족', auctions: '미 국채 입찰', funding: '단기 자금시장',
 };

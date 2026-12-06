@@ -12,7 +12,7 @@ The inventory is **generated, not hand-written**: `scripts/source-attribution.mj
 ## Observed Source Inventory
 
 {/* BEGIN GENERATED SOURCE ATTRIBUTION */}
-This generated inventory covers **760 active source hosts** representing **740 active providers** (**360 structured/API**, **381 feed**, and **30 operational-status** hosts). It is derived from source declarations in `scripts/`, `server/`, `api/`, and `src/`. Each row shows the configured provider identity and where the source is referenced. Syndication transports such as FeedBurner and Google News remain listed as hosts and are not counted as publishers.
+This generated inventory covers **766 active source hosts** representing **746 active providers** (**366 structured/API**, **381 feed**, and **30 operational-status** hosts). It is derived from source declarations in `scripts/`, `server/`, `api/`, and `src/`. Each row shows the configured provider identity and where the source is referenced. Syndication transports such as FeedBurner and Google News remain listed as hosts and are not counted as publishers.
 
 | Provider | Observed surface |
 | --- | --- |
@@ -279,6 +279,7 @@ This generated inventory covers **760 active source hosts** representing **740 a
 | es.euronews.com (es.euronews.com) | feed — shared/news-catalog.json |
 | eu-startups.com (eu-startups.com) | Excluded / candidate — No current fetch observed |
 | EUMETSAT EUMETView (view.eumetsat.int) | structured — src/services/orbital/archive-eumetsat.ts, src/services/orbital/crop-url.ts |
+| eur-lex.europa.eu (eur-lex.europa.eu) | structured — scripts/_global-policy.mjs |
 | euractiv.com (euractiv.com) | Excluded / candidate — No current fetch observed |
 | eurasianet.org (eurasianet.org) | feed — shared/news-catalog.json |
 | euromaidanpress.com (euromaidanpress.com) | feed — shared/news-catalog.json |
@@ -462,6 +463,7 @@ This generated inventory covers **760 active source hosts** representing **740 a
 | macleans.ca (macleans.ca) | feed — shared/news-catalog.json |
 | Mada Masr (madamasr.com) | feed — shared/news-catalog.json |
 | madr.gov.dz (madr.gov.dz) | structured — scripts/lib/food-prices-adapters/madr.mjs |
+| main.un.org (main.un.org) | structured — scripts/_global-policy.mjs |
 | makstat.stat.gov.mk (makstat.stat.gov.mk) | structured — scripts/lib/food-prices-adapters/makstat.mjs |
 | maps.worldmonitor.app (maps.worldmonitor.app) | structured — src/services/country-geometry.ts |
 | mapservices.weather.noaa.gov (mapservices.weather.noaa.gov) | structured — scripts/seed-natural-events.mjs |
@@ -581,6 +583,7 @@ This generated inventory covers **760 active source hosts** representing **740 a
 | public-api.prozorro.gov.ua (public-api.prozorro.gov.ua) | structured — scripts/_global-tender-feeds.mjs |
 | public.govdelivery.com (public.govdelivery.com) | structured — scripts/seed-regulatory-actions.mjs |
 | publicacionexterna.azurewebsites.net (publicacionexterna.azurewebsites.net) | structured — scripts/seed-fuel-prices.mjs |
+| publications.europa.eu (publications.europa.eu) | structured — scripts/_global-policy.mjs |
 | PURL namespace (purl.org) | Excluded / candidate — No current fetch observed |
 | qevdnlpgjxpwusesmtpx.supabase.co (qevdnlpgjxpwusesmtpx.supabase.co) | structured — scripts/fetch-pizzint-bases.mjs |
 | query.sse.com.cn (query.sse.com.cn) | structured — scripts/china-corporate-disclosures/adapters.mjs |
@@ -763,10 +766,10 @@ This generated inventory covers **760 active source hosts** representing **740 a
 | ucdpapi.pcr.uu.se (ucdpapi.pcr.uu.se) | structured — scripts/local/local-api-server.mjs, scripts/personal-providers.cjs, scripts/seed-ucdp-events.mjs |
 | ugandacoffee.go.ug (ugandacoffee.go.ug) | structured — scripts/lib/food-prices-adapters/ucda.mjs |
 | uis.unesco.org (uis.unesco.org) | Excluded / candidate — No current fetch observed |
-| UK Foreign, Commonwealth & Development Office (sanctionslist.fcdo.gov.uk) | structured — scripts/_world-sanctions.mjs |
+| UK Foreign, Commonwealth & Development Office (sanctionslist.fcdo.gov.uk) | structured — scripts/_global-policy.mjs, scripts/_world-sanctions.mjs |
 | ukrinform.net (ukrinform.net) | feed — shared/news-catalog.json |
 | ukrinform.ua (ukrinform.ua) | feed — shared/news-catalog.json |
-| UN Security Council (scsanctions.un.org) | structured — scripts/_world-sanctions.mjs |
+| UN Security Council (scsanctions.un.org) | structured — scripts/_global-policy.mjs, scripts/_world-sanctions.mjs |
 | unchainedcrypto.com (unchainedcrypto.com) | Excluded / candidate — No current fetch observed |
 | understandingwar.org (understandingwar.org) | feed — shared/news-catalog.json |
 | UNDP Human Development Report (hdr.undp.org) | Excluded / candidate — No current fetch observed |
@@ -794,6 +797,7 @@ This generated inventory covers **760 active source hosts** representing **740 a
 | warontherocks.com (warontherocks.com) | feed — shared/news-catalog.json |
 | web.archive.org (web.archive.org) | structured — scripts/seed-fatf-listing.mjs |
 | web.cbr.ru (web.cbr.ru) | structured — scripts/seed-cbr-rates.mjs |
+| webgate.ec.europa.eu (webgate.ec.europa.eu) | structured — scripts/_global-policy.mjs |
 | websummit.com (websummit.com) | Excluded / candidate — No current fetch observed |
 | Welt (www.welt.de) | feed — shared/news-catalog.json |
 | whitehouse.gov (whitehouse.gov) | Excluded / candidate — No current fetch observed |
@@ -925,7 +929,7 @@ This generated inventory covers **760 active source hosts** representing **740 a
 | www.google.com (www.google.com) | structured — scripts/personal-providers.cjs, src/components/AviationCommandBar.ts, src/components/MapPopup.ts |
 | www.googleapis.com (www.googleapis.com) | Excluded / candidate — No current fetch observed |
 | www.gov.br (www.gov.br) | structured — scripts/seed-fuel-prices.mjs, scripts/shared/regional-energy-feeds.json |
-| www.gov.uk (www.gov.uk) | feed+structured — scripts/lib/border-route-sources.mjs, scripts/seed-fuel-prices.mjs, scripts/seed-security-advisories.mjs, server/worldmonitor/displacement/v1/cross-border-data.ts, +1 more |
+| www.gov.uk (www.gov.uk) | feed+structured — scripts/_global-policy.mjs, scripts/lib/border-route-sources.mjs, scripts/seed-fuel-prices.mjs, scripts/seed-security-advisories.mjs, +2 more |
 | www.gub.uy (www.gub.uy) | structured — scripts/shared/regional-energy-feeds.json |
 | www.handybulk.com (www.handybulk.com) | structured — scripts/seed-supply-chain-trade.mjs |
 | www.hotnews.ro (www.hotnews.ro) | feed — shared/news-catalog.json |
@@ -1012,11 +1016,13 @@ This generated inventory covers **760 active source hosts** representing **740 a
 | www.saastr.com (www.saastr.com) | Excluded / candidate — No current fetch observed |
 | www.safe.gov.cn (www.safe.gov.cn) | structured — scripts/china-macro/source-contracts.mjs |
 | www.samr.gov.cn (www.samr.gov.cn) | structured — scripts/china-policy/adapters.mjs |
+| www.sanctionsmap.eu (www.sanctionsmap.eu) | structured — scripts/_global-policy.mjs |
 | www.schneier.com (www.schneier.com) | Excluded / candidate — No current fetch observed |
 | www.sciencedaily.com (www.sciencedaily.com) | feed — shared/news-catalog.json |
 | www.scmp.com (www.scmp.com) | feed — shared/news-catalog.json |
 | www.semianalysis.com (www.semianalysis.com) | Excluded / candidate — No current fetch observed |
 | www.sequoiacap.com (www.sequoiacap.com) | Excluded / candidate — No current fetch observed |
+| www.sesam.search.admin.ch (www.sesam.search.admin.ch) | structured — scripts/_global-policy.mjs |
 | www.seznamzpravy.cz (www.seznamzpravy.cz) | feed — shared/news-catalog.json |
 | www.shareable.net (www.shareable.net) | Excluded / candidate — No current fetch observed |
 | www.silverseek.com (www.silverseek.com) | feed — shared/news-catalog.json |

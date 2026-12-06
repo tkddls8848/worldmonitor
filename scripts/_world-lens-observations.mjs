@@ -65,13 +65,38 @@ export function outbreakReadings(snapshot, now) {
   return readings;
 }
 
-export function designationReadings(counts, meta, snapshot, now) {
+const GLOBAL_STOCK_LISTS = [['EU', 'EU'], ['GB', 'UK'], ['UN', 'UN'], ['CH', 'Switzerland']];
+
+/**
+ * Stock of active list entries attributed to each country. OFAC and Canada's
+ * SEMA come from the sanctions collector; the EU, UK, UN and Swiss lists come
+ * from policy:global-actions:v1 and join while their copy is under three days
+ * old. The value counts list associations, so one person on two lists counts twice.
+ */
+export function designationReadings(counts, meta, snapshot, now, global) {
   const asOf = Number(snapshot?.datasetDate);
   const fetchedAt = Number(snapshot?.fetchedAt);
-  if (!finiteTime(meta?.fetchedAt, now, 12 * 60 * 60_000) || !finiteTime(asOf, now, 45 * WORLD_LENS_DAY)
-    || Math.abs(meta.fetchedAt - fetchedAt) > 15 * 60_000 || !Number.isFinite(fetchedAt)) return {};
-  return Object.fromEntries(Object.entries(counts ?? {}).flatMap(([code, value]) =>
-    countries.has(code) && Number.isSafeInteger(value) && value > 0 ? [[code, [value, asOf, utcDay(asOf)]]] : []));
+  const base = finiteTime(meta?.fetchedAt, now, 12 * 60 * 60_000) && finiteTime(asOf, now, 45 * WORLD_LENS_DAY)
+    && Math.abs(meta.fetchedAt - fetchedAt) <= 15 * 60_000 && Number.isFinite(fetchedAt);
+  const extra = GLOBAL_STOCK_LISTS.flatMap(([id, name]) => {
+    const list = global?.lists?.[id];
+    return ['ok', 'retained'].includes(list?.status) && finiteTime(list.fetchedAt, now, 3 * WORLD_LENS_DAY)
+      && finiteTime(list.publishedAt, now, 45 * WORLD_LENS_DAY) ? [{ id, name, list }] : [];
+  });
+  if (!base && !extra.length) return {};
+  const newest = Math.max(base ? asOf : 0, ...extra.map(({ list }) => list.publishedAt));
+  const period = extra.length ? `${utcDay(newest)} · ${[...(base ? ['OFAC', 'SEMA'] : []), ...extra.map(({ name }) => name)].join('·')}` : utcDay(newest);
+  const readings = {};
+  const codes = new Set([...(base ? Object.keys(counts ?? {}) : []), ...extra.flatMap(({ list }) => Object.keys(list.stock ?? {}))]);
+  for (const code of codes) {
+    if (!countries.has(code)) continue;
+    const own = base && Number.isSafeInteger(counts?.[code]) && counts[code] > 0 ? counts[code] : 0;
+    const parts = Object.fromEntries(extra.flatMap(({ id, list }) => Number.isSafeInteger(list.stock?.[code]) && list.stock[code] > 0
+      ? [[id, list.stock[code]]] : []));
+    const value = own + Object.values(parts).reduce((sum, count) => sum + count, 0);
+    if (value > 0) readings[code] = extra.length ? [value, newest, period, { ...(own ? { 'OFAC·SEMA': own } : {}), ...parts }] : [value, newest, period];
+  }
+  return readings;
 }
 
 export function landPolygons(features) {

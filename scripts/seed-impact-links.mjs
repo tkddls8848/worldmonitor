@@ -30,10 +30,12 @@ import { markActivated } from './_world-overview-io.mjs';
 import { NEWS_EVENTS_KEY } from './_news-events.mjs';
 import { readNewsEventRevocations } from './seed-news-events.mjs';
 import { detectSyndication } from '../shared/syndication.js';
+import { GLOBAL_POLICY_KEY, LISTS as GLOBAL_LISTS, EU_TRADE_SOURCE } from './_global-policy.mjs';
 
 const KEYS = {
   federalRegister: 'policy:federal-register:v1',
   sanctionsChanges: 'sanctions:changes:v1',
+  globalPolicy: GLOBAL_POLICY_KEY,
   ucdp: 'conflict:ucdp-events:v1',
   relations: 'world-overview:ai:v1',
   energyNews: 'energy:intelligence:feed:v1',
@@ -64,7 +66,11 @@ const timestamp = (value) => {
 };
 const text = (value, limit = 320) => typeof value === 'string'
   ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, limit) : '';
-const within = (at, now) => Number.isSafeInteger(at) && at >= now - 7 * DAY && at <= now;
+// Sanctions and tariff evidence is bursty: the EU and UN list a few times a
+// quarter. They count for 30 days, every other kind for 7.
+const POLICY_KINDS = new Set(['sanctions', 'tariffs']);
+const POLICY_WINDOW_DAYS = 30;
+const within = (at, now, days = 7) => Number.isSafeInteger(at) && at >= now - days * DAY && at <= now;
 const safeUrl = (value) => {
   if (typeof value !== 'string' || value.length > 2048) return '';
   try {
@@ -101,12 +107,15 @@ const SANCTIONS_LISTS = new Map([
   ['sema-ca', ['CA', 'Global Affairs Canada', 'https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/consolidated-consolide.aspx?lang=eng']],
 ]);
 
+const LEDGER_SOURCES = new Set([...SANCTIONS_LISTS.values()].map(([, source]) => source));
+const GLOBAL_SOURCES = new Set(Object.values(GLOBAL_LISTS).map(({ source }) => source));
+
 function sanctionsChanges(payload, add, now) {
   const batches = new Map();
   for (const row of rows(payload?.events)) {
     if (row?.op !== 'added' || !SANCTIONS_LISTS.has(row.list) || !row.id) continue;
     const publishedAt = timestamp(row.effectiveAt || row.at);
-    if (!within(publishedAt, now)) continue;
+    if (!within(publishedAt, now, POLICY_WINDOW_DAYS)) continue;
     for (const raw of rows(row.cc)) {
       const target = country(raw);
       if (!target) continue;
@@ -124,6 +133,31 @@ function sanctionsChanges(payload, add, now) {
     add('sanctions', actor, target, Math.min(18, 8 + 2 * Math.log2(ids.size)), {
       source, title: `${ids.size} list additions associated with ${target}`, url, publishedAt,
     }, { eventId: `${list}:${day}` });
+  }
+}
+
+/** EU, UK, UN and Swiss designations and EU trade-defence regulations (policy:global-actions:v1). */
+function globalPolicy(payload, add) {
+  for (const list of Object.values(payload?.lists ?? {})) {
+    if (!['ok', 'retained'].includes(list?.status)) continue;
+    for (const action of rows(list.actions)) {
+      if (!GLOBAL_LISTS[action?.list]) continue;
+      for (const [target, count] of Object.entries(action.targets ?? {})) {
+        if (!Number.isFinite(count) || count < 1) continue;
+        add('sanctions', action.actor, target, Math.min(18, 8 + 2 * Math.log2(count)), {
+          source: action.source,
+          title: `${count} new listing${count === 1 ? '' : 's'} naming ${target} under ${text(action.regime, 90)} (${action.list})`,
+          url: action.url, publishedAt: action.at,
+        }, { eventId: `${action.list}:${action.regime}:${action.at}` });
+      }
+    }
+  }
+  for (const item of rows(payload?.tradeDefence?.items)) {
+    for (const target of rows(item?.targets)) {
+      add('tariffs', 'EU', target, item.stage === 'provisional' ? 5 : 12, {
+        source: EU_TRADE_SOURCE, title: item.title, url: item.url, publishedAt: item.at,
+      }, { eventId: item.celex, keepEarliest: true });
+    }
   }
 }
 
@@ -307,7 +341,7 @@ export function buildImpactLinks(inputs, now, previous = [], revoked = new Set()
     const ai = Boolean(options.aiSummary);
     const inWindow = kind === 'conflict' && !ai
       ? ucdpAsOf && Number.isSafeInteger(publishedAt) && publishedAt > ucdpAsOf - UCDP_WINDOW_DAYS * DAY && publishedAt <= ucdpAsOf
-      : within(publishedAt, now);
+      : within(publishedAt, now, POLICY_KINDS.has(kind) ? POLICY_WINDOW_DAYS : 7);
     if (!actor || !target || !source || !title || !url || !inWindow) return;
     const diplomatic = kind === 'tension' || kind === 'support';
     let undirected = options.undirected === true;
@@ -338,13 +372,16 @@ export function buildImpactLinks(inputs, now, previous = [], revoked = new Set()
     if (Object.hasOwn(LABELS, row?.kind) && typeof row.eventId === 'string' && row.evidence && Number.isFinite(row.points)) {
       if (row.evidence.aiExtracted) continue;
       // The sanctions change ledger already covers the lookback and may revise a batch.
-      if (row.kind === 'sanctions' && row.evidence.source !== 'Federal Register' && Array.isArray(inputs.sanctionsChanges?.events)) continue;
+      if (row.kind === 'sanctions' && LEDGER_SOURCES.has(row.evidence.source) && Array.isArray(inputs.sanctionsChanges?.events)) continue;
+      if (row.kind === 'sanctions' && GLOBAL_SOURCES.has(row.evidence.source) && inputs.globalPolicy?.lists) continue;
+      if (row.kind === 'tariffs' && row.evidence.source === EU_TRADE_SOURCE && inputs.globalPolicy?.tradeDefence) continue;
       if (row.kind === 'conflict' && Array.isArray(inputs.ucdp?.events)) continue;
       add(row.kind, row.actor, row.target, row.points, row.evidence, row);
     }
   }
   federalRegister(inputs.federalRegister, add);
   sanctionsChanges(inputs.sanctionsChanges, add, now);
+  globalPolicy(inputs.globalPolicy, add);
   conflict(inputs.ucdp, add);
   relations(inputs.relations, add);
   energy(inputs, add, now);
@@ -374,8 +411,10 @@ export function buildImpactLinks(inputs, now, previous = [], revoked = new Set()
         if (deterministicUrls.has(row.evidence.url) || countedNews.has(publisherDay)) continue;
         countedNews.add(publisherDay);
       }
+      // Policy evidence keeps half its weight at the end of its 30-day window, like UCDP's.
       const weightAge = row.evidence.source === 'UCDP'
-        ? (ucdpAsOf - row.evidence.publishedAt) / (2 * UCDP_WINDOW_DAYS * DAY) : age / (14 * DAY);
+        ? (ucdpAsOf - row.evidence.publishedAt) / (2 * UCDP_WINDOW_DAYS * DAY)
+        : age / ((POLICY_KINDS.has(row.kind) ? 2 * POLICY_WINDOW_DAYS : 14) * DAY);
       points += row.points * (1 - weightAge);
       if (age <= DAY) recent += row.points;
       else if (age <= 7 * DAY) prior += row.points;

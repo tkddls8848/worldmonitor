@@ -346,6 +346,7 @@ const STANDALONE_KEYS = {
   worldRelationsAi: 'world-overview:ai:v1',
   worldRelations: 'world-overview:relations:v1',
   impactLinks: 'world:impact-links:v1',
+  globalPolicyActions: 'policy:global-actions:v1',
   worldLensIndicators: 'world:lens-indicators:v1',
   worldLensFx: 'world:lens-fx:v1',
   worldLensStocks: 'world:lens-stocks:v1',
@@ -1709,6 +1710,11 @@ const SEED_META = {
     activationKey: 'seed-activated:world:impact-links',
     cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:world:impact-links' },
   },
+  globalPolicyActions: {
+    key: 'seed-meta:policy:global-actions', maxStaleMin: 1440,
+    activationKey: 'seed-activated:policy:global-actions',
+    cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey: 'seed-activated:policy:global-actions' },
+  },
   newsImpactEvents: {
     key: 'seed-meta:news:impact-events', maxStaleMin: 90,
     expectedLimitCodes: ['DAILY_CAP', 'PACED'],
@@ -2581,7 +2587,7 @@ const ON_DEMAND_KEYS = new Set([
   // Same bridge for the UNHCR cross-border movements (#9023).
   // Deploy-before-first-tick bridge for the weekly capital-flows seed (#9394).
   'capitalFlows',
-  'crossBorderArrivals', 'worldRelations', 'impactLinks', 'newsImpactEvents', 'worldLensIndicators', 'worldLensFx', 'worldLensStocks', 'worldLenses', 'borderUk', 'borderCbp', 'borderFrontex', 'borderPanama',
+  'crossBorderArrivals', 'worldRelations', 'impactLinks', 'globalPolicyActions', 'newsImpactEvents', 'worldLensIndicators', 'worldLensFx', 'worldLensStocks', 'worldLenses', 'borderUk', 'borderCbp', 'borderFrontex', 'borderPanama',
   // Same deploy-before-first-tick bridge as cbrRates for the two Canada
   // Softening lifts once the durable activation marker exists.
   'bocValet',
@@ -2781,6 +2787,7 @@ const ACTIVATION_MARKERS = {
   crossBorderArrivals: SEED_META.crossBorderArrivals.activationKey,
   worldRelations: SEED_META.worldRelations.activationKey,
   impactLinks: SEED_META.impactLinks.activationKey,
+  globalPolicyActions: SEED_META.globalPolicyActions.activationKey,
   worldLensIndicators: SEED_META.worldLensIndicators.activationKey,
   worldLensFx: SEED_META.worldLensFx.activationKey,
   worldLensStocks: SEED_META.worldLensStocks.activationKey,
@@ -3225,6 +3232,7 @@ const MISSING_DATA_IS_FAILURE_KEYS = new Set([
 // key itself must still exist. Do not use this set in the missing-key branch.
 const ZERO_RECORD_DATA_OK_KEYS = new Set([
   'impactLinks',
+  'globalPolicyActions',
   'newsImpactEvents',
   'ukmtoIncidents',
   ...EMPTY_DATA_OK_KEYS,

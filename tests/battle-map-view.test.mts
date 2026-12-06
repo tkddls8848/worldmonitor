@@ -21,6 +21,14 @@ test('ages a delayed conflict by the dated evidence and excludes it from 24h and
   assert.deepEqual(filterImpactWindow([old], '7d', now), [old]);
 });
 
+test('keeps sanctions and tariff evidence for 30 days under 7D but other kinds for 7', () => {
+  const policy = link('eu', { actor: 'EU', kind: 'sanctions', lastSeen: now - 20 * DAY });
+  const older = link('older', { kind: 'tariffs', lastSeen: now - 31 * DAY });
+  const tension = link('tension', { kind: 'tension', lastSeen: now - 20 * DAY });
+  assert.deepEqual(filterImpactWindow([policy, older, tension], '7d', now), [policy]);
+  assert.deepEqual(filterImpactWindow([policy], '24h', now), []);
+});
+
 test('shows a representative arc and preserves every link in the ranked list and pressure score', () => {
   const tariffs = link('tariffs');
   const conflict = link('conflict', { kind: 'conflict', magnitude: 100, lastSeen: now - 22 * DAY });

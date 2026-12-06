@@ -30,7 +30,7 @@ test('includes duty review results that also rescind in part, and excludes stand
   }] } }, Date.parse('2026-11-28T18:00:00Z'));
   assert.deepEqual(links.map(({ id }) => id), ['tariffs:US:KR']);
   assert.deepEqual(links[0].evidence.map((item) => item.title), [title]);
-  assert.equal(links[0].magnitude, 3);
+  assert.equal(links[0].magnitude, 5);
 });
 
 test('uses the UCDP event date and the other state relative to the affected country', () => {
@@ -151,7 +151,7 @@ test('deduplicates rolling observations, computes 24h vs 6d trend and drops expi
   assert.equal(link.evidence.length, 5);
   assert.equal(link.evidence[0].url, other.url);
   assert.equal(advanced.summary.today[0].id, link.id);
-  assert.equal(buildImpactLinks({}, now + 7 * DAY, advanced.observations).links.length, 0);
+  assert.equal(buildImpactLinks({}, now + 31 * DAY, advanced.observations).links.length, 0);
   assert.equal(evaluate(Array.from({ length: 30 }, (_, i) => document(i, 0))).links[0].magnitude, 100);
 });
 
@@ -175,6 +175,18 @@ test('publishes after its inputs with a 30-minute target cadence', () => {
 
 const ctx = {} as ServerContext;
 const defaults = { country: '', kind: '', window: '', limit: 0 };
+
+test('RPC keeps 30 days of sanctions and tariffs under the 7d window', async () => {
+  const asOf = snapshot.generatedAt;
+  const stored = { ...snapshot, links: [
+    { ...snapshot.links[0], id: 'sanctions:EU:IR', actor: 'EU', target: 'IR', kind: 'sanctions', lastSeen: asOf - 20 * DAY },
+    { ...snapshot.links[0], id: 'tariffs:EU:CN', actor: 'EU', target: 'CN', kind: 'tariffs', lastSeen: asOf - 31 * DAY },
+    { ...snapshot.links[0], id: 'tension:CN:US', actor: 'CN', target: 'US', kind: 'tension', lastSeen: asOf - 20 * DAY },
+  ] };
+  const read = (window: string) => getImpactLinks(ctx, { ...defaults, window }, async () => stored);
+  assert.deepEqual((await read('7d')).links.map(({ id }) => id), ['sanctions:EU:IR']);
+  assert.deepEqual((await read('24h')).links, []);
+});
 
 test('RPC filters by kind, either country endpoint and age before applying limit', async () => {
   const result = await getImpactLinks(ctx, { ...defaults, kind: 'tension', country: 'cn', window: '24h', limit: 1 }, async (key) => {

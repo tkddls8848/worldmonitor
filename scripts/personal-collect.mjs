@@ -53,6 +53,8 @@ export const STANDALONE_INTERVAL_MIN = {
   'world-lenses': 30,
   'federal-register': 60,
   'impact-links': 30,
+  // The EU, UK, UN and Swiss lists change a few times a month; each pass downloads about 80 MB.
+  'global-policy-actions': 360,
   'dart-disclosures': 30,
   'ecos-macro': 720,
   'gpsjam': 360, 'eu-gas-flows': 360,
