@@ -19,7 +19,7 @@ Compare the dashboard with its underlying event-data services: [World Monitor vs
 | [News & OSINT](#news-%26-osint) | Tiered news feeds, live TV | Reuters, BBC, AP, and Al Jazeera |
 | [Finance & Economics](#finance-%26-economics) | Markets, macro series, central banks, trade flows | FRED, ECB, BIS, Eurostat, World Bank |
 | [Energy & Commodities](#energy-%26-commodities) | Gas storage, oil inventories, fuel prices, gold and metals | GIE AGSI+, U.S. EIA, IEA, CFTC |
-| [Infrastructure & Cyber](#infrastructure-%26-cyber) | Undersea cables, pipelines, ports, outages, threat IOCs | IODA, Cloudflare Radar, Submarine Cable Map, abuse.ch |
+| [Infrastructure & Cyber](#infrastructure-%26-cyber) | Pipelines, ports, outages, threat IOCs | IODA, Cloudflare Radar, abuse.ch |
 | [Environment & Disasters](#environment-%26-disasters) | Earthquakes, disasters, wildfires, cyclones, climate anomalies | USGS, GDACS, NASA FIRMS/EONET, Open-Meteo |
 | [Aviation & Airspace](#aviation-%26-airspace) | Airport delays, NOTAM closures, flight tracking, prices | FAA, ICAO, adsb.lol |
 | [China Coverage](#china-coverage) | Official macro, policy, disclosures, cross-strait activity | NBS, SAFE, PBoC, Taiwan MND, SSE/SZSE |
@@ -521,9 +521,8 @@ Deep dives: [Energy crisis panel](/panels/energy-crisis) · [Chokepoints methodo
 
 ## Infrastructure & Cyber
 
-The physical and digital backbone: cables, pipelines, ports, datacenters, internet health, and live cyber threat intelligence.
+The physical and digital backbone: pipelines, ports, datacenters, internet health, and live cyber threat intelligence.
 
-- Undersea cables with landing points, cable health advisories (NGA navigational warnings), and cable repair ship tracking
 - Oil & gas pipelines
 - AI datacenters from the Epoch AI dataset
 - Strategic ports grouped by container, oil, LNG, naval, mixed, and bulk roles, with throughput rankings
@@ -542,7 +541,6 @@ The physical and digital backbone: cables, pipelines, ports, datacenters, intern
 | IODA | Country-level internet outage events and severity scores | [IODA dashboard](https://ioda.inetintel.cc.gatech.edu/) |
 | U.S. Federal Register | Presidential documents and selected U.S. trade, sanctions, export-control, financial, and defense actions. The personal collector refreshes the last 30 days of published documents and current regular and special public-inspection filings hourly. The battle board and country briefs label pre-publication entries with their scheduled publication dates. The published version replaces the preview by document number. Country tags come from titles and any available abstracts. | [Federal Register API v1](https://www.federalregister.gov/developers/documentation/api/v1) |
 | EU, UK and UN Security Council sanctions; EU trade defence | New designations from the [EU Financial Sanctions Files](https://www.sanctionsmap.eu/), the [UK Sanctions List](https://www.gov.uk/government/publications/the-uk-sanctions-list) and the [UN Security Council consolidated list](https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list), dated by each list's own listing date, plus EU anti-dumping and countervailing regulations from the [Publications Office SPARQL endpoint](https://publications.europa.eu/webapi/rdf/sparql) (EUR-Lex). The personal collector reads the lists every six hours. A designation targets the state a country-specific regime names, otherwise the designee's nationality or address country (birth country when neither is given); the Ukraine regime never targets Ukraine. Entries first listed in the last 45 days become impact links with a 30-day evidence window, and the whole current list counts toward the sanctions designation lens. A source that fails keeps its last summary, marked retained, for 45 days. Japan MOF/METI and Australia DFAT publish no dated machine-readable list reachable from here, and the WTO API needs a key | [publications.europa.eu](https://publications.europa.eu/) |
-| OpenStreetMap submarine cables | Submarine cable routes and landing countries (partial coverage; ODbL, © OpenStreetMap contributors) | [openstreetmap.org](https://www.openstreetmap.org/copyright) via the Overpass API |
 | AbuseIPDB | Crowd-sourced malicious IP reports | [abuseipdb.com](https://www.abuseipdb.com) |
 | NVD (NIST) | CVE reference store for the CISA KEV subset: CVSS, CWE, affected products, KEV due dates (public domain) | [nvd.nist.gov](https://nvd.nist.gov/developers/vulnerabilities) |
 

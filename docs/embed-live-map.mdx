@@ -113,7 +113,7 @@ For a paid embed, replace `YOUR_WME_EMBED_KEY` with your embed key. Change `data
   src="https://www.worldmonitor.app/embed.js"
   data-panel="map"
   data-key="YOUR_WME_EMBED_KEY"
-  data-layers="conflicts,earthquakes,weather,protests,cables"
+  data-layers="conflicts,earthquakes,weather,protests,pipelines"
   data-center="25.2,55.3"
   data-zoom="4"
   data-theme="dark"
@@ -214,7 +214,6 @@ Use these IDs in `layers` or `data-layers`. The `waterways` map layer marks chok
 | `earthquakes` | Earthquakes and natural events. | Yes | Yes |
 | `weather` | Weather alerts. | Yes | Yes |
 | `protests` | Protest events. | No | Yes |
-| `cables` | Undersea cables. | No | Yes |
 | `pipelines` | Pipelines. | No | Yes |
 | `waterways` | Maritime chokepoints. | No | Yes |
 | `tradeRoutes` | Trade routes. | No | Yes |
@@ -225,7 +224,7 @@ Use these IDs in `layers` or `data-layers`. The `waterways` map layer marks chok
 | `commodityHubs` | Commodity hubs. | No | Yes |
 | `gulfInvestments` | GCC investments. | No | Yes |
 
-The infrastructure and market layers, from `cables` through `gulfInvestments`, use static map data. Aircraft, live vessels, satellite tracking, and other dashboard layers outside this list are not supported. X post bodies are not embeddable.
+The infrastructure and market layers, from `pipelines` through `gulfInvestments`, use static map data. Aircraft, live vessels, satellite tracking, and other dashboard layers outside this list are not supported. X post bodies are not embeddable.
 
 ### Iframe (live map)
 

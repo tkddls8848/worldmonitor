@@ -28,7 +28,7 @@ Thank you for helping spread the word about World Monitor! This guide provides t
 
 ### 1. Interactive Globe with a Registry-Backed Layer Catalog
 
-The centerpiece. A WebGL-accelerated globe (deck.gl) with toggleable layers for conflicts, military bases, nuclear facilities, undersea cables, pipelines, satellite fires, protests, cyber threats, and more. Zoom in and the detail layers progressively reveal.
+The centerpiece. A WebGL-accelerated globe (deck.gl) with toggleable layers for conflicts, military bases, nuclear facilities, pipelines, satellite fires, protests, cyber threats, and more. Zoom in and the detail layers progressively reveal.
 
 **Show**: Toggle different layers on/off. Zoom into a conflict region. Show the layer panel.
 

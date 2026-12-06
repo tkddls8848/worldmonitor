@@ -76,7 +76,6 @@ World Monitor aggregates publicly available data from dozens of sources. No prop
 - **NASA EONET**: Natural events (volcanoes, wildfires, storms)
 - **NASA FIRMS**: Satellite fire detection (VIIRS thermal hotspots)
 - **Cloudflare Radar**: Internet outage detection
-- **Submarine cable landing points** and cable repair ship tracking
 - **Global airports** monitored for delays and NOTAM closures through the live airport registry
 
 ### Markets & Finance
@@ -120,7 +119,6 @@ World Monitor aggregates publicly available data from dozens of sources. No prop
 | AI datacenters mapped | Curated datacenter catalog |
 | Stock exchanges mapped | Global coverage |
 | Strategic ports mapped | Curated port catalog |
-| Undersea cables tracked | Curated cable catalog |
 | Pipelines mapped | Curated pipeline catalog |
 | Intelligence satellites tracked | Live satellite catalog |
 | Telegram OSINT channels | Reviewed channel registry |

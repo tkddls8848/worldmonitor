@@ -135,7 +135,7 @@ Boundary rules from `AGENTS.md` hold: `cli/` imports nothing from `src/` or
   testing and the card's measurements.
 - `orbit.mjs`: TLE parsing and a Kepler + J2 propagator for satellite
   sub-points and ground tracks.
-- `layers.mjs`: the layer registry. Static registries (cables, pipelines,
+- `layers.mjs`: the layer registry. Static registries (pipelines,
   nuclear, bases, ports, airports, data centers, finance/tech/commodity sites…)
   come from the catalog; live layers read the store. Every feature carries
   name, position (or polyline / polygon), colour, size, `info` rows for the

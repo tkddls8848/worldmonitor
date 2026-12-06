@@ -103,7 +103,6 @@ WorldMonitor 附有许多**磁贴式**指标、关联和信号面板 — 紧凑�
 |--------|-------|---------------|
 | `GET` | `/api/infrastructure/v1/list-internet-outages` | 来自 Cloudflare Radar 的互联网中断地图/磁贴数据；`fetchInternetOutages()` 先用 bootstrap `outages`，再用此 RPC。 |
 | `GET` | `/api/infrastructure/v1/list-service-statuses` | 服务状态磁贴；`fetchServiceStatuses()` 先用 bootstrap `serviceStatuses`，再用此 RPC（可选状态过滤）。 |
-| `GET` | `/api/infrastructure/v1/get-cable-health` | 电缆图层与基础设施级联上下文；请参见 [Infrastructure Cascade Analysis](/zh/infrastructure-cascade) 了解电缆专属工作流。 |
 | `GET` | `/api/infrastructure/v1/get-temporal-baseline` | 对军用航班、船舶、抗议、AIS 间隙和卫星火灾等指标的客户端时序异常检查。 |
 | `GET` | `/api/infrastructure/v1/list-temporal-anomalies` | 新闻与卫星火灾的服务端计算时序异常；先消费 bootstrap `temporalAnomalies`，随后 `fetchLiveAnomalies()` 可调用此路由。 |
 | `GET` | `/api/infrastructure/v1/list-internet-ddos-attacks` | 来自 Cloudflare Radar 的 DDoS 攻击摘要；`fetchDdosAttacks()` 先用 bootstrap `ddosAttacks`，再用此 RPC。 |

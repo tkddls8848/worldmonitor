@@ -173,29 +173,9 @@ Enrichment queries are batched (up to 50 aircraft per request) and cached with a
 
 ## Infrastructure
 
-### Undersea Cable Health Monitoring
-
-Beyond displaying static cable routes on the map, the system actively monitors cable health by cross-referencing its live sources:
-
-1. **NGA Navigational Warnings** — the U.S. National Geospatial-Intelligence Agency publishes maritime safety broadcasts that frequently mention cable repair operations. The system filters these warnings for cable-related keywords (`CABLE`, `CABLESHIP`, `SUBMARINE CABLE`, `FIBER OPTIC`, etc.) and extracts structured data: vessel names, DMS/decimal coordinates, advisory severity, and repair ETAs. Each warning is matched to the nearest cataloged undersea cable within a 5° geographic radius.
-
-2. **AIS Cable Ship Tracking** — dedicated cable repair vessels (CS Reliance, Île de Bréhat, Cable Innovator, etc.) are identified by name pattern matching against AIS transponder data. Ship status is classified as `enroute` (transiting to repair site) or `on-station` (actively working) based on keyword analysis of the warning text.
-
-Advisories are classified by severity: `fault` (cable break, cut, or damage — potential traffic rerouting) or `degraded` (repair work in progress with partial capacity). Impact descriptions are generated dynamically, linking the advisory to the specific cable and the countries it serves — enabling questions like "which cables serving South Asia are currently under repair?"
-
-**Health scoring algorithm** — Each cable receives a status score computed from the strongest live signal after linear per-signal TTL decay:
-
-```
-recency_weight = clamp(1 - age_seconds / ttl_seconds, 0, 1)
-effective      = severity * confidence * recency_weight
-score          = round(max(effective) * 100) / 100
-```
-
-Signals are classified as `operator_fault`, `cable_advisory`, or `repair_activity`, each with its own severity, confidence, and TTL. A cable is marked `FAULT` when the top effective score is at least `0.80` and an operator-fault signal is present; `DEGRADED` when the top score is at least `0.50`, or at least `0.80` with repair activity; otherwise `OK`. Geographic matching uses cosine-latitude-corrected equirectangular distance to find the nearest cataloged cable within `555km` (about 5 degrees at the equator) of each NGA warning coordinate. Computed cable-health results are Redis-cached for `1800` seconds, and the NGA warning fetch is cached for `86400` seconds.
-
 ### Infrastructure Cascade Modeling
 
-Beyond proximity correlation, the system models how disruptions propagate through interconnected infrastructure. A dependency graph connects undersea cables, pipelines, ports, chokepoints, and countries with weighted edges representing capacity dependencies:
+Beyond proximity correlation, the system models how disruptions propagate through interconnected infrastructure. A dependency graph connects pipelines, ports, chokepoints, and countries with weighted edges representing capacity dependencies:
 
 ```
 Disruption Event → Affected Node → Cascade Propagation (BFS, depth ≤ 3)
@@ -203,7 +183,7 @@ Disruption Event → Affected Node → Cascade Propagation (BFS, depth ≤ 3)
                     ┌─────────────────────┤
                     ▼                     ▼
             Direct Impact         Indirect Impact
-         (e.g., cable cut)    (countries served by cable)
+     (e.g., pipeline outage)  (countries served by it)
 ```
 
 **Impact calculation**: `strength = edge_weight × disruption_level × (1 − redundancy)`
@@ -218,7 +198,7 @@ Ports are weighted by type: oil/LNG terminals (0.9 — critical), container port
 
 ### Related Assets & Proximity Correlation
 
-When a news event is geo-located, the system automatically identifies critical infrastructure within a 600km radius — pipelines, undersea cables, data centers, military bases, and nuclear facilities — ranked by distance. This enables instant geopolitical context: a cable cut near a strategic chokepoint, a protest near a nuclear facility, or troop movements near a data center cluster.
+When a news event is geo-located, the system automatically identifies critical infrastructure within a 600km radius — pipelines, data centers, military bases, and nuclear facilities — ranked by distance. This enables instant geopolitical context: a pipeline leak near a strategic chokepoint, a protest near a nuclear facility, or troop movements near a data center cluster.
 
 ---
 

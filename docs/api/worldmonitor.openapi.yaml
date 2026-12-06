@@ -6635,55 +6635,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
-    /api/infrastructure/v1/get-cable-health:
-        get:
-            tags:
-                - InfrastructureService
-            summary: GetCableHealth
-            description: GetCableHealth rates submarine cables as ok, degraded or fault by matching fault and repair-ship keywords in NGA navigational warnings, refreshed each 30 min.
-            operationId: GetCableHealth
-            parameters:
-                - name: jmespath
-                  in: query
-                  description: |-
-                    Optional JMESPath expression applied server-side to project or reduce the JSON response before it is returned (mirrors the MCP jmespath argument). Invalid expressions, expressions larger than 1024 UTF-8 bytes, or projections that exceed the 256 KB output cap return HTTP 400 with a {_jmespath_error, original_keys} envelope. Grammar and worked examples: https://www.worldmonitor.app/docs/mcp-jmespath.
-                  required: false
-                  example: "keys(@)"
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: Successful response
-                    content:
-                        application/json:
-                            example:
-                                "cables":
-                                    "exampleKey":
-                                        "confidence": 0.82
-                                        "evidence":
-                                            - "source": "example"
-                                              "summary": "Example WorldMonitor observation."
-                                              "ts": 1
-                                        "lastUpdated": 1
-                                        "score": 42.5
-                                        "status": "CABLE_HEALTH_STATUS_OK"
-                                "generatedAt": 1717200000000
-                            schema:
-                                $ref: '#/components/schemas/worldmonitor_infrastructure_v1_GetCableHealthResponse'
-                "400":
-                    description: Validation error
-                    content:
-                        application/json:
-                            schema:
-                                oneOf:
-                                    - $ref: '#/components/schemas/ValidationError'
-                                    - $ref: '#/components/schemas/JmespathProjectionError'
-                default:
-                    description: Error response
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/Error'
     /api/infrastructure/v1/list-temporal-anomalies:
         get:
             tags:
@@ -27375,71 +27326,6 @@ components:
                     type: string
                     description: Error message if the request was invalid.
             description: RecordBaselineSnapshotResponse reports that no client baseline was updated.
-        worldmonitor_infrastructure_v1_GetCableHealthRequest:
-            type: object
-            description: GetCableHealthRequest requests the current health status of all monitored submarine cables.
-        worldmonitor_infrastructure_v1_GetCableHealthResponse:
-            type: object
-            properties:
-                generatedAt:
-                    type: integer
-                    format: int64
-                    description: 'Generation timestamp, as Unix epoch milliseconds.. Warning: Values > 2^53 may lose precision in JavaScript'
-                cables:
-                    type: object
-                    additionalProperties:
-                        $ref: '#/components/schemas/worldmonitor_infrastructure_v1_CableHealthRecord'
-                    description: Health records keyed by cable identifier.
-            description: GetCableHealthResponse contains health status for submarine cables with active signals.
-        worldmonitor_infrastructure_v1_GetCableHealthResponse_CablesEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    $ref: '#/components/schemas/worldmonitor_infrastructure_v1_CableHealthRecord'
-        worldmonitor_infrastructure_v1_CableHealthRecord:
-            type: object
-            properties:
-                status:
-                    type: string
-                    enum:
-                        - CABLE_HEALTH_STATUS_UNSPECIFIED
-                        - CABLE_HEALTH_STATUS_OK
-                        - CABLE_HEALTH_STATUS_DEGRADED
-                        - CABLE_HEALTH_STATUS_FAULT
-                    description: CableHealthStatus represents the computed health status of a submarine cable.
-                score:
-                    type: number
-                    format: double
-                    description: Composite health score (0.0 = healthy, 1.0 = confirmed fault).
-                confidence:
-                    type: number
-                    format: double
-                    description: Confidence in the health assessment (0.0–1.0).
-                lastUpdated:
-                    type: integer
-                    format: int64
-                    description: 'Last signal update time, as Unix epoch milliseconds.. Warning: Values > 2^53 may lose precision in JavaScript'
-                evidence:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/worldmonitor_infrastructure_v1_CableHealthEvidence'
-            description: CableHealthRecord contains the computed health status and supporting evidence for a cable.
-        worldmonitor_infrastructure_v1_CableHealthEvidence:
-            type: object
-            properties:
-                source:
-                    type: string
-                    description: Evidence source (e.g. "NGA").
-                summary:
-                    type: string
-                    description: Human-readable summary of the evidence.
-                ts:
-                    type: integer
-                    format: int64
-                    description: 'Evidence timestamp, as Unix epoch milliseconds.. Warning: Values > 2^53 may lose precision in JavaScript'
-            description: CableHealthEvidence represents a single piece of evidence supporting a health assessment.
         worldmonitor_infrastructure_v1_ListTemporalAnomaliesRequest:
             type: object
         worldmonitor_infrastructure_v1_ListTemporalAnomaliesResponse:

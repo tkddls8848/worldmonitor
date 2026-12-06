@@ -163,29 +163,9 @@ compositeScore =
 
 ## 基础设施
 
-### 海底电缆健康监测
-
-除了在地图上显示静态电缆路线外，系统通过交叉引用两个实时数据源主动监控电缆健康：
-
-1. **NGA 航行警告** — 美国国家地理空间情报局发布经常提及电缆维修作业的海上安全广播。系统过滤这些警告中的电缆相关关键词（`CABLE`、`CABLESHIP`、`SUBMARINE CABLE`、`FIBER OPTIC` 等）并提取结构化数据：船名、DMS/十进制坐标、警示严重性和维修 ETA。每个警告匹配 5° 地理半径内最近的编目海底电缆。
-
-2. **AIS 电缆船追踪** — 专用电缆维修船（CS Reliance、Île de Bréhat、Cable Innovator 等）通过名称模式匹配 AIS 应答器数据识别。船舶状态根据警告文本的关键词分析分类为 `enroute`（前往维修点途中）或 `on-station`（正在作业）。
-
-警示按严重性分类：`fault`（电缆断裂、切断或损坏 — 可能流量重路由）或 `degraded`（维修进行中，部分容量）。影响描述动态生成，将警示链接到特定电缆及其服务的国家 — 使"哪些服务南亚的电缆目前在维修中？"这样的问题可回答。
-
-**健康评分算法** — 每条电缆获得一个状态分数，由最强实时信号经线性每信号 TTL 衰减计算：
-
-```
-recency_weight = clamp(1 - age_seconds / ttl_seconds, 0, 1)
-effective      = severity * confidence * recency_weight
-score          = round(max(effective) * 100) / 100
-```
-
-信号分为三类：`operator_fault`、`cable_advisory` 或 `repair_activity`，各有自己的严重性、置信度和 TTL。当最高有效分数至少 `0.80` 且存在运营商故障信号时，电缆标记为 `FAULT`；当最高分数至少 `0.50`，或至少 `0.80` 且有维修活动时为 `DEGRADED`；否则为 `OK`。地理匹配使用余弦纬度校正等距矩形距离，在每条 NGA 警告坐标 `555km`（约赤道 5 度）内找到最近的编目电缆。计算出的电缆健康结果在 Redis 中缓存 `1800` 秒，NGA 警告抓取缓存 `86400` 秒。
-
 ### 基础设施级联建模
 
-除了邻近关联外，系统建模中断如何通过互联基础设施传播。依赖图连接海底电缆、管道、港口、咽喉要道和国家，加权边表示容量依赖：
+除了邻近关联外，系统建模中断如何通过互联基础设施传播。依赖图连接管道、港口、咽喉要道和国家，加权边表示容量依赖：
 
 ```
 Disruption Event → Affected Node → Cascade Propagation (BFS, depth ≤ 3)
@@ -193,7 +173,7 @@ Disruption Event → Affected Node → Cascade Propagation (BFS, depth ≤ 3)
                     ┌─────────────────────┤
                     ▼                     ▼
             Direct Impact         Indirect Impact
-         (e.g., cable cut)    (countries served by cable)
+     (e.g., pipeline outage)  (countries served by it)
 ```
 
 **影响计算**：`strength = edge_weight × disruption_level × (1 − redundancy)`
@@ -208,7 +188,7 @@ Disruption Event → Affected Node → Cascade Propagation (BFS, depth ≤ 3)
 
 ### 相关资产与邻近关联
 
-当新闻事件被地理定位时，系统自动识别 600 公里半径内的关键基础设施 — 管道、海底电缆、数据中心、军事基地和核设施 — 按距离排名。这实现即时地缘政治上下文：咽喉要道附近的电缆切断、核设施附近的抗议或数据中心集群附近的军队调动。
+当新闻事件被地理定位时，系统自动识别 600 公里半径内的关键基础设施 — 管道、数据中心、军事基地和核设施 — 按距离排名。这实现即时地缘政治上下文：咽喉要道附近的管道泄漏、核设施附近的抗议或数据中心集群附近的军队调动。
 
 ---
 

@@ -93,7 +93,6 @@ The compact infrastructure tiles use the generated InfrastructureService client.
 |--------|-------|---------------|
 | `GET` | `/api/infrastructure/v1/list-internet-outages` | Internet Disruptions map/tile data from Cloudflare Radar; `fetchInternetOutages()` uses bootstrap `outages` first, then this RPC. |
 | `GET` | `/api/infrastructure/v1/list-service-statuses` | Service Status tile; `fetchServiceStatuses()` uses bootstrap `serviceStatuses` first, then this RPC with optional status filtering. |
-| `GET` | `/api/infrastructure/v1/get-cable-health` | Cable layer and infrastructure cascade context; see [Infrastructure Cascade Analysis](/infrastructure-cascade) for the cable-specific workflow. |
 | `GET` | `/api/infrastructure/v1/get-temporal-baseline` | Client-side temporal anomaly checks for metrics such as military flights, vessels, protests, AIS gaps, and satellite fires. |
 | `GET` | `/api/infrastructure/v1/list-temporal-anomalies` | Server-computed temporal anomalies for news and satellite fires; bootstrap `temporalAnomalies` is consumed first, then `fetchLiveAnomalies()` can call this route. |
 | `GET` | `/api/infrastructure/v1/list-internet-ddos-attacks` | DDoS attack summaries from Cloudflare Radar; `fetchDdosAttacks()` uses bootstrap `ddosAttacks` first, then this RPC. |

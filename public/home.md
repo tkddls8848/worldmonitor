@@ -33,7 +33,7 @@ The dashboard supports these tasks with country briefs, conflict tracking, insta
 World Monitor is designed as a correlation surface, not a single-feed news reader. A useful assessment often has three parts:
 
 1. **Pressure:** a conflict, sanction, election, disaster, outage, or other event changes the local situation.
-2. **Transmission:** shipping lanes, ports, pipelines, airspace, cables, suppliers, or financial links can carry that pressure elsewhere.
+2. **Transmission:** shipping lanes, ports, pipelines, airspace, suppliers, or financial links can carry that pressure elsewhere.
 3. **Consequence:** markets, energy flows, commodity availability, infrastructure risk, or public safety begin to respond.
 
 Users can compare these parts on one map and then open the underlying panels for detail. World Monitor does not claim that two nearby signals prove causation. It gives analysts a shared place to test the connection, inspect the cited sources, and decide what evidence is still missing.
@@ -45,7 +45,7 @@ Users can compare these parts on one map and then open the underlying panels for
 - CII v14 for 31 Tier-1 countries and global live conflict tracking
 - Market quotes, sector heatmaps, macro indicators, and commodity context
 - Shipping chokepoints, ports, and vessel-transit intelligence
-- Aircraft, satellites, GPS interference, submarine cables, energy assets, and datacenters
+- Aircraft, satellites, GPS interference, energy assets, and datacenters
 - AI briefs, scenario forecasts, custom monitors, and alerts
 - Machine-readable access through MCP, REST, SDKs, a CLI, agent skills, and static discovery files
 
