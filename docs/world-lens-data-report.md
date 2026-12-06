@@ -208,13 +208,13 @@ Values now in the lens (30-day local-currency return, source in the period):
 | Economic cycle for RU, SA, AR and non-G20 | The OECD stopped publishing them in this dataflow; no keyless alternative has the same definition |
 | News coverage for 22 priority countries | More GDELT cohorts per week (the 300-observation floor is a fixed rule) |
 | Industrial activity for BH, HK, BY and earthquakes for micro-territories | Add curated NO₂ regions with a multi-year OMI backfill; add land polygons for the micro-territories |
-| Country risk (CII), sanctions and supply vulnerability on the country profile | `riskScores` is EMPTY in `/api/health`, with ACLED keyed and GDELT throttled; `supplyVulnerability` is on demand. This is (d) and predates this audit |
+| Country risk (CII) conflict family | Fed only by UCDP, an annual floor. ACLED answers 403 for recent events on this account (it needs a paid or research access tier), and GDELT's direct feed returns HTTP 429 so its country events run past their 45-minute budget. `riskScores` is no longer EMPTY (Dec 6, 2026): the build skips ACLED and scores 31 countries from the remaining inputs, and health reads `COVERAGE_DEGRADED` until a second realtime conflict feed is healthy. `supplyVulnerability` is on demand |
 
 ### Other features
 
-- **Header ticker.** Seven Yahoo instruments (US 10Y, S&P 500, Nasdaq, KOSPI, USD/KRW, WTI, gold) plus OFR stress, SOFR, Treasury auctions, EU gas flows, KR 10Y and KR exports. It has no Japan, China, Europe or Gulf instrument by design (a). The `northAfrica` gas origin is computed and never shown (b).
+- **Header ticker (Dec 6, 2026).** Seven Yahoo instruments (US 10Y, S&P 500, Nasdaq, KOSPI, USD/KRW, WTI, gold), now with Nikkei 225, Shanghai Composite, Hang Seng, DAX and Tadawul (TASI), plus OFR stress, SOFR, Treasury auctions, EU gas flows, KR 10Y and KR exports. A quote older than 20 hours shows the day of its last print, and TASI always does: Yahoo serves one dated print for it. The `northAfrica` gas origin is computed and never shown (b).
 - **Country profile.** The stock index section answers for the 45-country enum only: 31 had a value at the start of the audit, and RU, SA, AE, IR and EG did not. KR's profile returns every section except the risk score, supply vulnerability and Comtrade flows (the flows reader serves six reporters, none of them KR).
-- **Impact links.** Sanctions actors are limited to the US and Canada lists and tariff actors to the Federal Register, so other actors and quiet countries have no link (a, b).
+- **Impact links (fixed Dec 6, 2026).** Sanctions actors were limited to the US and Canada lists and tariff actors to the Federal Register. `policy:global-actions:v1` now adds the EU, UK, UN Security Council and Swiss lists and EU anti-dumping and countervailing regulations. Sanctions and tariff evidence counts for 30 days (was 7), because EU and UN listings come in bursts: the EU's newest listing in the file was Oct 8. Sanctions links went 11 to 23 (US 5 to 12, GB 5, UN 1) and tariff links 22 to 41 (US 18 to 26, EU 12); the pressure lens covers 40 countries (24 before). Skipped: WTO (API needs a key), China MOFCOM and Customs Tariff Commission (HTML pages only), Japan MOF/METI (no dated machine-readable list), Australia DFAT (consolidated list host unreachable from here, XLSX only).
 
 ## Live verification
 

@@ -55,6 +55,8 @@ export const STANDALONE_INTERVAL_MIN = {
   'impact-links': 30,
   // The EU, UK, UN and Swiss lists change a few times a month; each pass downloads about 80 MB.
   'global-policy-actions': 360,
+  // The handler caches for ten minutes and health allows thirty; the watch pass runs every fifteen.
+  'risk-scores': 10,
   'dart-disclosures': 30,
   'ecos-macro': 720,
   'gpsjam': 360, 'eu-gas-flows': 360,

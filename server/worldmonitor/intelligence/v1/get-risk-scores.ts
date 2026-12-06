@@ -525,7 +525,16 @@ export function getAcledFetchWindows(now = Date.now()): {
   };
 }
 
-async function fetchACLEDEvents(): Promise<Array<{ country: string; event_type: string; fatalities: number; daysAgo: number }>> {
+type AcledRows = Array<{ country: string; event_type: string; fatalities: number; daysAgo: number }>;
+
+/**
+ * ACLED answers 403 (or fails otherwise) when the account has no access to recent
+ * events. That must not reject the build: every other input is independent, and
+ * the scorer already lets GDELT country events stand in for an empty ACLED feed.
+ * `unavailable` records the failure so health reports the input as unusable,
+ * not as a quiet week.
+ */
+async function fetchACLEDEvents(): Promise<{ rows: AcledRows; unavailable: boolean }> {
   const now = Date.now();
   const { recent: recentWindow, older: olderWindow } = getAcledFetchWindows(now);
   const eventTypes = 'Protests|Riots|Battles|Explosions/Remote violence|Violence against civilians';
@@ -534,10 +543,14 @@ async function fetchACLEDEvents(): Promise<Array<{ country: string; event_type: 
   // A single 30-day request at limit:1500 silently drops tail events once the
   // global count exceeds the cap; splitting ensures post-conflict countries
   // (low recent activity, higher older activity) are not squeezed out.
-  const [recent, older] = await Promise.all([
-    fetchAcledCached({ eventTypes, startDate: recentWindow.startDate, endDate: recentWindow.endDate, limit: 1000 }),
-    fetchAcledCached({ eventTypes, startDate: olderWindow.startDate, endDate: olderWindow.endDate, limit: 1000 }),
-  ]);
+  let unavailable = false;
+  const window = (range: { startDate: string; endDate: string }) => fetchAcledCached({ eventTypes, ...range, limit: 1000 })
+    .catch((error: unknown) => {
+      unavailable = true;
+      console.warn('[CII] ACLED request failed; scoring without it:', error instanceof Error ? error.message : error);
+      return [];
+    });
+  const [recent, older] = await Promise.all([window(recentWindow), window(olderWindow)]);
 
   const toRow = (e: (typeof recent)[number]) => {
     const eventMs = e.event_date ? new Date(e.event_date).getTime() : now;
@@ -563,7 +576,7 @@ async function fetchACLEDEvents(): Promise<Array<{ country: string; event_type: 
     );
   }
 
-  return [...recent.map(toRow), ...older.map(toRow)];
+  return { rows: [...recent.map(toRow), ...older.map(toRow)], unavailable };
 }
 
 export interface GdeltEscalationSignal {
@@ -1301,11 +1314,13 @@ export function assessCiiInputAvailability(
   aux: AuxiliarySources,
   nowMs: number,
   acledConfigured = isAcledConfigured(),
+  acledUnavailable = false,
 ): Record<CiiInputId, CiiInputState> {
   const fingerprint = (rows: typeof acled, sources: AuxiliarySources) => JSON.stringify(computeCIIScores(rows, sources, { nowMs }));
   const baseline = fingerprint([], emptyAuxiliarySources());
   const states = {
-    acled: !acledConfigured ? 'not_configured' : fingerprint(acled, emptyAuxiliarySources()) !== baseline ? 'live' : 'quiet',
+    acled: !acledConfigured ? 'not_configured' : acledUnavailable ? 'unusable'
+      : fingerprint(acled, emptyAuxiliarySources()) !== baseline ? 'live' : 'quiet',
   } as Record<CiiInputId, CiiInputState>;
   for (const [id, field] of Object.entries(CII_INPUT_AUX_FIELD) as Array<[Exclude<CiiInputId, 'acled'>, keyof AuxiliarySources]>) {
     const read = aux.inputReads?.[id] ?? 'missing';
@@ -2237,7 +2252,7 @@ async function buildRiskScoresPayload(): Promise<{
   ciiInputs: Record<CiiInputId, CiiInputState>;
 }> {
   const nowMs = Date.now();
-  const [acled, aux, priorCiiScores] = await Promise.all([
+  const [{ rows: acled, unavailable: acledUnavailable }, aux, priorCiiScores] = await Promise.all([
     fetchACLEDEvents(),
     fetchAuxiliarySources(),
     readCiiTrendPriorScores(nowMs),
@@ -2252,7 +2267,7 @@ async function buildRiskScoresPayload(): Promise<{
   return {
     response: { ciiScores, strategicRisks, degraded: false, stale: false },
     realtimeSignalDensityCoverageCount,
-    ciiInputs: assessCiiInputAvailability(acled, aux, nowMs),
+    ciiInputs: assessCiiInputAvailability(acled, aux, nowMs, isAcledConfigured(), acledUnavailable),
   };
 }
 
@@ -2359,7 +2374,10 @@ export async function getRiskScores(
       }
       return filterRiskScoresResponse(freshResult, req.region);
     }
-  } catch { /* upstream failed, fall through to stale */ }
+  } catch (error) {
+    // Falls through to the stale copy, then to static baselines. A rejected input read already logged itself.
+    if (!(error instanceof RiskInputsUnavailableError)) console.error('[cii] risk-scores build failed', error);
+  }
 
   const stale = (await getCachedJson(RISK_STALE_CACHE_KEY)) as GetRiskScoresResponse | null;
   if (stale) {
