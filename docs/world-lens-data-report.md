@@ -29,7 +29,7 @@ This inventory uses the Nov 30, 2026 UTC embedded-store snapshot taken before ve
 | --- | --- | --- |
 | `conflict` | UCDP GED and Candidate Events best-estimate deaths from organized violence, grouped by event location. Higher means more recorded deaths. | Trailing 12 calendar months through the newest event day in a complete source window. The uncapped, deduplicated daily series sums UCDP's reported best estimates without a per-event minimum. A country with no recorded deaths in that complete window is measured as 0. An incomplete window or an older cache without the best-estimate daily aggregate leaves the lens unavailable. |
 | `growth` | Real GDP annual change, %. Higher means faster growth. | Prior calendar year in the latest IMF WEO vintage. Published historical estimates can be revised. |
-| `inflation` | National CPI year-over-year change, %. Higher means faster price rises. | Latest usable month within 120 days, with a national CPI observation for the same month a year earlier. |
+| `inflation` | National CPI year-over-year change, %. Higher means faster price rises. | Latest usable month within 150 days (120 until Dec 6, 2026), with a national CPI observation for the same month a year earlier. |
 | `debt` | General government gross debt as % of GDP. Higher means more debt relative to GDP. | Prior calendar year in the latest IMF WEO vintage. |
 | `trade` | Goods and services imports plus exports as % of GDP. Higher means more trade intensity. | Latest available WDI reading in the three completed calendar years. |
 | `fuel-imports` | Fuels as % of merchandise imports. Higher means fuels make up more of those imports. | Latest available WDI reading in the three completed calendar years. |
@@ -152,7 +152,7 @@ Measured counts are of 239. The gap classes count the priority countries without
 | Geopolitical risk | 44 | 33 / 62 | 29 | 0 | 0 | 0 | Caldara–Iacoviello publishes 44 countries |
 | Currency pressure | 236 | 61 / 62 | 1 | 0 | 0 | 0 | PS: no single representative currency, by design |
 | Equity benchmarks | 32 → 35 | 23 → 26 / 62 | 8 | 9 | 1 | 18 | See the equity table below |
-| Consumer inflation | 120 | 43 / 62 | 18 | 1 | 0 | 0 | The IMF newest print is older than the 120-day rule for 18 countries (SY 2019, YE 2015, SD 2023, MM 2020, CD 2017, AF Jan 2025, SS 2025, QA Aug 2025, AE Dec 2025; LB, ET, NG, TH and PS at Aug 2026 are 127 days old; KW, SO Jul 2026). AU is pinned to its quarterly series on purpose (b). TW and KP are not in the IMF CPI dataset |
+| Consumer inflation | 135 | 48 / 62 | 13 | 1 | 0 | 0 | The rule moved from 120 to 150 days on Dec 6, 2026 (120 countries to 135): TH, NG, ET, LB and PS (Aug 2026, 127 days old) joined, with BZ, BB, BW, CG, DJ, LK, MK, MR, PE and UY. The IMF newest print is still older than 150 days for 13 priority countries (SY 2019, YE 2015, SD 2023, MM 2020, CD 2017, AF Jan 2025, SS 2025, QA Aug 2025, AE Dec 2025; KW, SO Jul 2026). AU is pinned to its quarterly series on purpose (b). TW and KP are not in the IMF CPI dataset |
 | Economic growth | 193 → 195 | 59 → 60 / 62 | 2 | 0 | 0 | 0 | SY and KP are not in the WEO. PS and XK were dropped by a code mapping bug, fixed |
 | Public debt | 190 → 192 | 57 → 58 / 62 | 4 | 0 | 0 | 0 | SY, YE, SO, KP are not in the WEO debt series. PS and XK fixed |
 | Economic cycle | 17 | 17 / 62 | 45 | 0 | 0 | 0 | The OECD CLI dataflow returns 17 countries plus five aggregates. RU, SA and AR are absent from the response. Requests for NL, PL, CH, NO and SE return nothing |
@@ -204,7 +204,7 @@ Values now in the lens (30-day local-currency return, source in the period):
 | Gulf, Levant and North African equity (BH, OM, IQ, JO, LB, SY, LY) | A licensed market data feed, or each exchange's own terms-permitted feed. None was found keyless |
 | NG, PK, BD, KZ, MN, BY, UA equity | The same, plus a keyed aggregator such as Twelve Data or Financial Modeling Prep |
 | AR equity | Yahoo to resume MERVAL history, or a keyed feed |
-| Inflation lag (TH, NG, ET, LB, KW, SO) | A looser freshness rule (150 days would admit TH, NG, ET and LB), which would change the documented lens contract, or national statistics offices' own feeds |
+| Inflation lag (KW, SO) | A looser rule (170 days) or national statistics offices' own feeds. TH, NG, ET and LB were closed by the 150-day rule |
 | Economic cycle for RU, SA, AR and non-G20 | The OECD stopped publishing them in this dataflow; no keyless alternative has the same definition |
 | News coverage for 22 priority countries | More GDELT cohorts per week (the 300-observation floor is a fixed rule) |
 | Industrial activity for BH, HK, BY and earthquakes for micro-territories | Add curated NO₂ regions with a multi-year OMI backfill; add land polygons for the micro-territories |

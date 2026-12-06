@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseUnhcrOrigins, parseWdi, parseWeo } from '../scripts/seed-world-lens-indicators.mjs';
-import { collectWorldLenses, conflictDeaths, monthlyInflation, policyPressure } from '../scripts/seed-world-lenses.mjs';
+import { collectWorldLenses, conflictDeaths, monthlyInflation, monthlyLens, policyPressure } from '../scripts/seed-world-lenses.mjs';
 import ucdp from '../scripts/shared/ucdp-candidate.cjs';
 import {
   publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_DAY,
@@ -59,6 +59,18 @@ test('monthly inflation requires the same previous-year month and a recent natio
     JP: { frequency: 'Q', points },
     US: { frequency: 'M', points: [point('2024-10', 99), point('2025-10', 100)] },
   }, at), { KR: [2.5, Date.parse('2026-09-01'), '2026-09'] });
+});
+
+test('inflation accepts a month up to 150 days old while other monthly lenses keep 120', () => {
+  const point = (date: string, value: number) => ({ date, value });
+  const series = (month: string, year = Number(month.slice(0, 4))) =>
+    ({ frequency: 'M', points: [point(`${year - 1}${month.slice(4)}`, 100), point(month, 110)] });
+  // On 2026-12-06 August is 127 days old and July is 158.
+  const now = Date.parse('2026-12-06');
+  assert.deepEqual(monthlyInflation({ TH: series('2026-08'), KW: series('2026-07') }, now),
+    { TH: [10, Date.parse('2026-08-01'), '2026-08'] });
+  // The cycle and geopolitical-risk lenses keep their 120-day rule.
+  assert.deepEqual(monthlyLens({ TH: { value: 1, period: '2026-08' }, KR: { value: 2, period: '2026-09' } }, now), { KR: [2, Date.parse('2026-09-01'), '2026-09'] });
 });
 
 test('conflict uses exact best estimates by event location and measures zero only with a complete 12-month window', async () => {

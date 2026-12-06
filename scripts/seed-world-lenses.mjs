@@ -87,12 +87,16 @@ export function policyPressure(snapshot, now) {
   return results;
 }
 
-export function monthlyLens(series, now) {
+// Statistics offices publish consumer prices with a lag that varies by country, so
+// inflation accepts a month up to 150 days old; the other monthly lenses keep 120.
+export const INFLATION_MAX_AGE_DAYS = 150;
+
+export function monthlyLens(series, now, maxAgeDays = 120) {
   const results = {};
   for (const [country, row] of Object.entries(series ?? {})) {
     if (!countries.has(country) || !Number.isFinite(row?.value) || !MONTH.test(row.period)) continue;
     const asOf = Date.parse(`${row.period}-01`);
-    if (asOf <= now && asOf >= now - 120 * WORLD_LENS_DAY) results[country] = [row.value, asOf, row.period];
+    if (asOf <= now && asOf >= now - maxAgeDays * WORLD_LENS_DAY) results[country] = [row.value, asOf, row.period];
   }
   return results;
 }
@@ -106,7 +110,7 @@ export function monthlyInflation(series, now) {
     const periods = [...points.keys()].sort().reverse();
     for (const period of periods) {
       const asOf = Date.parse(`${period}-01`);
-      if (asOf > now || asOf < now - 120 * WORLD_LENS_DAY) continue;
+      if (asOf > now || asOf < now - INFLATION_MAX_AGE_DAYS * WORLD_LENS_DAY) continue;
       const prior = points.get(`${Number(period.slice(0, 4)) - 1}${period.slice(4)}`);
       if (!prior) continue;
       const value = Number((100 * (points.get(period) / prior - 1)).toFixed(4));
@@ -114,7 +118,7 @@ export function monthlyInflation(series, now) {
       break;
     }
   }
-  return monthlyLens(yoy, now);
+  return monthlyLens(yoy, now, INFLATION_MAX_AGE_DAYS);
 }
 
 export async function collectWorldLenses(read = key => readCanonicalValue(key, { strict: true }), now = Date.now()) {
