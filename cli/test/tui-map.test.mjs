@@ -248,12 +248,18 @@ describe('map view', () => {
     const { app, map } = makeApp();
     app.render();
     const r = map.mapRect;
-    const cable = map.drawn.lines.find((l) => l.f.layer === 'cables');
-    assert.ok(cable, 'a cable was drawn');
-    const [x0, y0] = cable.segs[Math.floor(cable.segs.length / 2)];
-    const cx = r.x + Math.floor(x0 / 2);
-    const cy = r.y + Math.floor(y0 / 4);
-    mouse(app, 'move', cx, cy);
+    // A cable can cross a port's hit area, so use the first drawn cable whose midpoint hovers as a cable.
+    let cx = 0;
+    let cy = 0;
+    let found = false;
+    for (const cable of map.drawn.lines.filter((l) => l.f.layer === 'cables')) {
+      const [x0, y0] = cable.segs[Math.floor(cable.segs.length / 2)];
+      cx = r.x + Math.floor(x0 / 2);
+      cy = r.y + Math.floor(y0 / 4);
+      mouse(app, 'move', cx, cy);
+      if (map.hovered && map.hovered.layer === 'cables') { found = true; break; }
+    }
+    assert.ok(found, 'a cable was drawn and can be hovered');
     assert.equal(map.hovered && map.hovered.layer, 'cables');
     app.render();
     assert.match(text(app), new RegExp(map.hovered.name.slice(0, 10)));

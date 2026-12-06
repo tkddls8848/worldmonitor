@@ -61,11 +61,12 @@ function sourceMock(name: SeedName) {
         const href = String(url);
         if (href.startsWith('https://redis.example')) return fake.fetchImpl(url, init);
         if (failureMode === 'all') return new Response('', { status: 503 });
-        if (href.endsWith('/cable/cable-geo.json')) return Response.json({ features: [] });
-        if (href.endsWith('/landing-point/landing-point-geo.json')) return Response.json({ features: [] });
-        if (href.includes('/cable/')) {
-          const id = href.split('/').pop().replace('.json', '');
-          return Response.json({ name: id, landing_points: [], owners: [], rfs_year: null });
+        if (href === 'https://overpass-api.de/api/interpreter') {
+          // 45 named underwater lines: enough cables to clear the seeder's minimum.
+          return Response.json({ elements: Array.from({ length: 45 }, (_, i) => ({
+            type: 'way', id: i + 1, tags: { name: 'Test Cable ' + i, communication: 'line', location: 'underwater' },
+            geometry: [{ lat: 0, lon: i }, { lat: 1, lon: i + 1 }],
+          })) });
         }
         throw new Error('Unexpected cable URL: ' + href);
       };
