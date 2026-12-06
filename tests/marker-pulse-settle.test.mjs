@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
 
-const css = readFileSync(resolve(repoRoot, 'src/styles/main.css'), 'utf8');
+// Checkouts with CRLF line endings must parse the same as LF ones.
+const css = readFileSync(resolve(repoRoot, 'src/styles/main.css'), 'utf8').replace(/\r\n/g, '\n');
 const mapSrc = readFileSync(resolve(repoRoot, 'src/components/Map.ts'), 'utf8');
 
 // #4669: every map-scoped infinite pulse must stop once the map settles, so the
