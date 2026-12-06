@@ -123,7 +123,7 @@ export const COMPARISON_NARRATIVES = {
       {
         name: 'World Monitor',
         paragraphs: [
-          'World Monitor is the pick when the reason you searched is coverage: every theatre rather than one, and conflict next to shipping, aviation, markets, cables and seismic signals. The map is free with no signup. Each panel names its source, and news items carry badges for the outlet\'s editorial tier, propaganda risk and state affiliation where they apply, so a reader can check where a marker came from.',
+          'World Monitor is the pick when the reason you searched is coverage: every theatre rather than one, and conflict next to shipping, aviation, markets and seismic signals. The map is free with no signup. Each panel names its source, and news items carry badges for the outlet\'s editorial tier, propaganda risk and state affiliation where they apply, so a reader can check where a marker came from.',
           'It also answers the second reason teams leave a map: they want to be told. On Pro, alert rules filter by country, event type and severity and deliver to Slack, Microsoft Teams, Discord, Telegram, email or a webhook signed with HMAC-SHA256, in real time or as a daily digest. Real-time alerts link to the original report, and email digests link every item. Alerts are scoped by country, not by a radius around a site, and World Monitor aggregates published reports rather than verifying events on the ground.',
         ],
       },
@@ -131,7 +131,7 @@ export const COMPARISON_NARRATIVES = {
         name: 'Liveuamap',
         paragraphs: [
           'Liveuamap is a live news map centered on conflict and security events, with a long public audience and region-specific variants. The free, ad-funded map is the product most people mean by the name. The paid API is a separate SKU: Pro at $150/month for 200 requests/day and Enterprise from $1,000/month for 1,500 requests/day, published at liveuamap.com/promo/api. It is fast at headlines. It is not a multi-domain watch.',
-          'Pick Liveuamap when you want a familiar conflict map and you do not need maritime AIS, aviation, markets, cables, or seismic context on the same canvas. Pick something else when the API quota or the missing domains are the reason you searched for alternatives.',
+          'Pick Liveuamap when you want a familiar conflict map and you do not need maritime AIS, aviation, markets, or seismic context on the same canvas. Pick something else when the API quota or the missing domains are the reason you searched for alternatives.',
         ],
       },
       {
@@ -186,7 +186,7 @@ export const COMPARISON_NARRATIVES = {
     ],
     evaluationHeading: 'What to look for in a Liveuamap alternative',
     evaluationProse: [
-      'Start with the job, not the logo. If the job is "see conflict headlines on a map," Liveuamap and ConflictZone.io are in-category. If the job is "cite structured events in a paper," ACLED is the category and the maps are a distraction. If the job is "know when a strait, a cable, and an airspace closure moved together," you are no longer shopping for a Liveuamap alternative; you are shopping for fusion.',
+      'Start with the job, not the logo. If the job is "see conflict headlines on a map," Liveuamap and ConflictZone.io are in-category. If the job is "cite structured events in a paper," ACLED is the category and the maps are a distraction. If the job is "know when a strait, a port, and an airspace closure moved together," you are no longer shopping for a Liveuamap alternative; you are shopping for fusion.',
       'Score five axes that survive a sales call. Latency: live and minute-level feeds versus daily, weekly, or monthly publications. Domain coverage: conflict only versus conflict plus maritime, aviation, markets, and infrastructure. Access: signup wall, license, or none. Programmatic surface: a published REST quota, a hosted MCP server, or neither. Archive: a rolling headline window versus a citable dataset with a start year.',
       'Then score honesty. A vendor that publishes API prices can be compared on price. A vendor that does not must be marked undisclosed. A vendor whose MCP status is a community wrapper must be labelled as such. The matrix on this page is the checklist. If a candidate cannot fill a cell from a public page, the cell stays empty of invention.',
     ],
@@ -204,7 +204,7 @@ export const COMPARISON_NARRATIVES = {
       'Keep two tabs open when the job is mixed. A fusion dashboard does not make ACLED\'s EULA go away. A coded dataset does not draw AIS. The failure mode for this query is buying one product to do four jobs. Use the concession list as the shopping list for the jobs you are not buying from us.',
     ],
     whyWeWinBody: [
-      'The fusion claim is the one Liveuamap cannot match by adding a SKU. World Monitor puts conflict next to maritime AIS, aviation, markets, cables, and seismic signals on one free map, then sells the same picture programmatically: API Starter at $99.99/month for 1,000 requests/day, MCP from Pro at $39.99/month. That is five times Liveuamap Pro\'s daily quota at a lower list price, with domains Liveuamap does not track.',
+      'The fusion claim is the one Liveuamap cannot match by adding a SKU. World Monitor puts conflict next to maritime AIS, aviation, markets, and seismic signals on one free map, then sells the same picture programmatically: API Starter at $99.99/month for 1,000 requests/day, MCP from Pro at $39.99/month. That is five times Liveuamap Pro\'s daily quota at a lower list price, with domains Liveuamap does not track.',
       'We still lose cells on purpose. ACLED remains the citable archive. ISW remains the campaign narrator. UNOSAT remains the satellite damage shop. Deep State Map remains the Ukraine geometry. The win is the no-signup multi-domain watch plus a published programmatic path, not a sweep of every column.',
     ],
     extraFaqs: [

@@ -279,7 +279,7 @@ function renderCountryRiskUseCase({ tpl, baseUrl, lastmod }) {
       </ul>
 
       <h2>Worked example: five-country supplier footprint</h2>
-      <p>Suppose exposure is Taiwan (semiconductors), Mexico (assembly), Poland (logistics), Egypt (Suez and cable landings), and Vietnam (electronics).</p>
+      <p>Suppose exposure is Taiwan (semiconductors), Mexico (assembly), Poland (logistics), Egypt (Suez), and Vietnam (electronics).</p>
       <p>The baseline puts Taiwan Strait and Suez activity alongside dated country instability readings. The monitoring decision changes when Taiwan Strait or Suez signals move, or when a supplier-city keyword monitor fires — not when a generic “regional tension” headline repeats. The analyst leaves the session with a dated note, threshold watchers, and an opened Taiwan country brief rather than a vague “keep an eye on Asia” reminder.</p>
 
       <h2>Provenance, freshness, and limits</h2>
@@ -586,7 +586,7 @@ function renderSupplyChainDisruptionsUseCase({ tpl, baseUrl, lastmod }) {
     },
   };
   const dashboardHref = withContentAttribution(
-    '/dashboard?chokepoint=bab_el_mandeb&layers=ais,tradeRoutes,hotspots,sanctions,flights,cables&timeRange=24h',
+    '/dashboard?chokepoint=bab_el_mandeb&layers=ais,tradeRoutes,hotspots,sanctions,flights&timeRange=24h',
     handoffs.dashboard,
   );
   const proHref = withContentAttribution('/pro', handoffs.pro);
@@ -629,7 +629,7 @@ function renderSupplyChainDisruptionsUseCase({ tpl, baseUrl, lastmod }) {
       <h2>Product proof used by this workflow</h2>
       <ul>
         <li>Chokepoint and waterway pages plus live <code>chokepoint=</code> map deep links.</li>
-        <li>AIS / trade-route layers, hotspot escalation, sanctions context, flights, and cable/infrastructure adjacency where relevant.</li>
+        <li>AIS / trade-route layers, hotspot escalation, sanctions context, flights, and infrastructure adjacency where relevant.</li>
         <li>Country risk pages for supplier geographies.</li>
         <li>Commodity Monitor and related market surfaces for confirmation — labeled as markets, not causal proof.</li>
         <li>Optional Pro alerts plus API/MCP automation for continuing watch.</li>
@@ -650,7 +650,7 @@ function renderSupplyChainDisruptionsUseCase({ tpl, baseUrl, lastmod }) {
       </ul>
 
       <h2>Exact next action</h2>
-      <p>Open the Bab el-Mandeb chokepoint state with AIS, trade routes, hotspots, sanctions, flights, and cables for a 24-hour window, then retarget to your exposure list.</p>
+      <p>Open the Bab el-Mandeb chokepoint state with AIS, trade routes, hotspots, sanctions, and flights for a 24-hour window, then retarget to your exposure list.</p>
       <p><a class="cta" ${handoffAttributes(handoffs.dashboard, escapeHtml)} data-dashboard-link href="${escapeHtml(dashboardHref)}">Open Bab el-Mandeb disruption map →</a></p>
       <p>Secondary handoffs when they continue this workflow:</p>
       <ul class="related">

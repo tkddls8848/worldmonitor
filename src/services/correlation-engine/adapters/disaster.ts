@@ -3,7 +3,7 @@ import type { AppContext } from '@/app/app-context';
 import type { DomainAdapter, SignalEvidence } from '../types';
 import { normalizeToCountryCode } from '../country-normalization';
 
-// v1 weights: wildfire and cable_alert deferred — renormalized to sum to 1.0.
+// v1 weights: wildfire deferred — renormalized to sum to 1.0.
 const WEIGHTS: Record<string, number> = {
   earthquake: 0.55,
   infra_outage: 0.45,
@@ -82,7 +82,7 @@ export const disasterAdapter: DomainAdapter = {
       });
     }
 
-    // TODO: Add wildfire (FIRMS) and cable health signals when available
+    // TODO: Add wildfire (FIRMS) signals when available
     // in AppContext.intelligenceCache.
 
     return signals;

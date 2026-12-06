@@ -150,7 +150,6 @@
         "conflicts": "Conflictzones in-/uitschakelen",
         "hotspots": "Inlichtingen-hotspots in-/uitschakelen",
         "protests": "Protesten & onrust in-/uitschakelen",
-        "cables": "Onderzeese kabels in-/uitschakelen",
         "pipelines": "Pijpleidingen in-/uitschakelen",
         "nuclear": "Nucleaire faciliteiten in-/uitschakelen",
         "bases": "Militaire bases in-/uitschakelen",
@@ -198,7 +197,6 @@
         "conflict": "Conflicten",
         "base": "Militaire basis",
         "pipeline": "Pijpleiding",
-        "cable": "Onderzeese kabel",
         "datacenter": "Datacentrum",
         "earthquake": "Aardbeving",
         "outage": "Storing",
@@ -381,7 +379,6 @@
       },
       "infra": {
         "pipeline": "Pijpleidingen",
-        "cable": "Onderzeese kabels",
         "datacenter": "Datacenters",
         "base": "Militaire bases",
         "nuclear": "Nabij nucleair",
@@ -495,7 +492,6 @@
       "timeAll": "Alle",
       "layers": {
         "aiDataCenters": "AI-datacenters",
-        "underseaCables": "Onderzeese kabels",
         "internetOutages": "Internetstoringen",
         "cyberThreats": "Cyberbedreigingen",
         "naturalEvents": "Natuurlijke gebeurtenissen",
@@ -548,7 +544,6 @@
         "protest": "Protest",
         "protestsCount": "{{count}} protesten",
         "dataCentersCount": "{{count}} datacenters",
-        "underseaCable": "Onderzeese kabel",
         "pipeline": "Pijpleiding",
         "conflictZone": "Conflictzone",
         "naturalEvent": "Natuurlijke gebeurtenis",
@@ -556,7 +551,6 @@
         "port": "Haven",
         "disruption": "Ontregeling",
         "advisory": "Adviserend",
-        "repairShip": "Reparatie schip",
         "internetOutage": "Internetstoring",
         "medium": "gemiddeld",
         "news": "Nieuws",
@@ -597,7 +591,6 @@
           "techStartupHubs": "Grote startup-ecosystemen (SF, NYC, Londen, etc.)",
           "techCloudRegions": "AWS-, Azure- en GCP-datacenterregio's",
           "techAccelerators": "Y Combinator, Techstars, 500 Startups-locaties",
-          "infraCables": "Grote onderzeese glasvezelkabels (internetbackbone)",
           "infraDatacenters": "AI-rekenclusters >=10.000 GPU's",
           "infraOutages": "Internetstoringen en serviceonderbrekingen",
           "naturalEventsTech": "Aardbevingen, stormen, branden (kan datacenters treffen)",
@@ -608,7 +601,6 @@
           "financeCenters": "Mondiale en regionale financiële hubs",
           "financeCentralBanks": "Monetaire beleidsinstellingen wereldwijd",
           "financeCommodityHubs": "Belangrijke uitwisselingen, havens en raffinagehubs",
-          "financeCables": "Grote onderzeese glasvezelroutes die verbonden zijn met de marktinfrastructuur",
           "financePipelines": "Routes van olie-/gaspijpleidingen die van invloed zijn op de energiemarkten",
           "financeOutages": "Internetverstoringen die de marktactiviteiten kunnen beïnvloeden",
           "financeCyberThreats": "Beveiligingsgebeurtenissen rond financiële infrastructuur",
@@ -624,7 +616,6 @@
           "militaryBases": "Militaire installaties VS/NAVO, China, Rusland (150+)",
           "militaryNuclear": "Energiecentrales, verrijking, wapenfaciliteiten",
           "militaryActivity": "Live volgen van militaire vliegtuigen en schepen",
-          "infraCablesFull": "Grote onderzeese glasvezelkabels (20 backbone-routes)",
           "infraPipelinesFull": "Olie-/gaspijpleidingen (Nord Stream, TAPI, enz.)",
           "infraDatacentersFull": "Alleen AI-rekenclusters >=10.000 GPU's",
           "transportShipping": "Live scheepsposities van scheepstransponders",
@@ -701,7 +692,6 @@
     },
     "relatedAssets": {
       "pipeline": "Pijpleiding",
-      "cable": "Kabel",
       "datacenter": "Datacentrum",
       "base": "Basis",
       "nuclear": "Nucleair"
@@ -845,13 +835,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kabels",
         "pipelines": "Pijpleidingen",
         "ports": "Poorten",
         "chokepoints": "Knelpunten"
       },
       "filterType": {
-        "cable": "kabel",
         "pipeline": "pijpleiding",
         "port": "haven",
         "chokepoint": "knelpunt",
@@ -867,13 +855,10 @@
       },
       "capacityPercent": "{{percent}}% capaciteit",
       "noCountryImpacts": "Er zijn geen landeneffecten gedetecteerd",
-      "alternativeRoutes": "Alternatieve routes",
-      "sharesCutZone": "zelfde zeestraat",
-      "estimateNote": "Schatting: kabelcapaciteit en redundantie zijn benaderd, niet gemeten.",
       "countriesAffected": "Betrokken landen ({{count}})",
       "links": "koppelingen",
       "selectInfrastructureHint": "Selecteer infrastructuur om de cascade-impact te analyseren",
-      "infoTooltip": "<strong>Cascadeanalyse</strong> Modelleert afhankelijkheden van de infrastructuur:<ul><li>Onderzeese kabels, pijpleidingen, havens, knelpunten</li><li>Selecteer infrastructuur om storingen te simuleren</li><li>Toont getroffen landen en capaciteitsverlies</li><li>Identificeert overtollige routes</li></ul>Gegevens uit TeleGeography en industriële bronnen."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "intelligenceFindings": {
       "badgeTitle": "Bevindingen van inlichtingen",
@@ -2730,34 +2715,6 @@
       "operating": "Momenteel operationeel en transporteert grondstoffen.",
       "construction": "Momenteel in aanbouw."
     },
-    "cable": {
-      "fault": "STORING",
-      "degraded": "VERSLECHTERD",
-      "active": "ACTIEF",
-      "major": "ERNSTIG",
-      "cable": "KABEL",
-      "subtitle": "Onderzeese glasvezelkabel",
-      "type": "ZEEKABEL",
-      "advisory": "STORINGSADVIES",
-      "repairDeployment": "REPARATIE-INZET",
-      "repairStatus": {
-        "onStation": "Op station",
-        "enRoute": "Onderweg"
-      },
-      "health": {
-        "evidence": "GEZONDHEIDSBEWIJS"
-      },
-      "description": "Onderzeese telecommunicatiekabel voor internationaal internetverkeer. Deze glasvezelkabels vormen de ruggengraat van de wereldwijde internetconnectiviteit en verzenden meer dan 95% van de intercontinentale gegevens."
-    },
-    "repairShip": {
-      "note": "Tracking van reparatieschip wijst op actieve inzet richting storingslocatie.",
-      "badge": "REPARATIESCHIP",
-      "description": "Het volgen van reparatieschepen duidt op actieve inzet ter ondersteuning van onderzeese kabelherstel.",
-      "status": {
-        "onStation": "OP STATION",
-        "enRoute": "ONDERWEG"
-      }
-    },
     "strategic": "STRATEGISCH",
     "verified": "GEVERIFIEERD",
     "sampledList": "Steekproef van {{count}} gebeurtenissen weergegeven.",
@@ -2833,11 +2790,6 @@
       "d": "{{count}}d geleden"
     },
     "updated": "Bijgewerkt",
-    "cableAdvisory": {
-      "reported": "GEMELD",
-      "impact": "INVLOED",
-      "eta": "Geschatte aankomsttijd"
-    },
     "outage": {
       "levels": {
         "total": "TOTALE BLACK-OUT",
@@ -3761,7 +3713,6 @@
     },
     "infra": {
       "pipeline": "Pijpleidingen",
-      "cable": "Onderzeese kabels",
       "datacenter": "Datacenters",
       "base": "Militaire bases",
       "nuclear": "Nabij nucleair",

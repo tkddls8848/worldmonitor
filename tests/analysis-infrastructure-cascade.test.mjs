@@ -14,30 +14,6 @@ import {
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Two Atlantic cables sharing GB so the redundancy finder has an alternative.
-const CABLES = [
-  {
-    id: 'atlantic-1',
-    name: 'Atlantic Express',
-    points: [
-      [-10, 50],
-      [-70, 40],
-    ],
-    capacityTbps: 100,
-    countriesServed: [
-      { country: 'GB', capacityShare: 0.6, isRedundant: false },
-      { country: 'US', capacityShare: 0.3, isRedundant: true },
-    ],
-    landingPoints: [{ country: 'GB', countryName: 'United Kingdom', lat: 50, lon: -10 }],
-  },
-  {
-    id: 'atlantic-2',
-    name: 'Atlantic Backup',
-    points: [[-9, 51]],
-    countriesServed: [{ country: 'GB', capacityShare: 0.2, isRedundant: true }],
-  },
-];
-
 const PIPELINES = [
   {
     id: 'transnorth',
@@ -67,7 +43,6 @@ const WATERWAYS = [
 
 function buildFixtureGraph() {
   return buildDependencyGraph({
-    cables: CABLES,
     pipelines: PIPELINES,
     ports: PORTS,
     waterways: WATERWAYS,
@@ -85,16 +60,15 @@ describe('infrastructure cascade core — graph build', () => {
   it('creates one node per asset plus every country reachable from the datasets', () => {
     const stats = getGraphStats(buildFixtureGraph());
 
-    assert.equal(stats.cables, 2);
     assert.equal(stats.pipelines, 1);
     assert.equal(stats.ports, 2);
     assert.equal(stats.chokepoints, 1);
-    // GB/US from cables, NO/DE from the pipeline, SG/NL from port locations,
+    // NO/DE from the pipeline, SG/NL from port locations,
     // CN/JP/KR pulled in by the Singapore trade-route + Malacca dependencies.
-    assert.equal(stats.countries, 9);
-    assert.equal(stats.nodes, 15);
-    // 4 cable→country, 2 pipeline→country, 5 port→country, 4 chokepoint edges.
-    assert.equal(stats.edges, 15);
+    assert.equal(stats.countries, 7);
+    assert.equal(stats.nodes, 11);
+    // 2 pipeline→country, 5 port→country, 4 chokepoint edges.
+    assert.equal(stats.edges, 11);
   });
 
   it('weights port→country edges by port type and rank, and indexes edges both ways', () => {
@@ -123,56 +97,46 @@ describe('infrastructure cascade core — graph build', () => {
   });
 
   it('falls back to the bundled pipeline and port datasets when none are supplied', () => {
-    const stats = getGraphStats(buildDependencyGraph({ cables: [], waterways: [] }));
+    const stats = getGraphStats(buildDependencyGraph({ waterways: [] }));
 
     assert.ok(stats.pipelines >= 20, `expected the bundled PIPELINES, got ${stats.pipelines}`);
     assert.ok(stats.ports >= 20, `expected the bundled PORTS, got ${stats.ports}`);
-    assert.equal(stats.cables, 0);
   });
 });
 
 describe('infrastructure cascade core — cascade simulation', () => {
-  it('propagates a cable failure to the countries it serves', () => {
-    const result = calculateCascade(buildFixtureGraph(), 'cable:atlantic-1', 1.0);
+  it('propagates a pipeline failure to the countries it serves', () => {
+    const result = calculateCascade(buildFixtureGraph(), 'pipeline:transnorth', 1.0);
 
     assert.ok(result);
-    assert.equal(result.source.name, 'Atlantic Express');
+    assert.equal(result.source.name, 'TransNorth');
+    assert.equal(result.redundancies, undefined, 'the cable-only alternatives list is gone');
+    assert.equal(result.dataQuality, undefined, 'the cable estimate caveat is gone');
 
-    const byCountry = new Map(result.countriesAffected.map(c => [c.country, c]));
-    assert.deepEqual(result.countriesAffected.map(c => c.country), ['GB', 'US']);
+    assert.deepEqual(result.countriesAffected.map(c => c.country).sort(), ['DE', 'NO']);
+    const no = result.countriesAffected.find(c => c.country === 'NO');
+    // 0.2 strength * (1 - 0.3 redundancy) = 0.14 → low
+    assert.equal(no.impactLevel, 'low');
+    closeTo(no.affectedCapacity, 0.14, 'NO capacity share');
 
-    // 0.6 strength, no redundancy → high
-    assert.equal(byCountry.get('GB').impactLevel, 'high');
-    closeTo(byCountry.get('GB').affectedCapacity, 0.6, 'GB capacity share');
-
-    // 0.3 strength halved by 0.5 redundancy → 0.15 → low
-    assert.equal(byCountry.get('US').impactLevel, 'low');
-    closeTo(byCountry.get('US').affectedCapacity, 0.3, 'US capacity share');
-
-    const gb = result.affectedNodes.find(n => n.node.id === 'country:GB');
-    assert.equal(gb.pathLength, 1);
-    assert.deepEqual(gb.dependencyChain, ['cable:atlantic-1', 'country:GB']);
-    assert.equal(gb.redundancyAvailable, false);
-    assert.equal(gb.estimatedRecovery, 'High - limited redundancy');
-
-    const us = result.affectedNodes.find(n => n.node.id === 'country:US');
-    assert.equal(us.redundancyAvailable, true);
+    const node = result.affectedNodes.find(n => n.node.id === 'country:NO');
+    assert.equal(node.pathLength, 1);
+    assert.deepEqual(node.dependencyChain, ['pipeline:transnorth', 'country:NO']);
   });
 
   it('scales impact with disruptionLevel and drops sub-threshold effects', () => {
     const graph = buildFixtureGraph();
 
-    const half = calculateCascade(graph, 'cable:atlantic-1', 0.5);
-    const halfGb = half.countriesAffected.find(c => c.country === 'GB');
-    assert.equal(halfGb.impactLevel, 'medium', '0.6 * 0.5 = 0.30 → medium');
+    const half = calculateCascade(graph, 'chokepoint:malacca_strait', 0.5);
+    const halfJp = half.countriesAffected.find(c => c.country === 'JP');
+    assert.equal(halfJp.impactLevel, 'medium', '0.6 * 0.5 * 0.7 = 0.21 → medium');
 
-    const faint = calculateCascade(graph, 'cable:atlantic-1', 0.1);
+    const faint = calculateCascade(graph, 'pipeline:transnorth', 0.2);
     assert.deepEqual(
-      faint.countriesAffected.map(c => c.country),
-      ['GB'],
-      'US falls under the 0.05 impact floor at disruptionLevel 0.1',
+      faint.countriesAffected,
+      [],
+      '0.2 * 0.2 * 0.7 = 0.028 falls under the 0.05 impact floor',
     );
-    assert.equal(faint.countriesAffected[0].impactLevel, 'low');
   });
 
   it('walks multi-hop chokepoint → port → country chains and multiplies path capacity', () => {
@@ -202,23 +166,10 @@ describe('infrastructure cascade core — cascade simulation', () => {
     assert.equal(cn.impactLevel, 'medium');
   });
 
-  it('offers alternative cables that serve the same countries', () => {
-    const result = calculateCascade(buildFixtureGraph(), 'cable:atlantic-1', 1.0);
-
-    assert.deepEqual(result.redundancies, [
-      { id: 'atlantic-2', name: 'Atlantic Backup', capacityShare: 0.2, avoidsCutZone: true },
-    ]);
-  });
-
-  it('reports no redundancies for non-cable sources', () => {
-    const result = calculateCascade(buildFixtureGraph(), 'chokepoint:malacca_strait', 1.0);
-    assert.deepEqual(result.redundancies, []);
-  });
-
   it('returns null for an unknown source id', () => {
     const graph = buildFixtureGraph();
-    assert.equal(calculateCascade(graph, 'cable:does-not-exist', 1.0), null);
-    assert.equal(calculateCascade(graph, 'country:GB', 1.0)?.affectedNodes.length, 0);
+    assert.equal(calculateCascade(graph, 'pipeline:does-not-exist', 1.0), null);
+    assert.equal(calculateCascade(graph, 'country:NO', 1.0)?.affectedNodes.length, 0);
   });
 });
 

@@ -18,7 +18,7 @@ import { CURATED_COUNTRIES } from '@/config/countries';
 import { getCountryMapFocus } from '@/app/country-map-focus';
 import { INTEL_HOTSPOTS, CONFLICT_ZONES } from '@/config/geo';
 import type { NewsItem, MapLayers, MilitaryBase } from '@/types';
-import { UNDERSEA_CABLES, NUCLEAR_FACILITIES } from '@/config/geo-map';
+import { NUCLEAR_FACILITIES } from '@/config/geo-map';
 import { PIPELINES } from '@/config/pipelines';
 import { AI_DATA_CENTERS } from '@/config/ai-datacenters';
 import { STOCK_EXCHANGES, FINANCIAL_CENTERS, CENTRAL_BANKS, COMMODITY_HUBS } from '@/config/finance-geo';
@@ -235,19 +235,6 @@ export class SearchSelectionDispatcher {
           ctx.map?.enableLayer('pipelines');
           ctx.mapLayers.pipelines = true;
           ctx.map?.triggerPipelineClick(pipeline.id);
-        }, 300, epoch);
-      }
-      case 'cable': {
-        return this.schedule((commitMatch) => {
-          const cable = this.resolveScheduledResultData<typeof UNDERSEA_CABLES[0]>(
-            result,
-            commitMatch,
-          );
-          if (!cable) return false;
-          ctx.map?.setView('global');
-          ctx.map?.enableLayer('cables');
-          ctx.mapLayers.cables = true;
-          ctx.map?.triggerCableClick(cable.id);
         }, 300, epoch);
       }
       case 'datacenter': {

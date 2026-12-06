@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "خطوط أنابيب",
-      "cable": "كابلات بحرية",
       "datacenter": "مراكز بيانات",
       "base": "قواعد عسكرية",
       "nuclear": "نووي قريب",
@@ -535,7 +534,6 @@
         "conflicts": "تبديل مناطق النزاع",
         "hotspots": "تبديل البؤر الاستخباراتية",
         "protests": "تبديل الاحتجاجات والاضطرابات",
-        "cables": "تبديل الكابلات البحرية",
         "pipelines": "تبديل خطوط الأنابيب",
         "nuclear": "تبديل المنشآت النووية",
         "bases": "تبديل القواعد العسكرية",
@@ -593,7 +591,6 @@
         "conflict": "نزاع",
         "base": "قاعدة عسكرية",
         "pipeline": "خط أنابيب",
-        "cable": "كابل بحري",
         "datacenter": "مركز بيانات",
         "earthquake": "زلزال",
         "outage": "انقطاع",
@@ -827,7 +824,6 @@
       },
       "infra": {
         "pipeline": "خطوط أنابيب",
-        "cable": "كابلات بحرية",
         "datacenter": "مراكز بيانات",
         "base": "قواعد عسكرية",
         "nuclear": "نووي قريب",
@@ -1107,7 +1103,6 @@
     },
     "relatedAssets": {
       "pipeline": "خط أنابيب",
-      "cable": "كابل",
       "datacenter": "مركز بيانات",
       "base": "قاعدة",
       "nuclear": "نووي"
@@ -1154,7 +1149,6 @@
       },
       "layers": {
         "aiDataCenters": "مراكز بيانات AI",
-        "underseaCables": "الكابلات البحرية",
         "internetOutages": "انقطاعات الإنترنت",
         "cyberThreats": "التهديدات السيبرانية",
         "naturalEvents": "أحداث طبيعية",
@@ -1200,7 +1194,6 @@
         "protest": "احتجاج",
         "protestsCount": "{{count}} احتجاج",
         "dataCentersCount": "{{count}} مركز بيانات",
-        "underseaCable": "كابل بحري",
         "pipeline": "خط أنابيب",
         "conflictZone": "منطقة نزاع",
         "naturalEvent": "حدث طبيعي",
@@ -1208,7 +1201,6 @@
         "port": "ميناء",
         "disruption": "انقطاع",
         "advisory": "تحذير",
-        "repairShip": "سفينة إصلاح",
         "internetOutage": "انقطاع إنترنت",
         "medium": "متوسط",
         "news": "أخبار",
@@ -1249,7 +1241,6 @@
           "techStartupHubs": "أنظمة بيئية رئيسية للشركات الناشئة (سان فرانسيسكو، نيويورك، لندن، إلخ.)",
           "techCloudRegions": "مناطق مراكز بيانات AWS و Azure و GCP",
           "techAccelerators": "مواقع Y Combinator و Techstars و 500 Startups",
-          "infraCables": "كابلات ألياف ضوئية بحرية رئيسية (العمود الفقري للإنترنت)",
           "infraDatacenters": "مجموعات حوسبة AI بـ 10,000+ GPU",
           "infraOutages": "انقطاعات الإنترنت وتعطل الخدمات",
           "naturalEventsTech": "زلازل وعواصف وحرائق (قد تؤثر على مراكز البيانات)",
@@ -1260,7 +1251,6 @@
           "financeCenters": "مراكز مالية عالمية وإقليمية",
           "financeCentralBanks": "مؤسسات السياسة النقدية حول العالم",
           "financeCommodityHubs": "بورصات وموانئ ومراكز تكرير رئيسية",
-          "financeCables": "مسارات ألياف بحرية رئيسية مرتبطة بالبنية التحتية للأسواق",
           "financePipelines": "مسارات أنابيب النفط/الغاز المؤثرة على أسواق الطاقة",
           "financeOutages": "انقطاعات إنترنت قد تؤثر على عمليات الأسواق",
           "financeCyberThreats": "أحداث أمنية حول البنية التحتية المالية",
@@ -1276,7 +1266,6 @@
           "militaryBases": "منشآت عسكرية أمريكية/NATO وصينية وروسية (150+)",
           "militaryNuclear": "محطات طاقة ومنشآت تخصيب ومنشآت أسلحة",
           "militaryActivity": "تتبع مباشر للطائرات والسفن العسكرية",
-          "infraCablesFull": "كابلات ألياف ضوئية بحرية رئيسية (20 مساراً أساسياً)",
           "infraPipelinesFull": "أنابيب نفط/غاز (Nord Stream، TAPI، إلخ.)",
           "infraDatacentersFull": "مجموعات حوسبة AI بـ 10,000+ GPU فقط",
           "transportShipping": "مواقع السفن المباشرة من أجهزة إرسال السفن",
@@ -1411,13 +1400,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "كابلات",
         "pipelines": "أنابيب",
         "ports": "موانئ",
         "chokepoints": "نقاط اختناق"
       },
       "filterType": {
-        "cable": "كابل",
         "pipeline": "خط أنابيب",
         "port": "ميناء",
         "chokepoint": "نقطة اختناق",
@@ -1433,13 +1420,10 @@
       },
       "capacityPercent": "{{percent}}% من السعة",
       "noCountryImpacts": "لم يتم رصد تأثيرات على الدول",
-      "alternativeRoutes": "مسارات بديلة",
-      "sharesCutZone": "نفس نقطة الاختناق",
-      "estimateNote": "تقديري: سعة الكابلات والتكرار تقريبية وليست مقيسة.",
       "countriesAffected": "الدول المتأثرة ({{count}})",
       "links": "روابط",
       "selectInfrastructureHint": "اختر بنية تحتية لتحليل التأثير المتتالي",
-      "infoTooltip": "<strong>تحليل التأثير المتتالي</strong> يُنمذج التبعيات البنيوية:<ul><li>كابلات بحرية وأنابيب وموانئ ونقاط اختناق</li><li>اختر بنية تحتية لمحاكاة العطل</li><li>يعرض الدول المتأثرة وفقدان السعة</li><li>يحدد المسارات البديلة</li></ul>البيانات من TeleGeography ومصادر صناعية."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "لم يتم رصد مخاطر كبيرة",
@@ -3192,34 +3176,6 @@
       "operating": "يعمل حالياً وينقل الموارد.",
       "construction": "قيد الإنشاء حالياً."
     },
-    "cable": {
-      "fault": "عطل",
-      "degraded": "متدهور",
-      "active": "نشط",
-      "major": "رئيسي",
-      "cable": "كابل",
-      "subtitle": "كابل ألياف ضوئية بحري",
-      "type": "كابل بحري",
-      "advisory": "تحذير عطل",
-      "repairDeployment": "نشر فريق الإصلاح",
-      "repairStatus": {
-        "onStation": "في الموقع",
-        "enRoute": "في الطريق"
-      },
-      "health": {
-        "evidence": "أدلة الحالة الصحية"
-      },
-      "description": "كابل اتصالات بحري ينقل حركة الإنترنت الدولية. تشكل هذه الكابلات الضوئية العمود الفقري للاتصال العالمي بالإنترنت، ناقلةً أكثر من 95% من البيانات العابرة للقارات."
-    },
-    "repairShip": {
-      "note": "تتبع سفينة الإصلاح يشير إلى نشر فعّال نحو موقع العطل.",
-      "badge": "سفينة إصلاح",
-      "description": "تتبع سفينة الإصلاح يشير إلى نشر فعّال لدعم استعادة الكابل البحري.",
-      "status": {
-        "onStation": "في الموقع",
-        "enRoute": "في الطريق"
-      }
-    },
     "strategic": "استراتيجي",
     "verified": "موثّق",
     "sampledList": "عرض قائمة عيّنة من {{count}} حدث.",
@@ -3293,11 +3249,6 @@
       "m": "{{count}}د مضت",
       "h": "{{count}}س مضت",
       "d": "{{count}}ي مضت"
-    },
-    "cableAdvisory": {
-      "reported": "مُبلّغ",
-      "impact": "التأثير",
-      "eta": "الوقت المتوقع للوصول"
     },
     "outage": {
       "levels": {

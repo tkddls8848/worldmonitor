@@ -12,7 +12,7 @@ import { escapeHtml } from '@/utils/sanitize';
 import { getCSSColor } from '@/utils';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import type { Feature, Geometry } from 'geojson';
-import type { MapLayers, Hotspot, NewsItem, NewsLocationMarker, InternetOutage, RelatedAsset, AssetType, AisDisruptionEvent, AisDensityZone, CableAdvisory, RepairShip, SocialUnrestEvent, MilitaryFlight, MilitaryVessel, MilitaryFlightCluster, MilitaryVesselCluster, NaturalEvent, CyberThreat, CableHealthRecord, MilitaryBase } from '@/types';
+import type { MapLayers, Hotspot, NewsItem, NewsLocationMarker, InternetOutage, RelatedAsset, AssetType, AisDisruptionEvent, AisDensityZone, SocialUnrestEvent, MilitaryFlight, MilitaryVessel, MilitaryFlightCluster, MilitaryVesselCluster, NaturalEvent, CyberThreat, MilitaryBase } from '@/types';
 import type { AirportDelayAlert, PositionSample } from '@/services/aviation';
 import type { Earthquake } from '@/services/earthquakes';
 import { type IranEvent, getIranEventCssColor, getIranEventSize } from '@/services/conflict';
@@ -43,7 +43,7 @@ import {
 // Tech-geo + ai-datacenters + geo-map tables imported directly so their chunks stay
 // off the eager @/config barrel and load only with this lazy renderer (#4404).
 import { AI_DATA_CENTERS } from '@/config/ai-datacenters';
-import { worldTopologyUrl, UNDERSEA_CABLES, NUCLEAR_FACILITIES, SANCTIONED_COUNTRIES, ECONOMIC_CENTERS, CRITICAL_MINERALS } from '@/config/geo-map';
+import { worldTopologyUrl, NUCLEAR_FACILITIES, SANCTIONED_COUNTRIES, ECONOMIC_CENTERS, CRITICAL_MINERALS } from '@/config/geo-map';
 import { tokenizeForMatch, matchKeyword, findMatchingKeywords } from '@/utils/keyword-match';
 import { MapPopup } from './MapPopup';
 import type { CrossBorderData, CrossBorderPoint, DisplacementFlow, DisplacementEventsData, InternalDisplacementData } from '@/services/displacement';
@@ -244,9 +244,6 @@ export class MapComponent {
   private ukmtoIncidents: UkmtoMapIncident[] = [];
   private reservoirLevels: ReservoirLevel[] = [];
   private aisDensity: AisDensityZone[] = [];
-  private cableAdvisories: CableAdvisory[] = [];
-  private repairShips: RepairShip[] = [];
-  private healthByCableId: Record<string, CableHealthRecord> = {};
   private conflictEvents: AcledConflictEvent[] = [];
   private protests: SocialUnrestEvent[] = [];
   private flightDelays: AirportDelayAlert[] = [];
@@ -278,7 +275,6 @@ export class MapComponent {
   private onCountryClick?: (country: CountryClickPayload) => void;
   private highlightedAssets: Record<AssetType, Set<string>> = {
     pipeline: new Set(),
-    cable: new Set(),
     datacenter: new Set(),
     base: new Set(),
     nuclear: new Set(),
@@ -675,7 +671,7 @@ export class MapComponent {
       'conflicts', 'hotspots', 'sanctions', 'protests',  // geopolitical
       'bases', 'nuclear',                                // military/strategic
       'military',                                         // military tracking (flights + vessels)
-      'cables', 'pipelines', 'outages', 'datacenters',   // infrastructure
+      'pipelines', 'outages', 'datacenters',             // infrastructure
       // cyberThreats is intentionally hidden on SVG/mobile fallback (DeckGL desktop only).
       // storageFacilities + fuelShortages are also DeckGL-only — this file has no
       // SVG render path for them (see grep for existing 'pipelines' render at :1100).
@@ -689,7 +685,7 @@ export class MapComponent {
     ];
     const financeLayers: (keyof MapLayers)[] = [
       'stockExchanges', 'financialCenters', 'centralBanks', 'commodityHubs', // finance ecosystem
-      'cables', 'pipelines', 'outages',                   // infrastructure
+      'pipelines', 'outages',                             // infrastructure
       'sanctions', 'economic', 'waterways',               // geopolitical/economic
       'natural', 'weather',                               // natural events
     ];
@@ -907,7 +903,6 @@ export class MapComponent {
       helpItem(label('gulfInvestments'), 'financeGulfInvestments'),
     ])}
         ${helpSection('infrastructureRisk', [
-      helpItem(label('underseaCables'), 'financeCables'),
       helpItem(label('pipelines'), 'financePipelines'),
       helpItem(label('internetOutages'), 'financeOutages'),
       helpItem(label('cyberThreats'), 'financeCyberThreats'),
@@ -942,7 +937,6 @@ export class MapComponent {
       helpItem(label('militaryActivity'), 'militaryActivity'),
     ])}
         ${helpSection('infrastructure', [
-      helpItem(label('underseaCables'), 'infraCablesFull'),
       helpItem(label('pipelines'), 'infraPipelinesFull'),
       helpItem(label('internetOutages'), 'infraOutages'),
       helpItem(label('aiDataCenters'), 'infraDatacentersFull'),
@@ -1513,7 +1507,7 @@ export class MapComponent {
     }
 
     // Defer the first dynamic-overlay pass off the first-paint critical path. The base map
-    // (countries) above is enough for LCP; the dynamic layer below (cables/pipelines/
+    // (countries) above is enough for LCP; the dynamic layer below (pipelines/
     // conflicts/AIS/cluster markers/overlays) is the heavy synchronous cost (#4429 — ~1.3s
     // of mobile boot scripting, the #1 mobile-TBT contributor since mobile uses this SVG
     // renderer). After first paint, render fully so interactions update overlays immediately.
@@ -1549,7 +1543,7 @@ export class MapComponent {
     this.applyTransform(false);
   }
 
-  // Builds the dynamic overlay layers (cables/pipelines/conflicts/AIS/cluster/overlays).
+  // Builds the dynamic overlay layers (pipelines/conflicts/AIS/cluster/overlays).
   // When `chunk` is true, yields between layers so the build runs as several sub-50ms tasks
   // instead of one long task (#4442). Steady-state callers pass chunk=false → no await is
   // reached, so it runs synchronously. The re-entrancy token lets a chunked pass bail once a
@@ -1569,7 +1563,6 @@ export class MapComponent {
     this.updateCountryFills();
 
     const steps: Array<() => void> = [];
-    if (this.state.layers.cables) steps.push(() => this.renderCables(projection));
     if (this.state.layers.pipelines) steps.push(() => this.renderPipelines(projection));
     if (this.state.layers.conflicts) steps.push(() => this.renderConflicts(projection));
     if (this.state.layers.ais) steps.push(() => this.renderAisDensity(projection));
@@ -1677,46 +1670,6 @@ export class MapComponent {
       .attr('fill', getCSSColor('--map-country'))
       .attr('stroke', getCSSColor('--map-stroke'))
       .attr('stroke-width', 0.7);
-  }
-
-  private renderCables(projection: d3.GeoProjection): void {
-    if (!this.dynamicLayerGroup) return;
-    const cableGroup = this.dynamicLayerGroup.append('g').attr('class', 'cables');
-
-    UNDERSEA_CABLES.forEach((cable) => {
-      const lineGenerator = d3
-        .line<[number, number]>()
-        .x((d) => projection(d)?.[0] ?? 0)
-        .y((d) => projection(d)?.[1] ?? 0)
-        .curve(d3.curveCardinal);
-
-      const isHighlighted = this.highlightedAssets.cable.has(cable.id);
-      const cableAdvisory = this.getCableAdvisory(cable.id);
-      const advisoryClass = cableAdvisory ? `cable-${cableAdvisory.severity}` : '';
-      const healthRecord = this.healthByCableId[cable.id];
-      const healthClass = healthRecord?.status === 'fault' ? 'cable-health-fault' : healthRecord?.status === 'degraded' ? 'cable-health-degraded' : '';
-      const highlightClass = isHighlighted ? 'asset-highlight asset-highlight-cable' : '';
-
-      (cable.paths ?? [cable.points]).forEach((points) => {
-        const path = cableGroup
-          .append('path')
-          .attr('class', `cable-path ${advisoryClass} ${healthClass} ${highlightClass}`.trim())
-          .attr('d', lineGenerator(points));
-
-        path.append('title').text(cable.name);
-
-        path.on('click', (event: MouseEvent) => {
-          event.stopPropagation();
-          const rect = this.container.getBoundingClientRect();
-          this.popup.show({
-            type: 'cable',
-            data: cable,
-            x: event.clientX - rect.left,
-            y: event.clientY - rect.top,
-          });
-        });
-      });
-    });
   }
 
   private renderPipelines(projection: d3.GeoProjection): void {
@@ -1977,7 +1930,6 @@ export class MapComponent {
     news: readonly MapComponent['newsLocations'][number][];
     naturalEvents: readonly NaturalEvent[];
     outages: readonly InternetOutage[];
-    cableAdvisories: readonly CableAdvisory[];
     flightDelays: readonly AirportDelayAlert[];
     militaryFlights: readonly MilitaryFlight[];
     militaryFlightClusters: readonly MilitaryFlightCluster[];
@@ -2034,7 +1986,6 @@ export class MapComponent {
       // same records for a given TIME RANGE.
       naturalEvents: layers.natural ? this.filterByTime(this.naturalEvents, (event) => event.date) : [],
       outages: layers.outages ? this.filterByTime(this.outages, (outage) => outage.pubDate) : [],
-      cableAdvisories: layers.cables ? this.filterByTime(this.cableAdvisories, (advisory) => advisory.reported) : [],
       flightDelays: layers.flights ? this.filterByTime(this.flightDelays, (delay) => delay.updatedAt) : [],
       militaryFlights: layers.military ? this.filterByTime(this.militaryFlights, (flight) => flight.lastSeen) : [],
       militaryFlightClusters: layers.military
@@ -2114,10 +2065,6 @@ export class MapComponent {
     if (layers.reservoirLevels) add('reservoirLevels', this.reservoirLevels);
     if (layers.weather) add('weather', slices.weather);
     if (layers.outages) add('outages', slices.outages);
-    if (layers.cables) {
-      add('cables', slices.cableAdvisories);
-      add('cables', this.repairShips);
-    }
     if (layers.datacenters) add('datacenters', RENDERABLE_AI_DATA_CENTERS);
     if (layers.minerals) add('minerals', CRITICAL_MINERALS);
     if (layers.displacement) {
@@ -2783,77 +2730,6 @@ export class MapComponent {
           this.popup.show({
             type: 'outage',
             data: outage,
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top,
-          });
-        });
-
-        this.appendOverlay(div);
-      });
-    }
-
-    // Cable advisories & repair ships
-    if (this.state.layers.cables) {
-      slices.cableAdvisories.forEach((advisory) => {
-        if (this.isOverlayMarkerCut(advisory)) return;
-        const pos = projection([advisory.lon, advisory.lat]);
-        if (!pos) return;
-
-        const div = document.createElement('div');
-        div.className = `cable-advisory-marker ${advisory.severity}`;
-        div.style.left = `${pos[0]}px`;
-        div.style.top = `${pos[1]}px`;
-
-        const icon = document.createElement('div');
-        icon.className = 'cable-advisory-icon';
-        icon.textContent = advisory.severity === 'fault' ? '⚡' : '⚠';
-        div.appendChild(icon);
-
-        const label = document.createElement('div');
-        label.className = 'cable-advisory-label';
-        label.textContent = this.getCableName(advisory.cableId);
-        div.appendChild(label);
-
-        div.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const rect = this.container.getBoundingClientRect();
-          this.popup.show({
-            type: 'cable-advisory',
-            data: advisory,
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top,
-          });
-        });
-
-        this.appendOverlay(div);
-      });
-
-      this.repairShips.forEach((ship) => {
-        if (this.isOverlayMarkerCut(ship)) return;
-        const pos = projection([ship.lon, ship.lat]);
-        if (!pos) return;
-
-        const div = document.createElement('div');
-        div.className = `repair-ship-marker ${ship.status}`;
-        div.style.left = `${pos[0]}px`;
-        div.style.top = `${pos[1]}px`;
-
-        const icon = document.createElement('div');
-        icon.className = 'repair-ship-icon';
-        icon.textContent = '🚢';
-        div.appendChild(icon);
-
-        const label = document.createElement('div');
-        label.className = 'repair-ship-label';
-        label.textContent = ship.name;
-        div.appendChild(label);
-
-        div.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const rect = this.container.getBoundingClientRect();
-          this.popup.show({
-            type: 'repair-ship',
-            data: ship,
             x: e.clientX - rect.left,
             y: e.clientY - rect.top,
           });
@@ -4201,24 +4077,6 @@ export class MapComponent {
     });
   }
 
-  public triggerCableClick(id: string): void {
-    const cable = UNDERSEA_CABLES.find(c => c.id === id);
-    if (!cable || cable.points.length === 0) return;
-
-    const { width, height } = this.readContainerSize();
-    const projection = this.getProjection(width, height);
-    const midPoint = cable.points[Math.floor(cable.points.length / 2)] as [number, number];
-    const pos = projection(midPoint);
-    if (!pos) return;
-
-    this.popup.show({
-      type: 'cable',
-      data: cable,
-      x: pos[0],
-      y: pos[1],
-    });
-  }
-
   // Pan to a chokepoint/waterway and open its popup (chokepoint deep-link target).
   // Pans first so the waterway lands at the container centre, where the popup is
   // anchored — unlike the trigger* methods which project in place.
@@ -4379,7 +4237,7 @@ export class MapComponent {
    *
    * applyTransform() runs on every mousemove/touchmove/wheel and on each frame
    * of the touch-inertia loop. Re-planning from there directly would put a full
-   * renderDynamicLayers() pass — which wipes and rebuilds cables, pipelines,
+   * renderDynamicLayers() pass — which wipes and rebuilds pipelines,
    * conflicts, AIS density, clusters AND every overlay marker with a fresh
    * click listener — on the interaction path at up to 1000/MIN_RENDER_INTERVAL_MS
    * per second, where a pan used to be a pure CSS transform with no DOM work at
@@ -5067,18 +4925,6 @@ export class MapComponent {
     this.render();
   }
 
-  public setCableActivity(advisories: CableAdvisory[], repairShips: RepairShip[]): void {
-    this.cableAdvisories = advisories;
-    this.repairShips = repairShips;
-    this.popup.setCableActivity(advisories, repairShips);
-    this.render();
-  }
-
-  public setCableHealth(healthMap: Record<string, CableHealthRecord>): void {
-    this.healthByCableId = healthMap;
-    this.render();
-  }
-
   public setConflictEvents(events: AcledConflictEvent[]): void {
     this.conflictEvents = events;
     this.render();
@@ -5168,18 +5014,6 @@ export class MapComponent {
 
   public setOnGeoHubClick(handler: (hub: GeoHubActivity) => void): void {
     this.onGeoHubClick = handler;
-  }
-
-  private getCableAdvisory(cableId: string): CableAdvisory | undefined {
-    const advisories = this.cableAdvisories.filter((advisory) => advisory.cableId === cableId);
-    return advisories.reduce<CableAdvisory | undefined>((latest, advisory) => {
-      if (!latest) return advisory;
-      return advisory.reported.getTime() > latest.reported.getTime() ? advisory : latest;
-    }, undefined);
-  }
-
-  private getCableName(cableId: string): string {
-    return UNDERSEA_CABLES.find((cable) => cable.id === cableId)?.name || cableId;
   }
 
   public getHotspotLevels(): Record<string, string> {

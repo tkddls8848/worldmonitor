@@ -3,7 +3,7 @@ import type { PanelConfig, MapLayers } from '@/types';
 
 // Shared exports (re-exported by all variants)
 export { SECTORS, COMMODITIES, MARKET_SYMBOLS } from '../markets';
-// UNDERSEA_CABLES + AI_DATA_CENTERS intentionally not re-exported (kept off the
+// AI_DATA_CENTERS intentionally not re-exported (kept off the
 // eager @/config barrel); consumers import directly from '@/config/geo-map' and
 // '@/config/ai-datacenters'. (#4404)
 export { IDLE_PAUSE_MS } from '../idle';
@@ -23,8 +23,6 @@ export const REFRESH_INTERVALS = {
   globalTenders: 6 * 60 * 60 * 1000,
   bis: 6 * 60 * 60 * 1000,
   firms: 30 * 60 * 1000,
-  cables: 30 * 60 * 1000,
-  cableHealth: 2 * 60 * 60 * 1000,
   flights: 2 * 60 * 60 * 1000,
   cyberThreats: 10 * 60 * 1000,
   dailyMarketBrief: 60 * 60 * 1000,

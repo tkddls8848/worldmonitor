@@ -379,7 +379,7 @@ describe('CascadePanel recovery render clears the error chip', () => {
       graph: { nodes: new Map(), edges: new Map() },
       selectedNode: null,
       cascadeResult: null,
-      filter: 'cable',
+      filter: 'pipeline',
     });
     document.body.appendChild(internals(panel).element);
   });

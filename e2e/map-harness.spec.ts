@@ -48,7 +48,6 @@ type HarnessWindow = Window & {
 };
 
 const EXPECTED_FULL_DECK_LAYERS = [
-  'cables-layer',
   'pipelines-layer',
   'conflict-zones-layer',
   'bases-layer',
@@ -64,8 +63,6 @@ const EXPECTED_FULL_DECK_LAYERS = [
   'ais-density-layer',
   'ais-disruptions-layer',
   'ports-layer',
-  'cable-advisories-layer',
-  'repair-ships-layer',
   'flight-delays-layer',
   'military-vessels-layer',
   'military-vessel-clusters-layer',

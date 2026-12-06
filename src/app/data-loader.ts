@@ -57,7 +57,6 @@ import {
   fetchAisSignals,
   getAisStatus,
   isAisConfigured,
-  fetchCableHealth,
   fetchProtestEvents,
   getProtestStatus,
   fetchMilitaryFlights,
@@ -300,8 +299,6 @@ const HYDRATION_TIER_TWO = new Set([
   'flights',
   'cyberThreats',
   'iranAttacks',
-  'cables',
-  'cableHealth',
   'diseaseOutbreaks',
   'economicStress',
   'sanctions',
@@ -1163,8 +1160,6 @@ export class DataLoaderManager implements AppModule {
     if ((SITE_VARIANT === 'full' && this.ctx.mapLayers.ais) || (this.ctx.panelSettings['ukmto-incidents']?.enabled && shouldLoad('ukmto-incidents'))) {
       tasks.push({ name: 'ukmtoIncidents', task: () => runGuarded('ukmtoIncidents', () => this.loadUkmtoIncidents()) });
     }
-    if (this.ctx.mapLayers.cables) tasks.push({ name: 'cables', task: () => runGuarded('cables', () => this.loadCableActivity()) });
-    if (this.ctx.mapLayers.cables) tasks.push({ name: 'cableHealth', task: () => runGuarded('cableHealth', () => this.loadCableHealth()) });
     if (this.ctx.mapLayers.flights) tasks.push({ name: 'flights', task: () => runGuarded('flights', () => this.loadFlightDelays()) });
     if (CYBER_LAYER_ENABLED && this.ctx.mapLayers.cyberThreats) tasks.push({ name: 'cyberThreats', task: () => runGuarded('cyberThreats', () => this.loadCyberThreats()) });
     if (IRAN_ATTACKS_ENABLED && (this.ctx.mapLayers.iranAttacks || shouldLoadAny(['cii', 'strategic-risk', 'strategic-posture']))) tasks.push({ name: 'iranAttacks', task: () => runGuarded('iranAttacks', () => this.loadIranEvents()) });
@@ -1255,9 +1250,6 @@ export class DataLoaderManager implements AppModule {
           break;
         case 'ais':
           await Promise.all([this.loadAisSignals(), this.loadUkmtoIncidents()]);
-          break;
-        case 'cables':
-          await Promise.all([this.loadCableActivity(), this.loadCableHealth()]);
           break;
         case 'protests':
           await this.loadProtests();
@@ -3382,31 +3374,6 @@ export class DataLoaderManager implements AppModule {
     checkData();
   }
 
-  async loadCableActivity(): Promise<void> {
-    try {
-      const { fetchCableActivity } = await import('@/services/cable-activity');
-      const activity = await fetchCableActivity();
-      this.ctx.map?.setCableActivity(activity.advisories, activity.repairShips);
-      const itemCount = activity.advisories.length + activity.repairShips.length;
-      this.ctx.statusPanel?.updateFeed('CableOps', { status: 'ok', itemCount });
-    } catch {
-      this.ctx.statusPanel?.updateFeed('CableOps', { status: 'error' });
-    }
-  }
-
-  async loadCableHealth(): Promise<void> {
-    try {
-      const healthData = await fetchCableHealth();
-      this.ctx.map?.setCableHealth(healthData.cables);
-      const cableIds = Object.keys(healthData.cables);
-      const faultCount = cableIds.filter((id) => healthData.cables[id]?.status === 'fault').length;
-      const degradedCount = cableIds.filter((id) => healthData.cables[id]?.status === 'degraded').length;
-      this.ctx.statusPanel?.updateFeed('CableHealth', { status: 'ok', itemCount: faultCount + degradedCount });
-    } catch {
-      this.ctx.map?.setCableHealth({});
-      this.ctx.statusPanel?.updateFeed('CableHealth', { status: 'error' });
-    }
-  }
 
   async loadProtests(): Promise<void> {
     if (this.ctx.intelligenceCache.protests) {

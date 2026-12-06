@@ -28,8 +28,6 @@ import type {
   AssetType,
   AisDisruptionEvent,
   AisDensityZone,
-  CableAdvisory,
-  RepairShip,
   SocialUnrestEvent,
   MilitaryFlight,
   MilitaryVessel,
@@ -38,7 +36,6 @@ import type {
   NaturalEvent,
   UcdpGeoEvent,
   CyberThreat,
-  CableHealthRecord,
 } from '@/types';
 import type { AirportDelayAlert, PositionSample } from '@/services/aviation';
 import type { CrossBorderData, DisplacementEventsData, DisplacementFlow, InternalDisplacementData } from '@/services/displacement';
@@ -234,9 +231,6 @@ export class MapContainer {
   private cachedUkmtoIncidents: UkmtoMapIncident[] | null = null;
   private cachedUkmtoSnapshot: ListUkmtoIncidentsResponse | null = null;
   private cachedAisDensity: AisDensityZone[] | null = null;
-  private cachedCableAdvisories: CableAdvisory[] | null = null;
-  private cachedRepairShips: RepairShip[] | null = null;
-  private cachedCableHealth: Record<string, CableHealthRecord> | null = null;
   private cachedProtests: SocialUnrestEvent[] | null = null;
   private cachedFlightDelays: AirportDelayAlert[] | null = null;
   private cachedAircraftPositions: PositionSample[] | null = null;
@@ -728,8 +722,6 @@ export class MapContainer {
     if (this.cachedAisDisruptions != null && this.cachedAisDensity != null) this.setAisData(this.cachedAisDisruptions, this.cachedAisDensity);
     if (this.cachedUkmtoIncidents != null) this.setUkmtoIncidents(this.cachedUkmtoIncidents);
     if (this.cachedUkmtoSnapshot != null) this.renderUkmtoStatus();
-    if (this.cachedCableAdvisories != null && this.cachedRepairShips != null) this.setCableActivity(this.cachedCableAdvisories, this.cachedRepairShips);
-    if (this.cachedCableHealth) this.setCableHealth(this.cachedCableHealth);
     if (this.cachedProtests) this.setProtests(this.cachedProtests);
     if (this.cachedFlightDelays) this.setFlightDelays(this.cachedFlightDelays);
     if (this.cachedAircraftPositions) this.setAircraftPositions(this.cachedAircraftPositions);
@@ -1162,25 +1154,6 @@ export class MapContainer {
     status.textContent = `UKMTO · ${t(`ukmto.${key}`)}${checked}`;
   }
 
-  public setCableActivity(advisories: CableAdvisory[], repairShips: RepairShip[]): void {
-    this.cachedCableAdvisories = advisories;
-    this.cachedRepairShips = repairShips;
-    if (this.useDeckGL) {
-      this.deckGLMap?.setCableActivity(advisories, repairShips);
-    } else {
-      this.svgMap?.setCableActivity(advisories, repairShips);
-    }
-  }
-
-  public setCableHealth(healthMap: Record<string, CableHealthRecord>): void {
-    this.cachedCableHealth = healthMap;
-    if (this.useDeckGL) {
-      this.deckGLMap?.setCableHealth(healthMap);
-    } else {
-      this.svgMap?.setCableHealth(healthMap);
-    }
-  }
-
   public setProtests(events: SocialUnrestEvent[]): void {
     this.cachedProtests = events;
     if (this.useDeckGL) {
@@ -1610,14 +1583,6 @@ export class MapContainer {
     }
   }
 
-  public triggerCableClick(id: string): void {
-    if (this.useDeckGL) {
-      this.deckGLMap?.triggerCableClick(id);
-    } else {
-      this.svgMap?.triggerCableClick(id);
-    }
-  }
-
   public triggerDatacenterClick(id: string): void {
     if (this.useDeckGL) {
       this.deckGLMap?.triggerDatacenterClick(id);
@@ -1941,9 +1906,6 @@ export class MapContainer {
     this.cachedUkmtoSnapshot = null;
     this.cachedReservoirLevels = null;
     this.cachedAisDensity = null;
-    this.cachedCableAdvisories = null;
-    this.cachedRepairShips = null;
-    this.cachedCableHealth = null;
     this.cachedProtests = null;
     this.cachedFlightDelays = null;
     this.cachedAircraftPositions = null;

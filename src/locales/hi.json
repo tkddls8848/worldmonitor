@@ -114,7 +114,6 @@
     },
     "infra": {
       "pipeline": "पाइपलाइनों",
-      "cable": "समुद्री केबल",
       "datacenter": "डेटा केंद्र",
       "base": "सैन्य ठिकाने",
       "nuclear": "निकटतम परमाणु",
@@ -594,7 +593,6 @@
         "conflicts": "झड़प वाले इलाके चालू/बंद करें",
         "hotspots": "खुफिया हॉटस्पॉट्स चालू/बंद करें",
         "protests": "प्रदर्शन और अशांति चालू/बंद करें",
-        "cables": "समुद्री केबल चालू/बंद करें",
         "pipelines": "पाइपलाइन चालू/बंद करें",
         "nuclear": "न्यूक्लियर सुविधाएं चालू/बंद करें",
         "bases": "सैन्य ठिकाने चालू/बंद करें",
@@ -649,7 +647,6 @@
         "conflict": "संघर्ष",
         "base": "सेना का अड्डा",
         "pipeline": "पाइपलाइन",
-        "cable": "समुद्री केबल",
         "datacenter": "डेटा सेंटर",
         "earthquake": "भूकंप",
         "outage": "बिजली कटौती",
@@ -882,7 +879,6 @@
       },
       "infra": {
         "pipeline": "पाइपलाइन",
-        "cable": "समुद्री केबल",
         "datacenter": "डेटा सेंटर",
         "base": "सेना के अड्डे",
         "nuclear": "नाभिकीय स्थल",
@@ -1275,7 +1271,6 @@
     },
     "relatedAssets": {
       "pipeline": "पाइपलाइन",
-      "cable": "केबल",
       "datacenter": "डेटा केंद्र",
       "base": "बेस",
       "nuclear": "परमाणु"
@@ -1322,7 +1317,6 @@
       },
       "layers": {
         "aiDataCenters": "एआई डेटा केंद्र",
-        "underseaCables": "सागर के नीचे केबल",
         "internetOutages": "इंटरनेट व्यवधान",
         "cyberThreats": "साइबर खतरे",
         "naturalEvents": "प्राकृतिक घटनाएं",
@@ -1368,7 +1362,6 @@
         "protest": "प्रदर्शन",
         "protestsCount": "{{count}} प्रदर्शन",
         "dataCentersCount": "{{count}} डेटा केंद्र",
-        "underseaCable": "सागर के नीचे केबल",
         "pipeline": "पाइपलाइन",
         "conflictZone": "संघर्ष क्षेत्र",
         "naturalEvent": "प्राकृतिक घटना",
@@ -1376,7 +1369,6 @@
         "port": "बंदरगाह",
         "disruption": "व्यवधान",
         "advisory": "सलाह",
-        "repairShip": "मरम्मत जहाज",
         "internetOutage": "इंटरनेट व्यवधान",
         "medium": "मध्यम",
         "news": "समाचार",
@@ -1417,7 +1409,6 @@
           "techStartupHubs": "मुख्य स्टार्टअप इकोसिस्टम (सैन फ्रांसिस्को, NYC, लंदन आदि)",
           "techCloudRegions": "AWS, Azure, GCP डेटा केंद्र क्षेत्र",
           "techAccelerators": "Y Combinator, Techstars, 500 Startups स्थान",
-          "infraCables": "मुख्य समुद्री फाइबर ऑप्टिक केबल (इंटरनेट बैकबोन)",
           "infraDatacenters": "एआई कंप्यूट क्लस्टर (>=10,000 GPU)",
           "infraOutages": "इंटरनेट ब्लैकआउट और सेवा व्यवधान",
           "naturalEventsTech": "भूकंप, तूफान, आग (डेटा केंद्र प्रभावित कर सकते हैं)",
@@ -1428,7 +1419,6 @@
           "financeCenters": "वैश्विक और क्षेत्रीय वित्त केंद्र",
           "financeCentralBanks": "वैश्विक मौद्रिक नीति संस्थान",
           "financeCommodityHubs": "प्रमुख एक्सचेंज, पोर्ट और रिफाइनिंग हब",
-          "financeCables": "बाजार इन्फ्रास्ट्रक्चर से जुड़े समुद्री केबल",
           "financePipelines": "तेल/गैस पाइपलाइन मार्ग जो ऊर्जा बाजारों को प्रभावित करते हैं",
           "financeOutages": "इंटरनेट व्यवधान जो बाजार संचालन को प्रभावित कर सकते हैं",
           "financeCyberThreats": "वित्तीय इन्फ्रास्ट्रक्चर से जुड़े सुरक्षा घटनाएं",
@@ -1444,7 +1434,6 @@
           "militaryBases": "अमेरिका/NATO, चीन, रूस की सैन्य स्थापनाएं (150+)",
           "militaryNuclear": "बिजली संयंत्र, संवर्धन और हथियार सुविधाएं",
           "militaryActivity": "लाइव सैन्य विमान और जहाज ट्रैकिंग",
-          "infraCablesFull": "प्रमुख समुद्री फाइबर ऑप्टिक केबल (20 मुख्य मार्ग)",
           "infraPipelinesFull": "तेल/गैस पाइपलाइन (नॉर्ड स्ट्रीम, TAPI आदि)",
           "infraDatacentersFull": "केवल 10,000 या अधिक GPU वाले AI कंप्यूट क्लस्टर",
           "transportShipping": "पोत ट्रांसपोंडर से लाइव पोत स्थिति",
@@ -1584,13 +1573,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "केबल",
         "pipelines": "पाइपलाइन",
         "ports": "बंदरगाह",
         "chokepoints": "चोकपॉइंट"
       },
       "filterType": {
-        "cable": "केबल",
         "pipeline": "पाइपलाइन",
         "port": "बंदरगाह",
         "chokepoint": "चोकपॉइंट",
@@ -1606,13 +1593,10 @@
       },
       "capacityPercent": "{{percent}}% क्षमता",
       "noCountryImpacts": "कोई देश प्रभावित नहीं पाया गया",
-      "alternativeRoutes": "वैकल्पिक मार्ग",
-      "sharesCutZone": "वही जलडमरूमध्य",
-      "estimateNote": "अनुमान: केबल क्षमता और रिडंडेंसी अनुमानित हैं, मापी नहीं गई हैं।",
       "countriesAffected": "प्रभावित देश ({{count}})",
       "links": "लिंक",
       "selectInfrastructureHint": "कैस्केड प्रभाव विश्लेषण के लिए इन्फ्रास्ट्रक्चर चुनें",
-      "infoTooltip": "<strong>कैस्केड विश्लेषण</strong> इन्फ्रास्ट्रक्चर निर्भरता मॉडल:<ul><li>समुद्री केबल, पाइपलाइन, बंदरगाह, चोकपॉइंट</li><li>विफलता सिमुलेशन के लिए इन्फ्रास्ट्रक्चर चुनें</li><li>प्रभावित देश और क्षमता हानि दिखाता है</li><li>दोहराए गए मार्ग पहचानता है</li></ul>डेटा स्रोत: TeleGeography और उद्योग स्रोत।"
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "कोई महत्वपूर्ण जोखिम नहीं पाया गया",
@@ -3183,34 +3167,6 @@
       "operating": "वर्तमान में चालू और संसाधन ले जा रहा है।",
       "construction": "वर्तमान में निर्माणाधीन।"
     },
-    "cable": {
-      "fault": "दोष",
-      "degraded": "कमज़ोर",
-      "active": "सक्रिय",
-      "major": "महत्वपूर्ण",
-      "cable": "केबल",
-      "subtitle": "समुद्री फाइबर ऑप्टिक केबल",
-      "type": "पोत के नीचे केबल",
-      "advisory": "दोष सूचना",
-      "repairDeployment": "मरम्मत नियुक्ति",
-      "repairStatus": {
-        "onStation": "स्थान पर",
-        "enRoute": "रास्ते में"
-      },
-      "health": {
-        "evidence": "स्वास्थ्य प्रमाण"
-      },
-      "description": "अंतरराष्ट्रीय इंटरनेट ट्रैफिक वाहक समुद्री दूरसंचार केबल। ये फाइबर ऑप्टिक केबल वैश्विक इंटरनेट कनेक्टिविटी की रीढ़ हैं, जो महाद्वीपीय डेटा का 95% से अधिक ट्रांसमिट करती हैं।"
-    },
-    "repairShip": {
-      "note": "मरम्मत पोत की ट्रैकिंग दिखाती है कि यह दोष स्थल की ओर सक्रिय तैनाती में है।",
-      "badge": "मरम्मत पोत",
-      "description": "समुद्री केबल बहाली के समर्थन में सक्रिय तैनाती दिखाने वाली मरम्मत पोत की ट्रैकिंग।",
-      "status": {
-        "onStation": "स्थान पर",
-        "enRoute": "रास्ते में"
-      }
-    },
     "strategic": "रणनीतिक",
     "verified": "पुष्टि किया गया",
     "sampledList": "{{count}} घटनाओं की चुनिंदा सूची दिखा रहा है।",
@@ -3284,11 +3240,6 @@
       "m": "{{count}} मिनट पहले",
       "h": "{{count}} घंटे पहले",
       "d": "{{count}} दिन पहले"
-    },
-    "cableAdvisory": {
-      "reported": "रिपोर्ट किया गया",
-      "impact": "प्रभाव",
-      "eta": "अनुमानित आगमन"
     },
     "outage": {
       "levels": {

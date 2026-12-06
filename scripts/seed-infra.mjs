@@ -9,7 +9,6 @@
  *
  * Seeded via warm-ping:
  * - list-service-statuses: pings 30 status pages, caches result
- * - get-cable-health: NGA warning analysis, caches cable health map
  * - list-temporal-anomalies: computes temporal anomaly snapshot for forecasts
  *
  * NOT seeded (inherently on-demand):
@@ -58,8 +57,7 @@ async function warmPing(name, path) {
     }
     const data = await resp.json();
     const count = data.statuses?.length
-      ?? data.anomalies?.length
-      ?? (data.cables ? Object.keys(data.cables).length : 0);
+      ?? data.anomalies?.length;
     console.log(`  ${name}: OK (${count} items)`);
     return true;
   } catch (e) {
@@ -74,7 +72,6 @@ async function main() {
 
   const results = await Promise.allSettled([
     warmPing('Service Statuses', '/api/infrastructure/v1/list-service-statuses'),
-    warmPing('Cable Health', '/api/infrastructure/v1/get-cable-health'),
     warmPing('Temporal Anomalies', '/api/infrastructure/v1/list-temporal-anomalies'),
   ]);
 

@@ -4,7 +4,7 @@
  * dashboard rollup (#5696).
  *
  * Each domain trips on ITS OWN existing severity vocabulary (CII level bands,
- * cable-health proto status, seeder-emitted surge alerts, temporal-anomaly
+ * seeder-emitted surge alerts, temporal-anomaly
  * z-score bands) — this module deliberately invents no new thresholds. The
  * caller adapts raw cache payloads into the normalized inputs below; a null
  * input marks the domain "unavailable" rather than quietly passing.
@@ -35,11 +35,6 @@ export interface SurgeEntry {
   strikeCapable?: unknown;
 }
 
-export interface CableEntry {
-  name?: unknown;
-  status?: unknown;
-}
-
 export interface OutageEntry {
   country?: unknown;
   severity?: unknown;
@@ -68,7 +63,6 @@ export interface StressInput {
 export interface AlertDigestInputs {
   cii?: CiiEntry[] | null;
   militarySurges?: SurgeEntry[] | null;
-  cables?: CableEntry[] | null;
   outages?: OutageEntry[] | null;
   temporalAnomalies?: AnomalyEntry[] | null;
   thermal?: ThermalEntry[] | null;
@@ -154,24 +148,6 @@ export function buildAlertDigest(inputs: AlertDigestInputs, now: number): AlertD
         severity: e.strikeCapable === true ? 'critical' : 'high',
         metric: 'surge_multiple',
         value: num(e.surgeMultiple),
-      });
-    }
-  });
-
-  // Cable health: proto status vocabulary from get-cable-health.
-  evaluate('cable_health', inputs.cables, (entries) => {
-    for (const e of entries) {
-      const status = str(e.status);
-      if (status !== 'CABLE_HEALTH_STATUS_FAULT' && status !== 'CABLE_HEALTH_STATUS_DEGRADED') continue;
-      const name = str(e.name) || 'unknown-cable';
-      const fault = status === 'CABLE_HEALTH_STATUS_FAULT';
-      tripped.push({
-        domain: 'cable_health',
-        id: name,
-        label: `Cable ${fault ? 'fault' : 'degraded'}: ${name}`,
-        severity: fault ? 'high' : 'medium',
-        metric: 'cable_status',
-        value: status,
       });
     }
   });

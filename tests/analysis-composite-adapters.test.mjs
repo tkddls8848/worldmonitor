@@ -8,7 +8,6 @@ import {
   ucdpEventsToExposureEvents,
   riskScoresToCiiInput,
   surgesToDigestInput,
-  cableHealthToDigestInput,
   outagesToDigestInput,
   anomaliesToDigestInput,
   thermalToDigestInput,
@@ -22,10 +21,6 @@ const PRODUCER_PAYLOADS = JSON.parse(
 
 describe('producer fixture contracts', () => {
   it('pins fixture field names to the canonical producer assembly points', () => {
-    const cableProducer = readFileSync(
-      new URL('../server/worldmonitor/infrastructure/v1/get-cable-health.ts', import.meta.url),
-      'utf8',
-    );
     const thermalProducer = readFileSync(
       new URL('../scripts/lib/thermal-escalation.mjs', import.meta.url),
       'utf8',
@@ -34,7 +29,6 @@ describe('producer fixture contracts', () => {
       new URL('../scripts/seed-internet-outages.mjs', import.meta.url),
       'utf8',
     );
-    assert.match(cableProducer, /\{ generatedAt: Date\.now\(\), cables \}/);
     assert.match(thermalProducer, /\bzScore,\s*\n\s*persistenceHours:[\s\S]*?\n\s*status,/);
     assert.match(outageProducer, /severity: mapOutageSeverity\(raw\.outage\?\.outageType\),[\s\S]*?endedAt: toEpochMs\(raw\.endDate\),/);
   });
@@ -193,12 +187,6 @@ describe('digest input adapters', () => {
     }
   });
 
-  it('maps the canonical cable-health producer envelope', () => {
-    const cables = cableHealthToDigestInput(PRODUCER_PAYLOADS.cableHealth);
-    assert.deepEqual(cables.map((c) => c.name).sort(), ['curie', 'seamewe6']);
-    assert.equal(cables.find((c) => c.name === 'seamewe6').status, 'CABLE_HEALTH_STATUS_FAULT');
-  });
-
   it('maps canonical thermal status enums and zScore values', () => {
     const thermal = thermalToDigestInput(PRODUCER_PAYLOADS.thermalEscalation);
     const byId = Object.fromEntries(thermal.map((t) => [t.id, { level: t.level, score: t.score }]));
@@ -230,7 +218,6 @@ describe('digest input adapters', () => {
     const inputs = buildDigestInputs({
       riskScores: { ciiScores: [{ region: 'SD', combinedScore: 80 }] },
       surges: null,
-      cableHealth: null,
       outages: { outages: [] },
       temporal: { anomalies: [] },
       thermal: null,
@@ -238,7 +225,6 @@ describe('digest input adapters', () => {
     });
     assert.equal(inputs.cii.length, 1);
     assert.equal(inputs.militarySurges, null);
-    assert.equal(inputs.cables, null);
     assert.deepEqual(inputs.outages, []);
     assert.equal(inputs.shippingStress, null);
   });

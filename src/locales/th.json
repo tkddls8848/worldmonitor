@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "ท่อส่ง",
-      "cable": "สายเคเบิลใต้ทะเล",
       "datacenter": "ศูนย์ข้อมูล",
       "base": "ฐานทัพ",
       "nuclear": "นิวเคลียร์ใกล้เคียง",
@@ -525,7 +524,6 @@
         "conflicts": "สลับเขตความขัดแย้ง",
         "hotspots": "สลับจุดร้อนข่าวกรอง",
         "protests": "สลับการประท้วงและความไม่สงบ",
-        "cables": "สลับสายเคเบิลใต้ทะเล",
         "pipelines": "สลับท่อส่ง",
         "nuclear": "สลับสถานที่นิวเคลียร์",
         "bases": "สลับฐานทัพ",
@@ -578,7 +576,6 @@
         "conflict": "ความขัดแย้ง",
         "base": "ฐานทัพ",
         "pipeline": "ท่อส่ง",
-        "cable": "สายเคเบิลใต้ทะเล",
         "datacenter": "ศูนย์ข้อมูล",
         "earthquake": "แผ่นดินไหว",
         "outage": "การหยุดชะงัก",
@@ -812,7 +809,6 @@
       },
       "infra": {
         "pipeline": "ท่อส่ง",
-        "cable": "สายเคเบิลใต้ทะเล",
         "datacenter": "ศูนย์ข้อมูล",
         "base": "ฐานทัพ",
         "nuclear": "นิวเคลียร์ใกล้เคียง",
@@ -1132,7 +1128,6 @@
     },
     "relatedAssets": {
       "pipeline": "ท่อส่ง",
-      "cable": "สายเคเบิล",
       "datacenter": "ศูนย์ข้อมูล",
       "base": "ฐานทัพ",
       "nuclear": "นิวเคลียร์"
@@ -1179,7 +1174,6 @@
       },
       "layers": {
         "aiDataCenters": "ศูนย์ข้อมูล AI",
-        "underseaCables": "สายเคเบิลใต้ทะเล",
         "internetOutages": "การหยุดชะงักอินเทอร์เน็ต",
         "cyberThreats": "ภัยคุกคามไซเบอร์",
         "naturalEvents": "เหตุการณ์ธรรมชาติ",
@@ -1225,7 +1219,6 @@
         "protest": "การประท้วง",
         "protestsCount": "การประท้วง {{count}} รายการ",
         "dataCentersCount": "ศูนย์ข้อมูล {{count}} แห่ง",
-        "underseaCable": "สายเคเบิลใต้ทะเล",
         "pipeline": "ท่อส่ง",
         "conflictZone": "เขตความขัดแย้ง",
         "naturalEvent": "เหตุการณ์ธรรมชาติ",
@@ -1233,7 +1226,6 @@
         "port": "ท่าเรือ",
         "disruption": "การหยุดชะงัก",
         "advisory": "คำเตือน",
-        "repairShip": "เรือซ่อม",
         "internetOutage": "การหยุดชะงักอินเทอร์เน็ต",
         "medium": "ปานกลาง",
         "news": "ข่าว",
@@ -1274,7 +1266,6 @@
           "techStartupHubs": "ระบบนิเวศสตาร์ทอัพสำคัญ (SF, NYC, ลอนดอน ฯลฯ)",
           "techCloudRegions": "ภูมิภาคศูนย์ข้อมูล AWS, Azure, GCP",
           "techAccelerators": "สาขา Y Combinator, Techstars, 500 Startups",
-          "infraCables": "สายเคเบิลไฟเบอร์ออปติกใต้ทะเลหลัก (โครงข่ายหลักอินเทอร์เน็ต)",
           "infraDatacenters": "คลัสเตอร์คำนวณ AI >=10,000 GPU",
           "infraOutages": "การดับอินเทอร์เน็ตและการหยุดชะงักของบริการ",
           "naturalEventsTech": "แผ่นดินไหว, พายุ, ไฟ (อาจส่งผลต่อศูนย์ข้อมูล)",
@@ -1285,7 +1276,6 @@
           "financeCenters": "ศูนย์กลางการเงินระดับโลกและระดับภูมิภาค",
           "financeCentralBanks": "สถาบันนโยบายการเงินทั่วโลก",
           "financeCommodityHubs": "ตลาดซื้อขาย ท่าเรือ และศูนย์กลั่นสำคัญ",
-          "financeCables": "เส้นทางไฟเบอร์ใต้ทะเลหลักที่เชื่อมโยงกับโครงสร้างพื้นฐานตลาด",
           "financePipelines": "เส้นทางท่อน้ำมัน/ก๊าซที่ส่งผลต่อตลาดพลังงาน",
           "financeOutages": "การหยุดชะงักอินเทอร์เน็ตที่อาจส่งผลต่อการดำเนินการตลาด",
           "financeCyberThreats": "เหตุการณ์ด้านความปลอดภัยรอบโครงสร้างพื้นฐานการเงิน",
@@ -1301,7 +1291,6 @@
           "militaryBases": "ฐานทัพ US/NATO, จีน, รัสเซีย (150+)",
           "militaryNuclear": "โรงไฟฟ้า, โรงเสริมสมรรถนะ, โรงงานอาวุธ",
           "militaryActivity": "การติดตามอากาศยานทหารและเรือรบสด",
-          "infraCablesFull": "สายเคเบิลไฟเบอร์ออปติกใต้ทะเลหลัก (20 เส้นทางโครงข่ายหลัก)",
           "infraPipelinesFull": "ท่อน้ำมัน/ก๊าซ (Nord Stream, TAPI ฯลฯ)",
           "infraDatacentersFull": "คลัสเตอร์คำนวณ AI >=10,000 GPU เท่านั้น",
           "transportShipping": "ตำแหน่งเรือสด จากเครื่องส่งสัญญาณเรือ",
@@ -1440,13 +1429,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "สายเคเบิล",
         "pipelines": "ท่อส่ง",
         "ports": "ท่าเรือ",
         "chokepoints": "จุดคอขวด"
       },
       "filterType": {
-        "cable": "สายเคเบิล",
         "pipeline": "ท่อส่ง",
         "port": "ท่าเรือ",
         "chokepoint": "จุดคอขวด",
@@ -1462,13 +1449,10 @@
       },
       "capacityPercent": "ความจุ {{percent}}%",
       "noCountryImpacts": "ไม่พบผลกระทบต่อประเทศ",
-      "alternativeRoutes": "เส้นทางทางเลือก",
-      "sharesCutZone": "ช่องแคบเดียวกัน",
-      "estimateNote": "ค่าประมาณ: ความจุและความซ้ำซ้อนของสายเคเบิลเป็นค่าประมาณ ไม่ได้วัดจริง",
       "countriesAffected": "ประเทศที่ได้รับผลกระทบ ({{count}})",
       "links": "ลิงก์",
       "selectInfrastructureHint": "เลือกโครงสร้างพื้นฐานเพื่อวิเคราะห์ผลกระทบลูกโซ่",
-      "infoTooltip": "<strong>การวิเคราะห์ผลกระทบลูกโซ่</strong> จำลองการพึ่งพาโครงสร้างพื้นฐาน:<ul><li>สายเคเบิลใต้ทะเล, ท่อส่ง, ท่าเรือ, จุดคอขวด</li><li>เลือกโครงสร้างพื้นฐานเพื่อจำลองการล้มเหลว</li><li>แสดงประเทศที่ได้รับผลกระทบและการสูญเสียความจุ</li><li>ระบุเส้นทางสำรอง</li></ul>ข้อมูลจาก TeleGeography และแหล่งอุตสาหกรรม"
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "ไม่พบความเสี่ยงที่สำคัญ",
@@ -3095,34 +3079,6 @@
       "operating": "ดำเนินการอยู่และขนส่งทรัพยากร",
       "construction": "อยู่ระหว่างก่อสร้าง"
     },
-    "cable": {
-      "fault": "ขัดข้อง",
-      "degraded": "ลดประสิทธิภาพ",
-      "active": "ใช้งานอยู่",
-      "major": "รุนแรง",
-      "cable": "สายเคเบิล",
-      "subtitle": "สายเคเบิลใยแก้วนำแสงใต้ทะเล",
-      "type": "สายเคเบิลใต้น้ำ",
-      "advisory": "คำเตือนขัดข้อง",
-      "repairDeployment": "การส่งซ่อม",
-      "repairStatus": {
-        "onStation": "ประจำตำแหน่ง",
-        "enRoute": "ระหว่างทาง"
-      },
-      "health": {
-        "evidence": "หลักฐานสถานะ"
-      },
-      "description": "สายเคเบิลโทรคมนาคมใต้ทะเลที่รองรับการรับส่งข้อมูลอินเทอร์เน็ตระหว่างประเทศ สายเคเบิลใยแก้วนำแสงเหล่านี้เป็นกระดูกสันหลังของการเชื่อมต่ออินเทอร์เน็ตทั่วโลก รองรับการส่งข้อมูลข้ามทวีปมากกว่า 95%"
-    },
-    "repairShip": {
-      "note": "การติดตามเรือซ่อมบำรุงบ่งชี้การส่งกำลังไปยังจุดขัดข้อง",
-      "badge": "เรือซ่อมบำรุง",
-      "description": "การติดตามเรือซ่อมบำรุงบ่งชี้การส่งกำลังเพื่อสนับสนุนการซ่อมแซมสายเคเบิลใต้น้ำ",
-      "status": {
-        "onStation": "ประจำตำแหน่ง",
-        "enRoute": "ระหว่างทาง"
-      }
-    },
     "strategic": "เชิงยุทธศาสตร์",
     "verified": "ยืนยันแล้ว",
     "sampledList": "แสดงรายการตัวอย่าง {{count}} เหตุการณ์",
@@ -3196,11 +3152,6 @@
       "m": "{{count}} นาทีที่แล้ว",
       "h": "{{count}} ชม. ที่แล้ว",
       "d": "{{count}} วันที่แล้ว"
-    },
-    "cableAdvisory": {
-      "reported": "รายงานแล้ว",
-      "impact": "ผลกระทบ",
-      "eta": "เวลาที่คาดหวังในการมาถึง"
     },
     "outage": {
       "levels": {

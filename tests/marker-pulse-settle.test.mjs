@@ -23,8 +23,6 @@ const SETTLED_SELECTORS = [
   '.hotspot-marker.high',
   '.hotspot-breaking',
   '.breaking-tag',
-  '.cable-path.cable-health-fault',
-  '.cable-advisory-marker.fault',
   '.protest-marker.high',
   '.outage-marker.total',
   '.iran-event-marker',
@@ -42,8 +40,6 @@ const SETTLED_SELECTORS = [
 
 // Map-scoped infinite animations that intentionally KEEP running after settle.
 const SETTLE_EXEMPT = [
-  '.cable-path:hover', // interaction-bounded: animates only while hovered
-  '.cable-path.asset-highlight', // user-intent single-asset highlight (#4538: don't demote genuine animation)
   '.pipeline-path.asset-highlight',
   '.asset-highlight',
 ];
@@ -85,7 +81,7 @@ describe('marker pulse settle (#4669)', () => {
 
   it('every map-scoped infinite pulse in main.css is either settled or exempt', () => {
     const mapScoped = infiniteAnimationSelectors().filter((sel) =>
-      /marker|hotspot|conflict-zone|breaking-tag|dark-vessel|cable-path/i.test(sel),
+      /marker|hotspot|conflict-zone|breaking-tag|dark-vessel/i.test(sel),
     );
     assert.ok(mapScoped.length >= SETTLED_SELECTORS.length - 2, 'scan should find the marker pulses');
     for (const sel of mapScoped) {
@@ -118,7 +114,7 @@ describe('marker pulse settle (#4669)', () => {
       const animation = line.match(/animation:\s*([\w-]+)[^;]*\binfinite\b/);
       // SETTLE_EXEMPT pulses run on one hovered or highlighted element, not per marker.
       const exempt = SETTLE_EXEMPT.some((ex) => current === ex || current.endsWith(ex));
-      if (animation && !exempt && /marker|hotspot|conflict-zone|breaking-tag|dark-vessel|cable-path/i.test(current)) {
+      if (animation && !exempt && /marker|hotspot|conflict-zone|breaking-tag|dark-vessel/i.test(current)) {
         pulses.push({ sel: current, name: animation[1] });
       }
     }

@@ -21,13 +21,12 @@ import {
 } from '../config';
 // Tech-geo + ai-datacenters + geo-map tables imported directly so they stay off the eager @/config barrel (#4404).
 import { AI_DATA_CENTERS } from '../config/ai-datacenters';
-import { UNDERSEA_CABLES, NUCLEAR_FACILITIES, ECONOMIC_CENTERS, CRITICAL_MINERALS } from '../config/geo-map';
+import { NUCLEAR_FACILITIES, ECONOMIC_CENTERS, CRITICAL_MINERALS } from '../config/geo-map';
 import type { PassTrack, TrackPoint } from '../services/orbital/track-geometry';
 import type { RenewableInstallation } from '../services/renewable-installations';
 import type {
   AisDensityZone,
   AisDisruptionEvent,
-  CableAdvisory,
   CyberThreat,
   InternetOutage,
   MapLayers,
@@ -38,7 +37,6 @@ import type {
   MilitaryVesselCluster,
   NaturalEvent,
   NewsItem,
-  RepairShip,
   SocialUnrestEvent,
 } from '../types';
 import type { AirportDelayAlert } from '../services/aviation';
@@ -234,7 +232,6 @@ const allLayersEnabled: MapLayers = {
 
   conflicts: true,
   bases: true,
-  cables: true,
   pipelines: true,
   hotspots: true,
   ais: true,
@@ -278,7 +275,6 @@ const allLayersDisabled: MapLayers = {
 
   conflicts: false,
   bases: false,
-  cables: false,
   pipelines: false,
   hotspots: false,
   ais: false,
@@ -861,7 +857,6 @@ const seededCameras = {
 
 const [conflictLon, conflictLat] = firstConflictPoint([36.0, 35.0]);
 const [baseLon, baseLat] = firstLatLon(MILITARY_BASES, [44.0, 33.0]);
-const [cableLon, cableLat] = firstPathPoint(UNDERSEA_CABLES, [38.0, 20.0]);
 const [pipelineLon, pipelineLat] = firstPathPoint(PIPELINES, [45.0, 30.0]);
 const [hotspotLon, hotspotLat] = firstLatLon(INTEL_HOTSPOTS, [0.0, 20.0]);
 const [nuclearLon, nuclearLat] = firstLatLon(NUCLEAR_FACILITIES, [14.0, 50.0]);
@@ -894,14 +889,6 @@ const VISUAL_SCENARIOS: VisualScenario[] = [
     enabledLayers: ['bases'],
     camera: toCamera(baseLon, baseLat, 5.2),
     expectedDeckLayers: ['bases-layer'],
-    expectedSelectors: [],
-  },
-  {
-    id: 'cables-z4',
-    variant: 'both',
-    enabledLayers: ['cables'],
-    camera: toCamera(cableLon, cableLat, 4.2),
-    expectedDeckLayers: ['cables-layer', 'cable-advisories-layer', 'repair-ships-layer'],
     expectedSelectors: [],
   },
   {
@@ -1389,34 +1376,6 @@ const seedAllDynamicData = (): void => {
     },
   ];
 
-  const cableAdvisories: CableAdvisory[] = [
-    {
-      id: 'e2e-cable-adv-1',
-      cableId: 'seamewe_5',
-      title: 'Harness Cable Fault',
-      severity: 'fault',
-      description: 'Fiber disruption under investigation.',
-      reported: new Date('2026-02-01T08:00:00.000Z'),
-      lat: 12.2,
-      lon: 45.2,
-      impact: 'Regional latency increase',
-      repairEta: '24h',
-    },
-  ];
-
-  const repairShips: RepairShip[] = [
-    {
-      id: 'e2e-repair-1',
-      name: 'Harness Repair Vessel',
-      cableId: 'seamewe_5',
-      status: 'enroute',
-      lat: 12.5,
-      lon: 45.1,
-      eta: '2026-02-02T00:00:00Z',
-      note: 'En route to suspected break location.',
-    },
-  ];
-
   const flightDelays: AirportDelayAlert[] = [
     {
       id: 'e2e-flight-1',
@@ -1531,7 +1490,6 @@ const seedAllDynamicData = (): void => {
   map.setOutages(outages);
   map.setCyberThreats(cyberThreats);
   map.setAisData(aisDisruptions, aisDensity);
-  map.setCableActivity(cableAdvisories, repairShips);
   map.setProtests(buildProtests('alpha'));
   map.setFlightDelays(flightDelays);
   map.setMilitaryFlights(militaryFlights, militaryFlightClusters);

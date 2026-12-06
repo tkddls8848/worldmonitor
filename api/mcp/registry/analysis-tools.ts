@@ -1,6 +1,5 @@
 import { RpcValidationError } from '../billing-denial';
 import { requireCountryCode } from '../_country-args';
-import { isAssignedCountryCode } from '../../../shared/country-code-resolve';
 import { CII_RISK_SCORE_CACHE_KEYS } from '../../_cii-risk-cache-keys.js';
 import { CII_MOVERS_OUTPUT_SCHEMA, ciiHistoryDays, readCiiMovers } from '../_cii-history';
 import { hasRedistributableProviderAttribution } from '../../../shared/provider-redistribution';
@@ -24,12 +23,8 @@ import {
 import { GeoConvergenceEngine, getLocationName } from '../../../shared/analysis-geo-convergence';
 import {
   buildDependencyGraph,
-  CABLE_EXPOSURE_NOTE,
-  type CableHealthInput,
   calculateCascade,
-  calculateChokepointCableCut,
   calculateMultiCascade,
-  getCountryCableExposure,
   getGraphStats,
 } from '../../../shared/analysis-infrastructure-cascade';
 import {
@@ -43,7 +38,6 @@ import {
   militaryFlightsToGeoEvents,
   militaryFlightsToSurgeInputs,
   riskScoresToCiiLookup,
-  submarineCablesToCableInputs,
   surgeHistoryToActivityHistory,
   theaterPostureVesselCounts,
   unrestEventsToGeoEvents,
@@ -72,32 +66,6 @@ import type { FreshnessCheck, ToolDef } from '../types';
 // matching api/health.js riskScores minRecordCount.
 const CII_REALTIME_COVERAGE_MIN = 2;
 
-const MAX_EXPOSURE_COUNTRIES = 10;
-
-/** Resolve simulate_infrastructure_cascade `countries` to unique ISO-2 codes, rejecting bad input before any cache read. */
-function resolveExposureCountries(raw: unknown): string[] {
-  if (raw === undefined || raw === null) return [];
-  const values = Array.isArray(raw) ? raw : [raw];
-  if (values.length > MAX_EXPOSURE_COUNTRIES) {
-    throw new RpcValidationError('simulate-infrastructure-cascade', [{
-      field: 'countries',
-      description: `Pass at most ${MAX_EXPOSURE_COUNTRIES} countries.`,
-    }]);
-  }
-  const codes = values.map((value) => {
-    const code = requireCountryCode(value, 'simulate-infrastructure-cascade', 'countries').toUpperCase();
-    // Shape alone admits unassigned codes such as ZZ, which would read as a real country with no cables.
-    if (!isAssignedCountryCode(code)) {
-      throw new RpcValidationError('simulate-infrastructure-cascade', [{
-        field: 'countries',
-        description: `${JSON.stringify(code)} is not an assigned ISO 3166-1 country code.`,
-      }]);
-    }
-    return code;
-  });
-  return [...new Set(codes)];
-}
-
 type PayloadValidator = (value: unknown) => boolean;
 
 function hasArrayField(value: unknown, field: string): boolean {
@@ -108,15 +76,6 @@ function hasArrayField(value: unknown, field: string): boolean {
     && Array.isArray((value as Record<string, unknown>)[field]);
 }
 
-function hasObjectField(value: unknown, field: string): boolean {
-  const fieldValue = value
-    && typeof value === 'object'
-    && !Array.isArray(value)
-    ? (value as Record<string, unknown>)[field]
-    : null;
-  return !!fieldValue && typeof fieldValue === 'object' && !Array.isArray(fieldValue);
-}
-
 const ANALYSIS_PAYLOAD_VALIDATORS: Readonly<Record<string, PayloadValidator>> = {
   'unrest:events:v1': (value) => hasArrayField(value, 'events'),
   'military:flights:v1': (value) => hasArrayField(value, 'flights'),
@@ -125,13 +84,11 @@ const ANALYSIS_PAYLOAD_VALIDATORS: Readonly<Record<string, PayloadValidator>> = 
   'news:insights:v1': (value) => hasArrayField(value, 'topStories'),
   'intelligence:cross-source-signals:v1': (value) => hasArrayField(value, 'signals'),
   [CII_RISK_SCORE_CACHE_KEYS.live]: (value) => hasArrayField(value, 'ciiScores'),
-  'infrastructure:submarine-cables:v1': (value) => hasArrayField(value, 'cables'),
   'theater-posture:sebuf:v1': (value) => hasArrayField(value, 'theaters'),
   'military:surges:v1': (value) => Array.isArray(value) || hasArrayField(value, 'surges'),
   'military:surges:history:v1': (value) => hasArrayField(value, 'history'),
   'wildfire:fires:v1': (value) => hasArrayField(value, 'fireDetections'),
   'conflict:ucdp-events:v1': (value) => hasArrayField(value, 'events'),
-  'cable-health-v1': (value) => hasObjectField(value, 'cables'),
   'infra:outages:v1': (value) => hasArrayField(value, 'outages'),
   'temporal:anomalies:v1': (value) => hasArrayField(value, 'anomalies'),
   'thermal:escalation:v1': (value) => hasArrayField(value, 'clusters'),
@@ -542,17 +499,13 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
   {
     name: 'simulate_infrastructure_cascade',
     title: 'Simulate an infrastructure cascade',
-    _outputBudgetBytes: 131072,
+    _outputBudgetBytes: 65536,
     description:
-      'Infrastructure cascade simulation and subsea cable exposure: what fails downstream when a cable, chokepoint, ' +
-      'pipeline, or port is disrupted. Builds the dependency graph from the seeded OpenStreetMap submarine-cable table (partial coverage) ' +
-      'plus curated pipeline, port, and chokepoint registries, then propagates the failure breadth-first. Results list ' +
-      'affected nodes, per-country impact levels, alternative cables (ranked by whether they avoid the chokepoints the ' +
-      'cut cables cross), and graph stats. Call with no arguments for the catalog of node ids. source_ids or ' +
-      'cut_cables_through (a chokepoint id) model a simultaneous multi-cable cut, e.g. every cable through Hormuz. ' +
-      'countries compares per-country cable exposure: cable count, landing stations, chokepoints crossed, ' +
-      'and cables the cable-health monitor flags as faulted. Cable ' +
-      'results are estimates (capacity shares from landing counts, redundancy assumed); see cascade.dataQuality.',
+      'Infrastructure cascade simulation: what fails downstream when a pipeline, port, or chokepoint is disrupted. ' +
+      'Builds the dependency graph from the curated pipeline, port, and chokepoint registries, then propagates the ' +
+      'failure breadth-first. Results list affected nodes, per-country impact levels, and graph stats. Call with no ' +
+      'arguments for the catalog of node ids. source_ids models a simultaneous multi-node cut. Impact weights are ' +
+      'curated estimates, not measured flows. Requires no seeded cache. Read-only.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -561,72 +514,24 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
           type: 'array',
           items: { type: 'string' },
           maxItems: 50,
-          description: 'Node ids from the no-argument catalog to cut at once, e.g. several cable ids; per-country impacts add up across the cut, and an unknown id returns an error naming it. Ignored when source_id is given.',
-        },
-        cut_cables_through: {
-          type: 'string',
-          description: 'Chokepoint id (e.g. "chokepoint:hormuz_strait"): cut every cable whose route crosses it. Ignored when source_id or source_ids is given.',
+          description: 'Node ids from the no-argument catalog to cut at once; per-country impacts add up across the cut, and an unknown id returns an error naming it. Ignored when source_id is given.',
         },
         disruption_level: { type: 'number', description: 'Severity of the initial failure, multiplying every propagated impact: 1 is a total outage, 0.5 halves downstream impacts. Clamped to 0.1-1; omitted means 1.' },
-        countries: {
-          type: 'array',
-          items: { type: 'string' },
-          minItems: 1,
-          maxItems: MAX_EXPOSURE_COUNTRIES,
-          description: 'Countries to compare subsea cable exposure for, as ISO alpha-2, alpha-3 or English names (duplicates merged): cables landing there, distinct landing stations, chokepoints those cables cross and their share, and active FAULT or DEGRADED cable incidents. Returned in data.exposure; combines with the cut arguments.',
-        },
       },
       required: [],
     },
     outputSchema: {
       type: 'object',
       properties: {
-        cached_at: { type: ['string', 'null'], description: 'Fetch time of the seeded cable table.' },
+        cached_at: { type: ['string', 'null'], description: 'Always null: the graph is built from curated registries, not a seeded cache.' },
         stale: { type: 'boolean', description: ANALYSIS_STALE_DESCRIPTION },
         ...ANALYSIS_CACHE_STATUS_PROPERTIES,
         data: {
           type: 'object',
           properties: {
             catalog: { type: ['object', 'null'], description: 'Node ids by type; present only when source_id is omitted.' },
-            cascade: { type: ['object', 'null'], description: 'Cascade result; present only when source_id is given.' },
+            cascade: { type: ['object', 'null'], description: 'Cascade result; present only when source_id or source_ids is given.' },
             stats: { type: 'object' },
-            exposure: {
-              type: 'array',
-              description: 'Per-country subsea cable exposure, in request order; present only when countries is given.',
-              items: {
-                type: 'object',
-                properties: {
-                  country: { type: 'string' },
-                  countryName: { type: 'string' },
-                  cableCount: { type: 'integer' },
-                  landingStationCount: { type: 'integer' },
-                  landingStations: { type: 'array', items: { type: 'object', properties: { city: { type: 'string' }, cables: { type: 'integer' } } } },
-                  cables: { type: 'array', items: { type: 'object', properties: {
-                    id: { type: 'string' }, name: { type: 'string' }, rfsYear: { type: ['integer', 'null'] },
-                    landingCities: { type: 'array', items: { type: 'string' } },
-                    chokepoints: { type: 'array', items: { type: 'string' } },
-                    health: { type: ['object', 'null'], description: 'Set only when the cable is flagged FAULT or DEGRADED.' },
-                  } } },
-                  chokepointExposure: { type: 'array', items: { type: 'object', properties: {
-                    chokepoint: { type: 'string' }, name: { type: 'string' }, cables: { type: 'integer' },
-                    share: { type: 'number', description: 'Share of the country cables that cross this chokepoint.' },
-                  } } },
-                  cablesAvoidingChokepoints: { type: 'integer' },
-                  largestSingleChokepointShare: { type: 'number' },
-                  activeIncidents: { type: 'array', items: { type: 'object', properties: {
-                    cableId: { type: 'string' }, name: { type: 'string' },
-                    status: { type: 'string', enum: ['FAULT', 'DEGRADED'] },
-                    score: { type: ['number', 'null'] }, confidence: { type: ['number', 'null'] },
-                    lastUpdated: { type: ['number', 'null'], description: 'Epoch ms of the newest notice.' },
-                    evidence: { type: 'array', items: { type: 'object', properties: {
-                      source: { type: 'string' }, summary: { type: 'string' }, ts: { type: ['number', 'null'] },
-                    } } },
-                  } } },
-                },
-              },
-            },
-            health_available: { type: 'boolean', description: 'False when the cable-health snapshot was unreadable; incidents are then unknown, not absent. Present only with countries.' },
-            exposure_note: { type: 'string', description: 'How exposure is derived and its limits. Present only with countries.' },
           },
           required: [],
         },
@@ -636,74 +541,29 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
       required: ['cached_at', 'stale', 'data'],
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    // Dispatch runs this before reserving quota, so a bad country costs nothing.
-    _validateArgs: (params) => { resolveExposureCountries(params.countries); },
     _execute: async (params) => {
-      const exposureCountries = resolveExposureCountries(params.countries);
-      const wantsExposure = exposureCountries.length > 0;
-      const checks: FreshnessCheck[] = [
-        { key: 'seed-meta:infrastructure:submarine-cables', maxStaleMin: 25200 },
-        ...(wantsExposure ? [{ key: 'seed-meta:cable-health', maxStaleMin: 90 }] : []),
-      ];
-      const { payloads: [cablesPayload, healthPayload], freshness } = await readCachesWithFreshness(
-        wantsExposure ? ['infrastructure:submarine-cables:v1', 'cable-health-v1'] : ['infrastructure:submarine-cables:v1'],
-        checks,
-      );
-      const cables = submarineCablesToCableInputs(cablesPayload);
-      const graph = buildDependencyGraph({ cables, waterways: MCP_CASCADE_WATERWAYS });
+      // Curated registries only: nothing is read from the cache, so there is nothing to go stale.
+      const freshness = { cached_at: null, stale: false, unavailable_inputs: [] as string[], failed_inputs: [] as string[] };
+      const graph = buildDependencyGraph({ waterways: MCP_CASCADE_WATERWAYS });
       const stats = getGraphStats(graph);
-      let exposureData: Record<string, unknown> = {};
-      if (wantsExposure) {
-        if (cablesPayload === null) {
-          throw new McpSourceUnavailableError(
-            'The submarine-cable catalog is unavailable',
-            freshness.unavailable_inputs,
-            freshness.failed_inputs,
-          );
-        }
-        const healthCables = healthPayload && typeof healthPayload === 'object'
-          ? (healthPayload as { cables?: Record<string, CableHealthInput> }).cables ?? null
-          : null;
-        exposureData = {
-          exposure: exposureCountries.map((code) => getCountryCableExposure(graph, code, healthCables)),
-          health_available: healthCables !== null,
-          exposure_note: CABLE_EXPOSURE_NOTE,
-        };
-      }
 
       const sourceId = typeof params.source_id === 'string' ? params.source_id.trim() : '';
       const sourceIds = Array.isArray(params.source_ids)
         ? params.source_ids.filter((id): id is string => typeof id === 'string').map((id) => id.trim()).filter(Boolean).slice(0, 50)
         : [];
-      const cutChokepoint = typeof params.cut_cables_through === 'string' ? params.cut_cables_through.trim() : '';
       const rawLevel = Number(params.disruption_level ?? 1);
       const disruptionLevel = Math.min(1, Math.max(0.1, Number.isFinite(rawLevel) ? rawLevel : 1));
 
-      if (!sourceId && (sourceIds.length > 0 || cutChokepoint)) {
-        const cascade = sourceIds.length > 0
-          ? calculateMultiCascade(graph, sourceIds, disruptionLevel)
-          : calculateChokepointCableCut(graph, cutChokepoint, disruptionLevel);
+      if (!sourceId && sourceIds.length > 0) {
+        const cascade = calculateMultiCascade(graph, sourceIds, disruptionLevel);
         if (!cascade) {
-          if (cablesPayload === null) {
-            throw new McpSourceUnavailableError(
-              'The submarine-cable catalog is unavailable',
-              freshness.unavailable_inputs,
-              freshness.failed_inputs,
-            );
-          }
           return {
             ...freshness,
-            data: { catalog: null, cascade: null, stats, ...exposureData },
-            error: sourceIds.length > 0
-              ? `unknown source_ids: ${sourceIds.filter(id => !graph.nodes.has(id)).join(', ')} — call without arguments for the full catalog`
-              : `no cable crosses "${cutChokepoint}" or it is not a known chokepoint id`,
+            data: { catalog: null, cascade: null, stats },
+            error: `unknown source_ids: ${sourceIds.filter(id => !graph.nodes.has(id)).join(', ')} — call without arguments for the full catalog`,
           };
         }
-        return { ...freshness, data: { catalog: null, cascade, stats, ...exposureData } };
-      }
-
-      if (!sourceId && wantsExposure) {
-        return { ...freshness, data: { catalog: null, cascade: null, stats, ...exposureData } };
+        return { ...freshness, data: { catalog: null, cascade, stats } };
       }
 
       if (!sourceId) {
@@ -716,26 +576,19 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
       }
 
       if (!graph.nodes.has(sourceId)) {
-        if (cablesPayload === null && sourceId.startsWith('cable:')) {
-          throw new McpSourceUnavailableError(
-            'The submarine-cable catalog is unavailable',
-            freshness.unavailable_inputs,
-            freshness.failed_inputs,
-          );
-        }
         const sample = [...graph.nodes.keys()].filter((id) => !id.startsWith('country-')).slice(0, 12);
         return {
           ...freshness,
-          data: { catalog: null, cascade: null, stats, ...exposureData },
+          data: { catalog: null, cascade: null, stats },
           error: `unknown source_id "${sourceId}" — call without source_id for the full catalog`,
           known_id_sample: sample,
         };
       }
 
       const cascade = calculateCascade(graph, sourceId, disruptionLevel);
-      return { ...freshness, data: { catalog: null, cascade, stats, ...exposureData } };
+      return { ...freshness, data: { catalog: null, cascade, stats } };
     },
-    _coverageKeys: ['infrastructure:submarine-cables:v1', 'cable-health-v1'],
+    _coverageKeys: [],
     _apiPaths: [],
   },
   {
@@ -1171,7 +1024,7 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
     _outputBudgetBytes: 131072,
     description:
       'Cross-domain alert digest: everything that tripped a threshold today, in one rollup. ' +
-      'Sweeps seven seeded domains — country instability bands, military surge alerts, submarine-cable health, ongoing ' +
+      'Sweeps six seeded domains — country instability bands, military surge alerts, ongoing ' +
       'internet outages, temporal anomalies, thermal escalation zones, and shipping stress — and reports each trip with the ' +
       'severity vocabulary its own producer already uses; no thresholds are invented by this tool. Domains with data but no ' +
       'trips are listed as quiet, and domains whose caches are unavailable are listed separately so silence is never mistaken ' +
@@ -1221,7 +1074,6 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
       const keys: string[] = [
         CII_RISK_SCORE_CACHE_KEYS.live,
         'military:surges:v1',
-        'cable-health-v1',
         'infra:outages:v1',
         'temporal:anomalies:v1',
         'thermal:escalation:v1',
@@ -1231,7 +1083,6 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
       const checks: FreshnessCheck[] = [
         { key: 'seed-meta:intelligence:risk-scores', maxStaleMin: 30, minRecordCount: CII_REALTIME_COVERAGE_MIN },
         { key: 'seed-meta:military-surges', maxStaleMin: 30 },
-        { key: 'seed-meta:cable-health', maxStaleMin: 90 },
         { key: 'seed-meta:infra:outages', maxStaleMin: 30 },
         // liveness 45min; content-age (newestItemAt vs maxContentAgeMin) is stamped
         // on the same key and evaluated by evaluateFreshness via honorContentAge.
@@ -1241,7 +1092,7 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
       ];
       if (view === 'weekly') checks.push({ key: CII_RISK_SCORE_CACHE_KEYS.dailyHistoryMeta, maxStaleMin: 30, minRecordCount: 31 });
       const {
-        payloads: [riskScores, surges, cableHealth, outages, temporal, thermal, stress, historyPayload],
+        payloads: [riskScores, surges, outages, temporal, thermal, stress, historyPayload],
         freshness,
       } = await readCachesWithFreshness(keys, checks);
       const redistributableSurges = hasRedistributableProviderAttribution(
@@ -1252,14 +1103,14 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
         freshness.unavailable_inputs.push('military:surges:v1');
       }
       requireAnyInput(
-        [riskScores, redistributableSurges, cableHealth, outages, temporal, thermal, stress],
+        [riskScores, redistributableSurges, outages, temporal, thermal, stress],
         freshness,
         'No digest input feeds are available',
       );
 
       const now = Date.now();
       const digest = buildAlertDigest(
-        buildDigestInputs({ riskScores, surges: redistributableSurges, cableHealth, outages, temporal, thermal, stress }),
+        buildDigestInputs({ riskScores, surges: redistributableSurges, outages, temporal, thermal, stress }),
         now,
       );
 
@@ -1294,7 +1145,6 @@ export const ANALYSIS_TOOLS: ToolDef[] = [
     _coverageKeys: [
       CII_RISK_SCORE_CACHE_KEYS.live,
       'military:surges:v1',
-      'cable-health-v1',
       'infra:outages:v1',
       'temporal:anomalies:v1',
       'thermal:escalation:v1',

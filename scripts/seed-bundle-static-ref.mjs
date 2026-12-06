@@ -11,9 +11,6 @@ await runBundle('static-ref', [
   // prevent a healthy SIPRI publication, and the daily tick lets the wall-time
   // budget defer lower-priority members without missing their real cadence.
   { label: 'Defense-Industrial', script: 'seed-defense-industrial.mjs', seedMetaKey: 'military:defense-industrial', canonicalKey: 'military:industrial-base:v1', intervalMs: 10 * DAY, timeoutMs: 100_000 },
-  // OpenStreetMap cables: one bulk Overpass query (about 50s measured 2026-12-06 for ~900 ways)
-  // plus the country reverse-geocode. 150s leaves room for a slow Overpass day.
-  { label: 'Submarine-Cables', script: 'seed-submarine-cables.mjs', seedMetaKey: 'infrastructure:submarine-cables', canonicalKey: 'infrastructure:submarine-cables:v1', intervalMs: WEEK, timeoutMs: 150_000 },
   { label: 'Chokepoint-Baselines', script: 'seed-chokepoint-baselines.mjs', seedMetaKey: 'energy:chokepoint-baselines', canonicalKey: 'energy:chokepoint-baselines:v1', intervalMs: 400 * DAY, timeoutMs: 60_000 },
   // The data changes annually, but the 20-day refresh interval keeps the
   // deliberately short 30-day canonical TTL alive. A mixed last-good publish

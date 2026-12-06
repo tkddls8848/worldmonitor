@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "Ropovody/Plynovody",
-      "cable": "Podmořské kabely",
       "datacenter": "Datová centra",
       "base": "Vojenské základny",
       "nuclear": "Blízká jaderná",
@@ -531,7 +530,6 @@
         "conflicts": "Přepnout konfliktní zóny",
         "hotspots": "Přepnout zpravodajské hotspoty",
         "protests": "Přepnout protesty a nepokoje",
-        "cables": "Přepnout podmořské kabely",
         "pipelines": "Přepnout ropovody",
         "nuclear": "Přepnout jaderná zařízení",
         "bases": "Přepnout vojenské základny",
@@ -583,7 +581,6 @@
         "conflict": "Konflikt",
         "base": "Vojenská základna",
         "pipeline": "Potrubí",
-        "cable": "Podmořský kabel",
         "datacenter": "Datové centrum",
         "earthquake": "Zemětřesení",
         "outage": "Výpadek",
@@ -821,7 +818,6 @@
       },
       "infra": {
         "pipeline": "Ropovody/Plynovody",
-        "cable": "Podmořské kabely",
         "datacenter": "Datová centra",
         "base": "Vojenské základny",
         "nuclear": "Blízká jaderná",
@@ -1141,7 +1137,6 @@
     },
     "relatedAssets": {
       "pipeline": "Potrubí",
-      "cable": "Kabel",
       "datacenter": "Datové centrum",
       "base": "Základna",
       "nuclear": "Jaderné zařízení"
@@ -1188,7 +1183,6 @@
       },
       "layers": {
         "aiDataCenters": "AI datová centra",
-        "underseaCables": "Podmořské kabely",
         "internetOutages": "Výpadky internetu",
         "cyberThreats": "Kybernetické hrozby",
         "naturalEvents": "Přírodní události",
@@ -1234,7 +1228,6 @@
         "protest": "Protest",
         "protestsCount": "počet protestů: {{count}}",
         "dataCentersCount": "{{count}} datových center",
-        "underseaCable": "Podmořský kabel",
         "pipeline": "Potrubí",
         "conflictZone": "Zóna konfliktu",
         "naturalEvent": "Přírodní událost",
@@ -1242,7 +1235,6 @@
         "port": "Přístav",
         "disruption": "Narušení",
         "advisory": "Varování",
-        "repairShip": "Opravárenská loď",
         "internetOutage": "Výpadek internetu",
         "medium": "střední",
         "news": "Zprávy",
@@ -1283,7 +1275,6 @@
           "techStartupHubs": "Hlavní startupové ekosystémy (SF, NYC, Londýn atd.)",
           "techCloudRegions": "Datová centra AWS, Azure, GCP",
           "techAccelerators": "Lokace Y Combinator, Techstars, 500 Startups",
-          "infraCables": "Hlavní podmořské optické kabely (páteř internetu)",
           "infraDatacenters": "Výpočetní clustery AI >=10 000 GPU",
           "infraOutages": "Výpadky internetu a narušení služeb",
           "naturalEventsTech": "Zemětřesení, bouře, požáry (mohou ovlivnit datová centra)",
@@ -1294,7 +1285,6 @@
           "financeCenters": "Globální a regionální finanční centra",
           "financeCentralBanks": "Instituce měnové politiky po celém světě",
           "financeCommodityHubs": "Klíčové burzy, přístavy a rafinérská centra",
-          "financeCables": "Hlavní trasy podmořských kabelů napojené na tržní infrastrukturu",
           "financePipelines": "Trasy ropovodů/plynovodů ovlivňující energetické trhy",
           "financeOutages": "Výpadky internetu, které mohou ovlivnit operace na trzích",
           "financeCyberThreats": "Bezpečnostní události kolem finanční infrastruktury",
@@ -1310,7 +1300,6 @@
           "militaryBases": "Vojenské základny USA/NATO, Číny a Ruska (150+)",
           "militaryNuclear": "Elektrárny, obohacování, zařízení pro zbraně",
           "militaryActivity": "Živé sledování vojenských letadel a plavidel",
-          "infraCablesFull": "Hlavní podmořské optické kabely (20 páteřních tras)",
           "infraPipelinesFull": "Ropovody/plynovody (Nord Stream, TAPI atd.)",
           "infraDatacentersFull": "Pouze výpočetní clustery AI >=10 000 GPU",
           "transportShipping": "Živé polohy plavidel z transpondérů plavidel",
@@ -1443,13 +1432,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kabely",
         "pipelines": "Potrubí",
         "ports": "Přístavy",
         "chokepoints": "Úzká hrdla"
       },
       "filterType": {
-        "cable": "kabel",
         "pipeline": "potrubí",
         "port": "přístav",
         "chokepoint": "úzké hrdlo",
@@ -1465,13 +1452,10 @@
       },
       "capacityPercent": "Kapacita {{percent}} %",
       "noCountryImpacts": "Nezjištěny žádné dopady na země",
-      "alternativeRoutes": "Alternativní trasy",
-      "sharesCutZone": "stejný průliv",
-      "estimateNote": "Odhad: kapacita a redundance kabelů jsou přibližné, nikoli naměřené.",
       "countriesAffected": "Zasažené země ({{count}})",
       "links": "spojení",
       "selectInfrastructureHint": "Vyberte infrastrukturu pro analýzu kaskádového dopadu",
-      "infoTooltip": "<strong>Kaskádová analýza</strong> Modeluje závislosti infrastruktury:<ul><li>Podmořské kabely, potrubí, přístavy, úzká hrdla</li><li>Vyberte infrastrukturu pro simulaci výpadku</li><li>Zobrazí zasažené země a ztrátu kapacity</li><li>Identifikuje redundantní trasy</li></ul>Data od TeleGeography a z průmyslových zdrojů."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "Nezjištěna žádná významná rizika",
@@ -3150,34 +3134,6 @@
       "operating": "V současné době v provozu a přepravuje suroviny.",
       "construction": "V současné době ve výstavbě."
     },
-    "cable": {
-      "fault": "PORUCHA",
-      "degraded": "ZHORŠENÝ STAV",
-      "active": "AKTIVNÍ",
-      "major": "HLAVNÍ",
-      "cable": "KABEL",
-      "subtitle": "Podmořský optický kabel",
-      "type": "PODMOŘSKÝ KABEL",
-      "advisory": "UPOZORNĚNÍ NA PORUCHU",
-      "repairDeployment": "NASAZENÍ OPRAVY",
-      "repairStatus": {
-        "onStation": "Na pozici",
-        "enRoute": "Na cestě"
-      },
-      "health": {
-        "evidence": "DŮKAZ O STAVU"
-      },
-      "description": "Podmořský telekomunikační kabel přenášející mezinárodní internetový provoz. Tyto optické kabely tvoří páteř globální internetové konektivity a přenášejí přes 95 % mezikontinentálních dat."
-    },
-    "repairShip": {
-      "note": "Sledování opravárenského plavidla ukazuje aktivní nasazení k místu poruchy.",
-      "badge": "OPRAVÁRENSKÁ LOĎ",
-      "description": "Sledování opravárenské lodi ukazuje aktivní nasazení na podporu obnovy podmořského kabelu.",
-      "status": {
-        "onStation": "NA POZICI",
-        "enRoute": "NA CESTĚ"
-      }
-    },
     "strategic": "STRATEGICKÉ",
     "verified": "OVĚŘENO",
     "sampledList": "Zobrazen vzorkovaný seznam {{count}} událostí.",
@@ -3251,11 +3207,6 @@
       "m": "před {{count}} min",
       "h": "před {{count}} h",
       "d": "před {{count}} d"
-    },
-    "cableAdvisory": {
-      "reported": "OHLÁŠENO",
-      "impact": "DOPAD",
-      "eta": "Odhadovaný čas příjezdu"
     },
     "outage": {
       "levels": {

@@ -38,7 +38,6 @@ export class CountryBriefPage implements CountryBriefPanel {
 
   private static INFRA_ICONS: Record<BriefAssetType, string> = {
     pipeline: '\u{1F50C}',
-    cable: '\u{1F310}',
     datacenter: '\u{1F5A5}\uFE0F',
     base: '\u{1F3DB}\uFE0F',
     nuclear: '\u2622\uFE0F',
@@ -47,7 +46,6 @@ export class CountryBriefPage implements CountryBriefPanel {
 
   private static INFRA_LABELS: Record<BriefAssetType, string> = {
     pipeline: 'pipeline',
-    cable: 'cable',
     datacenter: 'datacenter',
     base: 'base',
     nuclear: 'nuclear',
@@ -622,7 +620,7 @@ export class CountryBriefPage implements CountryBriefPanel {
     const centroidLat = (bounds.n + bounds.s) / 2;
     const centroidLon = (bounds.e + bounds.w) / 2;
 
-    const assets = getNearbyInfrastructure(centroidLat, centroidLon, ['pipeline', 'cable', 'datacenter', 'base', 'nuclear']);
+    const assets = getNearbyInfrastructure(centroidLat, centroidLon, ['pipeline', 'datacenter', 'base', 'nuclear']);
 
     const nearbyPorts = PORTS
       .map((p: Port) => ({ port: p, dist: haversineDistanceKm(centroidLat, centroidLon, p.lat, p.lon) }))
@@ -646,7 +644,7 @@ export class CountryBriefPage implements CountryBriefPanel {
     const content = this.overlay.querySelector('.cb-infra-content');
     if (!section || !content) return;
 
-    const order: BriefAssetType[] = ['pipeline', 'cable', 'datacenter', 'base', 'nuclear', 'port'];
+    const order: BriefAssetType[] = ['pipeline', 'datacenter', 'base', 'nuclear', 'port'];
     let html = '';
     for (const type of order) {
       const items = grouped.get(type);

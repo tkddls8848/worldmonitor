@@ -27,7 +27,6 @@ export const EMBED_LAYER_IDS = [
   'earthquakes',
   'protests',
   'weather',
-  'cables',
   'pipelines',
   'waterways',
   'tradeRoutes',

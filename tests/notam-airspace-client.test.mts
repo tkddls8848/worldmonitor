@@ -155,7 +155,6 @@ test('DeckGLMap draws the restriction areas under every clickable layer', () => 
   const notam = at('...this.createNotamAirspaceLayers(');
   for (const above of [
     '...this.createChinaCorridorSelectionLayers(',
-    'this.createCablesLayer(',
     'this.createEnergyPipelinesLayer(',
     'storageLayer)',
     'shortageLayer)',

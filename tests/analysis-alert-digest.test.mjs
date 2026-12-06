@@ -19,11 +19,6 @@ const fullInputs = () => ({
     { theaterId: 'centcom', surgeType: 'fighter', surgeMultiple: 2.4, strikeCapable: true },
     { theaterId: 'eucom', surgeType: 'airlift', surgeMultiple: 2.1, strikeCapable: false },
   ],
-  cables: [
-    { name: 'SeaMeWe-6', status: 'CABLE_HEALTH_STATUS_FAULT' },
-    { name: 'Curie', status: 'CABLE_HEALTH_STATUS_DEGRADED' },
-    { name: 'Marea', status: 'CABLE_HEALTH_STATUS_OK' },
-  ],
   outages: [
     { country: 'Sudan', severity: 'major', detectedAt: NOW - 3_600_000 },
     { country: 'Nepal', severity: 'minor', detectedAt: NOW - 90_000_000, endedAt: NOW - 86_400_000 },
@@ -44,14 +39,11 @@ describe('buildAlertDigest', () => {
     const domains = new Set(digest.tripped.map((t) => t.domain));
     assert.deepEqual(
       [...domains].sort(),
-      ['cable_health', 'cii', 'military_surge', 'outages', 'shipping_stress', 'temporal_anomaly', 'thermal'],
+      ['cii', 'military_surge', 'outages', 'shipping_stress', 'temporal_anomaly', 'thermal'],
     );
     // CII: critical + high trip, low does not.
     const cii = digest.tripped.filter((t) => t.domain === 'cii');
     assert.deepEqual(cii.map((t) => t.id).sort(), ['SD', 'UA']);
-    // Cables: fault + degraded trip, ok does not.
-    const cables = digest.tripped.filter((t) => t.domain === 'cable_health');
-    assert.deepEqual(cables.map((t) => t.id).sort(), ['Curie', 'SeaMeWe-6']);
     // Outages: the ended one must not trip.
     const outages = digest.tripped.filter((t) => t.domain === 'outages');
     assert.equal(outages.length, 1);
@@ -65,8 +57,6 @@ describe('buildAlertDigest', () => {
     assert.equal(bySev['cii:UA'], 'high');
     assert.equal(bySev['military_surge:fighter-centcom'], 'critical'); // strikeCapable
     assert.equal(bySev['military_surge:airlift-eucom'], 'high');
-    assert.equal(bySev['cable_health:SeaMeWe-6'], 'high'); // fault
-    assert.equal(bySev['cable_health:Curie'], 'medium'); // degraded
     assert.equal(bySev['temporal_anomaly:news:Middle East'], 'critical');
     const ranks = digest.tripped.map((t) => SEVERITY_RANK[t.severity]);
     assert.deepEqual(ranks, [...ranks].sort((a, b) => b - a), 'sorted most-severe first');
@@ -77,7 +67,6 @@ describe('buildAlertDigest', () => {
       {
         cii: [{ code: 'DE', score: 8, level: 'low' }],
         militarySurges: [],
-        cables: null,
         outages: undefined,
         temporalAnomalies: [],
         thermal: null,
@@ -87,7 +76,7 @@ describe('buildAlertDigest', () => {
     );
     assert.equal(digest.tripped.length, 0);
     assert.deepEqual(digest.quiet.sort(), ['cii', 'military_surge', 'temporal_anomaly']);
-    assert.deepEqual(digest.unavailable.sort(), ['cable_health', 'outages', 'shipping_stress', 'thermal']);
+    assert.deepEqual(digest.unavailable.sort(), ['outages', 'shipping_stress', 'thermal']);
     assert.equal(digest.generatedAt, new Date(NOW).toISOString());
   });
 
@@ -95,7 +84,6 @@ describe('buildAlertDigest', () => {
     const digest = buildAlertDigest({
       cii: [],
       militarySurges: [],
-      cables: [],
       outages: [{ country: 'Sudan', severity: 'critical', endedAt: 0 }],
       temporalAnomalies: [],
       thermal: [],
@@ -118,7 +106,6 @@ describe('buildAlertDigest', () => {
       {
         cii: [{ code: null, score: 'x', level: 42 }, {}],
         militarySurges: [{}],
-        cables: [{ status: 'BOGUS' }],
         outages: [{}],
         temporalAnomalies: [{ severity: 'nonsense' }],
         thermal: [{}],

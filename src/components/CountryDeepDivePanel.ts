@@ -101,11 +101,10 @@ import { regionalFeedStatusNote, regionalFeedTitle, regionalLatestPeriod, region
 type ThreatLevel = 'critical' | 'high' | 'medium' | 'low' | 'info';
 type TrendDirection = 'up' | 'down' | 'flat';
 
-const INFRA_TYPES: AssetType[] = ['pipeline', 'cable', 'datacenter', 'base', 'nuclear'];
+const INFRA_TYPES: AssetType[] = ['pipeline', 'datacenter', 'base', 'nuclear'];
 
 const INFRA_ICONS: Record<AssetType, string> = {
   pipeline: '🛢️',
-  cable: '🌐',
   datacenter: '🖥️',
   base: '🛡️',
   nuclear: '☢️',

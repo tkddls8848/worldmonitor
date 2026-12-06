@@ -7259,9 +7259,6 @@
       "references": [
         {
           "path": "scripts/fetch-osm-bases.mjs"
-        },
-        {
-          "path": "scripts/seed-submarine-cables.mjs"
         }
       ]
     },

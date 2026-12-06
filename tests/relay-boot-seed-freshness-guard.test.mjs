@@ -195,13 +195,13 @@ test('exactly the expected number of boot seeds are scheduled (no drift)', () =>
   assert.equal(count, SEEDERS.length, `expected ${SEEDERS.length} gated boot seeds, found ${count}`);
 });
 
-// ── Internal warm-pings (ServiceStatuses, CII, Chokepoints, CableHealth) are
+// ── Internal warm-pings (ServiceStatuses, CII, Chokepoints) are
 // gated like every other fixed-schedule seeder — each routes through
 // startBootSeedLoop on the seed-meta key its RPC handler writes (asserted in the
 // SEEDERS table above). They must NOT fire an unconditional immediate boot ping,
 // so a relay reboot storm can't re-ping these endpoints on every recycle. ────────
 test('internal warm-pings no longer fire an unconditional immediate boot ping', () => {
-  for (const fn of ['seedServiceStatuses', 'seedCiiWarmPing', 'seedChokepointWarmPing', 'seedCableHealthWarmPing']) {
+  for (const fn of ['seedServiceStatuses', 'seedCiiWarmPing', 'seedChokepointWarmPing']) {
     assert.doesNotMatch(
       relaySource,
       new RegExp(`${fn}\\(\\)\\.catch`),

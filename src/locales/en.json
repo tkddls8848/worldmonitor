@@ -242,7 +242,6 @@
     },
     "infra": {
       "pipeline": "Pipelines",
-      "cable": "Undersea Cables",
       "datacenter": "Data Centers",
       "base": "Military Bases",
       "nuclear": "Nearby Nuclear",
@@ -635,7 +634,6 @@
         "conflicts": "Toggle conflict zones",
         "hotspots": "Toggle intel hotspots",
         "protests": "Toggle protests & unrest",
-        "cables": "Toggle undersea cables",
         "pipelines": "Toggle pipelines",
         "nuclear": "Toggle nuclear facilities",
         "bases": "Toggle military bases",
@@ -690,7 +688,6 @@
         "conflict": "Conflict",
         "base": "Military Base",
         "pipeline": "Pipeline",
-        "cable": "Submarine Cable",
         "datacenter": "Datacenter",
         "earthquake": "Earthquake",
         "outage": "Outage",
@@ -923,7 +920,6 @@
       },
       "infra": {
         "pipeline": "Pipelines",
-        "cable": "Undersea Cables",
         "datacenter": "Data Centers",
         "base": "Military Bases",
         "nuclear": "Nuclear Facilities",
@@ -1316,7 +1312,6 @@
     },
     "relatedAssets": {
       "pipeline": "Pipeline",
-      "cable": "Cable",
       "datacenter": "Datacenter",
       "base": "Base",
       "nuclear": "Nuclear"
@@ -1377,7 +1372,6 @@
       },
       "layers": {
         "aiDataCenters": "AI Data Centers",
-        "underseaCables": "Undersea Cables",
         "internetOutages": "Internet Disruptions",
         "cyberThreats": "Cyber Threats",
         "naturalEvents": "Natural Events",
@@ -1423,7 +1417,6 @@
         "protest": "Protest",
         "protestsCount": "{{count}} protests",
         "dataCentersCount": "{{count}} data centers",
-        "underseaCable": "Undersea Cable",
         "pipeline": "Pipeline",
         "conflictZone": "Conflict Zone",
         "naturalEvent": "Natural Event",
@@ -1431,7 +1424,6 @@
         "port": "Port",
         "disruption": "Disruption",
         "advisory": "Advisory",
-        "repairShip": "Repair Ship",
         "internetOutage": "Internet Disruption",
         "medium": "medium",
         "news": "News",
@@ -1472,7 +1464,6 @@
           "techStartupHubs": "Major startup ecosystems (SF, NYC, London, etc.)",
           "techCloudRegions": "AWS, Azure, GCP data center regions",
           "techAccelerators": "Y Combinator, Techstars, 500 Startups locations",
-          "infraCables": "Major undersea fiber optic cables (internet backbone)",
           "infraDatacenters": "AI compute clusters >=10,000 GPUs",
           "infraOutages": "Internet blackouts and service disruptions",
           "naturalEventsTech": "Earthquakes, storms, fires (may affect data centers)",
@@ -1483,7 +1474,6 @@
           "financeCenters": "Global and regional finance hubs",
           "financeCentralBanks": "Monetary policy institutions worldwide",
           "financeCommodityHubs": "Key exchanges, ports, and refining hubs",
-          "financeCables": "Major undersea fiber routes tied to market infrastructure",
           "financePipelines": "Oil/gas pipeline routes affecting energy markets",
           "financeOutages": "Internet disruptions that can impact market operations",
           "financeCyberThreats": "Security events around financial infrastructure",
@@ -1499,7 +1489,6 @@
           "militaryBases": "US/NATO, China, Russia military installations (150+)",
           "militaryNuclear": "Power plants, enrichment, weapons facilities",
           "militaryActivity": "Live military aircraft and vessel tracking",
-          "infraCablesFull": "Major undersea fiber optic cables (20 backbone routes)",
           "infraPipelinesFull": "Oil/gas pipelines (Nord Stream, TAPI, etc.)",
           "infraDatacentersFull": "AI compute clusters >=10,000 GPUs only",
           "transportShipping": "Live vessel positions from ship transponders",
@@ -1625,13 +1614,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Cables",
         "pipelines": "Pipelines",
         "ports": "Ports",
         "chokepoints": "Chokepoints"
       },
       "filterType": {
-        "cable": "cable",
         "pipeline": "pipeline",
         "port": "port",
         "chokepoint": "chokepoint",
@@ -1647,13 +1634,10 @@
       },
       "capacityPercent": "{{percent}}% capacity",
       "noCountryImpacts": "No country impacts detected",
-      "alternativeRoutes": "Alternative Routes",
-      "sharesCutZone": "same chokepoint",
-      "estimateNote": "Estimated: cable capacity and redundancy are approximated, not measured.",
       "countriesAffected": "Countries Affected ({{count}})",
       "links": "links",
       "selectInfrastructureHint": "Select infrastructure to analyze cascade impact",
-      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Subsea cables, pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li><li>Identifies redundant routes</li></ul>Data from TeleGeography and industry sources."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "No significant risks detected",
@@ -3224,34 +3208,6 @@
       "operating": "Currently operational and transporting resources.",
       "construction": "Currently under construction."
     },
-    "cable": {
-      "fault": "FAULT",
-      "degraded": "DEGRADED",
-      "active": "ACTIVE",
-      "major": "MAJOR",
-      "cable": "CABLE",
-      "subtitle": "Undersea Fiber Optic Cable",
-      "type": "SUBMARINE CABLE",
-      "advisory": "FAULT ADVISORY",
-      "repairDeployment": "REPAIR DEPLOYMENT",
-      "repairStatus": {
-        "onStation": "On Station",
-        "enRoute": "En Route"
-      },
-      "health": {
-        "evidence": "HEALTH EVIDENCE"
-      },
-      "description": "Undersea telecommunications cable carrying international internet traffic. These fiber optic cables form the backbone of global internet connectivity, transmitting over 95% of intercontinental data."
-    },
-    "repairShip": {
-      "note": "Repair vessel tracking indicates active deployment toward fault site.",
-      "badge": "REPAIR SHIP",
-      "description": "Repair ship tracking indicates active deployment in support of undersea cable restoration.",
-      "status": {
-        "onStation": "ON STATION",
-        "enRoute": "EN ROUTE"
-      }
-    },
     "strategic": "STRATEGIC",
     "verified": "VERIFIED",
     "sampledList": "Showing a sampled list of {{count}} events.",
@@ -3330,11 +3286,6 @@
       "m": "{{count}}m ago",
       "h": "{{count}}h ago",
       "d": "{{count}}d ago"
-    },
-    "cableAdvisory": {
-      "reported": "REPORTED",
-      "impact": "IMPACT",
-      "eta": "Estimated arrival"
     },
     "outage": {
       "levels": {

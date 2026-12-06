@@ -203,7 +203,7 @@ export interface ClusteredEvent {
   lang?: string;
 }
 
-export type AssetType = 'pipeline' | 'cable' | 'datacenter' | 'base' | 'nuclear';
+export type AssetType = 'pipeline' | 'datacenter' | 'base' | 'nuclear';
 
 export interface RelatedAsset {
   id: string;
@@ -478,86 +478,6 @@ export interface MilitaryBaseEnriched extends MilitaryBase {
   catTraining?: boolean;
 }
 
-export interface CableLandingPoint {
-  country: string;       // ISO code
-  countryName: string;
-  city?: string;
-  lat: number;
-  lon: number;
-}
-
-export interface CountryCapacity {
-  country: string;       // ISO code
-  capacityShare: number; // 0-1, what % of country's int'l capacity
-  isRedundant: boolean;  // Has alternative routes
-}
-
-export interface UnderseaCable {
-  id: string;
-  name: string;
-  points: [number, number][];
-  /** Every mapped segment of the cable (OSM maps one cable as several ways); points is the longest. */
-  paths?: [number, number][][];
-  major?: boolean;
-  // Enhanced fields for cascade analysis
-  landingPoints?: CableLandingPoint[];
-  countriesServed?: CountryCapacity[];
-  capacityTbps?: number;
-  rfsYear?: number;      // Ready for service year
-  owners?: string[];
-}
-
-export type CableAdvisorySeverity = 'fault' | 'degraded';
-
-export interface CableAdvisory {
-  id: string;
-  cableId: string;
-  title: string;
-  severity: CableAdvisorySeverity;
-  description: string;
-  reported: Date;
-  lat: number;
-  lon: number;
-  impact: string;
-  repairEta?: string;
-}
-
-export type RepairShipStatus = 'enroute' | 'on-station';
-
-export interface RepairShip {
-  id: string;
-  name: string;
-  cableId: string;
-  status: RepairShipStatus;
-  lat: number;
-  lon: number;
-  eta: string;
-  operator?: string;
-  note?: string;
-}
-
-// Cable health types (computed from NGA maritime warning signals)
-export type CableHealthStatus = 'ok' | 'degraded' | 'fault' | 'unknown';
-
-export interface CableHealthEvidence {
-  source: string;
-  summary: string;
-  ts: string;
-}
-
-export interface CableHealthRecord {
-  status: CableHealthStatus;
-  score: number;
-  confidence: number;
-  lastUpdated: string;
-  evidence: CableHealthEvidence[];
-}
-
-export interface CableHealthResponse {
-  generatedAt: string;
-  cables: Record<string, CableHealthRecord>;
-}
-
 export interface ShippingChokepoint {
   id: string;
   name: string;
@@ -674,7 +594,6 @@ export interface PanelConfig {
 export interface MapLayers {
   conflicts: boolean;
   bases: boolean;
-  cables: boolean;
   pipelines: boolean;
   hotspots: boolean;
   ais: boolean;
@@ -1217,7 +1136,7 @@ export interface NaturalEvent {
 }
 
 // Infrastructure Cascade Types
-export type InfrastructureNodeType = 'cable' | 'pipeline' | 'port' | 'chokepoint' | 'country' | 'route';
+export type InfrastructureNodeType = 'pipeline' | 'port' | 'chokepoint' | 'country' | 'route';
 
 export interface InfrastructureNode {
   id: string;
@@ -1231,7 +1150,6 @@ export type DependencyType =
   | 'serves'              // Infrastructure serves country
   | 'terminates_at'       // Pipeline terminates at port
   | 'transits_through'    // Route transits chokepoint
-  | 'lands_at'            // Cable lands at country
   | 'depends_on'          // Port depends on pipeline
   | 'shares_risk'         // Assets share vulnerability
   | 'alternative_to'      // Provides redundancy
@@ -1281,20 +1199,8 @@ export interface CascadeResult {
     dailyTradeLoss?: number;
     affectedThroughput?: number;
   };
-  redundancies?: {
-    id: string;
-    name: string;
-    capacityShare: number;
-    /** False when the alternative crosses a chokepoint that a cut cable also crosses. */
-    avoidsCutZone?: boolean;
-  }[];
-  /** Every disrupted node when several were cut together (multi-cable / chokepoint cut). */
+  /** Every disrupted node when several were cut together (multi-node cut). */
   sources?: InfrastructureNode[];
-  /** Present when the result rests on estimated rather than measured inputs. */
-  dataQuality?: {
-    estimated: boolean;
-    note: string;
-  };
 }
 
 export type PortType = 'container' | 'oil' | 'lng' | 'naval' | 'mixed' | 'bulk';

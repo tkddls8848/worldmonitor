@@ -66,7 +66,7 @@ The Map view zooms (wheel, `+` `-`) and pans (drag, arrows) a world map drawn
 from the dashboard's own 50 m geometry, or an auto-rotating globe (`g`), with
 NASA satellite imagery (`s`, `i` cycles Blue Marble, daily true colour and
 night lights) and the live day/night terminator (`d`). `L` picks the
-layers: cables, pipelines, energy storage and disruptions, data centers,
+layers: pipelines, energy storage and disruptions, data centers,
 ports, airports and delays, chokepoints, trade routes, bases, nuclear sites,
 radiation monitors, spaceports, military aircraft, satellites, hotspots,
 conflict zones, quakes, fires, storms, weather alerts, outbreaks, protests,

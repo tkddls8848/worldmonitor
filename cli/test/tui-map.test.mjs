@@ -209,7 +209,7 @@ describe('layers', () => {
     const all = Object.fromEntries(LAYERS.map((l) => [l.id, true]));
     const { features, counts } = buildFeatures(ctx(), all);
     assert.ok(features.length > 1500, `features ${features.length}`);
-    for (const id of ['cables', 'pipelines', 'nuclear', 'bases', 'ports', 'airports', 'datacenters', 'earthquakes', 'unrest', 'ucdp', 'weather', 'outages', 'cyber', 'hotspots', 'conflictZones', 'waterways', 'tradeRoutes', 'exchanges', 'mining', 'techHQs']) {
+    for (const id of ['pipelines', 'nuclear', 'bases', 'ports', 'airports', 'datacenters', 'earthquakes', 'unrest', 'ucdp', 'weather', 'outages', 'cyber', 'hotspots', 'conflictZones', 'waterways', 'tradeRoutes', 'exchanges', 'mining', 'techHQs']) {
       assert.ok(counts[id] > 0, `${id} has features`);
     }
     for (const f of features) {
@@ -217,8 +217,8 @@ describe('layers', () => {
       assert.ok(f.name, `${f.id} has a name`);
       assert.ok(Array.isArray(f.info), `${f.id} has info rows`);
     }
-    const cable = features.find((f) => f.layer === 'cables');
-    assert.ok(cable.points.length > 2 && cable.from && cable.to);
+    const pipe = features.find((f) => f.layer === 'pipelines');
+    assert.ok(pipe.points.length > 2 && pipe.from && pipe.to);
     const suez = features.find((f) => f.id === 'cp:suez');
     assert.match(suez.info.find(([k]) => k === 'Status')[1], /yellow/);
   });
@@ -240,7 +240,7 @@ describe('map view', () => {
     const t = text(app);
     assert.match(t, /WORLD MAP · TACTICAL/);
     assert.match(t, /LAYERS/);
-    assert.match(t, /Undersea cables/);
+    assert.match(t, /Pipelines/);
     assert.match(t, /SAT OFF/);
     assert.doesNotMatch(t, /view error/);
   });
@@ -248,19 +248,19 @@ describe('map view', () => {
     const { app, map } = makeApp();
     app.render();
     const r = map.mapRect;
-    // A cable can cross a port's hit area, so use the first drawn cable whose midpoint hovers as a cable.
+    // A pipeline can cross a port's hit area, so use the first drawn pipeline whose midpoint hovers as a pipeline.
     let cx = 0;
     let cy = 0;
     let found = false;
-    for (const cable of map.drawn.lines.filter((l) => l.f.layer === 'cables')) {
-      const [x0, y0] = cable.segs[Math.floor(cable.segs.length / 2)];
+    for (const pipe of map.drawn.lines.filter((l) => l.f.layer === 'pipelines')) {
+      const [x0, y0] = pipe.segs[Math.floor(pipe.segs.length / 2)];
       cx = r.x + Math.floor(x0 / 2);
       cy = r.y + Math.floor(y0 / 4);
       mouse(app, 'move', cx, cy);
-      if (map.hovered && map.hovered.layer === 'cables') { found = true; break; }
+      if (map.hovered && map.hovered.layer === 'pipelines') { found = true; break; }
     }
-    assert.ok(found, 'a cable was drawn and can be hovered');
-    assert.equal(map.hovered && map.hovered.layer, 'cables');
+    assert.ok(found, 'a pipeline was drawn and can be hovered');
+    assert.equal(map.hovered && map.hovered.layer, 'pipelines');
     app.render();
     assert.match(text(app), new RegExp(map.hovered.name.slice(0, 10)));
     mouse(app, 'down', cx, cy);
@@ -270,7 +270,7 @@ describe('map view', () => {
     assert.ok(app.detail);
     app.render();
     const t = text(app);
-    assert.match(t, /UNDERSEA CABLES/);
+    assert.match(t, /PIPELINES/);
     assert.match(t, /From:/);
     assert.match(t, /Length: [\d,]+ km/);
     app.handleEvent({ type: 'key', name: 'escape' });
@@ -350,7 +350,7 @@ describe('map view', () => {
     app.render();
     assert.ok(map.features.length < 5, `features after NONE: ${map.features.length}`);
     map.toggleGroup('infra');
-    assert.ok(map.layers.cables && map.layers.ports);
+    assert.ok(map.layers.pipelines && map.layers.ports);
     map.resetLayers();
     assert.deepEqual(Object.keys(map.layers).filter((k) => map.layers[k]).sort(), Object.keys(defaultLayerState()).filter((k) => defaultLayerState()[k]).sort());
     app.handleEvent({ type: 'key', name: 'L', ch: 'L', shift: true });
@@ -559,8 +559,8 @@ describe('review fixes', () => {
     const { app, map } = makeApp();
     app.render();
     const r = map.mapRect;
-    const cable = map.drawn.lines.find((l) => l.f.layer === 'cables');
-    const [x0, y0] = cable.segs[Math.floor(cable.segs.length / 2)];
+    const pipe = map.drawn.lines.find((l) => l.f.layer === 'pipelines');
+    const [x0, y0] = pipe.segs[Math.floor(pipe.segs.length / 2)];
     const cx = r.x + Math.floor(x0 / 2);
     const cy = r.y + Math.floor(y0 / 4);
     mouse(app, 'move', cx, cy);

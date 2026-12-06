@@ -130,7 +130,6 @@ export const MISSION_PRESETS: readonly MissionPreset[] = [
       'tradeRoutes',
       'waterways',
       'ais',
-      'cables',
       'pipelines',
       'commodityHubs',
       'commodityPorts',

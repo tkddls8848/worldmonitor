@@ -25,7 +25,6 @@ export type SearchResultEffectClass = (typeof SEARCH_RESULT_EFFECT_CLASSES)[numb
 
 const PERSISTENT_ENTITY_TYPES = new Set([
   'pipeline',
-  'cable',
   'datacenter',
   'nuclear',
   'techcompany',

@@ -330,9 +330,9 @@ export function countryResultVisible(args, w = window) {
 // Per-interaction: how to trigger it (`act`) and how the page recognises the
 // result (`done`, evaluated in the page once per frame). `armMode` decides
 // which input stamps t0: the first armed input, or the last one.
-const LAYER = 'cables';
-// DeckGLMap's id for that layer (createCablesLayer).
-const LAYER_DECK_ID = 'cables-layer';
+const LAYER = 'pipelines';
+// DeckGLMap's id for that layer (createPipelinesLayer).
+const LAYER_DECK_ID = 'pipelines-layer';
 const INTERACTION_DEFS = {
   country: {
     async act(page, args) {
@@ -348,7 +348,7 @@ const INTERACTION_DEFS = {
     done: countryResultVisible,
   },
   layer: {
-    // `cables` is static data with no zoom gate, so it draws at the default view.
+    // `pipelines` has no zoom gate, so it draws at the default view.
     // The layers drawer and its group accordion start collapsed in Option B, so
     // expand them outside the measured interval before clicking the toggle.
     async prepare(page) {

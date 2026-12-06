@@ -48,7 +48,6 @@ const MAP_RESULT_TYPES = new Set([
   'conflict',
   'base',
   'pipeline',
-  'cable',
   'datacenter',
   'earthquake',
   'outage',

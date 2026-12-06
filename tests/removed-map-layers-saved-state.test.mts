@@ -23,6 +23,7 @@ const REMOVED_LAYERS = [
   'canadaRoads',
   'canadaAlerts',
   'irradiators',
+  'cables',
 ] as const;
 
 const VARIANTS: MapVariant[] = ['full', 'tech', 'finance',  'commodity', 'energy'];

@@ -2259,8 +2259,7 @@ export function computeRecordCount({ opts = {}, data, payloadBytes = 0, topicArt
       ?? data?.predictions?.length
       ?? data?.events?.length ?? data?.earthquakes?.length ?? data?.outages?.length
       ?? data?.fireDetections?.length ?? data?.anomalies?.length ?? data?.threats?.length
-      ?? data?.quotes?.length
-      ?? data?.cables?.length);
+      ?? data?.quotes?.length);
   if (detectedFromShape != null) return detectedFromShape;
   if (payloadBytes > 0) {
     if (typeof onPhantomFallback === 'function') onPhantomFallback();

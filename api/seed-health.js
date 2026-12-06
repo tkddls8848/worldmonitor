@@ -172,8 +172,6 @@ const SEED_DOMAINS = {
   // (ceil(14 * 0.7)); api/ cannot import from scripts/, so bump both together when
   // scripts/shared/mineral-commodities.json gains or loses a commodity.
   'supply-chain:mineral-production': { key: 'seed-meta:supply-chain:mineral-production', intervalMin: 86400, minRecordCount: 10 },
-  'cable-health':             { key: 'seed-meta:cable-health',             intervalMin: 30 },
-  'infrastructure:submarine-cables': { key: 'seed-meta:infrastructure:submarine-cables', intervalMin: 12600 },
   'prediction:markets': {
     key: 'seed-meta:prediction:markets',
     intervalMin: 8,

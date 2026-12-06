@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "Boru Hatlari",
-      "cable": "Denizalti Kablolari",
       "datacenter": "Veri Merkezleri",
       "base": "Askeri Usler",
       "nuclear": "Yakın nükleer",
@@ -527,7 +526,6 @@
         "conflicts": "Çatışma bölgelerini aç/kapat",
         "hotspots": "Sıcak noktaları aç/kapat",
         "protests": "Protesto ve olayları aç/kapat",
-        "cables": "Denizaltı kablolarını aç/kapat",
         "pipelines": "Boru hatlarını aç/kapat",
         "nuclear": "Nükleer tesisleri aç/kapat",
         "bases": "Askeri üsleri aç/kapat",
@@ -581,7 +579,6 @@
         "conflict": "Catisma",
         "base": "Askeri Us",
         "pipeline": "Boru Hatti",
-        "cable": "Denizalti Kablosu",
         "datacenter": "Veri Merkezi",
         "earthquake": "Deprem",
         "outage": "Kesinti",
@@ -815,7 +812,6 @@
       },
       "infra": {
         "pipeline": "Boru Hatlari",
-        "cable": "Denizalti Kablolari",
         "datacenter": "Veri Merkezleri",
         "base": "Askeri Usler",
         "nuclear": "Yakın nükleer",
@@ -1135,7 +1131,6 @@
     },
     "relatedAssets": {
       "pipeline": "Boru Hatti",
-      "cable": "Kablo",
       "datacenter": "Veri Merkezi",
       "base": "Us",
       "nuclear": "Nukleer"
@@ -1182,7 +1177,6 @@
       },
       "layers": {
         "aiDataCenters": "Yapay Zeka Veri Merkezleri",
-        "underseaCables": "Denizalti Kablolari",
         "internetOutages": "Internet Kesintileri",
         "cyberThreats": "Siber Tehditler",
         "naturalEvents": "Dogal Olaylar",
@@ -1228,7 +1222,6 @@
         "protest": "Protesto",
         "protestsCount": "{{count}} protesto",
         "dataCentersCount": "{{count}} veri merkezi",
-        "underseaCable": "Denizalti Kablosu",
         "pipeline": "Boru Hatti",
         "conflictZone": "Catisma Bolgesi",
         "naturalEvent": "Dogal Olay",
@@ -1236,7 +1229,6 @@
         "port": "Liman",
         "disruption": "Aksama",
         "advisory": "Uyari",
-        "repairShip": "Onarim Gemisi",
         "internetOutage": "Internet Kesintisi",
         "medium": "orta",
         "news": "Haber",
@@ -1277,7 +1269,6 @@
           "techStartupHubs": "Buyuk girisim ekosistemleri (SF, NYC, Londra vb.)",
           "techCloudRegions": "AWS, Azure, GCP veri merkezi bolgeleri",
           "techAccelerators": "Y Combinator, Techstars, 500 Startups konumlari",
-          "infraCables": "Buyuk denizalti fiber optik kablolar (internet omurgasi)",
           "infraDatacenters": "10.000+ GPU'lu yapay zeka islem kumeleri",
           "infraOutages": "Internet kesintileri ve hizmet aksamalari",
           "naturalEventsTech": "Depremler, firtinalar, yanginlar (veri merkezlerini etkileyebilir)",
@@ -1288,7 +1279,6 @@
           "financeCenters": "Kuresel ve bolgesel finans merkezleri",
           "financeCentralBanks": "Dunya capinda para politikasi kurumlari",
           "financeCommodityHubs": "Onemli borsalar, limanlar ve rafineri merkezleri",
-          "financeCables": "Piyasa altyapisiyla baglantili buyuk denizalti fiber hatlari",
           "financePipelines": "Enerji piyasalarini etkileyen petrol/gaz boru hatlari",
           "financeOutages": "Piyasa operasyonlarini etkileyebilecek internet aksamalari",
           "financeCyberThreats": "Finansal altyapi cevresindeki guvenlik olaylari",
@@ -1304,7 +1294,6 @@
           "militaryBases": "ABD/NATO, Cin, Rusya askeri tesisleri (150+)",
           "militaryNuclear": "Santraller, zenginlestirme, silah tesisleri",
           "militaryActivity": "Canli askeri ucak ve gemi takibi",
-          "infraCablesFull": "Buyuk denizalti fiber optik kablolar (20 omurga hatti)",
           "infraPipelinesFull": "Petrol/gaz boru hatlari (Kuzey Akimi, TAPI vb.)",
           "infraDatacentersFull": "Yalnizca 10.000+ GPU'lu yapay zeka islem kumeleri",
           "transportShipping": "Gemi transponderlerinden canlı gemi konumları",
@@ -1444,13 +1433,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kablolar",
         "pipelines": "Boru Hatlari",
         "ports": "Limanlar",
         "chokepoints": "Darbogazlar"
       },
       "filterType": {
-        "cable": "kablo",
         "pipeline": "boru hatti",
         "port": "liman",
         "chokepoint": "darbogaz",
@@ -1466,13 +1453,10 @@
       },
       "capacityPercent": "%{{percent}} kapasite",
       "noCountryImpacts": "Ulke etkisi tespit edilmedi",
-      "alternativeRoutes": "Alternatif Rotalar",
-      "sharesCutZone": "aynı boğaz",
-      "estimateNote": "Tahmini: kablo kapasitesi ve yedeklilik ölçülmemiş, yaklaşık değerlerdir.",
       "countriesAffected": "Etkilenen Ulkeler ({{count}})",
       "links": "baglanti",
       "selectInfrastructureHint": "Domino etkisini analiz etmek icin altyapi secin",
-      "infoTooltip": "<strong>Domino Analizi</strong> Altyapi bagimlilikalarini modeller:<ul><li>Denizalti kablolari, boru hatlari, limanlar, darbogazlar</li><li>Ariza simulasyonu icin altyapi secin</li><li>Etkilenen ulkeleri ve kapasite kaybini gosterir</li><li>Yedek rotalari tanimlar</li></ul>Veri: TeleGeography ve sektor kaynaklari."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "Onemli risk tespit edilmedi",
@@ -3116,34 +3100,6 @@
       "operating": "Su anda faaldir ve kaynak tasimaktadir.",
       "construction": "Su anda insaat halindedir."
     },
-    "cable": {
-      "fault": "ARIZA",
-      "degraded": "BOZULMUS",
-      "active": "AKTIF",
-      "major": "BUYUK",
-      "cable": "KABLO",
-      "subtitle": "Denizalti Fiber Optik Kablo",
-      "type": "DENIZALTI KABLOSU",
-      "advisory": "ARIZA UYARISI",
-      "repairDeployment": "ONARIM KONUSLANDIRMASI",
-      "repairStatus": {
-        "onStation": "Konumda",
-        "enRoute": "Yolda"
-      },
-      "health": {
-        "evidence": "SAĞLIK KANITI"
-      },
-      "description": "Uluslararasi internet trafigi tasiyan denizalti telekomünikasyon kablosu. Bu fiber optik kablolar kuresel internet baglantisinin omurgasini olusturur ve kitalar arasi verilerin %95'inden fazlasini tasir."
-    },
-    "repairShip": {
-      "note": "Onarim gemisi takibi, ariza bolgesine dogru aktif konuslandirmayi gostermektedir.",
-      "badge": "ONARIM GEMISI",
-      "description": "Onarim gemisi takibi, denizalti kablosu restorasyon calismalarini desteklemek uzere aktif konuslandirmayi gostermektedir.",
-      "status": {
-        "onStation": "KONUMDA",
-        "enRoute": "YOLDA"
-      }
-    },
     "strategic": "STRATEJIK",
     "verified": "DOGRULANMIS",
     "sampledList": "{{count}} olayin orneklendirilmis listesi gosteriliyor.",
@@ -3217,11 +3173,6 @@
       "m": "{{count}}dk once",
       "h": "{{count}}sa once",
       "d": "{{count}}g once"
-    },
-    "cableAdvisory": {
-      "reported": "BILDIRILEN",
-      "impact": "ETKI",
-      "eta": "Tahmini varış süresi"
     },
     "outage": {
       "levels": {

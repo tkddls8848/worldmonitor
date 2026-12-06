@@ -9,7 +9,6 @@ export type SearchResultType =
   | 'conflict'
   | 'base'
   | 'pipeline'
-  | 'cable'
   | 'datacenter'
   | 'earthquake'
   | 'outage'

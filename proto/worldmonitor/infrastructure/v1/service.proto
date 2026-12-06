@@ -4,7 +4,6 @@ package worldmonitor.infrastructure.v1;
 
 import "sebuf/http/annotations.proto";
 import "worldmonitor/infrastructure/v1/get_bootstrap_data.proto";
-import "worldmonitor/infrastructure/v1/get_cable_health.proto";
 import "worldmonitor/infrastructure/v1/get_ip_geo.proto";
 import "worldmonitor/infrastructure/v1/get_temporal_baseline.proto";
 import "worldmonitor/infrastructure/v1/list_internet_ddos_attacks.proto";
@@ -81,14 +80,6 @@ service InfrastructureService {
   rpc RecordBaselineSnapshot(RecordBaselineSnapshotRequest) returns (RecordBaselineSnapshotResponse) {
     option deprecated = true;
     option (sebuf.http.config) = {path: "/record-baseline-snapshot"};
-  }
-
-  // GetCableHealth rates submarine cables as ok, degraded or fault by matching fault and repair-ship keywords in NGA navigational warnings, refreshed each 30 min.
-  rpc GetCableHealth(GetCableHealthRequest) returns (GetCableHealthResponse) {
-    option (sebuf.http.config) = {
-      path: "/get-cable-health"
-      method: HTTP_METHOD_GET
-    };
   }
 
   // ListTemporalAnomalies returns computed news and satellite-fire anomalies with scores, observed values, baselines, tracked signal types, and computation time.

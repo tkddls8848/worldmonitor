@@ -25,7 +25,7 @@ import { getCachedCountryScores } from '@/services/cached-risk-scores';
 import { getCountryBbox } from '@/services/country-geometry';
 import { INTEL_HOTSPOTS, CONFLICT_ZONES } from '@/config/geo';
 import { getCachedMilitaryBases, preloadMilitaryBases } from '@/services/military-base-config';
-import { UNDERSEA_CABLES, NUCLEAR_FACILITIES } from '@/config/geo-map';
+import { NUCLEAR_FACILITIES } from '@/config/geo-map';
 import { PIPELINES } from '@/config/pipelines';
 import { AI_DATA_CENTERS } from '@/config/ai-datacenters';
 import { STOCK_EXCHANGES, FINANCIAL_CENTERS, CENTRAL_BANKS, COMMODITY_HUBS } from '@/config/finance-geo';
@@ -61,7 +61,7 @@ interface FlightSearchItem {
 const LAYER_PRESET_PRIMARY_LAYERS: Record<string, (keyof MapLayers)[]> = {
   military: ['bases', 'flights', 'military'],
   finance: ['stockExchanges', 'financialCenters', 'centralBanks', 'commodityHubs', 'economic'],
-  infra: ['cables', 'pipelines', 'datacenters', 'minerals'],
+  infra: ['pipelines', 'datacenters', 'minerals'],
   intel: ['conflicts', 'hotspots', 'protests', 'ucdpEvents', 'displacement'],
   minimal: ['conflicts', 'hotspots'],
 };
@@ -290,13 +290,6 @@ export class SearchManager implements AppModule {
         title: p.name,
         subtitle: `${p.type} ${p.operator || ''} ${p.countries?.join(' ') || ''}`.trim(),
         data: p,
-      })));
-
-      this.ctx.searchModal.registerSource('cable', UNDERSEA_CABLES.map(c => ({
-        id: c.id,
-        title: c.name,
-        subtitle: c.major ? 'Major cable' : '',
-        data: c,
       })));
 
       this.ctx.searchModal.registerSource('datacenter', AI_DATA_CENTERS.map(d => ({
@@ -685,7 +678,6 @@ export class SearchManager implements AppModule {
       case 'conflict': return 'conflicts';
       case 'base': return 'bases';
       case 'pipeline': return 'pipelines';
-      case 'cable': return 'cables';
       case 'datacenter': return 'datacenters';
       case 'nuclear': return 'nuclear';
       case 'earthquake': return 'natural';

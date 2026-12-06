@@ -968,7 +968,7 @@ test.describe('SVG map overlay marker budget (#7112)', () => {
     // `applyTransform()` called `scheduleRender()` directly from every
     // `mousemove`/`touchmove`/`wheel` and every touch-inertia frame, so a
     // one-second drag ran roughly ten full `renderDynamicLayers()` passes — each
-    // wiping and rebuilding cables, pipelines, conflicts, AIS density, clusters
+    // wiping and rebuilding pipelines, conflicts, AIS density, clusters
     // and every overlay marker with a fresh `click` listener — where a pan had
     // been a pure CSS transform with no DOM work at all.
     await openOverlayHarness(page);

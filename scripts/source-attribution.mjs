@@ -1076,8 +1076,8 @@ const PROVIDER_OVERRIDES = {
 // something `--write` can silently normalize into the manifest.
 export const PROVIDER_IDENTITY_REVIEW = Object.freeze({
   sha256: '49afe4bdf82732c25098fdfcee216fe2528ce08d23f8506be8e3ad02fe7eba87',
-  // 2026-12-06: retire the TeleGeography Submarine Cable Map identity; submarine cables now come
-  // from OpenStreetMap through the existing overpass-api.de host (ODbL).
+  // 2026-12-06: retire the TeleGeography Submarine Cable Map identity; the submarine cable layer was
+  // then removed entirely, so no cable provider remains.
   // 2026-11-27: remove the provider identities exclusive to the retired Canadian local-data bundle.
   // 2026-11-22: identify the OpenDART API and DART viewer as distinct
   // Financial Supervisory Service disclosure endpoints; reuse terms remain under review.

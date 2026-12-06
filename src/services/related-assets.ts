@@ -38,9 +38,6 @@ export function preloadRelatedAssetTables(titles: string[]): Promise<boolean> {
   if (types.includes('datacenter') && datacenterIndex === null) {
     preloadTasks.push(preloadDatacenterIndex());
   }
-  if (types.includes('cable') && cableIndex === null) {
-    preloadTasks.push(preloadCableIndex());
-  }
   if (types.includes('nuclear') && nuclearFacilities === null) {
     preloadTasks.push(preloadNuclearFacilities());
   }
@@ -67,36 +64,10 @@ function ensureDatacenterIndex(): void {
   void preloadDatacenterIndex().catch(() => {});
 }
 
-// UNDERSEA_CABLES (~130KB) + NUCLEAR_FACILITIES (~25KB) live in the lazy geo-map
-// chunk for the same reason as the datacenter table above: related-assets is
-// reached eagerly via country-intel, so a static import would pin them to the
-// entry chunk. Lazy-cache + return empty until loaded; a failed import leaves the
+// NUCLEAR_FACILITIES (~25KB) lives in the lazy geo-map chunk for the same
+// reason as the datacenter table above: related-assets is reached eagerly via
+// country-intel, so a static import would pin it to the entry chunk. Lazy-cache + return empty until loaded; a failed import leaves the
 // cache null so the next query retries (no permanent suppression).
-let cableIndex: AssetIndexEntry[] | null = null;
-let cableIndexPromise: Promise<void> | null = null;
-
-export function preloadCableIndex(): Promise<void> {
-  if (cableIndex !== null) return Promise.resolve();
-  if (!cableIndexPromise) {
-    cableIndexPromise = import('@/config/geo-map')
-      .then(({ UNDERSEA_CABLES }) => {
-        cableIndex = UNDERSEA_CABLES.map((cable) => {
-          const mid = midpoint(cable.points);
-          return mid ? { id: cable.id, name: cable.name, lat: mid.lat, lon: mid.lon } : null;
-        }).filter((entry): entry is AssetIndexEntry => entry !== null);
-      })
-      .catch((error) => {
-        cableIndexPromise = null;
-        throw error;
-      });
-  }
-  return cableIndexPromise;
-}
-
-function ensureCableIndex(): void {
-  void preloadCableIndex().catch(() => {});
-}
-
 let nuclearFacilities: NuclearFacility[] | null = null;
 let nuclearFacilitiesPromise: Promise<void> | null = null;
 
@@ -145,11 +116,10 @@ function ensureBaseIndex(): void {
 }
 
 // Warm all lazy infrastructure tables together so a country brief re-render picks
-// up datacenters, cables, and nuclear facilities in a single refresh pass.
+// up datacenters and nuclear facilities in a single refresh pass.
 export function preloadInfrastructureTables(): Promise<void> {
   return Promise.all([
     preloadDatacenterIndex().catch(() => {}),
-    preloadCableIndex().catch(() => {}),
     preloadNuclearFacilities().catch(() => {}),
     preloadBaseIndex().catch(() => {}),
   ]).then(() => {});
@@ -160,7 +130,6 @@ const MAX_ASSETS_PER_TYPE = 3;
 
 const ASSET_KEYWORDS: Record<AssetType, string[]> = {
   pipeline: ['pipeline', 'oil pipeline', 'gas pipeline', 'fuel pipeline', 'pipeline leak', 'pipeline spill'],
-  cable: ['cable', 'undersea cable', 'subsea cable', 'fiber cable', 'fiber optic', 'internet cable'],
   datacenter: ['datacenter', 'data center', 'server farm', 'colocation', 'hyperscale'],
   base: ['military base', 'airbase', 'naval base', 'base', 'garrison'],
   nuclear: ['nuclear', 'reactor', 'uranium', 'enrichment', 'nuclear plant'],
@@ -237,9 +206,6 @@ function buildAssetIndex(type: AssetType): Array<{ id: string; name: string; lat
         if (!mid) return null;
         return { id: pipeline.id, name: pipeline.name, lat: mid.lat, lon: mid.lon };
       });
-    case 'cable':
-      ensureCableIndex();
-      return cableIndex ?? [];
     case 'datacenter':
       ensureDatacenterIndex();
       return datacenterIndex ?? [];

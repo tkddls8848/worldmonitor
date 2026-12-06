@@ -26,8 +26,6 @@ import type {
   AssetType,
   AisDisruptionEvent,
   AisDensityZone,
-  CableAdvisory,
-  RepairShip,
   SocialUnrestEvent,
   AIDataCenter,
   MilitaryFlight,
@@ -39,7 +37,6 @@ import type {
   MapProtestCluster,
   MapDatacenterCluster,
   CyberThreat,
-  CableHealthRecord,
   MilitaryBaseEnriched,
   NuclearFacility,
 } from '@/types';
@@ -123,7 +120,7 @@ import {
 // Tech-geo + ai-datacenters + geo-map tables imported directly so their chunks stay
 // off the eager @/config barrel and load only with this lazy renderer (#4404).
 import { AI_DATA_CENTERS } from '@/config/ai-datacenters';
-import { UNDERSEA_CABLES, NUCLEAR_FACILITIES, ECONOMIC_CENTERS, CRITICAL_MINERALS, SANCTIONED_COUNTRIES_ALPHA2 } from '@/config/geo-map';
+import { NUCLEAR_FACILITIES, ECONOMIC_CENTERS, CRITICAL_MINERALS, SANCTIONED_COUNTRIES_ALPHA2 } from '@/config/geo-map';
 import type { GulfInvestment } from '@/types';
 import { resolveTradeRouteSegments, TRADE_ROUTES as TRADE_ROUTES_LIST, type TradeRouteSegment, type TradeRouteStatus } from '@/config/trade-routes';
 import type { ScenarioVisualState } from '@/config/scenario-templates';
@@ -321,10 +318,6 @@ function getOverlayColors() {
     datacenter: isLight
       ? [13, 148, 136, 200] as [number, number, number, number]
       : [0, 255, 200, 180] as [number, number, number, number],
-    cable: [0, 200, 255, 150] as [number, number, number, number],
-    cableHighlight: [255, 100, 100, 200] as [number, number, number, number],
-    cableFault: [255, 50, 50, 220] as [number, number, number, number],
-    cableDegraded: [255, 165, 0, 200] as [number, number, number, number],
     earthquake: [255, 100, 50, 200] as [number, number, number, number],
     vesselMilitary: [255, 100, 100, 220] as [number, number, number, number],
     protest: [255, 150, 0, 200] as [number, number, number, number],
@@ -669,9 +662,6 @@ export class DeckGLMap {
   private liveTankers: Array<{ mmsi: string; lat: number; lon: number; speed: number; shipType: number; name: string }> = [];
   private liveTankersAbort: AbortController | null = null;
   private liveTankersTimer: ReturnType<typeof setInterval> | null = null;
-  private cableAdvisories: CableAdvisory[] = [];
-  private repairShips: RepairShip[] = [];
-  private healthByCableId: Record<string, CableHealthRecord> = {};
   private protests: SocialUnrestEvent[] = [];
   private militaryFlights: MilitaryFlight[] = [];
   private emergencyMarkers: import('../../shared/aircraft-emergencies').EmergencyMapMarker[] = [];
@@ -873,7 +863,6 @@ export class DeckGLMap {
   // Highlighted assets
   private highlightedAssets: Record<AssetType, Set<string>> = {
     pipeline: new Set(),
-    cable: new Set(),
     datacenter: new Set(),
     base: new Set(),
     nuclear: new Set(),
@@ -931,8 +920,6 @@ export class DeckGLMap {
   private newsPulseIntervalId: ReturnType<typeof setInterval> | null = null;
   private readonly startupTime = Date.now();
   private basemapSwitchSeq = 0;
-  private lastCableHighlightSignature = '';
-  private lastCableHealthSignature = '';
   private lastPipelineHighlightSignature = '';
   // Static facility catalogs filtered once per map instance (#7777). The
   // nuclear and data-center builders run on every render; a fresh .filter()
@@ -1798,7 +1785,6 @@ export class DeckGLMap {
     const filteredTrafficAnomalies = mapLayers.outages ? this.filterByTimeCached(this.trafficAnomalies, (a) => a.startDate) : [];
     const filteredWeatherAlerts = mapLayers.weather ? this.filterByTimeCached(this.weatherAlerts, (alert) => alert.onset) : [];
     const filteredOutages = mapLayers.outages ? this.filterByTimeCached(this.outages, (outage) => outage.pubDate) : [];
-    const filteredCableAdvisories = mapLayers.cables ? this.filterByTimeCached(this.cableAdvisories, (advisory) => advisory.reported) : [];
     const filteredFlightDelays = mapLayers.flights ? this.filterByTimeCached(this.flightDelays, (delay) => delay.updatedAt) : [];
     const filteredCyberThreats = mapLayers.cyberThreats ? this.filterByTimeCached(this.cyberThreats, (threat) => threat.lastSeen ?? threat.firstSeen) : [];
     const filteredMilitaryFlights = mapLayers.military ? this.filterByTimeCached(this.militaryFlights, (flight) => flight.lastSeen) : [];
@@ -1809,7 +1795,7 @@ export class DeckGLMap {
     const filteredUcdpEvents = mapLayers.ucdpEvents ? this.ucdpEvents : [];
 
     // FAA NMS airspace restrictions are area overlays (circles up to 250 NM):
-    // they are drawn first, so cables, pipelines,
+    // they are drawn first, so pipelines,
     // conflict zones and every marker inside a restricted area stay hoverable
     // and clickable.
     if (mapLayers.flights && this.notamAirspace.length > 0) {
@@ -1818,13 +1804,6 @@ export class DeckGLMap {
 
     if (this.selectedChinaCorridorOverlay) {
       layers.push(...this.createChinaCorridorSelectionLayers(this.selectedChinaCorridorOverlay));
-    }
-
-    // Undersea cables layer
-    if (mapLayers.cables) {
-      layers.push(this.createCablesLayer());
-    } else {
-      this.layerCache.delete('cables-layer');
     }
 
     // Pipelines layer — Redis-backed evidence registry (seed-pipelines-{gas,oil}.mjs),
@@ -1997,16 +1976,6 @@ export class DeckGLMap {
     // Strategic ports layer (shown with AIS)
     if (mapLayers.ais) {
       layers.push(this.createPortsLayer());
-    }
-
-    // Cable advisories layer (shown with cables)
-    if (mapLayers.cables && filteredCableAdvisories.length > 0) {
-      layers.push(this.createCableAdvisoriesLayer(filteredCableAdvisories));
-    }
-
-    // Repair ships layer (shown with cables)
-    if (mapLayers.cables && this.repairShips.length > 0) {
-      layers.push(this.createRepairShipsLayer());
     }
 
     // Aviation layer (flight delays + NOTAM closures + aircraft positions)
@@ -2310,45 +2279,6 @@ export class DeckGLMap {
   }
 
   // Layer creation methods
-  private createCablesLayer(): PathLayer {
-    const highlightedCables = this.highlightedAssets.cable;
-    const cacheKey = 'cables-layer';
-    const cached = this.layerCache.get(cacheKey) as PathLayer | undefined;
-    const highlightSignature = this.getSetSignature(highlightedCables);
-    const healthSignature = Object.keys(this.healthByCableId).sort().join(',');
-    if (cached && highlightSignature === this.lastCableHighlightSignature && healthSignature === this.lastCableHealthSignature) return cached;
-
-    const health = this.healthByCableId;
-    const layer = new PathLayer({
-      id: cacheKey,
-      data: UNDERSEA_CABLES.flatMap((cable) => (cable.paths ?? [cable.points]).map((points) => ({ ...cable, points }))),
-      getPath: (d) => d.points,
-      getColor: (d) => {
-        if (highlightedCables.has(d.id)) return COLORS.cableHighlight;
-        const h = health[d.id];
-        if (h?.status === 'fault') return COLORS.cableFault;
-        if (h?.status === 'degraded') return COLORS.cableDegraded;
-        return COLORS.cable;
-      },
-      getWidth: (d) => {
-        if (highlightedCables.has(d.id)) return 3;
-        const h = health[d.id];
-        if (h?.status === 'fault') return 2.5;
-        if (h?.status === 'degraded') return 2;
-        return 1;
-      },
-      widthMinPixels: 1,
-      widthMaxPixels: 5,
-      pickable: true,
-      updateTriggers: { highlighted: highlightSignature, health: healthSignature },
-    });
-
-    this.lastCableHighlightSignature = highlightSignature;
-    this.lastCableHealthSignature = healthSignature;
-    this.layerCache.set(cacheKey, layer);
-    return layer;
-  }
-
   private createPipelinesLayer(): PathLayer {
     const highlightedPipelines = this.highlightedAssets.pipeline;
     const cacheKey = 'pipelines-layer';
@@ -3714,42 +3644,6 @@ export class DeckGLMap {
     });
   }
 
-  private createCableAdvisoriesLayer(advisories: CableAdvisory[]): ScatterplotLayer {
-    // Cable fault/maintenance advisories
-    return new ScatterplotLayer({
-      id: 'cable-advisories-layer',
-      data: advisories,
-      getPosition: (d) => [d.lon, d.lat],
-      getRadius: 10000,
-      getFillColor: (d) => {
-        if (d.severity === 'fault') {
-          return [255, 50, 50, 220] as [number, number, number, number]; // Red for faults
-        }
-        return [255, 200, 0, 200] as [number, number, number, number]; // Yellow for maintenance
-      },
-      radiusMinPixels: 5,
-      radiusMaxPixels: 12,
-      pickable: true,
-      stroked: true,
-      getLineColor: [0, 200, 255, 200] as [number, number, number, number], // Cyan outline (cable color)
-      lineWidthMinPixels: 2,
-    });
-  }
-
-  private createRepairShipsLayer(): ScatterplotLayer {
-    // Cable repair ships
-    return new ScatterplotLayer({
-      id: 'repair-ships-layer',
-      data: this.repairShips,
-      getPosition: (d) => [d.lon, d.lat],
-      getRadius: 8000,
-      getFillColor: [0, 255, 200, 200] as [number, number, number, number], // Teal
-      radiusMinPixels: 4,
-      radiusMaxPixels: 10,
-      pickable: true,
-    });
-  }
-
   private createMilitaryVesselsLayer(vessels: MilitaryVessel[]): ScatterplotLayer {
     return new ScatterplotLayer({
       id: 'military-vessels-layer',
@@ -4572,8 +4466,6 @@ export class DeckGLMap {
         return { html: `<div class="deckgl-tooltip"><strong>${text(obj.name)}</strong><br/>${text(obj.type)}</div>` };
       case 'datacenters-layer':
         return { html: `<div class="deckgl-tooltip"><strong>${text(obj.name)}</strong><br/>${text(obj.owner)}</div>` };
-      case 'cables-layer':
-        return { html: `<div class="deckgl-tooltip"><strong>${text(obj.name)}</strong><br/>${t('components.deckgl.tooltip.underseaCable')}</div>` };
       case 'pipelines-layer': {
         // Energy variant emits objects with {commodityType, badge}; other
         // variants emit the static-config shape {type}. Differentiate by
@@ -4714,12 +4606,6 @@ export class DeckGLMap {
         return { html: `<div class="deckgl-tooltip"><strong>${text(obj.originName)} → ${text(obj.destinationName)}</strong><br/>${numericLabel(obj.idps)} ${t('components.deckgl.tooltip.internallyDisplaced')}<br/>${text(obj.operation)} · ${text(obj.reportingDate)}<br/>${t('components.deckgl.tooltip.sourceIomDtm')}</div>` };
       case 'gps-jamming-layer':
         return { html: `<div class="deckgl-tooltip"><strong>GPS Jamming</strong><br/>${text(obj.level)} · aircraft affected: ${numericLabel(obj.pct, 1)}%<br/>H3: ${text(obj.h3)}</div>` };
-      case 'cable-advisories-layer': {
-        const cableName = UNDERSEA_CABLES.find(c => c.id === obj.cableId)?.name || obj.cableId;
-        return { html: `<div class="deckgl-tooltip"><strong>${text(cableName)}</strong><br/>${text(obj.severity || t('components.deckgl.tooltip.advisory'))}<br/>${text(obj.description)}</div>` };
-      }
-      case 'repair-ships-layer':
-        return { html: `<div class="deckgl-tooltip"><strong>${text(obj.name || t('components.deckgl.tooltip.repairShip'))}</strong><br/>${text(obj.status)}</div>` };
       case 'weather-layer': {
         const areaDesc = typeof obj.areaDesc === 'string' ? obj.areaDesc : '';
         const area = areaDesc ? `<br/><small>${text(areaDesc.slice(0, 50))}${areaDesc.length > 50 ? '...' : ''}</small>` : '';
@@ -4938,7 +4824,6 @@ export class DeckGLMap {
       'bases-layer': 'base',
       'nuclear-layer': 'nuclear',
       'datacenters-layer': 'datacenter',
-      'cables-layer': 'cable',
       'pipelines-layer': 'pipeline',
       'earthquakes-layer': 'earthquake',
       'weather-layer': 'weather',
@@ -4970,8 +4855,6 @@ export class DeckGLMap {
       'minerals-layer': 'mineral',
       'ais-disruptions-layer': 'ais',
       'gps-jamming-layer': 'gpsJamming',
-      'cable-advisories-layer': 'cable-advisory',
-      'repair-ships-layer': 'repair-ship',
       'reservoir-levels-layer': 'reservoirLevel',
     };
 
@@ -5401,7 +5284,6 @@ export class DeckGLMap {
       helpItem(label('gulfInvestments'), 'financeGulfInvestments'),
     ])}
         ${helpSection('infrastructureRisk', [
-      helpItem(label('underseaCables'), 'financeCables'),
       helpItem(label('pipelines'), 'financePipelines'),
       helpItem(label('internetOutages'), 'financeOutages'),
       helpItem(label('cyberThreats'), 'financeCyberThreats'),
@@ -5438,7 +5320,6 @@ export class DeckGLMap {
       helpItem(label('militaryActivity'), 'militaryActivity'),
     ])}
         ${helpSection('infrastructure', [
-      helpItem(label('underseaCables'), 'infraCablesFull'),
       helpItem(label('pipelines'), 'infraPipelinesFull'),
       helpItem(label('internetOutages'), 'infraOutages'),
       helpItem(label('aiDataCenters'), 'infraDatacentersFull'),
@@ -6617,12 +6498,6 @@ export class DeckGLMap {
     this.render();
   }
 
-  public setCableActivity(advisories: CableAdvisory[], repairShips: RepairShip[]): void {
-    this.cableAdvisories = advisories;
-    this.repairShips = repairShips;
-    this.render();
-  }
-
   public setReservoirLevels(reservoirs: ReservoirLevel[]): void {
     this.reservoirLevels = reservoirs;
     this.render();
@@ -6670,12 +6545,6 @@ export class DeckGLMap {
 
   public setUkmtoIncidents(incidents: UkmtoMapIncident[]): void {
     this.ukmtoIncidents = incidents;
-    this.render();
-  }
-
-  public setCableHealth(healthMap: Record<string, CableHealthRecord>): void {
-    this.healthByCableId = healthMap;
-    this.layerCache.delete('cables-layer');
     this.render();
   }
 
@@ -7673,18 +7542,6 @@ export class DeckGLMap {
       const screenPos = midPoint ? this.projectToScreen(midPoint[1], midPoint[0]) : null;
       const { x, y } = screenPos || this.getContainerCenter();
       this.popup.show({ type: 'pipeline', data: pipeline, x, y });
-    }
-  }
-
-  public triggerCableClick(id: string): void {
-    const cable = UNDERSEA_CABLES.find(c => c.id === id);
-    if (cable && cable.points.length > 0) {
-      const midIdx = Math.floor(cable.points.length / 2);
-      const midPoint = cable.points[midIdx];
-      // Don't pan - show popup at projected screen position or center
-      const screenPos = midPoint ? this.projectToScreen(midPoint[1], midPoint[0]) : null;
-      const { x, y } = screenPos || this.getContainerCenter();
-      this.popup.show({ type: 'cable', data: cable, x, y });
     }
   }
 

@@ -42,8 +42,6 @@ const APP_OWNED_KEYS = Object.freeze([
   'seed-activated:intelligence:risk-scores-history',
   'supply_chain:chokepoints:v4', // supply-chain/v1/get-chokepoint-status (+ meta)
   'seed-meta:supply_chain:chokepoints',
-  'cable-health-v1', // infrastructure/v1/get-cable-health (+ meta)
-  'seed-meta:cable-health',
 ]);
 
 const APP_OWNED_KEY_SET = new Set(APP_OWNED_KEYS);

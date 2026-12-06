@@ -252,8 +252,6 @@ describe('isAppOwnedRedisKey (#7674)', () => {
     assert.equal(isAppOwnedRedisKey('risk:scores:history:ir'), false);
     assert.equal(isAppOwnedRedisKey('supply_chain:chokepoints:v4'), true);
     assert.equal(isAppOwnedRedisKey('seed-meta:supply_chain:chokepoints'), true);
-    assert.equal(isAppOwnedRedisKey('cable-health-v1'), true);
-    assert.equal(isAppOwnedRedisKey('seed-meta:cable-health'), true);
     assert.equal(isAppOwnedRedisKey('seed-meta:market:crypto'), false);
     assert.equal(isAppOwnedRedisKey('temporal:anomalies:v1:lookalike'), false);
     assert.equal(isAppOwnedRedisKey('risk:scores:sebuf:stale:v7'), false);
@@ -339,7 +337,6 @@ describe('health sweep classifies the temporal producer keys into the preview na
     assert.ok(sweepKeys.has(`${PREFIX}seed-meta:temporal:anomalies`), 'temporal stamp must be prefixed');
     // The other RPC-written producer keys follow the same rule.
     assert.ok(sweepKeys.has(`${PREFIX}seed-meta:intelligence:risk-scores`), 'risk-scores stamp must be prefixed');
-    assert.ok(sweepKeys.has(`${PREFIX}seed-meta:cable-health`), 'cable-health stamp must be prefixed');
     // Seeder-owned fleet keys: raw, or every preview would classify nothing.
     assert.ok(sweepKeys.has('seed-meta:market:stocks'), 'seeder seed-meta must stay raw');
     assert.ok(sweepKeys.has('seed-activated:prediction:markets-country-index'), 'activation markers must stay raw');
@@ -374,8 +371,6 @@ describe('seed-health classifies mixed producer keys for preview (#7674)', () =>
       'route-owned risk metadata must use the preview namespace');
     assert.ok(requestedKeys.has(`${PREFIX}seed-meta:supply_chain:chokepoints`),
       'route-owned chokepoint metadata must use the preview namespace');
-    assert.ok(requestedKeys.has(`${PREFIX}seed-meta:cable-health`),
-      'route-owned cable metadata must use the preview namespace');
     assert.ok(requestedKeys.has('seed-meta:prediction:markets'),
       'Collector-owned seed metadata must stay raw');
     assert.ok(requestedKeys.has('seed-activated:news:feed-health'),

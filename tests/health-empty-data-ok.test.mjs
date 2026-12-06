@@ -26,7 +26,6 @@ const QUIET_META_ONLY_KEYS = [
 ];
 
 const AUDITED_PRESENT_PAYLOAD_KEYS = [
-  'cableHealth',
   'ddosAttacks',
   'trafficAnomalies',
   'notamClosures',

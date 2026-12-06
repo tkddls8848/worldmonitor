@@ -35,7 +35,6 @@ import {
   ARM_STAGING_KEY_TTL_IF_INACTIVE_SCRIPT,
   BACKFILL_META_IF_ACTIVE_SCRIPT,
 } from '../scripts/seed-military-bases.mjs';
-import { CABLE_HEALTH_REPAIR_SCRIPT } from '../shared/cable-health-repair-script.mjs';
 import { COMPARE_AND_DELETE_SCRIPT } from '../shared/compare-and-delete-script.cjs';
 import { SEED_LOCK_RENEW_SCRIPT, SEED_LOCK_FENCED_SET_SCRIPT } from '../scripts/_seed-utils.mjs';
 import { recordHistoryCost } from '../scripts/lib/intel-history-cost.mjs';
@@ -288,13 +287,6 @@ describe('redis-rest-proxy command gate', () => {
     assert.equal(accepts(gate, command), true);
     assert.deepEqual(Array.from(gate.commandForExecution(command)), command);
     assert.equal(accepts(gate, ['EVAL', `${SOURCE_RETRY_CLAIM_SCRIPT} `, '1', 'k']), false);
-  });
-
-  it('admits only the exact cable snapshot repair script', () => {
-    const gate = buildGate();
-    const command = ['EVAL', CABLE_HEALTH_REPAIR_SCRIPT, '2', 'snapshot', 'meta'];
-    assert.deepEqual(Array.from(gate.commandForExecution(command)), command);
-    assert.equal(accepts(gate, ['EVAL', `${CABLE_HEALTH_REPAIR_SCRIPT} `, '2', 'snapshot', 'meta']), false);
   });
 
   it('pins the atomic physical-premium publication by exact bytes', () => {

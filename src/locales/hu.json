@@ -114,7 +114,6 @@
     },
     "infra": {
       "pipeline": "Vezetékek",
-      "cable": "Tengeri kábelek",
       "datacenter": "Adatközpontok",
       "base": "Katonai bázisok",
       "nuclear": "Közeli atomreaktorok",
@@ -594,7 +593,6 @@
         "conflicts": "Konfliktuszónák be/ki",
         "hotspots": "Hírszerzési feszültségpontok be/ki",
         "protests": "Tüntetések és zavargások be/ki",
-        "cables": "Tengeralatti kábelek be/ki",
         "pipelines": "Vezetékek be/ki",
         "nuclear": "Atomerőművek be/ki",
         "bases": "Katonai bázisok be/ki",
@@ -648,7 +646,6 @@
         "conflict": "Konfliktus",
         "base": "Katonai Bázis",
         "pipeline": "Vezeték",
-        "cable": "Tengeralattjáró Kábel",
         "datacenter": "Adatközpont",
         "earthquake": "Földrengés",
         "outage": "Üzemszünet",
@@ -882,7 +879,6 @@
       },
       "infra": {
         "pipeline": "Vezetékek",
-        "cable": "Tengeri kábelek",
         "datacenter": "Adatközpontok",
         "base": "Katonai bázisok",
         "nuclear": "Nukleáris létesítmények",
@@ -1275,7 +1271,6 @@
     },
     "relatedAssets": {
       "pipeline": "Vezeték",
-      "cable": "Kábel",
       "datacenter": "Adatközpont",
       "base": "Bázis",
       "nuclear": "Nukleáris"
@@ -1322,7 +1317,6 @@
       },
       "layers": {
         "aiDataCenters": "AI adatközpontok",
-        "underseaCables": "Tengeri kábelek",
         "internetOutages": "Internet zavarok",
         "cyberThreats": "Kiber fenyegetések",
         "naturalEvents": "Természeti események",
@@ -1368,7 +1362,6 @@
         "protest": "Tüntetés",
         "protestsCount": "{{count}} tüntetés",
         "dataCentersCount": "{{count}} adatközpont",
-        "underseaCable": "Tengerfenéki kábel",
         "pipeline": "Csővezeték",
         "conflictZone": "Konfliktuszóna",
         "naturalEvent": "Természeti esemény",
@@ -1376,7 +1369,6 @@
         "port": "Kikötő",
         "disruption": "Fennakadás",
         "advisory": "Figyelmeztetés",
-        "repairShip": "Javítóhajó",
         "internetOutage": "Internetkimaradás",
         "medium": "közepes",
         "news": "Hírek",
@@ -1417,7 +1409,6 @@
           "techStartupHubs": "Nagyobb startup-ökoszisztémák (SF, NYC, London, stb.)",
           "techCloudRegions": "AWS, Azure, GCP adatközpont-régiók",
           "techAccelerators": "Y Combinator, Techstars, 500 Startups helyszínek",
-          "infraCables": "Nagyobb tengerfenéki optikai kábelek (internetes gerinc)",
           "infraDatacenters": "AI számítási fürtök >=10 000 GPU-val",
           "infraOutages": "Internet leállások és szolgáltatáskiesések",
           "naturalEventsTech": "Földrengések, viharok, tüzek (adatközpontokat érinthetnek)",
@@ -1428,7 +1419,6 @@
           "financeCenters": "Globális és regionális pénzügyi központok",
           "financeCentralBanks": "Monetáris politikai intézmények világszerte",
           "financeCommodityHubs": "Fő tőzsdék, kikötők és finomító központok",
-          "financeCables": "Nagyobb tengeralatti száloptikai útvonalak piaci infrastruktúrához kötve",
           "financePipelines": "Olaj-/gázvezeték útvonalak az energiapiacokat érintve",
           "financeOutages": "Internet-kiesések, amelyek hatással lehetnek a piaci működésre",
           "financeCyberThreats": "Biztonsági incidensek a pénzügyi infrastruktúra körül",
@@ -1444,7 +1434,6 @@
           "militaryBases": "USA/NATO, Kína, Oroszország katonai létesítmények (150+)",
           "militaryNuclear": "Atomerőművek, dúsítás, fegyver létesítmények",
           "militaryActivity": "Élő katonai repülőgép és hajó követés",
-          "infraCablesFull": "Nagyobb tengeralatti száloptikai kábelek (20 gerincútvonal)",
           "infraPipelinesFull": "Olaj-/gázvezetékek (Nord Stream, TAPI stb.)",
           "infraDatacentersFull": "AI számítási fürtök >=10 000 GPU-val csak",
           "transportShipping": "Élő hajópozíciók a hajó-transzponderekből",
@@ -1584,13 +1573,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kábelek",
         "pipelines": "Vezetékek",
         "ports": "Kikötők",
         "chokepoints": "Szűk keresztmetszetek"
       },
       "filterType": {
-        "cable": "kábel",
         "pipeline": "vezeték",
         "port": "kikötő",
         "chokepoint": "szűk keresztmetszet",
@@ -1606,13 +1593,10 @@
       },
       "capacityPercent": "{{percent}}% kapacitás",
       "noCountryImpacts": "Nem észleltek országra gyakorolt hatásokat",
-      "alternativeRoutes": "Alternatív útvonalak",
-      "sharesCutZone": "ugyanaz a szoros",
-      "estimateNote": "Becslés: a kábelkapacitás és a redundancia közelítő, nem mért érték.",
       "countriesAffected": "Érintett országok ({{count}})",
       "links": "linkek",
       "selectInfrastructureHint": "Az infrastruktúra kiválasztásával elemezze a kaszkád hatást",
-      "infoTooltip": "<strong>Kaszkád elemzés</strong> Az infrastruktúra függőségeit modellezi:<ul><li>Tengeralattjáró kábelek, vezetékek, kikötők, szűk keresztmetszetek</li><li>Válassza ki az infrastruktúrát a hiba szimulálásához</li><li>Megjeleníti az érintett országokat és kapacitásvesztést</li><li>Azonosítja a redundáns útvonalakat</li></ul>Adatok a TeleGeography és az iparág forrásaiból."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "Nem észleltek jelentős kockázatokat",
@@ -3183,34 +3167,6 @@
       "operating": "Jelenleg működik és erőforrásokat szállít.",
       "construction": "Jelenleg építés alatt áll."
     },
-    "cable": {
-      "fault": "HIBA",
-      "degraded": "LEROMLOTT",
-      "active": "AKTÍV",
-      "major": "FŐVONAL",
-      "cable": "KÁBEL",
-      "subtitle": "Tengeri optikai szálkábel",
-      "type": "TENGERALATTI KÁBEL",
-      "advisory": "HIBAFIGYELMEZTETÉS",
-      "repairDeployment": "JAVÍTÁSI BEVETÉS",
-      "repairStatus": {
-        "onStation": "Helyszínen",
-        "enRoute": "Úton"
-      },
-      "health": {
-        "evidence": "EGÉSZSÉGÜGYI BIZONYÍTÉK"
-      },
-      "description": "Tengeralatti telekommunikációs kábel a nemzetközi internet forgalom szállítására. Ezek a száloptikai kábelek a globális internetkapcsolat gerincét képezik, az interkontinentális adatok 95%-át továbbítják."
-    },
-    "repairShip": {
-      "note": "A javítóhajó követésből aktív bevetés látható a hibahely felé.",
-      "badge": "JAVÍTÓHAJÓ",
-      "description": "A javítóhajó követésből aktív bevetés látható a tengeralatti kábel helyreállítása érdekében.",
-      "status": {
-        "onStation": "HELYSZÍNEN",
-        "enRoute": "ÚTON"
-      }
-    },
     "strategic": "STRATÉGIAI",
     "verified": "ELLENŐRZÖTT",
     "sampledList": "{{count}} esemény mintavételes listáját jeleníti meg.",
@@ -3284,11 +3240,6 @@
       "m": "{{count}}p ezzel ezelőtt",
       "h": "{{count}}ó ezzel ezelőtt",
       "d": "{{count}}n ezzel ezelőtt"
-    },
-    "cableAdvisory": {
-      "reported": "BEJELENTVE",
-      "impact": "HATÁS",
-      "eta": "Becsült érkezési idő"
     },
     "outage": {
       "levels": {

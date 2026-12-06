@@ -340,18 +340,6 @@ const SOURCE_RETRY_CLAIM_SCRIPT = [
   "redis.call('SET', KEYS[1], ARGV[2], 'XX', 'KEEPTTL')",
   'return 1',
 ].join('\n');
-// Pinned copy of shared/cable-health-repair-script.mjs; command-parity tests check exact bytes.
-const CABLE_HEALTH_REPAIR_SCRIPT = [
-  "if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end",
-  "local clock = redis.call('TIME')",
-  'local now = tonumber(clock[1]) * 1000.0 + tonumber(clock[2]) / 1000',
-  'if tonumber(ARGV[2]) <= now then return 0 end',
-  "redis.call('PEXPIREAT', KEYS[1], ARGV[2])",
-  "if redis.call('GET', KEYS[2]) ~= ARGV[3] then",
-  "  redis.call('SET', KEYS[2], ARGV[3], 'EX', 604800)",
-  'end',
-  'return 1',
-].join('\n');
 // PINNED COPY of shared/free-account-allowance-scripts.mjs
 // RESERVE_FREE_ACCOUNT_ALLOWANCE_SCRIPT. Regenerate this block from the source
 // array literal; do not hand-edit it.
@@ -664,7 +652,6 @@ const ALLOWED_EVAL_SCRIPTS = new Set([
   LEGACY_COMPARE_AND_DELETE_SCRIPT,
   SEED_LOCK_RENEW_SCRIPT,
   SEED_LOCK_FENCED_SET_SCRIPT,
-  CABLE_HEALTH_REPAIR_SCRIPT,
   SOURCE_RETRY_CLAIM_SCRIPT,
   DIGEST_LASTGOOD_PUBLISH_SCRIPT,
   STORY_ALIAS_PUBLISH_SCRIPT,

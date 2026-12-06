@@ -5837,75 +5837,6 @@ body.playback-mode .status-dot {
   r: calc(5px * var(--marker-scale, 1));
 }
 
-/* Cable paths */
-.cable-path {
-  fill: none;
-  stroke: var(--status-live);
-  stroke-width: 1.5;
-  opacity: 0.6;
-  filter: drop-shadow(0 0 3px var(--status-live));
-  cursor: pointer;
-  pointer-events: stroke;
-  transition: all 0.2s ease;
-}
-
-.cable-path:hover {
-  stroke-width: 3;
-  opacity: 1;
-  filter: drop-shadow(0 0 8px var(--status-live)) drop-shadow(0 0 15px var(--status-live));
-  animation: cable-pulse 0.6s ease-in-out infinite;
-}
-
-.cable-path.cable-fault {
-  stroke: var(--semantic-critical);
-  filter: drop-shadow(0 0 4px var(--semantic-critical));
-}
-
-.cable-path.cable-degraded {
-  stroke: var(--semantic-elevated);
-  filter: drop-shadow(0 0 4px var(--semantic-elevated));
-}
-
-.cable-path.cable-health-fault {
-  stroke: #ff3232;
-  stroke-dasharray: 6 3;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 5px #ff3232);
-  animation: cable-health-fault-pulse 1.4s ease-in-out infinite;
-}
-
-.cable-path.cable-health-degraded {
-  stroke: #ffa500;
-  opacity: 0.8;
-  filter: drop-shadow(0 0 4px #ffa500);
-}
-
-@keyframes cable-health-fault-pulse {
-
-  0%,
-  100% {
-    opacity: 0.9;
-  }
-
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@keyframes cable-pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    stroke-width: 3;
-  }
-
-  50% {
-    opacity: 0.5;
-    stroke-width: 4;
-  }
-}
-
 /* Pipeline paths */
 .pipeline-path {
   cursor: pointer;
@@ -5960,13 +5891,6 @@ body.playback-mode .status-dot {
   animation: asset-pulse-glow 1.2s ease-in-out infinite;
 }
 
-.cable-path.asset-highlight {
-  stroke-width: 3.5;
-  opacity: 1;
-  filter: drop-shadow(0 0 10px rgba(0, 255, 170, 0.8));
-  animation: asset-pulse-glow 1.2s ease-in-out infinite;
-}
-
 @keyframes asset-pulse {
 
   0%,
@@ -6004,87 +5928,6 @@ body.playback-mode .status-dot {
 
 .popup-header.pipeline.products {
   border-bottom-color: var(--semantic-elevated);
-}
-
-/* Cable popup header */
-.popup-header.cable {
-  border-bottom-color: var(--status-live);
-}
-
-/* Cable advisory & repair ship markers */
-.cable-advisory-marker,
-.repair-ship-marker {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -50%) scale(var(--marker-scale, 1));
-  transform-origin: center;
-  cursor: pointer;
-  z-index: 52;
-}
-
-.cable-advisory-marker.fault {
-  --cable-advisory-color: var(--semantic-critical);
-  animation: cable-advisory-pulse 1.4s ease-in-out infinite;
-}
-
-.cable-advisory-marker.degraded {
-  --cable-advisory-color: var(--semantic-elevated);
-}
-
-.cable-advisory-icon {
-  font-size: calc(14px * var(--wm-panel-effective-scale, 1));
-  filter: drop-shadow(0 0 6px var(--cable-advisory-color, var(--semantic-critical)));
-}
-
-.cable-advisory-label {
-  font-size: calc(8px * var(--wm-panel-effective-scale, 1));
-  color: var(--cable-advisory-color, var(--semantic-critical));
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  margin-top: 2px;
-  white-space: nowrap;
-  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
-}
-
-.repair-ship-marker {
-  --repair-ship-color: var(--semantic-low);
-  --repair-ship-text: var(--semantic-low-text, var(--semantic-low));
-}
-
-.repair-ship-marker.on-station {
-  --repair-ship-color: var(--status-live);
-  --repair-ship-text: var(--status-live-text, var(--status-live));
-}
-
-.repair-ship-icon {
-  font-size: calc(14px * var(--wm-panel-effective-scale, 1));
-  filter: drop-shadow(0 0 6px var(--repair-ship-color, var(--semantic-low)));
-}
-
-.repair-ship-label {
-  font-size: calc(8px * var(--wm-panel-effective-scale, 1));
-  color: var(--repair-ship-text, var(--semantic-low-text, var(--semantic-low)));
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  margin-top: 2px;
-  white-space: nowrap;
-  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
-}
-
-@keyframes cable-advisory-pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(var(--marker-scale, 1));
-  }
-
-  50% {
-    opacity: 0.7;
-    transform: translate(-50%, -50%) scale(calc(var(--marker-scale, 1) * 1.15));
-  }
 }
 
 /* Protest / Social Unrest markers */
@@ -10272,10 +10115,6 @@ button.popup-link {
 
 .map-legend-icon.base {
   color: var(--semantic-low-text, var(--semantic-low));
-}
-
-.map-legend-icon.cable {
-  color: var(--status-live-text, var(--status-live));
 }
 
 .map-legend-icon.conflict {
@@ -14849,8 +14688,6 @@ button.popup-link {
   .economic-label,
   .weather-label,
   .outage-label,
-  .cable-advisory-label,
-  .repair-ship-label,
   .protest-label,
   .flight-delay-label,
   .military-flight-label,
@@ -29435,16 +29272,13 @@ body.map-width-resizing {
    the count). MapComponent adds .markers-settled to .map-wrapper after the
    on-appearance attention window and removes it on every overlay re-render,
    so markers still pulse when they appear or update but release their layers
-   at idle. Intentionally NOT settled: .cable-path:hover (animates only while
-   hovered) and .asset-highlight variants (user-intent single-asset highlight,
+   at idle. Intentionally NOT settled: .asset-highlight variants (user-intent single-asset highlight,
    #4538). A guard test (tests/marker-pulse-settle.test.mjs) keeps this list
    in sync with the pulses declared above.
    ============================================ */
 .markers-settled .hotspot-marker.high,
 .markers-settled .hotspot-breaking,
 .markers-settled .breaking-tag,
-.markers-settled .cable-path.cable-health-fault,
-.markers-settled .cable-advisory-marker.fault,
 .markers-settled .protest-marker.high,
 .markers-settled .outage-marker.total,
 .markers-settled .iran-event-marker,

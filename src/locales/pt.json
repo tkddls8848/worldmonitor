@@ -150,7 +150,6 @@
         "conflicts": "Alternar zonas de conflito",
         "hotspots": "Alternar pontos quentes",
         "protests": "Alternar protestos e distúrbios",
-        "cables": "Alternar cabos submarinos",
         "pipelines": "Alternar oleodutos",
         "nuclear": "Alternar instalações nucleares",
         "bases": "Alternar bases militares",
@@ -199,7 +198,6 @@
         "conflict": "Conflito",
         "base": "Base militar",
         "pipeline": "Gasoduto",
-        "cable": "Cabo submarino",
         "datacenter": "Data center",
         "earthquake": "Terremoto",
         "outage": "Interrupção",
@@ -382,7 +380,6 @@
       },
       "infra": {
         "pipeline": "Dutos",
-        "cable": "Cabos Submarinos",
         "datacenter": "Centros de Dados",
         "base": "Bases Militares",
         "nuclear": "Nuclear próximo",
@@ -496,7 +493,6 @@
       "timeAll": "Todos",
       "layers": {
         "aiDataCenters": "Centros de dados de IA",
-        "underseaCables": "Cabos Submarinos",
         "internetOutages": "Interrupções na Internet",
         "cyberThreats": "Ameaças cibernéticas",
         "naturalEvents": "Eventos Naturais",
@@ -549,7 +545,6 @@
         "protest": "Protesto",
         "protestsCount": "{{count}} protestos",
         "dataCentersCount": "Centros de dados {{count}}",
-        "underseaCable": "Cabo Submarino",
         "pipeline": "Gasoduto",
         "conflictZone": "Zona de Conflito",
         "naturalEvent": "Evento Natural",
@@ -557,7 +552,6 @@
         "port": "Porta",
         "disruption": "Perturbação",
         "advisory": "Consultivo",
-        "repairShip": "Navio de reparos",
         "internetOutage": "Interrupção da Internet",
         "medium": "médio",
         "news": "Notícias",
@@ -598,7 +592,6 @@
           "techStartupHubs": "Principais ecossistemas de startups (SF, NYC, Londres, etc.)",
           "techCloudRegions": "Regiões de data center AWS, Azure e GCP",
           "techAccelerators": "Y Combinator, Techstars, 500 locais de startups",
-          "infraCables": "Principais cabos submarinos de fibra óptica (backbone de internet)",
           "infraDatacenters": "Clusters de computação de IA >=10.000 GPUs",
           "infraOutages": "Apagões de Internet e interrupções de serviço",
           "naturalEventsTech": "Terremotos, tempestades, incêndios (podem afetar data centers)",
@@ -609,7 +602,6 @@
           "financeCenters": "Centros financeiros globais e regionais",
           "financeCentralBanks": "Instituições de política monetária em todo o mundo",
           "financeCommodityHubs": "Principais bolsas, portos e centros de refino",
-          "financeCables": "Principais rotas submarinas de fibra ligadas à infraestrutura de mercado",
           "financePipelines": "Rotas de oleodutos/gasodutos que afetam os mercados de energia",
           "financeOutages": "Interrupções na Internet que podem impactar as operações do mercado",
           "financeCyberThreats": "Eventos de segurança em torno da infraestrutura financeira",
@@ -625,7 +617,6 @@
           "militaryBases": "Instalações militares dos EUA/OTAN, China, Rússia (150+)",
           "militaryNuclear": "Usinas de energia, enriquecimento, instalações de armas",
           "militaryActivity": "Rastreamento de aeronaves militares e embarcações ao vivo",
-          "infraCablesFull": "Principais cabos submarinos de fibra óptica (20 rotas de backbone)",
           "infraPipelinesFull": "Oleodutos/gasodutos (Nord Stream, TAPI, etc.)",
           "infraDatacentersFull": "Clusters de computação de IA >=10.000 GPUs apenas",
           "transportShipping": "Posições de navio ao vivo de transpondedores de navio",
@@ -702,7 +693,6 @@
     },
     "relatedAssets": {
       "pipeline": "Duto",
-      "cable": "Cabo",
       "datacenter": "Data center",
       "base": "Base",
       "nuclear": "Nuclear"
@@ -846,13 +836,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Cabos",
         "pipelines": "Gasodutos",
         "ports": "Portas",
         "chokepoints": "Pontos de estrangulamento"
       },
       "filterType": {
-        "cable": "cabo",
         "pipeline": "gasoduto",
         "port": "porta",
         "chokepoint": "ponto de estrangulamento",
@@ -868,13 +856,10 @@
       },
       "capacityPercent": "{{percent}}% capacidade",
       "noCountryImpacts": "Nenhum impacto no país detectado",
-      "alternativeRoutes": "Rotas Alternativas",
-      "sharesCutZone": "mesmo estreito",
-      "estimateNote": "Estimativa: a capacidade e a redundância dos cabos são aproximadas, não medidas.",
       "countriesAffected": "Países afetados ({{count}})",
       "links": "ligações",
       "selectInfrastructureHint": "Selecione a infraestrutura para analisar o impacto em cascata",
-      "infoTooltip": "<strong>Análise em cascata</strong> Modela dependências de infraestrutura:<ul><li>Cabos submarinos, oleodutos, portos, pontos de estrangulamento</li><li>Selecione a infraestrutura para simular falhas</li><li>Mostra países afetados e perda de capacidade</li><li>Identifica rotas redundantes</li></ul>Dados da TeleGeografia e de fontes do setor."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "intelligenceFindings": {
       "badgeTitle": "Descobertas de inteligência",
@@ -2749,34 +2734,6 @@
       "operating": "Atualmente operacional e transportando recursos.",
       "construction": "Atualmente em construção."
     },
-    "cable": {
-      "fault": "FALHA",
-      "degraded": "DEGRADADO",
-      "active": "ATIVO",
-      "major": "GRAVE",
-      "cable": "CABO",
-      "subtitle": "Cabo Submarino de Fibra Óptica",
-      "type": "CABO SUBMARINO",
-      "advisory": "AVISO DE FALHA",
-      "repairDeployment": "DESLOCAMENTO DE REPARO",
-      "repairStatus": {
-        "onStation": "Na estação",
-        "enRoute": "A caminho"
-      },
-      "health": {
-        "evidence": "EVIDÊNCIA DE ESTADO"
-      },
-      "description": "Cabo submarino de telecomunicações que transporta tráfego internacional de Internet. Estes cabos de fibra óptica constituem a espinha dorsal da conectividade global à Internet, transmitindo mais de 95% dos dados intercontinentais."
-    },
-    "repairShip": {
-      "note": "O rastreamento do navio de reparo indica deslocamento ativo em direção ao local da falha.",
-      "badge": "NAVIO DE REPARO",
-      "description": "O rastreamento de navios de reparo indica implantação ativa em apoio à restauração de cabos submarinos.",
-      "status": {
-        "onStation": "NA ESTAÇÃO",
-        "enRoute": "A CAMINHO"
-      }
-    },
     "strategic": "ESTRATÉGICO",
     "verified": "VERIFICADO",
     "sampledList": "Mostrando uma lista amostral de {{count}} eventos.",
@@ -2852,11 +2809,6 @@
       "d": "{{count}}d atrás"
     },
     "updated": "Atualizado",
-    "cableAdvisory": {
-      "reported": "REPORTADO",
-      "impact": "IMPACTO",
-      "eta": "Chegada estimada"
-    },
     "outage": {
       "levels": {
         "total": "Apagão total",
@@ -3781,7 +3733,6 @@
     },
     "infra": {
       "pipeline": "Dutos",
-      "cable": "Cabos Submarinos",
       "datacenter": "Centros de Dados",
       "base": "Bases Militares",
       "nuclear": "Nuclear próximo",

@@ -7,20 +7,19 @@ import {
   calculateCascade,
   getGraphStats,
   clearGraphCache,
-  preloadCables,
   type DependencyGraph,
 } from '@/services/infrastructure-cascade';
 import type { CascadeResult, CascadeImpactLevel, InfrastructureNode } from '@/types';
 import { trustedHtml } from '@/utils/dom-utils';
 
 
-type NodeFilter = 'all' | 'cable' | 'pipeline' | 'port' | 'chokepoint';
+type NodeFilter = 'all' | 'pipeline' | 'port' | 'chokepoint';
 
 export class CascadePanel extends Panel {
   private graph: DependencyGraph | null = null;
   private selectedNode: string | null = null;
   private cascadeResult: CascadeResult | null = null;
-  private filter: NodeFilter = 'cable';
+  private filter: NodeFilter = 'pipeline';
   private onSelectCallback: ((nodeId: string | null) => void) | null = null;
 
   constructor() {
@@ -38,20 +37,14 @@ export class CascadePanel extends Panel {
   private async init(): Promise<void> {
     this.showLoading();
     try {
-      await preloadCables();
       this.graph = buildDependencyGraph();
       const stats = getGraphStats();
       this.setCount(stats.nodes);
       this.render();
     } catch (error) {
       console.error('[CascadePanel] Init error:', error);
-      // With no `onRetry`, `Panel.showError` leaves `retryCallback` null and so
-      // arms no countdown — and nothing else re-renders this panel: the error
-      // DOM carries none of the controls `setupDelegatedListeners` binds, and
-      // `refresh()` has no callers. The panel stayed dead for the session and
-      // the `setTrustedContent` clear below could never be reached.
-      // `preloadCables()` nulls its cached promise on failure, so a retry
-      // genuinely re-attempts the import.
+      // Without `onRetry`, `Panel.showError` arms no countdown and nothing else re-renders
+      // this panel, so retry the graph build explicitly.
       this.showError(t('common.failedDependencyGraph'), () => void this.init());
     }
   }
@@ -76,7 +69,6 @@ export class CascadePanel extends Panel {
 
   private getNodeTypeEmoji(type: string): string {
     switch (type) {
-      case 'cable': return '🔌';
       case 'pipeline': return '🛢️';
       case 'port': return '⚓';
       case 'chokepoint': return '🚢';
@@ -87,7 +79,6 @@ export class CascadePanel extends Panel {
 
   private getFilterLabel(filter: Exclude<NodeFilter, 'all'>): string {
     const labels: Record<Exclude<NodeFilter, 'all'>, string> = {
-      cable: t('components.cascade.filters.cables'),
       pipeline: t('components.cascade.filters.pipelines'),
       port: t('components.cascade.filters.ports'),
       chokepoint: t('components.cascade.filters.chokepoints'),
@@ -110,7 +101,7 @@ export class CascadePanel extends Panel {
 
   private renderSelector(): string {
     const nodes = this.getFilteredNodes();
-    const filterButtons = ['cable', 'pipeline', 'port', 'chokepoint'].map((f) =>
+    const filterButtons = ['pipeline', 'port', 'chokepoint'].map((f) =>
       `<button class="panel-tab ${this.filter === f ? 'active' : ''}" data-filter="${f}" role="radio" aria-checked="${this.filter === f}" aria-label="${this.getFilterLabel(f as Exclude<NodeFilter, 'all'>)}">
         ${this.getNodeTypeEmoji(f)} ${this.getFilterLabel(f as Exclude<NodeFilter, 'all'>)}
       </button>`
@@ -140,11 +131,7 @@ export class CascadePanel extends Panel {
   private renderCascadeResult(): string {
     if (!this.cascadeResult) return '';
 
-    const { source, countriesAffected, redundancies, dataQuality } = this.cascadeResult;
-    const estimateHtml = dataQuality?.estimated
-      ? `<div class="cascade-estimate-note" role="note">${t('components.cascade.estimateNote')}</div>`
-      : '';
-
+    const { source, countriesAffected } = this.cascadeResult;
     const countriesHtml = countriesAffected.length > 0
       ? countriesAffected.map(c => `
           <div class="cascade-country" style="border-left: 3px solid ${this.getImpactColor(c.impactLevel)}">
@@ -155,21 +142,6 @@ export class CascadePanel extends Panel {
           </div>
         `).join('')
       : `<div class="empty-state">${t('components.cascade.noCountryImpacts')}</div>`;
-
-    const redundanciesHtml = redundancies && redundancies.length > 0
-      ? `
-        <div class="cascade-section">
-          <div class="cascade-section-title">${t('components.cascade.alternativeRoutes')}</div>
-          ${redundancies.map(r => `
-            <div class="cascade-redundancy">
-              <span class="cascade-redundancy-name">${escapeHtml(r.name)}</span>
-              ${r.avoidsCutZone === false ? `<span class="cascade-redundancy-zone">${t('components.cascade.sharesCutZone')}</span>` : ''}
-              <span class="cascade-redundancy-capacity">${Math.round(r.capacityShare * 100)}%</span>
-            </div>
-          `).join('')}
-        </div>
-      `
-      : '';
 
     return `
       <div class="cascade-result">
@@ -182,8 +154,6 @@ export class CascadePanel extends Panel {
           <div class="cascade-section-title">${t('components.cascade.countriesAffected', { count: String(countriesAffected.length) })}</div>
           <div class="cascade-countries">${countriesHtml}</div>
         </div>
-        ${redundanciesHtml}
-        ${estimateHtml}
       </div>
     `;
   }
@@ -197,7 +167,6 @@ export class CascadePanel extends Panel {
     const stats = getGraphStats();
     const statsHtml = `
       <div class="cascade-stats">
-        <span>🔌 ${stats.cables}</span>
         <span>🛢️ ${stats.pipelines}</span>
         <span>⚓ ${stats.ports}</span>
         <span>🌊 ${stats.chokepoints}</span>
@@ -265,7 +234,7 @@ export class CascadePanel extends Panel {
   public selectNode(nodeId: string): void {
     this.selectedNode = nodeId;
     const nodeType = nodeId.split(':')[0] as NodeFilter;
-    if (['cable', 'pipeline', 'port', 'chokepoint'].includes(nodeType)) {
+    if (['pipeline', 'port', 'chokepoint'].includes(nodeType)) {
       this.filter = nodeType;
     }
     this.runAnalysis();

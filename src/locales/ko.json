@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "파이프라인",
-      "cable": "해저 케이블",
       "datacenter": "데이터 센터",
       "base": "군사 기지",
       "nuclear": "인근 핵시설",
@@ -525,7 +524,6 @@
         "conflicts": "분쟁 지역 전환",
         "hotspots": "정보 핫스팟 전환",
         "protests": "시위 및 소요 전환",
-        "cables": "해저 케이블 전환",
         "pipelines": "파이프라인 전환",
         "nuclear": "원자력 시설 전환",
         "bases": "군사 기지 전환",
@@ -578,7 +576,6 @@
         "conflict": "분쟁",
         "base": "군사 기지",
         "pipeline": "파이프라인",
-        "cable": "해저 케이블",
         "datacenter": "데이터 센터",
         "earthquake": "지진",
         "outage": "장애",
@@ -812,7 +809,6 @@
       },
       "infra": {
         "pipeline": "파이프라인",
-        "cable": "해저 케이블",
         "datacenter": "데이터 센터",
         "base": "군사 기지",
         "nuclear": "인근 핵시설",
@@ -1132,7 +1128,6 @@
     },
     "relatedAssets": {
       "pipeline": "파이프라인",
-      "cable": "해저 케이블",
       "datacenter": "데이터 센터",
       "base": "군사 기지",
       "nuclear": "핵 시설"
@@ -1179,7 +1174,6 @@
       },
       "layers": {
         "aiDataCenters": "AI 데이터 센터",
-        "underseaCables": "해저 케이블",
         "internetOutages": "인터넷 장애",
         "cyberThreats": "사이버 위협",
         "naturalEvents": "자연재해",
@@ -1225,7 +1219,6 @@
         "protest": "시위",
         "protestsCount": "시위 {{count}}건",
         "dataCentersCount": "데이터 센터 {{count}}곳",
-        "underseaCable": "해저 케이블",
         "pipeline": "파이프라인",
         "conflictZone": "분쟁 지역",
         "naturalEvent": "자연재해",
@@ -1233,7 +1226,6 @@
         "port": "항구",
         "disruption": "중단",
         "advisory": "주의보",
-        "repairShip": "수리선",
         "internetOutage": "인터넷 장애",
         "medium": "보통",
         "news": "뉴스",
@@ -1274,7 +1266,6 @@
           "techStartupHubs": "주요 스타트업 생태계 (SF, NYC, 런던 등)",
           "techCloudRegions": "AWS, Azure, GCP 데이터 센터 리전",
           "techAccelerators": "Y Combinator, Techstars, 500 Startups 위치",
-          "infraCables": "주요 해저 광케이블 (인터넷 백본)",
           "infraDatacenters": "GPU 10,000대 이상 AI 컴퓨팅 클러스터",
           "infraOutages": "인터넷 차단 및 서비스 중단",
           "naturalEventsTech": "지진, 폭풍, 화재 (데이터 센터 영향 가능)",
@@ -1285,7 +1276,6 @@
           "financeCenters": "글로벌 및 지역 금융 허브",
           "financeCentralBanks": "전 세계 통화정책 기관",
           "financeCommodityHubs": "주요 거래소, 항구, 정유 허브",
-          "financeCables": "금융 인프라와 연결된 주요 해저 광케이블 경로",
           "financePipelines": "에너지 시장에 영향을 미치는 석유/가스 파이프라인 경로",
           "financeOutages": "시장 운영에 영향을 줄 수 있는 인터넷 중단",
           "financeCyberThreats": "금융 인프라 관련 보안 이벤트",
@@ -1301,7 +1291,6 @@
           "militaryBases": "미국/NATO, 중국, 러시아 군사 시설 (150곳 이상)",
           "militaryNuclear": "원자력 발전소, 농축 시설, 무기 시설",
           "militaryActivity": "실시간 군용 항공기 및 함정 추적",
-          "infraCablesFull": "주요 해저 광케이블 (백본 20개 경로)",
           "infraPipelinesFull": "석유/가스 파이프라인 (노르드 스트림, TAPI 등)",
           "infraDatacentersFull": "GPU 10,000대 이상 AI 컴퓨팅 클러스터만 표시",
           "transportShipping": "선박 트랜스폰더의 실시간 선박 위치",
@@ -1440,13 +1429,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "케이블",
         "pipelines": "파이프라인",
         "ports": "항구",
         "chokepoints": "병목 지점"
       },
       "filterType": {
-        "cable": "케이블",
         "pipeline": "파이프라인",
         "port": "항구",
         "chokepoint": "병목 지점",
@@ -1462,13 +1449,10 @@
       },
       "capacityPercent": "{{percent}}% 용량",
       "noCountryImpacts": "국가 영향 감지되지 않음",
-      "alternativeRoutes": "대체 경로",
-      "sharesCutZone": "동일한 해협",
-      "estimateNote": "추정치: 케이블 용량과 이중화는 근사값이며 측정값이 아닙니다.",
       "countriesAffected": "영향받는 국가 ({{count}})",
       "links": "링크",
       "selectInfrastructureHint": "연쇄 영향 분석을 위한 인프라를 선택하세요",
-      "infoTooltip": "<strong>연쇄 영향 분석</strong> 인프라 의존성을 모델링합니다:<ul><li>해저 케이블, 파이프라인, 항구, 병목 지점</li><li>인프라를 선택하여 장애를 시뮬레이션</li><li>영향받는 국가 및 용량 손실 표시</li><li>중복 경로 식별</li></ul>TeleGeography 및 산업 출처 데이터."
+      "infoTooltip": "<strong>연쇄 영향 분석</strong> 인프라 의존 관계를 모델링합니다:<ul><li>파이프라인, 항구, 병목 지점</li><li>인프라를 선택해 장애를 시뮬레이션</li><li>영향받는 국가와 용량 손실 표시</li></ul>가중치는 측정값이 아닌 큐레이션 추정치입니다."
     },
     "strategicRisk": {
       "noRisks": "중대한 위험 감지되지 않음",
@@ -3095,34 +3079,6 @@
       "operating": "현재 운영 중이며 자원을 수송하고 있습니다.",
       "construction": "현재 건설 중입니다."
     },
-    "cable": {
-      "fault": "장애",
-      "degraded": "성능 저하",
-      "active": "활성",
-      "major": "주요",
-      "cable": "케이블",
-      "subtitle": "해저 광섬유 케이블",
-      "type": "해저 케이블",
-      "advisory": "장애 권고",
-      "repairDeployment": "수리 배치",
-      "repairStatus": {
-        "onStation": "현장 도착",
-        "enRoute": "이동 중"
-      },
-      "health": {
-        "evidence": "상태 근거"
-      },
-      "description": "국제 인터넷 트래픽을 전송하는 해저 통신 케이블. 이 광섬유 케이블은 글로벌 인터넷 연결의 근간을 형성하며 대륙 간 데이터의 95% 이상을 전송합니다."
-    },
-    "repairShip": {
-      "note": "수리선 추적 결과 장애 현장으로의 활성 배치가 확인됩니다.",
-      "badge": "수리선",
-      "description": "수리선 추적 결과 해저 케이블 복구 지원을 위한 활성 배치가 확인됩니다.",
-      "status": {
-        "onStation": "현장 도착",
-        "enRoute": "이동 중"
-      }
-    },
     "strategic": "전략적",
     "verified": "검증됨",
     "sampledList": "{{count}}건의 사건 중 샘플 목록을 표시합니다.",
@@ -3196,11 +3152,6 @@
       "m": "{{count}}m 전",
       "h": "{{count}}h 전",
       "d": "{{count}}d 전"
-    },
-    "cableAdvisory": {
-      "reported": "보고일",
-      "impact": "영향",
-      "eta": "예상 도착 시간"
     },
     "outage": {
       "levels": {

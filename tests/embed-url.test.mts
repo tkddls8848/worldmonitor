@@ -188,13 +188,13 @@ describe('embed URL contract', () => {
     const snippet = buildEmbedLoaderSnippet({
       src: 'https://www.worldmonitor.app/embed.js',
       panel: 'map',
-      layerIds: ['conflicts', 'protests', 'cables', 'conflicts'],
+      layerIds: ['conflicts', 'protests', 'waterways', 'conflicts'],
       center: { lat: 25.2048, lon: 55.2708 },
       zoom: 4.5,
       theme: 'light',
       variant: 'finance',
     });
-    assert.ok(snippet.includes('data-layers="conflicts,protests,cables"'), snippet);
+    assert.ok(snippet.includes('data-layers="conflicts,protests,waterways"'), snippet);
     assert.ok(snippet.includes('data-center="25.205,55.271"'), snippet);
     assert.ok(snippet.includes('data-zoom="4.5"'), snippet);
     assert.ok(snippet.includes('data-variant="finance"'), snippet);

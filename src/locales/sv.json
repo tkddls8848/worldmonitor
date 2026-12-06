@@ -150,7 +150,6 @@
         "conflicts": "Växla konfliktzoner",
         "hotspots": "Växla underrättelse-hotspots",
         "protests": "Växla protester & oroligheter",
-        "cables": "Växla undervattenskablar",
         "pipelines": "Växla pipelines",
         "nuclear": "Växla kärnkraftsanläggningar",
         "bases": "Växla militärbaser",
@@ -198,7 +197,6 @@
         "conflict": "Konflikt",
         "base": "Militärbas",
         "pipeline": "Rörledning",
-        "cable": "Undervattenskabel",
         "datacenter": "Datacenter",
         "earthquake": "Jordbävning",
         "outage": "Avbrott",
@@ -381,7 +379,6 @@
       },
       "infra": {
         "pipeline": "Rörledningar",
-        "cable": "Undervattenskablar",
         "datacenter": "Datacenter",
         "base": "Militärbaser",
         "nuclear": "Närliggande kärnteknisk",
@@ -495,7 +492,6 @@
       "timeAll": "Alla",
       "layers": {
         "aiDataCenters": "AI-datacenter",
-        "underseaCables": "Undervattenskablar",
         "internetOutages": "Internetavbrott",
         "cyberThreats": "Cyberhot",
         "naturalEvents": "Naturliga händelser",
@@ -548,7 +544,6 @@
         "protest": "Protest",
         "protestsCount": "{{count}} protester",
         "dataCentersCount": "{{count}} datacenter",
-        "underseaCable": "Undervattenskabel",
         "pipeline": "Rörledning",
         "conflictZone": "Konfliktzon",
         "naturalEvent": "Naturlig händelse",
@@ -556,7 +551,6 @@
         "port": "Hamn",
         "disruption": "Avbrott",
         "advisory": "Rådgivande",
-        "repairShip": "Reparera skepp",
         "internetOutage": "Internetavbrott",
         "medium": "medel",
         "news": "Nyheter",
@@ -597,7 +591,6 @@
           "techStartupHubs": "Stora start-ekosystem (SF, NYC, London, etc.)",
           "techCloudRegions": "AWS, Azure, GCP datacenterregioner",
           "techAccelerators": "Y Combinator, Techstars, 500 startups-platser",
-          "infraCables": "Större undervattens fiberoptiska kablar (internetstomme)",
           "infraDatacenters": "AI-beräkningskluster >=10 000 GPU:er",
           "infraOutages": "Internetavbrott och serviceavbrott",
           "naturalEventsTech": "Jordbävningar, stormar, bränder (kan påverka datacenter)",
@@ -608,7 +601,6 @@
           "financeCenters": "Globala och regionala finanshubbar",
           "financeCentralBanks": "Penningpolitiska institutioner över hela världen",
           "financeCommodityHubs": "Nyckelutbyten, hamnar och raffineringsnav",
-          "financeCables": "Större undervattensfibervägar knutna till marknadsinfrastruktur",
           "financePipelines": "Olje-/gasledningsvägar som påverkar energimarknaderna",
           "financeOutages": "Internetstörningar som kan påverka marknadsoperationerna",
           "financeCyberThreats": "Säkerhetshändelser kring finansiell infrastruktur",
@@ -624,7 +616,6 @@
           "militaryBases": "USA/NATO, Kina, Ryssland militära installationer (150+)",
           "militaryNuclear": "Kraftverk, anrikning, vapenanläggningar",
           "militaryActivity": "Live spårning av militära flygplan och fartyg",
-          "infraCablesFull": "Större undervattens fiberoptiska kablar (20 stamnätsvägar)",
           "infraPipelinesFull": "Olje-/gasledningar (Nord Stream, TAPI, etc.)",
           "infraDatacentersFull": "Endast AI-beräkningskluster >=10 000 GPU:er",
           "transportShipping": "Direkta fartygspositioner från fartygstransponder",
@@ -701,7 +692,6 @@
     },
     "relatedAssets": {
       "pipeline": "Rörledning",
-      "cable": "Kabel",
       "datacenter": "Datacenter",
       "base": "Bas",
       "nuclear": "Kärnteknisk"
@@ -845,13 +835,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kablar",
         "pipelines": "Rörledningar",
         "ports": "Hamnar",
         "chokepoints": "Flaskhalsar"
       },
       "filterType": {
-        "cable": "kabel",
         "pipeline": "rörledning",
         "port": "hamn",
         "chokepoint": "flaskhals",
@@ -867,13 +855,10 @@
       },
       "capacityPercent": "{{percent}}% kapacitet",
       "noCountryImpacts": "Inga landspåverkan har upptäckts",
-      "alternativeRoutes": "Alternativa rutter",
-      "sharesCutZone": "samma sund",
-      "estimateNote": "Uppskattning: kabelkapacitet och redundans är approximerade, inte uppmätta.",
       "countriesAffected": "Berörda länder ({{count}})",
       "links": "länkar",
       "selectInfrastructureHint": "Välj infrastruktur för att analysera kaskadeffekter",
-      "infoTooltip": "<strong>Kaskadanalys</strong> Modeller infrastrukturberoenden:<ul><li>Subsea-kablar, pipelines, portar, chokepoints</li><li>Välj infrastruktur för att simulera fel</li><li>Visar drabbade länder och kapacitetsförluster</li>dentifierade</li> rutter</li></ul>Data från telegeografi och industrikällor."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "intelligenceFindings": {
       "badgeTitle": "Underrättelserön",
@@ -2730,34 +2715,6 @@
       "operating": "I drift och transporterar resurser.",
       "construction": "Under konstruktion."
     },
-    "cable": {
-      "fault": "FEL",
-      "degraded": "FÖRSÄMRAD",
-      "active": "AKTIV",
-      "major": "ALLVARLIG",
-      "cable": "KABEL",
-      "subtitle": "Undervattens fiberoptisk kabel",
-      "type": "UNDERVATTENSKABEL",
-      "advisory": "FELVARNING",
-      "repairDeployment": "REPARATIONSINSATS",
-      "repairStatus": {
-        "onStation": "På Station",
-        "enRoute": "På väg"
-      },
-      "health": {
-        "evidence": "HÄLSOBEVIS"
-      },
-      "description": "Undervattens telekommunikationskabel för internationell internettrafik. Dessa fiberoptiska kablar utgör ryggraden i global internetanslutning och överför över 95 % av interkontinental data."
-    },
-    "repairShip": {
-      "note": "Reparationsfartygets spårning indikerar aktiv utplacering mot felplatsen.",
-      "badge": "REPARATIONSSKIP",
-      "description": "Reparation av fartygsspårning indikerar aktiv användning till stöd för återställande av undervattenskablar.",
-      "status": {
-        "onStation": "PÅ STATION",
-        "enRoute": "PÅ RUT"
-      }
-    },
     "strategic": "STRATEGISK",
     "verified": "VERIFIERAD",
     "sampledList": "Visar ett stickprov av {{count}} händelser.",
@@ -2833,11 +2790,6 @@
       "d": "{{count}}d sedan"
     },
     "updated": "Uppdaterad",
-    "cableAdvisory": {
-      "reported": "RAPPORTERAD",
-      "impact": "INVERKAN",
-      "eta": "Beräknad ankomsttid"
-    },
     "outage": {
       "levels": {
         "total": "TOTALT INTERNETAVBROTT",
@@ -3761,7 +3713,6 @@
     },
     "infra": {
       "pipeline": "Rörledningar",
-      "cable": "Undervattenskablar",
       "datacenter": "Datacenter",
       "base": "Militärbaser",
       "nuclear": "Närliggande kärnteknisk",

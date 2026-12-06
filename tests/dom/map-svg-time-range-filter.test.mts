@@ -28,7 +28,6 @@ function feeds() {
     weatherAlerts: pair((id, at) => ({ id, onset: at, centroid: [0, 0] })),
     naturalEvents: pair((id, at) => ({ id, date: at })),
     outages: pair((id, at) => ({ id, pubDate: at })),
-    cableAdvisories: pair((id, at) => ({ id, reported: at })),
     flightDelays: pair((id, at) => ({ id, updatedAt: at })),
     militaryFlights: pair((id, at) => ({ id, lastSeen: at })),
     militaryVessels: pair((id, at) => ({ id, lastAisUpdate: at, vesselType: 'destroyer' })),
@@ -58,12 +57,12 @@ function feeds() {
 
 const ALL_LAYERS = {
   natural: true, conflicts: true, iranAttacks: true, protests: true, weather: true,
-  outages: true, cables: true, flights: true, military: true, fires: true,
+  outages: true, flights: true, military: true, fires: true,
 };
 
 const DATED_SLICES = [
   'quakes', 'conflictEvents', 'iranEvents', 'protests', 'weather', 'naturalEvents',
-  'outages', 'cableAdvisories', 'flightDelays', 'militaryFlights',
+  'outages', 'flightDelays', 'militaryFlights',
   'militaryVessels', 'fires',
 ] as const;
 

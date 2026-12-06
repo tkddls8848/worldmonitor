@@ -1249,7 +1249,7 @@ export function validateVolatileInventoryClaims() {
     { path: 'docs/methodology/news-digest-and-briefing.mdx', text: /`sanctions-regulatory`.*\+5 sources/ },
     { path: 'docs/methodology/news-digest-and-briefing.mdx', text: /`med`.*\+5 sources/ },
     { path: 'docs/mcp-tools/military-escalation.mdx', text: /current four feeds, 5 is a compatibility safety threshold/ },
-    { path: 'docs/mcp-tools/military-escalation.mdx', text: /across seven domains/ },
+    { path: 'docs/mcp-tools/military-escalation.mdx', text: /across six domains/ },
     { path: 'docs/mcp-tools/movement-infrastructure.mdx', text: /between two airports/ },
     { path: 'docs/algorithms.mdx', text: /38\+ (?:associated )?military bases/ },
     { path: 'docs/algorithms.mdx', text: /five operational theaters/ },

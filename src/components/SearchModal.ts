@@ -991,7 +991,6 @@ export class SearchModal {
       conflict: '\u2694\uFE0F',
       base: '\u{1F3DB}\uFE0F',
       pipeline: '\u{1F6E2}',
-      cable: '\u{1F310}',
       datacenter: '\u{1F5A5}\uFE0F',
       earthquake: '\u{1F30D}',
       outage: '\u{1F4E1}',

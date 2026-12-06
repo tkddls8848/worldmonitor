@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "Oléoducs",
-      "cable": "Câbles sous-marins",
       "datacenter": "Centres de données",
       "base": "Bases militaires",
       "nuclear": "Nucléaire proche",
@@ -529,7 +528,6 @@
         "conflicts": "Basculer les zones de conflit",
         "hotspots": "Basculer les points chauds",
         "protests": "Basculer les manifestations",
-        "cables": "Basculer les câbles sous-marins",
         "pipelines": "Basculer les pipelines",
         "nuclear": "Basculer les installations nucléaires",
         "bases": "Basculer les bases militaires",
@@ -578,7 +576,6 @@
         "conflict": "Conflit",
         "base": "Base militaire",
         "pipeline": "Oléoduc",
-        "cable": "Câble sous-marin",
         "datacenter": "Centre de données",
         "earthquake": "Séisme",
         "outage": "Panne",
@@ -818,7 +815,6 @@
       },
       "infra": {
         "pipeline": "Oléoducs",
-        "cable": "Câbles sous-marins",
         "datacenter": "Centres de données",
         "base": "Bases militaires",
         "nuclear": "Nucléaire proche",
@@ -1098,7 +1094,6 @@
     },
     "relatedAssets": {
       "pipeline": "Oléoduc",
-      "cable": "Câble",
       "datacenter": "Centre de données",
       "base": "Base",
       "nuclear": "Nucléaire"
@@ -1145,7 +1140,6 @@
       },
       "layers": {
         "aiDataCenters": "Centres de données IA",
-        "underseaCables": "Câbles sous-marins",
         "internetOutages": "Pannes Internet",
         "cyberThreats": "Menaces cyber",
         "naturalEvents": "Événements naturels",
@@ -1191,7 +1185,6 @@
         "protest": "Protestation",
         "protestsCount": "{{count}} protestations",
         "dataCentersCount": "{{count}} centres de données",
-        "underseaCable": "Câble sous-marin",
         "pipeline": "Oléoduc",
         "conflictZone": "Zone de conflit",
         "naturalEvent": "Événement naturel",
@@ -1199,7 +1192,6 @@
         "port": "Port",
         "disruption": "Perturbation",
         "advisory": "Consultatif",
-        "repairShip": "Navire de réparation",
         "internetOutage": "Panne Internet",
         "medium": "moyen",
         "news": "Nouvelles",
@@ -1240,7 +1232,6 @@
           "techStartupHubs": "Grands écosystèmes de startups (SF, NYC, Londres, etc.)",
           "techCloudRegions": "Régions des centres de données AWS, Azure et GCP",
           "techAccelerators": "Y Combinator, Techstars, 500 emplacements de startups",
-          "infraCables": "Principaux câbles à fibres optiques sous-marins (backbone Internet)",
           "infraDatacenters": "Clusters de calcul IA >=10 000 GPU",
           "infraOutages": "Pannes d'Internet et interruptions de service",
           "naturalEventsTech": "Tremblements de terre, tempêtes, incendies (peuvent affecter les centres de données)",
@@ -1251,7 +1242,6 @@
           "financeCenters": "Centres financiers mondiaux et régionaux",
           "financeCentralBanks": "Institutions de politique monétaire dans le monde",
           "financeCommodityHubs": "Bourses clés, ports et centres de raffinage",
-          "financeCables": "Principales routes de fibre sous-marine liées aux infrastructures de marché",
           "financePipelines": "Les tracés des oléoducs et des gazoducs affectent les marchés de l’énergie",
           "financeOutages": "Perturbations Internet pouvant impacter les opérations de marché",
           "financeCyberThreats": "Événements de sécurité autour des infrastructures financières",
@@ -1267,7 +1257,6 @@
           "militaryBases": "Installations militaires des États-Unis/OTAN, de la Chine et de la Russie (150+)",
           "militaryNuclear": "Centrales électriques, enrichissement, installations d'armement",
           "militaryActivity": "Suivi en direct d'avions et de navires militaires",
-          "infraCablesFull": "Principaux câbles à fibres optiques sous-marins (20 routes dorsales)",
           "infraPipelinesFull": "Oléoducs/gazoducs (Nord Stream, TAPI, etc.)",
           "infraDatacentersFull": "Clusters de calcul IA >=10 000 GPU uniquement",
           "transportShipping": "Positions en direct des navires à partir de transpondeurs de navires",
@@ -1408,13 +1397,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Câbles",
         "pipelines": "Oléoducs",
         "ports": "Ports",
         "chokepoints": "Points d'étranglement"
       },
       "filterType": {
-        "cable": "câble",
         "pipeline": "oléoduc",
         "port": "port",
         "chokepoint": "point d'étranglement",
@@ -1430,13 +1417,10 @@
       },
       "capacityPercent": "Capacité {{percent}}%",
       "noCountryImpacts": "Aucun impact pays détecté",
-      "alternativeRoutes": "Itinéraires alternatifs",
-      "sharesCutZone": "même détroit",
-      "estimateNote": "Estimation : la capacité et la redondance des câbles sont approximatives, non mesurées.",
       "countriesAffected": "Pays concernés ({{count}})",
       "links": "liens",
       "selectInfrastructureHint": "Sélectionnez l’infrastructure pour analyser l’impact en cascade",
-      "infoTooltip": "<strong>Analyse en cascade</strong> Modélise les dépendances de l'infrastructure :<ul><li>Câbles sous-marins, pipelines, ports, points d'étranglement</li><li>Sélectionner l'infrastructure pour simuler une panne</li><li>Affiche les pays touchés et la perte de capacité</li><li>Identifie les itinéraires redondants</li></ul>Données provenant de sources TeleGeography et industrielles."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "Aucun risque significatif détecté",
@@ -3128,34 +3112,6 @@
       "operating": "Actuellement opérationnel et transporte des ressources.",
       "construction": "Actuellement en construction."
     },
-    "cable": {
-      "fault": "DÉFAUT",
-      "degraded": "DÉGRADÉ",
-      "active": "ACTIF",
-      "major": "MAJEUR",
-      "cable": "CÂBLE",
-      "subtitle": "Câble à Fibre Optique Sous-marin",
-      "type": "CÂBLE SOUS-MARIN",
-      "advisory": "AVIS DE DÉFAUT",
-      "repairDeployment": "DÉPLOIEMENT RÉPARATION",
-      "repairStatus": {
-        "onStation": "En gare",
-        "enRoute": "En route"
-      },
-      "health": {
-        "evidence": "PREUVES D'ÉTAT"
-      },
-      "description": "Câble de télécommunications sous-marin transportant le trafic Internet international. Ces câbles à fibres optiques constituent l'épine dorsale de la connectivité Internet mondiale, transmettant plus de 95 % des données intercontinentales."
-    },
-    "repairShip": {
-      "note": "Le suivi du navire de réparation indique un déploiement actif vers le site du défaut.",
-      "badge": "NAVIRE DE RÉPARATION",
-      "description": "Le suivi des navires de réparation indique un déploiement actif à l'appui de la restauration des câbles sous-marins.",
-      "status": {
-        "onStation": "EN GARE",
-        "enRoute": "EN ROUTE"
-      }
-    },
     "strategic": "STRATÉGIQUE",
     "verified": "VÉRIFIÉ",
     "sampledList": "Liste partielle de {{count}} événements.",
@@ -3231,11 +3187,6 @@
       "d": "il y a {{count}} j"
     },
     "updated": "Mis à jour",
-    "cableAdvisory": {
-      "reported": "RAPPORTÉ",
-      "impact": "IMPACT",
-      "eta": "Heure d'arrivée estimée"
-    },
     "outage": {
       "levels": {
         "total": "BLACKOUT TOTAL",

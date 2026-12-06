@@ -114,7 +114,6 @@
     },
     "infra": {
       "pipeline": "Cjevovodi",
-      "cable": "Podmorski kablovi",
       "datacenter": "Podatkovni centri",
       "base": "Vojne baze",
       "nuclear": "Bližnje nuklearne",
@@ -596,7 +595,6 @@
         "conflicts": "Uključi/isključi zone konflikta",
         "hotspots": "Uključi/isključi obavještajne kritične točke",
         "protests": "Uključi/isključi prostore i nemire",
-        "cables": "Uključi/isključi podmorske kablove",
         "pipelines": "Uključi/isključi naftovode",
         "nuclear": "Uključi/isključi nuklearne objekte",
         "bases": "Uključi/isključi vojne baze",
@@ -651,7 +649,6 @@
         "conflict": "Sukob",
         "base": "Vojna baza",
         "pipeline": "Naftovod",
-        "cable": "Podmorski kabel",
         "datacenter": "Podatkovni centar",
         "earthquake": "Potres",
         "outage": "Prekid",
@@ -885,7 +882,6 @@
       },
       "infra": {
         "pipeline": "Cjevovodi",
-        "cable": "Podmorski kabeli",
         "datacenter": "Podatkovni centri",
         "base": "Vojne baze",
         "nuclear": "Nuklearni objekti",
@@ -1282,7 +1278,6 @@
     },
     "relatedAssets": {
       "pipeline": "Cjevovod",
-      "cable": "Kabel",
       "datacenter": "Podatkovni centar",
       "base": "Baza",
       "nuclear": "Nuklearna"
@@ -1329,7 +1324,6 @@
       },
       "layers": {
         "aiDataCenters": "AI Data Centri",
-        "underseaCables": "Podmorski Kabeli",
         "internetOutages": "Prekidi Interneta",
         "cyberThreats": "Kibernetske Prijetnje",
         "naturalEvents": "Prirodni Događaji",
@@ -1375,7 +1369,6 @@
         "protest": "Prosvjed",
         "protestsCount": "{{count}} protesta",
         "dataCentersCount": "{{count}} podatkovnih centara",
-        "underseaCable": "Podvodni kabel",
         "pipeline": "Cjevovod",
         "conflictZone": "Konfliktna zona",
         "naturalEvent": "Prirodni događaj",
@@ -1383,7 +1376,6 @@
         "port": "Luka",
         "disruption": "Prekid",
         "advisory": "Upozorenje",
-        "repairShip": "Popravni brod",
         "internetOutage": "Prekid interneta",
         "medium": "srednje",
         "news": "Vijesti",
@@ -1424,7 +1416,6 @@
           "techStartupHubs": "Glavni ekosistemi startupa (SF, NYC, London, itd.)",
           "techCloudRegions": "AWS, Azure, GCP regije podatkovnih centara",
           "techAccelerators": "Y Combinator, Techstars, 500 Startups lokacije",
-          "infraCables": "Glavnih podmorskih optičkih kablova (internetska osnovna mreža)",
           "infraDatacenters": "AI compute klasteri >=10.000 GPU-a",
           "infraOutages": "Internetske crne točke i prekidi usluga",
           "naturalEventsTech": "Zemljotresi, oluje, požari (mogu utjecati na podatkovne centre)",
@@ -1435,7 +1426,6 @@
           "financeCenters": "Globalni i regionalni financijski centri",
           "financeCentralBanks": "Institucije monetarne politike diljem svijeta",
           "financeCommodityHubs": "Ključne berze, luke i rafinerijske centre",
-          "financeCables": "Glavne podvodne svjetlovodne rute vezane na tržišnu infrastrukturu",
           "financePipelines": "Rute naftnih/plinskih plinovoda koje utječu na energetska tržišta",
           "financeOutages": "Internetski prekidi koji mogu utjecati na rad tržišta",
           "financeCyberThreats": "Sigurnosni incidenti oko financijske infrastrukture",
@@ -1451,7 +1441,6 @@
           "militaryBases": "Vojne instalacije SAD-a/NATO-a, Kine, Rusije (150+)",
           "militaryNuclear": "Nuklearne elektrane, obogaćivanje, skladišta oružja",
           "militaryActivity": "Praćenje vojnih zrakoplova i brodova u stvarnom vremenu",
-          "infraCablesFull": "Glavne podvodne svjetlovodne kabeli (20 okosnih ruta)",
           "infraPipelinesFull": "Naftni/plinski plinovodi (Nord Stream, TAPI, itd.)",
           "infraDatacentersFull": "AI compute klasteri >=10.000 GPU-a samo",
           "transportShipping": "Aktivne pozicije plovila iz brodskih transpondera",
@@ -1592,13 +1581,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kabeli",
         "pipelines": "Cjevovodi",
         "ports": "Luke",
         "chokepoints": "Uska grla"
       },
       "filterType": {
-        "cable": "kabel",
         "pipeline": "cjevovod",
         "port": "luka",
         "chokepoint": "uska grla",
@@ -1614,13 +1601,10 @@
       },
       "capacityPercent": "{{percent}}% kapaciteta",
       "noCountryImpacts": "Nema otkrivenih utjecaja na zemlje",
-      "alternativeRoutes": "Alternativne rute",
-      "sharesCutZone": "isti tjesnac",
-      "estimateNote": "Procjena: kapacitet i redundancija kabela su približni, nisu izmjereni.",
       "countriesAffected": "Zahvaćene zemlje ({{count}})",
       "links": "linkovi",
       "selectInfrastructureHint": "Odaberi infrastrukturu za analizu kaskadnog utjecaja",
-      "infoTooltip": "<strong>Analiza kaskade</strong> Modelira ovisnosti infrastrukture:<ul><li>Podmorski kabeli, cjevovodi, luke, uska grla</li><li>Odaberi infrastrukturu za simulaciju otkaza</li><li>Prikazuje zahvaćene zemlje i gubitak kapaciteta</li><li>Identificira redundantne rute</li></ul>Podaci iz TeleGeography-a i industrijskih izvora."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "Nema otkrivenih značajnih rizika",
@@ -3210,34 +3194,6 @@
       "operating": "Trenutno operativan i transportira resurse.",
       "construction": "Trenutno u gradnji."
     },
-    "cable": {
-      "fault": "KVAR",
-      "degraded": "OŠTEĆENO",
-      "active": "AKTIVNO",
-      "major": "GLAVNO",
-      "cable": "KABEL",
-      "subtitle": "Podmorski optički kabel",
-      "type": "PODMORSKI KABEL",
-      "advisory": "SAVJET O KVARU",
-      "repairDeployment": "RASPOREĐIVANJE POPRAVKE",
-      "repairStatus": {
-        "onStation": "Na mjestu",
-        "enRoute": "U dolasku"
-      },
-      "health": {
-        "evidence": "DOKAZI O ZDRAVLJU"
-      },
-      "description": "Podmorski telekomunikacijski kabel koji prenosi međunarodni internetski promet. Ti optički kabeli čine okosicu globalne internetske povezanosti, prenoseći preko 95% međukontinentalnih podataka."
-    },
-    "repairShip": {
-      "note": "Praćenje broda za popravku pokazuje aktivno raspoređivanje prema mjestu kvara.",
-      "badge": "BROD ZA POPRAVKU",
-      "description": "Praćenje broda za popravku pokazuje aktivno raspoređivanje u potporu obnavljanju podmorskog kabela.",
-      "status": {
-        "onStation": "NA MJESTU",
-        "enRoute": "U DOLASKU"
-      }
-    },
     "strategic": "STRATEŠKI",
     "verified": "POTVRĐENO",
     "sampledList": "Prikazujem uzorkovanu listu od {{count}} događaja.",
@@ -3311,11 +3267,6 @@
       "m": "prije {{count}}m",
       "h": "prije {{count}}h",
       "d": "prije {{count}}d"
-    },
-    "cableAdvisory": {
-      "reported": "PRIJAVLJENO",
-      "impact": "UTJECAJ",
-      "eta": "Procijenjeno vrijeme dolaska"
     },
     "outage": {
       "levels": {

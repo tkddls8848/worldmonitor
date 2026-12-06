@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "Rurociągi",
-      "cable": "Kable podmorskie",
       "datacenter": "Centra danych",
       "base": "Bazy wojskowe",
       "nuclear": "Pobliskie jądrowe",
@@ -531,7 +530,6 @@
         "conflicts": "Przełącz strefy konfliktu",
         "hotspots": "Przełącz hotspoty wywiadu",
         "protests": "Przełącz protesty i niepokoje",
-        "cables": "Przełącz kable podmorskie",
         "pipelines": "Przełącz rurociągi",
         "nuclear": "Przełącz obiekty nuklearne",
         "bases": "Przełącz bazy wojskowe",
@@ -581,7 +579,6 @@
         "conflict": "Konflikt",
         "base": "Baza wojskowa",
         "pipeline": "Rurociąg",
-        "cable": "Kabel podmorski",
         "datacenter": "Centrum danych",
         "earthquake": "Trzęsienie ziemi",
         "outage": "Awaria",
@@ -778,7 +775,6 @@
       },
       "infra": {
         "pipeline": "Rurociągi",
-        "cable": "Kable podmorskie",
         "datacenter": "Centra danych",
         "base": "Bazy wojskowe",
         "nuclear": "Pobliskie jądrowe",
@@ -998,7 +994,6 @@
       "timeAll": "Wszystko",
       "layers": {
         "aiDataCenters": "Centra danych AI",
-        "underseaCables": "Kable podmorskie",
         "internetOutages": "Awarie Internetu",
         "cyberThreats": "Zagrożenia cybernetyczne",
         "naturalEvents": "Zdarzenia naturalne",
@@ -1051,7 +1046,6 @@
         "protest": "Protest",
         "protestsCount": "{{count}} protestuje",
         "dataCentersCount": "{{count}} centra danych",
-        "underseaCable": "Podmorski kabel",
         "pipeline": "Rurociąg",
         "conflictZone": "Strefa konfliktu",
         "naturalEvent": "Naturalne wydarzenie",
@@ -1059,7 +1053,6 @@
         "port": "Port",
         "disruption": "Zakłócenie",
         "advisory": "Doradczy",
-        "repairShip": "Napraw statek",
         "internetOutage": "Awaria Internetu",
         "medium": "średni",
         "news": "Aktualności",
@@ -1100,7 +1093,6 @@
           "techStartupHubs": "Główne ekosystemy startupowe (SF, NYC, Londyn itp.)",
           "techCloudRegions": "Regiony centrów danych AWS, Azure i GCP",
           "techAccelerators": "Y Combinator, Techstars, 500 lokalizacji startupów",
-          "infraCables": "Główne podmorskie kable światłowodowe (szkielet internetowy)",
           "infraDatacenters": "Klastry obliczeniowe AI >=10 000 procesorów graficznych",
           "infraOutages": "Przerwy w dostępie do Internetu i zakłócenia w świadczeniu usług",
           "naturalEventsTech": "Trzęsienia ziemi, burze, pożary (mogą mieć wpływ na centra danych)",
@@ -1111,7 +1103,6 @@
           "financeCenters": "Globalne i regionalne centra finansowe",
           "financeCentralBanks": "Instytucje polityki pieniężnej na całym świecie",
           "financeCommodityHubs": "Giełdy kluczy, porty i centra rafinacji",
-          "financeCables": "Główne podmorskie trasy światłowodowe powiązane z infrastrukturą rynkową",
           "financePipelines": "Trasy rurociągów ropy/gazu wpływające na rynki energii",
           "financeOutages": "Zakłócenia w Internecie, które mogą mieć wpływ na funkcjonowanie rynku",
           "financeCyberThreats": "Zdarzenia związane z bezpieczeństwem wokół infrastruktury finansowej",
@@ -1127,7 +1118,6 @@
           "militaryBases": "Instalacje wojskowe USA/NATO, Chin i Rosji (150+)",
           "militaryNuclear": "Elektrownie, wzbogacanie, obiekty zbrojeniowe",
           "militaryActivity": "Śledzenie na żywo samolotów wojskowych i statków",
-          "infraCablesFull": "Główne podmorskie kable światłowodowe (20 tras szkieletowych)",
           "infraPipelinesFull": "Rurociągi naftowe/gazowe (Nord Stream, TAPI itp.)",
           "infraDatacentersFull": "Tylko klastry obliczeniowe AI >= 10 000 procesorów graficznych",
           "transportShipping": "Bieżące pozycje statków z transponderów morskich",
@@ -1204,7 +1194,6 @@
     },
     "relatedAssets": {
       "pipeline": "Rurociąg",
-      "cable": "Kabel",
       "datacenter": "Centrum danych",
       "base": "Baza",
       "nuclear": "Obiekt jądrowy"
@@ -1359,13 +1348,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kable",
         "pipelines": "Rurociągi",
         "ports": "Porty",
         "chokepoints": "Punkty dławiące"
       },
       "filterType": {
-        "cable": "kabel",
         "pipeline": "rurociąg",
         "port": "port",
         "chokepoint": "punkt przecięcia",
@@ -1381,13 +1368,10 @@
       },
       "capacityPercent": "{{percent}}% pojemności",
       "noCountryImpacts": "Nie wykryto wpływu na kraj",
-      "alternativeRoutes": "Trasy alternatywne",
-      "sharesCutZone": "ta sama cieśnina",
-      "estimateNote": "Szacunek: przepustowość i redundancja kabli są przybliżone, nie zmierzone.",
       "countriesAffected": "Kraje, których to dotyczy ({{count}})",
       "links": "spinki do mankietów",
       "selectInfrastructureHint": "Wybierz infrastrukturę, aby przeanalizować wpływ kaskady",
-      "infoTooltip": "<strong>Analiza kaskadowa</strong> Modeluje zależności infrastruktury:<ul><li>Kable podmorskie, rurociągi, porty, wąskie gardła</li><li>Wybierz infrastrukturę do symulacji awarii</li><li>Pokazuje dotknięte kraje i utratę przepustowości</li><li>Identyfikuje nadmiarowe trasy</li></ul>Dane z TeleGeografii i źródła branżowe."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "intelligenceFindings": {
       "badgeTitle": "Ustalenia wywiadu",
@@ -3149,34 +3133,6 @@
       "operating": "Aktualnie w eksploatacji i transportujący zasoby.",
       "construction": "Aktualnie w budowie."
     },
-    "cable": {
-      "fault": "AWARIA",
-      "degraded": "ZDEGRADOWANY",
-      "active": "AKTYWNY",
-      "major": "POWAŻNA",
-      "cable": "KABEL",
-      "subtitle": "Podmorski kabel światłowodowy",
-      "type": "KABEL PODMORSKI",
-      "advisory": "OSTRZEŻENIE O AWARII",
-      "repairDeployment": "WYSŁANIE NAPRAWY",
-      "repairStatus": {
-        "onStation": "Na stacji",
-        "enRoute": "W drodze"
-      },
-      "health": {
-        "evidence": "DOWODY STANU"
-      },
-      "description": "Podmorski kabel telekomunikacyjny przenoszący międzynarodowy ruch internetowy. Te kable światłowodowe stanowią szkielet globalnej łączności internetowej, przesyłając ponad 95% danych międzykontynentalnych."
-    },
-    "repairShip": {
-      "note": "Śledzenie statku naprawczego wskazuje na aktywne rozmieszczenie w kierunku miejsca awarii.",
-      "badge": "NAPRAW STATEK",
-      "description": "Śledzenie statków naprawczych wskazuje na aktywne wsparcie w zakresie renowacji kabli podmorskich.",
-      "status": {
-        "onStation": "NA STACJI",
-        "enRoute": "W DRODZE"
-      }
-    },
     "strategic": "STRATEGICZNY",
     "verified": "ZWERYFIKOWANY",
     "sampledList": "Wyświetlanie próbkowanej listy {{count}} zdarzeń.",
@@ -3252,11 +3208,6 @@
       "d": "{{count}}d temu"
     },
     "updated": "Zaktualizowano",
-    "cableAdvisory": {
-      "reported": "ZGŁOSZONE",
-      "impact": "UDERZENIE",
-      "eta": "Szacunkowy czas przybycia"
-    },
     "outage": {
       "levels": {
         "total": "CAŁKOWITA AWARIA",

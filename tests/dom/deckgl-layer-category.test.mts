@@ -57,7 +57,7 @@ describe('categorized tooltip', () => {
   });
 
   it('leaves unmapped layers unchanged', () => {
-    const tip = host().getCategorizedTooltip({ layer: { id: 'cables-layer' }, object: { name: 'Cable' } });
+    const tip = host().getCategorizedTooltip({ layer: { id: 'pipelines-layer' }, object: { name: 'Pipeline', type: 'oil' } });
     expect(tip?.html).not.toContain('deckgl-tooltip-category');
   });
 
@@ -135,9 +135,9 @@ describe('category glyph layers', () => {
 
   it('puts each glyph layer right after its marker layer, sharing its data', () => {
     const fires = marker('fires-layer', 5);
-    const out = withGlyphs(4, [fires, marker('cables-layer', 5), marker('outages-layer', 2)]);
+    const out = withGlyphs(4, [fires, marker('trade-routes-layer', 5), marker('outages-layer', 2)]);
     expect(out.map((l) => l.id)).toEqual([
-      'fires-layer', 'fires-layer-category-glyph', 'cables-layer', 'outages-layer', 'outages-layer-category-glyph',
+      'fires-layer', 'fires-layer-category-glyph', 'trade-routes-layer', 'outages-layer', 'outages-layer-category-glyph',
     ]);
     expect(out[1]!.props.data).toBe(fires.props.data);
     expect(out[1]!.props.pickable).toBe(false);

@@ -14,8 +14,6 @@ export * from './weather';
 export * from './infrastructure';
 // cyber: not re-exported (#4649) — eager service client; kept tree-shakeable out of main.js
 export * from './maritime';
-// cable-activity: not re-exported (#4649) — eager service client; kept tree-shakeable out of main.js
-export * from './cable-health';
 export * from './conflict';
 export * from './displacement';
 // research: not re-exported (#4649) — eager service client; kept tree-shakeable out of main.js

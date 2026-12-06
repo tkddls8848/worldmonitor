@@ -4,18 +4,15 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { __testing__ } from '../api/health.js';
-import { ANALYSIS_TOOLS } from '../api/mcp/registry/analysis-tools.ts';
 import { getOceanIceData } from '../server/worldmonitor/climate/v1/get-ocean-ice-data';
 import * as oceanIce from '../scripts/seed-climate-ocean-ice.mjs';
-import * as submarineCables from '../scripts/seed-submarine-cables.mjs';
 import { createRedisFetch, type FakeRedisState } from './helpers/fake-upstash-redis.mts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const MINUTE_MS = 60_000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
 const START = Date.parse('2026-09-01T00:00:00.000Z');
 
-type SeedName = 'ocean' | 'cables';
+type SeedName = 'ocean';
 type FailureMode = 'all' | 'partial' | 'none';
 type ProducerResult = {
   exitCode: number;
@@ -26,7 +23,7 @@ type ProducerResult = {
 
 type CacheCase = {
   name: SeedName;
-  healthName: 'oceanIce' | 'submarineCables';
+  healthName: 'oceanIce';
   dataKey: string;
   observedAgeMs: number;
   failedRefreshAtMs: number;
@@ -40,38 +37,9 @@ const CASES: CacheCase[] = [
     observedAgeMs: 25 * 60 * MINUTE_MS,
     failedRefreshAtMs: 20 * 60 * MINUTE_MS,
   },
-  {
-    name: 'cables',
-    healthName: 'submarineCables',
-    dataKey: submarineCables.CANONICAL_KEY,
-    observedAgeMs: 8 * DAY_MS,
-    failedRefreshAtMs: 6 * DAY_MS,
-  },
 ];
 
 function sourceMock(name: SeedName) {
-  if (name === 'cables') {
-    return `
-      const realSetTimeout = globalThis.setTimeout;
-      globalThis.setTimeout = (callback, ms, ...args) => {
-        if (ms === 150) { queueMicrotask(() => callback(...args)); return 0; }
-        return realSetTimeout(callback, ms, ...args);
-      };
-      globalThis.fetch = async (url, init) => {
-        const href = String(url);
-        if (href.startsWith('https://redis.example')) return fake.fetchImpl(url, init);
-        if (failureMode === 'all') return new Response('', { status: 503 });
-        if (href === 'https://overpass-api.de/api/interpreter') {
-          // 45 named underwater lines: enough cables to clear the seeder's minimum.
-          return Response.json({ elements: Array.from({ length: 45 }, (_, i) => ({
-            type: 'way', id: i + 1, tags: { name: 'Test Cable ' + i, communication: 'line', location: 'underwater' },
-            geometry: [{ lat: 0, lon: i }, { lat: 1, lon: i + 1 }],
-          })) });
-        }
-        throw new Error('Unexpected cable URL: ' + href);
-      };
-    `;
-  }
   return `
     globalThis.fetch = async (url, init) => {
       const href = String(url);
@@ -97,12 +65,8 @@ function runProducer(
   failureMode: FailureMode = 'none',
   initialExpiresAt: Record<string, number> = {},
 ): ProducerResult {
-  const modulePath = name === 'ocean'
-    ? './scripts/seed-climate-ocean-ice.mjs'
-    : './scripts/seed-submarine-cables.mjs';
-  const invocation = name === 'ocean'
-    ? `await runSeed('climate', 'ocean-ice', producer.CLIMATE_OCEAN_ICE_KEY, producer.fetchOceanIceData, producer.OCEAN_ICE_SEED_OPTIONS);`
-    : `await runSeed('infrastructure', 'submarine-cables', producer.CANONICAL_KEY, producer.fetchSubmarineCables, producer.SUBMARINE_CABLES_SEED_OPTIONS);`;
+  const modulePath = './scripts/seed-climate-ocean-ice.mjs';
+  const invocation = `await runSeed('climate', 'ocean-ice', producer.CLIMATE_OCEAN_ICE_KEY, producer.fetchOceanIceData, producer.OCEAN_ICE_SEED_OPTIONS);`;
   const code = `
     import { installRedis } from './tests/helpers/fake-upstash-redis.mts';
     import { runSeed } from './scripts/_seed-utils.mjs';
@@ -212,20 +176,8 @@ async function consumerStatus(entry: CacheCase, state: FakeRedisState, now: numb
   globalThis.fetch = state.fetchImpl;
   Date.now = () => now;
   try {
-    if (entry.name === 'ocean') {
-      const response = await getOceanIceData({ request: new Request('https://test.invalid') } as never, {});
-      return { hasData: response.data?.arcticExtentMkm2 != null };
-    }
-    const tool = ANALYSIS_TOOLS.find((candidate) => candidate.name === 'simulate_infrastructure_cascade');
-    assert.ok(tool && tool._execute, 'cascade tool must exist');
-    const response = await tool._execute({}, '', {}, {}) as {
-      stale: boolean;
-      unavailable_inputs: string[];
-    };
-    return {
-      hasData: !response.unavailable_inputs.includes(entry.dataKey),
-      stale: response.stale,
-    };
+    const response = await getOceanIceData({ request: new Request('https://test.invalid') } as never, {});
+    return { hasData: response.data?.arcticExtentMkm2 != null };
   } finally {
     globalThis.fetch = realFetch;
     Date.now = realNow;
@@ -236,11 +188,11 @@ async function consumerHasData(entry: CacheCase, state: FakeRedisState, now: num
   return (await consumerStatus(entry, state, now)).hasData;
 }
 
-test('ocean ice and submarine reference publications outlive their stale windows', async () => {
+test('ocean ice reference publication outlives its stale window', async () => {
   for (const entry of CASES) {
     const first = runProducer(entry.name, START);
     const { key: metaKey, maxStaleMin: healthLimitMin } = __testing__.SEED_META[entry.healthName];
-    const expectedTtlSeconds = entry.name === 'ocean' ? oceanIce.CACHE_TTL : submarineCables.CACHE_TTL;
+    const expectedTtlSeconds = oceanIce.CACHE_TTL;
     assert.equal(first.exitCode, 0, first.output);
     assert.equal(first.expires[entry.dataKey], expectedTtlSeconds);
     assert.ok(
@@ -263,9 +215,6 @@ test('ocean ice and submarine reference publications outlive their stale windows
       const status = await consumerStatus(entry, cache, clock.now);
       assert.equal(status.hasData, true, `${entry.name} must remain readable at stale-window offset ${offset}`);
       assert.equal((await health(entry, cache, clock.now)).status, expected);
-      if (entry.name === 'cables') {
-        assert.equal(status.stale, expected === 'STALE_SEED');
-      }
     }
 
     clock.now = START + expectedTtlSeconds * 1000 + MINUTE_MS;

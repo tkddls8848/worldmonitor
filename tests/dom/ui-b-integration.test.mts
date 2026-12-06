@@ -703,7 +703,7 @@ describe('Option B integration: real PanelLayoutManager reveal, tray race, botto
       <input class="layer-search" type="search" />
       <details class="layer-group">
         <summary>Infra</summary>
-        <div class="layer-toggle-row"><label class="layer-toggle" data-layer="cables">Undersea Cables</label></div>
+        <div class="layer-toggle-row"><label class="layer-toggle" data-layer="pipelines">Pipelines</label></div>
       </details>
       <details class="layer-group">
         <summary>Security</summary>
@@ -716,7 +716,7 @@ describe('Option B integration: real PanelLayoutManager reveal, tray race, botto
     const input = container.querySelector<HTMLInputElement>('.layer-search')!;
     const [infraGroup, secGroup] = Array.from(container.querySelectorAll<HTMLDetailsElement>('details.layer-group'));
 
-    input.value = 'cables';
+    input.value = 'pipelines';
     input.dispatchEvent(new Event('input'));
     expect(infraGroup!.open).toBe(true);
     expect(infraGroup!.style.display).toBe('');

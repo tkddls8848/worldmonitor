@@ -70,8 +70,8 @@ describe('embed panel allowlist', () => {
   });
 
   it('allowlists exactly the fourteen embeddable layers', () => {
-    assert.equal(EMBED_LAYER_IDS.length, 14);
-    assert.equal(new Set(EMBED_LAYER_IDS).size, 14);
+    assert.equal(EMBED_LAYER_IDS.length, 13);
+    assert.equal(new Set(EMBED_LAYER_IDS).size, 13);
     assert.equal(isEmbedLayerId('conflicts'), true);
     assert.equal(isEmbedLayerId('gulfInvestments'), true);
     assert.equal(isEmbedLayerId('nuclear'), false);

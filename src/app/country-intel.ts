@@ -1035,17 +1035,6 @@ export class CountryIntelManager implements AppModule {
       const incomingEdges = graph.incoming.get(countryId) || [];
       const parts: string[] = [];
 
-      const cables = incomingEdges
-        .filter(e => (e.type === 'serves' || e.type === 'lands_at') && e.from.startsWith('cable:'))
-        .sort((a, b) => (b.strength ?? 0) - (a.strength ?? 0))
-        .slice(0, 3)
-        .map(e => {
-          const node = graph.nodes.get(e.from);
-          const share = e.strength ? ` (${Math.round(e.strength * 100)}% capacity)` : '';
-          return node ? `${node.name}${share}` : '';
-        }).filter(Boolean);
-      if (cables.length) parts.push(`Cables: ${cables.join(', ')}`);
-
       const pipes = incomingEdges
         .filter(e => e.type === 'serves' && e.from.startsWith('pipeline:'))
         .sort((a, b) => (b.strength ?? 0) - (a.strength ?? 0))

@@ -86,7 +86,7 @@ const Harness = new Function(
 );
 
 const MAP_STATE = {
-  layers: { ...createBlankMapLayers(), conflicts: true, protests: true, cables: true },
+  layers: { ...createBlankMapLayers(), conflicts: true, protests: true, waterways: true },
   zoom: 4.5,
 };
 

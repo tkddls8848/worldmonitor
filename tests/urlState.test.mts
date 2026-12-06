@@ -16,7 +16,7 @@ import { redactSensitiveUrl } from '../shared/sensitive-url-params.ts';
 import { LAYER_REGISTRY } from '../src/config/map-layer-definitions.ts';
 
 const EMPTY_LAYERS = {
-  conflicts: false, bases: false, cables: false, pipelines: false,
+  conflicts: false, bases: false, pipelines: false,
   hotspots: false, ais: false, nuclear: false,
   sanctions: false, weather: false, economic: false, waterways: false,
   outages: false, cyberThreats: false, datacenters: false, protests: false,

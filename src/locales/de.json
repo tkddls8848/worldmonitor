@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "Pipelines",
-      "cable": "Unterseekabel",
       "datacenter": "Rechenzentren",
       "base": "Militärstützpunkte",
       "nuclear": "Nukleare Anlagen in der Nähe",
@@ -527,7 +526,6 @@
         "conflicts": "Konfliktzonen umschalten",
         "hotspots": "Aufklärungs-Hotspots umschalten",
         "protests": "Proteste & Unruhen umschalten",
-        "cables": "Unterseekabel umschalten",
         "pipelines": "Pipelines umschalten",
         "nuclear": "Nuklearanlagen umschalten",
         "bases": "Militärbasen umschalten",
@@ -575,7 +573,6 @@
         "conflict": "Konflikt",
         "base": "Militärbasis",
         "pipeline": "Pipeline",
-        "cable": "Unterseekabel",
         "datacenter": "Rechenzentrum",
         "earthquake": "Erdbeben",
         "outage": "Ausfall",
@@ -772,7 +769,6 @@
       },
       "infra": {
         "pipeline": "Pipelines",
-        "cable": "Unterseekabel",
         "datacenter": "Rechenzentren",
         "base": "Militärstützpunkte",
         "nuclear": "Nukleare Anlagen",
@@ -1046,7 +1042,6 @@
       "timeAll": "Alle",
       "layers": {
         "aiDataCenters": "KI-Rechenzentren",
-        "underseaCables": "Unterseekabel",
         "internetOutages": "Internet-Störungen",
         "cyberThreats": "Cyber-Bedrohungen",
         "naturalEvents": "Naturereignisse",
@@ -1099,7 +1094,6 @@
         "protest": "Protest",
         "protestsCount": "{{count}} Proteste",
         "dataCentersCount": "{{count}} Rechenzentren",
-        "underseaCable": "Unterseekabel",
         "pipeline": "Pipeline",
         "conflictZone": "Konfliktzone",
         "naturalEvent": "Naturereignis",
@@ -1107,7 +1101,6 @@
         "port": "Hafen",
         "disruption": "Störung",
         "advisory": "Hinweis",
-        "repairShip": "Reparaturschiff",
         "internetOutage": "Internetausfall",
         "medium": "mittel",
         "news": "Nachricht",
@@ -1148,7 +1141,6 @@
           "techStartupHubs": "Wichtige Startup-Ökosysteme (SF, NYC, London usw.)",
           "techCloudRegions": "AWS-, Azure- und GCP-Rechenzentrumsregionen",
           "techAccelerators": "Y Combinator, Techstars, 500 Startup-Standorte",
-          "infraCables": "Wichtige Unterwasser-Glasfaserkabel (Internet-Backbone)",
           "infraDatacenters": "KI-Rechencluster >=10.000 GPUs",
           "infraOutages": "Internetausfälle und Dienstunterbrechungen",
           "naturalEventsTech": "Erdbeben, Stürme, Brände (kann Rechenzentren beeinträchtigen)",
@@ -1159,7 +1151,6 @@
           "financeCenters": "Globale und regionale Finanzzentren",
           "financeCentralBanks": "Geldpolitische Institutionen weltweit",
           "financeCommodityHubs": "Wichtige Börsen, Häfen und Raffineriezentren",
-          "financeCables": "Wichtige Unterwasser-Glasfaserrouten, die an die Marktinfrastruktur gebunden sind",
           "financePipelines": "Öl-/Gas-Pipeline-Routen wirken sich auf die Energiemärkte aus",
           "financeOutages": "Internetstörungen, die sich auf den Marktbetrieb auswirken können",
           "financeCyberThreats": "Sicherheitsereignisse rund um die Finanzinfrastruktur",
@@ -1175,7 +1166,6 @@
           "militaryBases": "US/NATO, China, Russland Militäreinrichtungen (150+)",
           "militaryNuclear": "Kraftwerke, Anreicherung, Waffenanlagen",
           "militaryActivity": "Live-Verfolgung von Militärflugzeugen und Schiffen",
-          "infraCablesFull": "Wichtige Unterwasser-Glasfaserkabel (20 Backbone-Strecken)",
           "infraPipelinesFull": "Öl-/Gaspipelines (Nord Stream, TAPI usw.)",
           "infraDatacentersFull": "Nur KI-Rechencluster >=10.000 GPUs",
           "transportShipping": "Live-Schiffspositionen von Schiffstranspondern",
@@ -1238,7 +1228,6 @@
     },
     "relatedAssets": {
       "pipeline": "Pipeline",
-      "cable": "Kabel",
       "datacenter": "Rechenzentrum",
       "base": "Basis",
       "nuclear": "Nuklear"
@@ -1393,13 +1382,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kabel",
         "pipelines": "Pipelines",
         "ports": "Häfen",
         "chokepoints": "Engpässe"
       },
       "filterType": {
-        "cable": "Kabel",
         "pipeline": "Pipeline",
         "port": "Hafen",
         "chokepoint": "Engpass",
@@ -1415,13 +1402,10 @@
       },
       "capacityPercent": "{{percent}}% Kapazität",
       "noCountryImpacts": "Es wurden keine Länderauswirkungen festgestellt",
-      "alternativeRoutes": "Alternative Routen",
-      "sharesCutZone": "gleiche Meerenge",
-      "estimateNote": "Schätzung: Kabelkapazität und Redundanz sind angenähert, nicht gemessen.",
       "countriesAffected": "Betroffene Länder ({{count}})",
       "links": "Verbindungen",
       "selectInfrastructureHint": "Wählen Sie die Infrastruktur aus, um die Kaskadenwirkung zu analysieren",
-      "infoTooltip": "<strong>Kaskadenanalyse</strong> Modelliert Infrastrukturabhängigkeiten:<ul><li>Unterseekabel, Pipelines, Häfen, Engpässe</li><li>Wählen Sie die Infrastruktur aus, um einen Ausfall zu simulieren</li><li>Zeigt betroffene Länder und Kapazitätsverluste</li><li>Identifiziert redundante Routen</li></ul>Daten aus TeleGeography und Branchenquellen."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "breakingNews": {
       "critical": "KRITISCH",
@@ -3107,34 +3091,6 @@
       "operating": "Derzeit in Betrieb und transportiert Ressourcen.",
       "construction": "Derzeit im Bau."
     },
-    "cable": {
-      "fault": "STÖRUNG",
-      "degraded": "BEEINTRÄCHTIGT",
-      "active": "AKTIV",
-      "major": "SCHWER",
-      "cable": "KABEL",
-      "subtitle": "Untersee-Glasfaserkabel",
-      "type": "SEEKABEL",
-      "advisory": "STÖRUNGSHINWEIS",
-      "repairDeployment": "REPARATUREINSATZ",
-      "repairStatus": {
-        "onStation": "Auf Position",
-        "enRoute": "Unterwegs"
-      },
-      "health": {
-        "evidence": "ZUSTANDSNACHWEIS"
-      },
-      "description": "Untersee-Telekommunikationskabel für den internationalen Internetverkehr. Diese Glasfaserkabel bilden das Rückgrat der globalen Internetkonnektivität und übertragen über 95 % der interkontinentalen Daten."
-    },
-    "repairShip": {
-      "note": "Reparaturschiff-Tracking zeigt aktiven Einsatz zur Störungsstelle.",
-      "badge": "REPARATURSCHIFF",
-      "description": "Die Verfolgung von Reparaturschiffen weist auf einen aktiven Einsatz zur Unterstützung der Wiederherstellung von Unterseekabeln hin.",
-      "status": {
-        "onStation": "AUF POSITION",
-        "enRoute": "UNTERWEGS"
-      }
-    },
     "strategic": "STRATEGISCH",
     "verified": "VERIFIZIERT",
     "sampledList": "Stichprobenartige Anzeige von {{count}} Ereignissen.",
@@ -3210,11 +3166,6 @@
       "d": "vor {{count}} T"
     },
     "updated": "Aktualisiert",
-    "cableAdvisory": {
-      "reported": "GEMELDET",
-      "impact": "AUSWIRKUNG",
-      "eta": "Geschätzte Ankunftszeit"
-    },
     "outage": {
       "levels": {
         "total": "TOTALER BLACKOUT",

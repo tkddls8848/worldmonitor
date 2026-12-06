@@ -10,7 +10,6 @@
  * - conflict:ucdp-events:v1    (scripts/seed-ucdp-events.mjs)
  * - risk:scores:sebuf:v14       (get-risk-scores.ts — `region`/`combinedScore`)
  * - military:surges:v1         (scripts/_military-surges.mjs)
- * - cable-health-v1            (get-cable-health.ts `{ generatedAt, cables }`)
  * - infra:outages:v1           (scripts/seed-internet-outages.mjs)
  * - temporal:anomalies:v1      (list-temporal-anomalies.ts)
  * - thermal:escalation:v1      (scripts/lib/thermal-escalation.mjs —
@@ -26,7 +25,6 @@ import type {
   AlertDigestInputs,
   AlertSeverity,
   AnomalyEntry,
-  CableEntry,
   CiiEntry,
   OutageEntry,
   StressInput,
@@ -178,17 +176,6 @@ export function surgesToDigestInput(payload: unknown): SurgeEntry[] {
   });
 }
 
-export function cableHealthToDigestInput(payload: unknown): CableEntry[] {
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return [];
-  const wrapped = (payload as { cables?: unknown }).cables;
-  const map = wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)
-    ? wrapped as Record<string, { status?: unknown }>
-    : payload as Record<string, { status?: unknown }>;
-  return Object.entries(map)
-    .filter(([, v]) => v && typeof v === 'object' && 'status' in v)
-    .map(([name, v]) => ({ name, status: v.status }));
-}
-
 export function outagesToDigestInput(payload: unknown): OutageEntry[] {
   const outages = (payload as { outages?: unknown[] })?.outages;
   if (!Array.isArray(outages)) return [];
@@ -252,7 +239,6 @@ export function stressToDigestInput(payload: unknown): StressInput | null {
 export interface RawDigestPayloads {
   riskScores?: unknown;
   surges?: unknown;
-  cableHealth?: unknown;
   outages?: unknown;
   temporal?: unknown;
   thermal?: unknown;
@@ -264,7 +250,6 @@ export function buildDigestInputs(raw: RawDigestPayloads): AlertDigestInputs {
   return {
     cii: raw.riskScores == null ? null : riskScoresToCiiInput(raw.riskScores),
     militarySurges: raw.surges == null ? null : surgesToDigestInput(raw.surges),
-    cables: raw.cableHealth == null ? null : cableHealthToDigestInput(raw.cableHealth),
     outages: raw.outages == null ? null : outagesToDigestInput(raw.outages),
     temporalAnomalies: raw.temporal == null ? null : anomaliesToDigestInput(raw.temporal),
     thermal: raw.thermal == null ? null : thermalToDigestInput(raw.thermal),

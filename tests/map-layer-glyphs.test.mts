@@ -69,7 +69,7 @@ describe('categoryForDeckLayerId', () => {
   });
 
   test('leaves line, fill and decoration layers unmapped', () => {
-    for (const id of ['cables-layer', 'pipelines-layer', 'trade-routes-layer', 'cii-choropleth-layer', 'protest-clusters-badge', 'hotspots-pulse']) {
+    for (const id of ['pipelines-layer', 'trade-routes-layer', 'cii-choropleth-layer', 'protest-clusters-badge', 'hotspots-pulse']) {
       assert.equal(categoryForDeckLayerId(id), undefined, id);
     }
   });

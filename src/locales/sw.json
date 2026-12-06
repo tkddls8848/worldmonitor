@@ -114,7 +114,6 @@
     },
     "infra": {
       "pipeline": "Mabomba",
-      "cable": "Nyaya za Undersea",
       "datacenter": "Vituo vya Data",
       "base": "Vituo vya kijeshi",
       "nuclear": "Nuclear iliyo karibu",
@@ -594,7 +593,6 @@
         "conflicts": "Geuza maeneo yenye migogoro",
         "hotspots": "Geuza hotspots za intel",
         "protests": "Geuza maandamano na machafuko",
-        "cables": "Geuza nyaya za chini ya bahari",
         "pipelines": "Geuza mabomba",
         "nuclear": "Geuza vifaa vya nyuklia",
         "bases": "Geuza misingi ya kijeshi",
@@ -649,7 +647,6 @@
         "conflict": "Migogoro",
         "base": "Msingi wa Kijeshi",
         "pipeline": "Bomba",
-        "cable": "Kebo ya Nyambizi",
         "datacenter": "Kituo cha data",
         "earthquake": "Tetemeko la ardhi",
         "outage": "Kukatika",
@@ -882,7 +879,6 @@
       },
       "infra": {
         "pipeline": "Mabomba",
-        "cable": "Nyaya za Undersea",
         "datacenter": "Vituo vya Data",
         "base": "Vituo vya kijeshi",
         "nuclear": "Vifaa vya Nyuklia",
@@ -1275,7 +1271,6 @@
     },
     "relatedAssets": {
       "pipeline": "Bomba",
-      "cable": "Kebo",
       "datacenter": "Kituo cha data",
       "base": "Msingi",
       "nuclear": "Nyuklia"
@@ -1322,7 +1317,6 @@
       },
       "layers": {
         "aiDataCenters": "Vituo vya Data vya AI",
-        "underseaCables": "Nyaya za Undersea",
         "internetOutages": "Kukatizwa kwa Mtandao",
         "cyberThreats": "Vitisho vya Mtandao",
         "naturalEvents": "Matukio ya Asili",
@@ -1368,7 +1362,6 @@
         "protest": "Maandamano",
         "protestsCount": "{{count}} maandamano",
         "dataCentersCount": "Vituo {{count}} vya data",
-        "underseaCable": "Cable ya Undersea",
         "pipeline": "Bomba",
         "conflictZone": "Eneo la Migogoro",
         "naturalEvent": "Tukio la asili",
@@ -1376,7 +1369,6 @@
         "port": "Bandari",
         "disruption": "Usumbufu",
         "advisory": "Ushauri",
-        "repairShip": "Kukarabati Meli",
         "internetOutage": "Usumbufu wa Mtandao",
         "medium": "kati",
         "news": "Habari",
@@ -1417,7 +1409,6 @@
           "techStartupHubs": "Mifumo mikuu ya uanzishaji (SF, NYC, London, n.k.)",
           "techCloudRegions": "Mikoa ya kituo cha data cha AWS, Azure, GCP",
           "techAccelerators": "Y Combinator, Techstars, maeneo 500 ya Kuanzisha",
-          "infraCables": "Kebo kuu za nyuzi za chini ya bahari (mgongo wa mtandao)",
           "infraDatacenters": "AI inakokotoa makundi >=10,000 GPU",
           "infraOutages": "Kukatika kwa mtandao na kukatizwa kwa huduma",
           "naturalEventsTech": "Matetemeko ya ardhi, dhoruba, moto (huenda ikaathiri vituo vya data)",
@@ -1428,7 +1419,6 @@
           "financeCenters": "Vituo vya fedha vya kimataifa na kikanda",
           "financeCentralBanks": "Taasisi za sera za fedha duniani kote",
           "financeCommodityHubs": "Ubadilishanaji muhimu, bandari, na vituo vya uboreshaji",
-          "financeCables": "Njia kuu za chini ya bahari zilizounganishwa na miundombinu ya soko",
           "financePipelines": "Njia za bomba la mafuta/gesi zinazoathiri masoko ya nishati",
           "financeOutages": "Ukatizi wa mtandao ambao unaweza kuathiri shughuli za soko",
           "financeCyberThreats": "Matukio ya usalama karibu na miundombinu ya kifedha",
@@ -1444,7 +1434,6 @@
           "militaryBases": "Mitambo ya kijeshi ya Marekani/NATO, Uchina, Urusi (150+)",
           "militaryNuclear": "Mimea ya nguvu, utajiri, vifaa vya silaha",
           "militaryActivity": "Ufuatiliaji wa moja kwa moja wa ndege za kijeshi na meli",
-          "infraCablesFull": "Kebo kuu za nyuzi chini ya bahari (njia 20 za uti wa mgongo)",
           "infraPipelinesFull": "Mabomba ya mafuta/gesi (Nord Stream, TAPI, n.k.)",
           "infraDatacentersFull": "AI inakokotoa makundi >=GPU 10,000 pekee",
           "transportShipping": "Nafasi hai ya meli kutokana na usafiri wa bahari",
@@ -1584,13 +1573,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "Kebo",
         "pipelines": "Mabomba",
         "ports": "Bandari",
         "chokepoints": "Vizuizi vya njia"
       },
       "filterType": {
-        "cable": "kebo",
         "pipeline": "bomba",
         "port": "bandari",
         "chokepoint": "choko pointi",
@@ -1606,13 +1593,10 @@
       },
       "capacityPercent": "Uwezo wa {{percent}}%.",
       "noCountryImpacts": "Hakuna athari za nchi zilizogunduliwa",
-      "alternativeRoutes": "Njia Mbadala",
-      "sharesCutZone": "mlango-bahari uleule",
-      "estimateNote": "Makadirio: uwezo wa nyaya na njia mbadala ni wa kukadiria, si wa kupimwa.",
       "countriesAffected": "Nchi Zilizoathirika ({{count}})",
       "links": "viungo",
       "selectInfrastructureHint": "Chagua miundombinu ya kuchanganua athari ya mteremko",
-      "infoTooltip": "<strong>Uchambuzi wa Kuteleza</strong> Miundo ya utegemezi wa miundombinu:<ul><li>Kebo za chini ya ardhi, mabomba, bandari, sehemu za kukokota</li><li>Chagua miundombinu ili kuiga hitilafu</li><li>Inaonyesha nchi zilizoathirika na upotevu wa uwezo</li><li>Hubainisha njia zisizohitajika</li></ul>Data kutoka kwa Telejiografia na vyanzo vya sekta."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "Hakuna hatari kubwa zilizogunduliwa",
@@ -3183,34 +3167,6 @@
       "operating": "Kwa sasa rasilimali za uendeshaji na usafirishaji.",
       "construction": "Hivi sasa inajengwa."
     },
-    "cable": {
-      "fault": "KOSA",
-      "degraded": "IMEDHALILISHWA",
-      "active": "INAENDELEA",
-      "major": "MKUU",
-      "cable": "KEBO",
-      "subtitle": "Kebo ya nyuzi macho ya chini ya bahari",
-      "type": "NAMBA YA NYAWAZI",
-      "advisory": "USHAURI WA MAKOSA",
-      "repairDeployment": "KUREKEBISHA UTUMIZAJI",
-      "repairStatus": {
-        "onStation": "Kwenye Stesheni",
-        "enRoute": "Njia ya En"
-      },
-      "health": {
-        "evidence": "USHAHIDI WA AFYA"
-      },
-      "description": "Kebo ya mawasiliano ya chini ya bahari inayobeba trafiki ya kimataifa ya mtandao. Kebo hizi za fiber optic huunda uti wa mgongo wa muunganisho wa mtandao wa kimataifa, na kusambaza zaidi ya 95% ya data baina ya mabara."
-    },
-    "repairShip": {
-      "note": "Ufuatiliaji wa meli ya ukarabati unaonyesha uwekaji amilifu kuelekea tovuti yenye hitilafu.",
-      "badge": "REKEBISHA MELI",
-      "description": "Ufuatiliaji wa ukarabati wa meli unaonyesha uwekaji amilifu katika kusaidia urejeshaji wa kebo chini ya bahari.",
-      "status": {
-        "onStation": "KWENYE KITUO",
-        "enRoute": "EN ROUT"
-      }
-    },
     "strategic": "MKAKATI",
     "verified": "IMETHIBITISHWA",
     "sampledList": "Inaonyesha sampuli ya orodha ya matukio {{count}}.",
@@ -3284,11 +3240,6 @@
       "m": "Dakika {{count}} zilizopita",
       "h": "Saa {{count}} zilizopita",
       "d": "Siku {{count}} zilizopita"
-    },
-    "cableAdvisory": {
-      "reported": "IMERIPOTIWA",
-      "impact": "ATHARI",
-      "eta": "Muda wa kuwasili takriban"
     },
     "outage": {
       "levels": {

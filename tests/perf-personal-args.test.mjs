@@ -106,11 +106,11 @@ describe('perf-personal world country result predicate', () => {
 });
 
 describe('perf-personal layer result predicate', () => {
-  const args = { layer: 'cables', deckLayerId: 'cables-layer' };
+  const args = { layer: 'pipelines', deckLayerId: 'pipelines-layer' };
   const page = (over = {}) => ({
     __wmLayerEl: { checked: true },
     __wmT0: 1000,
-    __wmLcpDebug: { enabled: true, marks: [], deckLayers: { at: 1040, ids: ['base-layer', 'cables-layer'] } },
+    __wmLcpDebug: { enabled: true, marks: [], deckLayers: { at: 1040, ids: ['base-layer', 'pipelines-layer'] } },
     __wmLastDrawAt: 1050,
     ...over,
   });
@@ -129,7 +129,7 @@ describe('perf-personal layer result predicate', () => {
   });
   it('ignores a commit from before the input', () => {
     assert.equal(layerDrawn(args, page({
-      __wmLcpDebug: { enabled: true, marks: [], deckLayers: { at: 990, ids: ['cables-layer'] } },
+      __wmLcpDebug: { enabled: true, marks: [], deckLayers: { at: 990, ids: ['pipelines-layer'] } },
     })), false);
   });
   it('waits for a draw after the commit', () => {

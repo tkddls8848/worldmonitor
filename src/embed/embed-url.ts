@@ -16,7 +16,6 @@ export const EMBEDDABLE_LAYERS = [
   { id: 'earthquakes', mapLayer: 'natural', label: 'Earthquakes' },
   { id: 'protests', mapLayer: 'protests', label: 'Protests' },
   { id: 'weather', mapLayer: 'weather', label: 'Weather' },
-  { id: 'cables', mapLayer: 'cables', label: 'Undersea Cables' },
   { id: 'pipelines', mapLayer: 'pipelines', label: 'Pipelines' },
   { id: 'waterways', mapLayer: 'waterways', label: 'Chokepoints' },
   { id: 'tradeRoutes', mapLayer: 'tradeRoutes', label: 'Trade Routes' },
@@ -62,7 +61,6 @@ const EMBED_LAYER_ALIASES = new Map<string, EmbedLayerId>(([
   ['earthquake', 'earthquakes'],
   ['conflict', 'conflicts'],
   ['protest', 'protests'],
-  ['cable', 'cables'],
   ['pipeline', 'pipelines'],
   ['chokepoints', 'waterways'],
   ['chokepoint', 'waterways'],
@@ -97,7 +95,6 @@ export function createBlankMapLayers(): MapLayers {
   return {
     conflicts: false,
     bases: false,
-    cables: false,
     pipelines: false,
     hotspots: false,
     ais: false,

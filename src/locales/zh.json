@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "管道",
-      "cable": "海底电缆",
       "datacenter": "数据中心",
       "base": "军事基地",
       "nuclear": "附近核设施",
@@ -525,7 +524,6 @@
         "conflicts": "切换冲突区域",
         "hotspots": "切换情报热点",
         "protests": "切换抗议与骚乱",
-        "cables": "切换海底电缆",
         "pipelines": "切换管道",
         "nuclear": "切换核设施",
         "bases": "切换军事基地",
@@ -578,7 +576,6 @@
         "conflict": "冲突",
         "base": "军事基地",
         "pipeline": "管道",
-        "cable": "海底电缆",
         "datacenter": "数据中心",
         "earthquake": "地震",
         "outage": "网络中断",
@@ -812,7 +809,6 @@
       },
       "infra": {
         "pipeline": "管道",
-        "cable": "海底电缆",
         "datacenter": "数据中心",
         "base": "军事基地",
         "nuclear": "附近核设施",
@@ -1132,7 +1128,6 @@
     },
     "relatedAssets": {
       "pipeline": "管道",
-      "cable": "电缆",
       "datacenter": "数据中心",
       "base": "基地",
       "nuclear": "核设施"
@@ -1179,7 +1174,6 @@
       },
       "layers": {
         "aiDataCenters": "AI数据中心",
-        "underseaCables": "海底电缆",
         "internetOutages": "互联网中断",
         "cyberThreats": "网络威胁",
         "naturalEvents": "自然事件",
@@ -1225,7 +1219,6 @@
         "protest": "抗议活动",
         "protestsCount": "{{count}}起抗议",
         "dataCentersCount": "{{count}}个数据中心",
-        "underseaCable": "海底电缆",
         "pipeline": "管道",
         "conflictZone": "冲突区",
         "naturalEvent": "自然事件",
@@ -1233,7 +1226,6 @@
         "port": "港口",
         "disruption": "中断",
         "advisory": "公告",
-        "repairShip": "维修船",
         "internetOutage": "互联网中断",
         "medium": "中等",
         "news": "新闻",
@@ -1274,7 +1266,6 @@
           "techStartupHubs": "主要创业生态系统（旧金山、纽约、伦敦等）",
           "techCloudRegions": "AWS、Azure、GCP数据中心区域",
           "techAccelerators": "Y Combinator、Techstars、500 Startups所在地",
-          "infraCables": "主要海底光纤电缆（互联网骨干）",
           "infraDatacenters": "AI算力集群 >=10,000 GPU",
           "infraOutages": "互联网中断和服务故障",
           "naturalEventsTech": "地震、风暴、火灾（可能影响数据中心）",
@@ -1285,7 +1276,6 @@
           "financeCenters": "全球和区域金融枢纽",
           "financeCentralBanks": "全球货币政策机构",
           "financeCommodityHubs": "主要交易所、港口和炼油枢纽",
-          "financeCables": "与市场基础设施相关的主要海底光纤线路",
           "financePipelines": "影响能源市场的油气管道线路",
           "financeOutages": "可能影响市场运营的互联网中断",
           "financeCyberThreats": "金融基础设施周边的安全事件",
@@ -1301,7 +1291,6 @@
           "militaryBases": "美国/NATO、中国、俄罗斯军事设施（150+）",
           "militaryNuclear": "核电站、浓缩设施、武器设施",
           "militaryActivity": "实时军用飞机和舰艇追踪",
-          "infraCablesFull": "主要海底光纤电缆（20条骨干线路）",
           "infraPipelinesFull": "油气管道（北溪、TAPI等）",
           "infraDatacentersFull": "仅显示AI算力集群 >=10,000 GPU",
           "transportShipping": "来自船舶应答机的实时船舶位置",
@@ -1440,13 +1429,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "电缆",
         "pipelines": "管道",
         "ports": "港口",
         "chokepoints": "咽喉要道"
       },
       "filterType": {
-        "cable": "电缆",
         "pipeline": "管道",
         "port": "港口",
         "chokepoint": "咽喉要道",
@@ -1462,13 +1449,10 @@
       },
       "capacityPercent": "{{percent}}%容量",
       "noCountryImpacts": "未检测到国家影响",
-      "alternativeRoutes": "替代路线",
-      "sharesCutZone": "同一咽喉要道",
-      "estimateNote": "估算值：电缆容量和冗余均为近似值，并非实测。",
       "countriesAffected": "受影响国家（{{count}}）",
       "links": "条链路",
       "selectInfrastructureHint": "选择基础设施以分析级联影响",
-      "infoTooltip": "<strong>级联分析</strong>建模基础设施依赖关系：<ul><li>海底电缆、管道、港口、咽喉要道</li><li>选择基础设施模拟故障</li><li>显示受影响的国家和容量损失</li><li>识别冗余路线</li></ul>数据来自TeleGeography和行业来源。"
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "未检测到重大风险",
@@ -3095,34 +3079,6 @@
       "operating": "目前正在运营并输送资源。",
       "construction": "目前正在建设中。"
     },
-    "cable": {
-      "fault": "故障",
-      "degraded": "降级",
-      "active": "活跃",
-      "major": "主要",
-      "cable": "电缆",
-      "subtitle": "海底光纤电缆",
-      "type": "海底电缆",
-      "advisory": "故障公告",
-      "repairDeployment": "维修部署",
-      "repairStatus": {
-        "onStation": "已到位",
-        "enRoute": "在途中"
-      },
-      "health": {
-        "evidence": "健康状态证据"
-      },
-      "description": "承载国际互联网流量的海底电信电缆。这些光纤电缆构成了全球互联网连接的骨干，传输超过95%的洲际数据。"
-    },
-    "repairShip": {
-      "note": "维修船追踪显示正在向故障点进行活跃部署。",
-      "badge": "维修船",
-      "description": "维修船追踪显示正在执行海底电缆修复支援任务。",
-      "status": {
-        "onStation": "已到位",
-        "enRoute": "在途中"
-      }
-    },
     "strategic": "战略",
     "verified": "已验证",
     "sampledList": "显示{{count}}个事件的抽样列表。",
@@ -3196,11 +3152,6 @@
       "m": "{{count}}分钟前",
       "h": "{{count}}小时前",
       "d": "{{count}}天前"
-    },
-    "cableAdvisory": {
-      "reported": "报告时间",
-      "impact": "影响",
-      "eta": "预计到达时间"
     },
     "outage": {
       "levels": {

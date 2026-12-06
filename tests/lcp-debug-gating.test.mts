@@ -79,9 +79,9 @@ describe('recordDeckLayersDebug (perf runner layer signal)', () => {
     const perf = makePerformance();
     const recorder: { enabled: boolean; marks: MarkRecord[]; deckLayers?: unknown } = { enabled: true, marks: [] };
     withStubbedEnv({ __wmLcpDebug: recorder }, perf, () => {
-      recordDeckLayersDebug([{ id: 'cables-layer' }, null, false, { id: 'pipelines-layer' }, { id: 7 }]);
+      recordDeckLayersDebug([{ id: 'bases-layer' }, null, false, { id: 'pipelines-layer' }, { id: 7 }]);
     });
-    assert.deepEqual(recorder.deckLayers, { at: 123, ids: ['cables-layer', 'pipelines-layer'] });
+    assert.deepEqual(recorder.deckLayers, { at: 123, ids: ['bases-layer', 'pipelines-layer'] });
     assert.deepEqual(recorder.marks, [], 'a layer commit is not a mark: it must not crowd the boot marks out');
     assert.deepEqual(perf.marks, []);
   });
@@ -90,14 +90,14 @@ describe('recordDeckLayersDebug (perf runner layer signal)', () => {
     const perf = makePerformance();
     const recorder: { enabled: boolean; marks: MarkRecord[]; deckLayers?: unknown } = { enabled: false, marks: [] };
     withStubbedEnv({ __wmLcpDebug: recorder }, perf, () => {
-      recordDeckLayersDebug([{ id: 'cables-layer' }]);
+      recordDeckLayersDebug([{ id: 'bases-layer' }]);
     });
     assert.equal(recorder.deckLayers, undefined);
     withStubbedEnv({}, perf, () => {
-      assert.doesNotThrow(() => recordDeckLayersDebug([{ id: 'cables-layer' }]));
+      assert.doesNotThrow(() => recordDeckLayersDebug([{ id: 'bases-layer' }]));
     });
     withStubbedEnv(undefined, perf, () => {
-      assert.doesNotThrow(() => recordDeckLayersDebug([{ id: 'cables-layer' }]));
+      assert.doesNotThrow(() => recordDeckLayersDebug([{ id: 'bases-layer' }]));
     });
   });
 });

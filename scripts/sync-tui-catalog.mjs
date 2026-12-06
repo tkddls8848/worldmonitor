@@ -20,7 +20,6 @@ import {
   NUCLEAR_FACILITIES,
   SANCTIONED_COUNTRIES_ALPHA2,
   SPACEPORTS,
-  UNDERSEA_CABLES,
 } from '../src/config/geo-map.ts';
 import { CONFLICT_ZONES, INTEL_HOTSPOTS, STRATEGIC_WATERWAYS } from '../src/config/geo.ts';
 import { MONITORED_AIRPORTS } from '../src/config/airports.ts';
@@ -248,16 +247,6 @@ const pt = (lon, lat) => [r2(lon), r2(lat)];
 const compact = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0)));
 
 export function buildStaticLayers() {
-  const cables = UNDERSEA_CABLES.map((c) => compact({
-    id: c.id,
-    name: c.name,
-    points: c.points.map(([lon, lat]) => pt(lon, lat)),
-    major: c.major || undefined,
-    rfsYear: c.rfsYear,
-    capacityTbps: c.capacityTbps,
-    owners: c.owners,
-    landings: (c.landingPoints || []).map((l) => compact({ city: l.city, country: l.countryName || l.country, lat: r2(l.lat), lon: r2(l.lon) })),
-  }));
   const pipelines = PIPELINES.map((p) => compact({
     id: p.id,
     name: p.name,
@@ -274,7 +263,6 @@ export function buildStaticLayers() {
   const point = (e, extra) => compact({ id: e.id, name: e.name, lat: r2(e.lat), lon: r2(e.lon), ...extra });
   const registryById = new Map(CHOKEPOINT_REGISTRY.map((c) => [c.id, c]));
   return {
-    cables,
     pipelines,
     nuclear: NUCLEAR_FACILITIES.map((e) => point(e, { type: e.type, status: e.status, operator: e.operator, since: e.operationalSince, iaea: e.iaeaStatus })),
     irradiators: GAMMA_IRRADIATORS.map((e) => compact({ id: e.id, name: e.organization || `${e.city} irradiator`, lat: r2(e.lat), lon: r2(e.lon), city: e.city, country: e.country })),

@@ -2,17 +2,9 @@
 // These tables are consumed only by lazy map components + lazy-cached service
 // chains (related-assets, infrastructure-cascade), never by the eager
 // convergence/CII boot path, so they ride a separate lazy chunk (geo-map-data).
-import type { UnderseaCable, NuclearFacility, EconomicCenter, Spaceport, CriticalMineralProject } from '@/types';
+import type { NuclearFacility, EconomicCenter, Spaceport, CriticalMineralProject } from '@/types';
 import { staticAssetUrl } from './static-asset-url';
 import { NUCLEAR_FACILITIES as NUCLEAR_FACILITIES_DATA } from '../../shared/nuclear-facilities-data';
-import osmCables from '../../shared/osm-submarine-cables.json';
-
-
-// Cable routes © OpenStreetMap contributors (ODbL). Built by scripts/build-cable-baseline.mjs from the
-// same Overpass query the weekly collector uses (infrastructure:submarine-cables:v1). OSM does not tag
-// capacity, owners or ready-for-service year for most cables, so those fields are often empty.
-export const UNDERSEA_CABLES_ATTRIBUTION = '© OpenStreetMap contributors';
-export const UNDERSEA_CABLES: UnderseaCable[] = osmCables.cables as unknown as UnderseaCable[];
 
 export const NUCLEAR_FACILITIES: NuclearFacility[] = NUCLEAR_FACILITIES_DATA;
 

@@ -148,28 +148,6 @@ export interface RecordBaselineSnapshotResponse {
   error: string;
 }
 
-export interface GetCableHealthRequest {
-}
-
-export interface GetCableHealthResponse {
-  generatedAt: number;
-  cables: Record<string, CableHealthRecord>;
-}
-
-export interface CableHealthRecord {
-  status: CableHealthStatus;
-  score: number;
-  confidence: number;
-  lastUpdated: number;
-  evidence: CableHealthEvidence[];
-}
-
-export interface CableHealthEvidence {
-  source: string;
-  summary: string;
-  ts: number;
-}
-
 export interface ListTemporalAnomaliesRequest {
 }
 
@@ -237,8 +215,6 @@ export interface TrafficAnomaly {
   longitude: number;
 }
 
-export type CableHealthStatus = "CABLE_HEALTH_STATUS_UNSPECIFIED" | "CABLE_HEALTH_STATUS_OK" | "CABLE_HEALTH_STATUS_DEGRADED" | "CABLE_HEALTH_STATUS_FAULT";
-
 export type OutageSeverity = "OUTAGE_SEVERITY_UNSPECIFIED" | "OUTAGE_SEVERITY_PARTIAL" | "OUTAGE_SEVERITY_MAJOR" | "OUTAGE_SEVERITY_TOTAL";
 
 export type ServiceOperationalStatus = "SERVICE_OPERATIONAL_STATUS_UNSPECIFIED" | "SERVICE_OPERATIONAL_STATUS_OPERATIONAL" | "SERVICE_OPERATIONAL_STATUS_DEGRADED" | "SERVICE_OPERATIONAL_STATUS_PARTIAL_OUTAGE" | "SERVICE_OPERATIONAL_STATUS_MAJOR_OUTAGE" | "SERVICE_OPERATIONAL_STATUS_MAINTENANCE";
@@ -296,7 +272,6 @@ export interface InfrastructureServiceHandler {
   searchPlace(ctx: ServerContext, req: SearchPlaceRequest): Promise<SearchPlaceResponse>;
   getBootstrapData(ctx: ServerContext, req: GetBootstrapDataRequest): Promise<GetBootstrapDataResponse>;
   recordBaselineSnapshot(ctx: ServerContext, req: RecordBaselineSnapshotRequest): Promise<RecordBaselineSnapshotResponse>;
-  getCableHealth(ctx: ServerContext, req: GetCableHealthRequest): Promise<GetCableHealthResponse>;
   listTemporalAnomalies(ctx: ServerContext, req: ListTemporalAnomaliesRequest): Promise<ListTemporalAnomaliesResponse>;
   listInternetDdosAttacks(ctx: ServerContext, req: ListInternetDdosAttacksRequest): Promise<ListInternetDdosAttacksResponse>;
   listInternetTrafficAnomalies(ctx: ServerContext, req: ListInternetTrafficAnomaliesRequest): Promise<ListInternetTrafficAnomaliesResponse>;
@@ -656,43 +631,6 @@ export function createInfrastructureServiceRoutes(
 
           const result = await handler.recordBaselineSnapshot(ctx, body);
           return new Response(JSON.stringify(result as RecordBaselineSnapshotResponse), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          });
-        } catch (err: unknown) {
-          if (err instanceof ValidationError) {
-            return new Response(JSON.stringify({ violations: err.violations }), {
-              status: 400,
-              headers: { "Content-Type": "application/json" },
-            });
-          }
-          if (options?.onError) {
-            return options.onError(err, req);
-          }
-          const message = "Internal server error";
-          return new Response(JSON.stringify({ message }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-      },
-    },
-    {
-      method: "GET",
-      path: "/api/infrastructure/v1/get-cable-health",
-      handler: async (req: Request): Promise<Response> => {
-        try {
-          const pathParams: Record<string, string> = {};
-          const body = {} as GetCableHealthRequest;
-
-          const ctx: ServerContext = {
-            request: req,
-            pathParams,
-            headers: Object.fromEntries(req.headers.entries()),
-          };
-
-          const result = await handler.getCableHealth(ctx, body);
-          return new Response(JSON.stringify(result as GetCableHealthResponse), {
             status: 200,
             headers: { "Content-Type": "application/json" },
           });

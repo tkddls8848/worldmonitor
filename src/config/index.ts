@@ -16,7 +16,7 @@ export {
 // Market data (shared)
 export { SECTORS, COMMODITIES, MARKET_SYMBOLS, STOCK_CATALOG } from './markets';
 
-// Geo data (shared base). UNDERSEA_CABLES + MAP_URLS moved to the lazy geo-map
+// Geo data (shared base). MAP_URLS moved to the lazy geo-map
 // chunk (#4404) — import them directly from '@/config/geo-map', not via this barrel.
 
 // AI Datacenters: NOT re-exported on the eager @/config barrel — the ~86KB table

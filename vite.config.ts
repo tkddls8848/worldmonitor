@@ -1123,10 +1123,10 @@ export default defineConfig(({ mode }) => {
             if (id.endsWith('/src/config/ai-datacenters.ts')) {
               return 'ai-datacenters-data';
             }
-            // geo-map table bulk (~150KB: UNDERSEA_CABLES + NUCLEAR_FACILITIES +
+            // geo-map table bulk (~150KB: NUCLEAR_FACILITIES +
             // ECONOMIC_CENTERS/SPACEPORTS/CRITICAL_MINERALS/SANCTIONED_*/MAP_URLS).
             // Map/search consumers import directly (lazy); the eager
-            // related-assets/infrastructure-cascade/cable-activity chains
+            // related-assets/infrastructure-cascade chains
             // lazy-cache it. Kept off the eager @/config barrel above. (#4404)
             if (id.endsWith('/src/config/geo-map.ts') || id.endsWith('/shared/nuclear-facilities-data.ts')) {
               return 'geo-map-data';

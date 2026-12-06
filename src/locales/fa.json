@@ -114,7 +114,6 @@
     },
     "infra": {
       "pipeline": "خطوط لوله",
-      "cable": "کابل‌های زیردریایی",
       "datacenter": "مراکز داده",
       "base": "پایگاه‌های نظامی",
       "nuclear": "تأسیسات هسته‌ای نزدیک",
@@ -594,7 +593,6 @@
         "conflicts": "نمایش/پنهان کردن مناطق درگیری",
         "hotspots": "نمایش/پنهان کردن کانون‌های اطلاعاتی",
         "protests": "نمایش/پنهان کردن اعتراضات و ناآرامی‌ها",
-        "cables": "نمایش/پنهان کردن کابل‌های زیردریایی",
         "pipelines": "نمایش/پنهان کردن خطوط لوله",
         "nuclear": "نمایش/پنهان کردن تأسیسات هسته‌ای",
         "bases": "نمایش/پنهان کردن پایگاه‌های نظامی",
@@ -649,7 +647,6 @@
         "conflict": "درگیری",
         "base": "پایگاه نظامی",
         "pipeline": "خط لوله",
-        "cable": "کابل زیردریایی",
         "datacenter": "مرکز داده",
         "earthquake": "زمین‌لرزه",
         "outage": "قطعی",
@@ -882,7 +879,6 @@
       },
       "infra": {
         "pipeline": "خطوط لوله",
-        "cable": "کابل‌های زیردریایی",
         "datacenter": "مراکز داده",
         "base": "پایگاه‌های نظامی",
         "nuclear": "تأسیسات هسته‌ای",
@@ -1275,7 +1271,6 @@
     },
     "relatedAssets": {
       "pipeline": "خط لوله",
-      "cable": "کابل",
       "datacenter": "مرکز داده",
       "base": "پایگاه",
       "nuclear": "هسته‌ای"
@@ -1322,7 +1317,6 @@
       },
       "layers": {
         "aiDataCenters": "مراکز داده AI",
-        "underseaCables": "کابل‌های زیردریایی",
         "internetOutages": "اختلالات اینترنت",
         "cyberThreats": "تهدیدهای سایبری",
         "naturalEvents": "رویدادهای طبیعی",
@@ -1368,7 +1362,6 @@
         "protest": "اعتراض",
         "protestsCount": "{{count}} اعتراض",
         "dataCentersCount": "{{count}} مرکز داده",
-        "underseaCable": "کابل زیردریایی",
         "pipeline": "خط لوله",
         "conflictZone": "منطقه درگیری",
         "naturalEvent": "رویداد طبیعی",
@@ -1376,7 +1369,6 @@
         "port": "بندر",
         "disruption": "اختلال",
         "advisory": "اطلاعیه",
-        "repairShip": "کشتی تعمیراتی",
         "internetOutage": "اختلال اینترنت",
         "medium": "متوسط",
         "news": "اخبار",
@@ -1417,7 +1409,6 @@
           "techStartupHubs": "زیست‌بوم‌های اصلی استارتاپی (SF، NYC، لندن و غیره)",
           "techCloudRegions": "مناطق مراکز داده AWS، Azure و GCP",
           "techAccelerators": "مکان‌های Y Combinator، Techstars و 500 Startups",
-          "infraCables": "کابل‌های اصلی فیبر نوری زیردریایی (ستون فقرات اینترنت)",
           "infraDatacenters": "خوشه‌های محاسباتی AI با 10,000 GPU یا بیشتر",
           "infraOutages": "خاموشی‌های اینترنت و اختلال خدمات",
           "naturalEventsTech": "زمین‌لرزه‌ها، طوفان‌ها، آتش‌سوزی‌ها (ممکن است بر مراکز داده اثر بگذارند)",
@@ -1428,7 +1419,6 @@
           "financeCenters": "مراکز مالی جهانی و منطقه‌ای",
           "financeCentralBanks": "نهادهای سیاست پولی در سراسر جهان",
           "financeCommodityHubs": "بورس‌ها، بنادر و مراکز پالایش کلیدی",
-          "financeCables": "مسیرهای اصلی فیبر زیردریایی مرتبط با زیرساخت بازار",
           "financePipelines": "مسیرهای خطوط لوله نفت/گاز مؤثر بر بازارهای انرژی",
           "financeOutages": "اختلالات اینترنتی که می‌توانند بر عملیات بازار اثر بگذارند",
           "financeCyberThreats": "رویدادهای امنیتی پیرامون زیرساخت مالی",
@@ -1444,7 +1434,6 @@
           "militaryBases": "تأسیسات نظامی آمریکا/NATO، چین و روسیه (بیش از 150)",
           "militaryNuclear": "نیروگاه‌ها، غنی‌سازی، تأسیسات تسلیحاتی",
           "militaryActivity": "ردیابی زنده هواپیماها و شناورهای نظامی",
-          "infraCablesFull": "کابل‌های اصلی فیبر نوری زیردریایی (۲۰ مسیر اصلی)",
           "infraPipelinesFull": "خطوط لوله نفت/گاز (Nord Stream، TAPI و غیره)",
           "infraDatacentersFull": "فقط خوشه‌های محاسباتی AI با 10,000 GPU یا بیشتر",
           "transportShipping": "موقعیت‌های زنده کشتی‌ها از ترانسپاندرهای کشتی",
@@ -1584,13 +1573,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "کابل‌ها",
         "pipelines": "خطوط لوله",
         "ports": "بنادر",
         "chokepoints": "گلوگاه‌ها"
       },
       "filterType": {
-        "cable": "کابل",
         "pipeline": "خط لوله",
         "port": "بندر",
         "chokepoint": "گلوگاه",
@@ -1606,13 +1593,10 @@
       },
       "capacityPercent": "{{percent}}% ظرفیت",
       "noCountryImpacts": "اثری بر کشورها شناسایی نشد",
-      "alternativeRoutes": "مسیرهای جایگزین",
-      "sharesCutZone": "همان تنگه",
-      "estimateNote": "برآورد: ظرفیت و افزونگی کابل‌ها تقریبی است، نه اندازه‌گیری‌شده.",
       "countriesAffected": "کشورهای متأثر ({{count}})",
       "links": "پیوندها",
       "selectInfrastructureHint": "زیرساخت را برای تحلیل اثر آبشاری انتخاب کنید",
-      "infoTooltip": "<strong>تحلیل آبشاری</strong> مدل‌سازی وابستگی‌های زیرساختی:<ul><li>کابل‌های زیردریایی، خطوط لوله، بنادر، گلوگاه‌ها</li><li>زیرساخت را برای شبیه‌سازی خرابی انتخاب کنید</li><li>کشورهای متأثر و کاهش ظرفیت را نشان می‌دهد</li><li>مسیرهای جایگزین را شناسایی می‌کند</li></ul>داده‌ها از TeleGeography و منابع صنعتی."
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "ریسک قابل‌توجهی شناسایی نشد",
@@ -3183,34 +3167,6 @@
       "operating": "در حال حاضر فعال است و منابع را انتقال می‌دهد.",
       "construction": "در حال حاضر در دست ساخت است."
     },
-    "cable": {
-      "fault": "خرابی",
-      "degraded": "کاهش کیفیت",
-      "active": "فعال",
-      "major": "عمده",
-      "cable": "کابل",
-      "subtitle": "کابل فیبر نوری زیردریایی",
-      "type": "کابل زیردریایی",
-      "advisory": "اطلاعیه خرابی",
-      "repairDeployment": "استقرار تعمیر",
-      "repairStatus": {
-        "onStation": "در محل",
-        "enRoute": "در مسیر"
-      },
-      "health": {
-        "evidence": "شواهد سلامت"
-      },
-      "description": "کابل مخابراتی زیردریایی حامل ترافیک بین‌المللی اینترنت. این کابل‌های فیبر نوری ستون فقرات اتصال جهانی اینترنت هستند و بیش از 95% داده‌های بین‌قاره‌ای را منتقل می‌کنند."
-    },
-    "repairShip": {
-      "note": "ردیابی شناور تعمیراتی نشان‌دهنده استقرار فعال به سوی محل خرابی است.",
-      "badge": "کشتی تعمیراتی",
-      "description": "ردیابی کشتی تعمیراتی نشان‌دهنده استقرار فعال برای بازسازی کابل زیردریایی است.",
-      "status": {
-        "onStation": "در محل",
-        "enRoute": "در مسیر"
-      }
-    },
     "strategic": "راهبردی",
     "verified": "تأییدشده",
     "sampledList": "نمایش فهرستی نمونه از {{count}} رویداد.",
@@ -3284,11 +3240,6 @@
       "m": "{{count}} دقیقه پیش",
       "h": "{{count}} ساعت پیش",
       "d": "{{count}} روز پیش"
-    },
-    "cableAdvisory": {
-      "reported": "گزارش‌شده",
-      "impact": "اثر",
-      "eta": "زمان تخمینی ورود"
     },
     "outage": {
       "levels": {

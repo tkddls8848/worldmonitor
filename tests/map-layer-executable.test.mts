@@ -57,7 +57,6 @@ describe('LAYER_REGISTRY — renderer axis', () => {
     // Layers with a paint path on SVG and DeckGL list both.
     assert.deepEqual(LAYER_REGISTRY.pipelines.renderers, ['svg', 'deck']);
     assert.deepEqual(LAYER_REGISTRY.conflicts.renderers, ['svg', 'deck']);
-    assert.deepEqual(LAYER_REGISTRY.cables.renderers, ['svg', 'deck']);
     assert.deepEqual(LAYER_REGISTRY.sanctions.renderers, ['svg', 'deck']);
   });
 });

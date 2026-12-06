@@ -54,8 +54,8 @@ describe('embed map frame', () => {
   describe('requested layers', () => {
     it('accepts the allowlist and drops everything else', () => {
       assert.deepEqual(
-        parseRequestedLayers('conflicts,weather,cables'),
-        ['conflicts', 'weather', 'cables'],
+        parseRequestedLayers('conflicts,weather,waterways'),
+        ['conflicts', 'weather', 'waterways'],
       );
       assert.deepEqual(parseRequestedLayers('conflicts,nuclear,military,ais'), ['conflicts']);
       assert.deepEqual(parseRequestedLayers('__proto__,constructor'), []);
@@ -106,14 +106,14 @@ describe('embed map frame', () => {
 
     it('marks a paid layer not-entitled for a keyless caller and withholds its data', async () => {
       const frame = await composeEmbedMapFrame(
-        ['conflicts', 'protests', 'cables'],
+        ['conflicts', 'protests', 'waterways'],
         'free',
         sources(),
         NOW,
       );
       assert.equal(frame.layers.conflicts, 'ok');
       assert.equal(frame.layers.protests, 'not-entitled');
-      assert.equal(frame.layers.cables, 'not-entitled');
+      assert.equal(frame.layers.waterways, 'not-entitled');
       assert.equal(frame.data.protests, undefined);
     });
 
@@ -141,8 +141,8 @@ describe('embed map frame', () => {
     it('answers static layers without an upstream read', async () => {
       const { calls } = countingSources();
       const { sources: counting, calls: staticCalls } = countingSources();
-      const frame = await composeEmbedMapFrame(['cables', 'pipelines'], 'keyed', counting, NOW);
-      assert.deepEqual(frame.layers, { cables: 'ok', pipelines: 'ok' });
+      const frame = await composeEmbedMapFrame(['waterways', 'pipelines'], 'keyed', counting, NOW);
+      assert.deepEqual(frame.layers, { waterways: 'ok', pipelines: 'ok' });
       assert.deepEqual(staticCalls, []);
       assert.deepEqual(calls, []);
       assert.deepEqual(frame.data, {});
@@ -255,7 +255,7 @@ describe('embed map frame', () => {
         '?layers=conflicts&public=1&public=1',
         // A paid layer must never reach a shared entry.
         '?layers=conflicts,protests&public=1',
-        '?layers=cables&public=1',
+        '?layers=waterways&public=1',
         // Extra, empty, and wrong-valued parameters.
         '?layers=conflicts&public=1&bbox=1,2,3,4',
         '?layers=&public=1',

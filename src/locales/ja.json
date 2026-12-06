@@ -47,7 +47,6 @@
     },
     "infra": {
       "pipeline": "パイプライン",
-      "cable": "海底ケーブル",
       "datacenter": "データセンター",
       "base": "軍事基地",
       "nuclear": "近隣の核施設",
@@ -525,7 +524,6 @@
         "conflicts": "紛争地帯の切り替え",
         "hotspots": "情報ホットスポットの切り替え",
         "protests": "抗議・騒乱の切り替え",
-        "cables": "海底ケーブルの切り替え",
         "pipelines": "パイプラインの切り替え",
         "nuclear": "原子力施設の切り替え",
         "bases": "軍事基地の切り替え",
@@ -578,7 +576,6 @@
         "conflict": "紛争",
         "base": "軍事基地",
         "pipeline": "パイプライン",
-        "cable": "海底ケーブル",
         "datacenter": "データセンター",
         "earthquake": "地震",
         "outage": "障害",
@@ -812,7 +809,6 @@
       },
       "infra": {
         "pipeline": "パイプライン",
-        "cable": "海底ケーブル",
         "datacenter": "データセンター",
         "base": "軍事基地",
         "nuclear": "近隣の核施設",
@@ -1132,7 +1128,6 @@
     },
     "relatedAssets": {
       "pipeline": "パイプライン",
-      "cable": "ケーブル",
       "datacenter": "データセンター",
       "base": "基地",
       "nuclear": "核施設"
@@ -1179,7 +1174,6 @@
       },
       "layers": {
         "aiDataCenters": "AIデータセンター",
-        "underseaCables": "海底ケーブル",
         "internetOutages": "インターネット障害",
         "cyberThreats": "サイバー脅威",
         "naturalEvents": "自然災害",
@@ -1225,7 +1219,6 @@
         "protest": "抗議活動",
         "protestsCount": "{{count}}件の抗議活動",
         "dataCentersCount": "{{count}}件のデータセンター",
-        "underseaCable": "海底ケーブル",
         "pipeline": "パイプライン",
         "conflictZone": "紛争地帯",
         "naturalEvent": "自然災害",
@@ -1233,7 +1226,6 @@
         "port": "港湾",
         "disruption": "障害",
         "advisory": "勧告",
-        "repairShip": "修理船",
         "internetOutage": "インターネット障害",
         "medium": "中程度",
         "news": "ニュース",
@@ -1274,7 +1266,6 @@
           "techStartupHubs": "主要スタートアップエコシステム（SF、NYC、ロンドン等）",
           "techCloudRegions": "AWS、Azure、GCPのデータセンターリージョン",
           "techAccelerators": "Y Combinator、Techstars、500 Startupsの拠点",
-          "infraCables": "主要海底光ファイバーケーブル（インターネットの基幹）",
           "infraDatacenters": "10,000 GPU以上のAIコンピュートクラスター",
           "infraOutages": "インターネット遮断・サービス障害",
           "naturalEventsTech": "地震、暴風雨、火災（データセンターに影響の可能性）",
@@ -1285,7 +1276,6 @@
           "financeCenters": "グローバルおよび地域金融ハブ",
           "financeCentralBanks": "世界各国の金融政策機関",
           "financeCommodityHubs": "主要取引所、港湾、精製ハブ",
-          "financeCables": "市場インフラに結びつく主要海底光ファイバールート",
           "financePipelines": "エネルギー市場に影響する石油/ガスパイプラインルート",
           "financeOutages": "市場運営に影響しうるインターネット障害",
           "financeCyberThreats": "金融インフラ周辺のセキュリティイベント",
@@ -1301,7 +1291,6 @@
           "militaryBases": "米国/NATO、中国、ロシアの軍事施設（150+）",
           "militaryNuclear": "発電所、濃縮施設、兵器施設",
           "militaryActivity": "軍用機・艦艇のリアルタイム追跡",
-          "infraCablesFull": "主要海底光ファイバーケーブル（基幹20ルート）",
           "infraPipelinesFull": "石油/ガスパイプライン（Nord Stream、TAPI等）",
           "infraDatacentersFull": "10,000 GPU以上のAIコンピュートクラスターのみ",
           "transportShipping": "船舶トランスポンダからのライブ船舶位置",
@@ -1440,13 +1429,11 @@
     },
     "cascade": {
       "filters": {
-        "cables": "ケーブル",
         "pipelines": "パイプライン",
         "ports": "港湾",
         "chokepoints": "チョークポイント"
       },
       "filterType": {
-        "cable": "ケーブル",
         "pipeline": "パイプライン",
         "port": "港湾",
         "chokepoint": "チョークポイント",
@@ -1462,13 +1449,10 @@
       },
       "capacityPercent": "容量{{percent}}%",
       "noCountryImpacts": "国への影響未検出",
-      "alternativeRoutes": "代替ルート",
-      "sharesCutZone": "同じチョークポイント",
-      "estimateNote": "推定値：ケーブルの容量と冗長性は概算であり、実測値ではありません。",
       "countriesAffected": "影響を受ける国（{{count}}）",
       "links": "リンク",
       "selectInfrastructureHint": "カスケード影響を分析するインフラを選択",
-      "infoTooltip": "<strong>カスケード分析</strong> インフラ依存関係をモデル化:<ul><li>海底ケーブル、パイプライン、港湾、チョークポイント</li><li>インフラを選択して障害をシミュレーション</li><li>影響を受ける国と容量損失を表示</li><li>冗長ルートを特定</li></ul>TeleGeographyおよび業界ソースのデータ。"
+      "infoTooltip": "<strong>Cascade Analysis</strong> Models infrastructure dependencies:<ul><li>Pipelines, ports, chokepoints</li><li>Select infrastructure to simulate failure</li><li>Shows affected countries and capacity loss</li></ul>Weights are curated estimates, not measured flows."
     },
     "strategicRisk": {
       "noRisks": "重大なリスク未検出",
@@ -3095,34 +3079,6 @@
       "operating": "現在稼働中で資源を輸送。",
       "construction": "現在建設中。"
     },
-    "cable": {
-      "fault": "障害",
-      "degraded": "劣化",
-      "active": "稼働中",
-      "major": "主要",
-      "cable": "ケーブル",
-      "subtitle": "海底光ファイバーケーブル",
-      "type": "海底ケーブル",
-      "advisory": "障害勧告",
-      "repairDeployment": "修理展開",
-      "repairStatus": {
-        "onStation": "現地到着",
-        "enRoute": "移動中"
-      },
-      "health": {
-        "evidence": "健全性の証拠"
-      },
-      "description": "国際インターネットトラフィックを伝送する海底通信ケーブル。これらの光ファイバーケーブルはグローバルインターネット接続の基盤を形成し、大陸間データの95%以上を伝送。"
-    },
-    "repairShip": {
-      "note": "修理船の追跡は障害箇所への展開中であることを示す。",
-      "badge": "修理船",
-      "description": "修理船の追跡は海底ケーブル復旧支援のための展開中であることを示す。",
-      "status": {
-        "onStation": "現地到着",
-        "enRoute": "移動中"
-      }
-    },
     "strategic": "戦略的",
     "verified": "検証済",
     "sampledList": "{{count}}件のイベントのサンプルリストを表示。",
@@ -3196,11 +3152,6 @@
       "m": "{{count}}分前",
       "h": "{{count}}時間前",
       "d": "{{count}}日前"
-    },
-    "cableAdvisory": {
-      "reported": "報告日",
-      "impact": "影響",
-      "eta": "推定到着時間"
     },
     "outage": {
       "levels": {

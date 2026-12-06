@@ -1,17 +1,4 @@
 {
-  "cableHealth": {
-    "generatedAt": 1785232800000,
-    "cables": {
-      "seamewe6": {
-        "status": "CABLE_HEALTH_STATUS_FAULT",
-        "score": 0.9
-      },
-      "curie": {
-        "status": "CABLE_HEALTH_STATUS_OK",
-        "score": 0.1
-      }
-    }
-  },
   "thermalEscalation": {
     "clusters": [
       {

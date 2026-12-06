@@ -19,8 +19,6 @@ export const DECK_POINT_LAYER_CATEGORY: Readonly<Record<string, keyof MapLayers>
   'ukmto-incidents-layer': 'ais',
   'reservoir-levels-layer': 'reservoirLevels',
   'ais-disruptions-layer': 'ais',
-  'cable-advisories-layer': 'cables',
-  'repair-ships-layer': 'cables',
   'apt-groups-layer': 'cyberThreats',
   'traffic-anomalies-layer': 'outages',
   'ddos-locations-layer': 'outages',

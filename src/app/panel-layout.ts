@@ -3841,12 +3841,6 @@ export class PanelLayoutManager implements AppModule {
         saveToStorage(STORAGE_KEYS.mapLayers, this.ctx.mapLayers);
         this.ctx.map.triggerPipelineClick(asset.id);
         break;
-      case 'cable':
-        this.ctx.map.enableLayer('cables');
-        this.ctx.mapLayers.cables = true;
-        saveToStorage(STORAGE_KEYS.mapLayers, this.ctx.mapLayers);
-        this.ctx.map.triggerCableClick(asset.id);
-        break;
       case 'datacenter':
         this.ctx.map.enableLayer('datacenters');
         this.ctx.mapLayers.datacenters = true;

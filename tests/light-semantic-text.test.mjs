@@ -119,7 +119,7 @@ describe('light-theme semantic text', () => {
     const all = Object.values(sheets).join('\n');
     const paired = [...new Set([...all.matchAll(/(--[\w-]+)-text\s*:/g)].map((m) => m[1]))]
       .filter((base) => new RegExp(`${base}-color\\s*:`).test(all));
-    assert.ok(paired.length >= 2, `only ${paired.length} split marker colors found; the scan is broken`);
+    assert.ok(paired.length >= 1, `only ${paired.length} split marker colors found; the scan is broken`);
     const failures = [];
     for (const [file, css] of Object.entries(sheets)) {
       for (const { selector, body } of rules(css)) {

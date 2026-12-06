@@ -123,7 +123,6 @@ const FULL_MAP_LAYERS: MapLayers = {
 
   conflicts: true,
   bases: false,
-  cables: false,
   pipelines: false,
   storageFacilities: false,
   fuelShortages: false,
@@ -173,7 +172,6 @@ const FULL_MOBILE_MAP_LAYERS: MapLayers = {
 
   conflicts: true,
   bases: false,
-  cables: false,
   pipelines: false,
   storageFacilities: false,
   fuelShortages: false,
@@ -289,7 +287,6 @@ const FINANCE_MAP_LAYERS: MapLayers = {
 
   conflicts: false,
   bases: false,
-  cables: true,
   pipelines: true,
   hotspots: false,
   ais: false,
@@ -334,7 +331,6 @@ const FINANCE_MOBILE_MAP_LAYERS: MapLayers = {
 
   conflicts: false,
   bases: false,
-  cables: false,
   pipelines: false,
   hotspots: false,
   ais: false,
@@ -430,7 +426,6 @@ const COMMODITY_MAP_LAYERS: MapLayers = {
 
   conflicts: false,
   bases: false,
-  cables: false,
   pipelines: true,
   hotspots: false,
   ais: true,
@@ -475,7 +470,6 @@ const COMMODITY_MOBILE_MAP_LAYERS: MapLayers = {
 
   conflicts: false,
   bases: false,
-  cables: false,
   pipelines: false,
   hotspots: false,
   ais: false,
@@ -563,7 +557,6 @@ const ENERGY_MAP_LAYERS: MapLayers = {
   gpsJamming: false,
   conflicts: false,
   bases: false,
-  cables: false,
   pipelines: true, // First-class energy asset (Week 2 registry lands here)
   hotspots: false,
   ais: true, // Tanker positions at chokepoints
@@ -611,7 +604,6 @@ const ENERGY_MOBILE_MAP_LAYERS: MapLayers = {
   gpsJamming: false,
   conflicts: false,
   bases: false,
-  cables: false,
   pipelines: true,
   hotspots: false,
   ais: false,

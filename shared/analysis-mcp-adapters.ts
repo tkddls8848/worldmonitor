@@ -29,7 +29,7 @@ import type {
   SignalSummary,
   SignalType,
 } from './analysis-focal-points';
-import type { CableInput, WaterwayInput } from './analysis-infrastructure-cascade';
+import type { WaterwayInput } from './analysis-infrastructure-cascade';
 import type {
   MilitaryFlightInput,
   TheaterActivity,
@@ -394,76 +394,8 @@ export function filterFocalPointsByCountry<T extends { entityId: string }>(
 }
 
 // ---------------------------------------------------------------------------
-// simulate_infrastructure_cascade — cables + curated chokepoints
+// simulate_infrastructure_cascade — curated chokepoints
 // ---------------------------------------------------------------------------
-
-/**
- * `infrastructure:submarine-cables:v1` -> `CableInput`.
- *
- * The seeded shape already matches the core's structurally, so this is a
- * validating projection: it keeps only cables the graph can key on (id + name)
- * and normalises `countriesServed` rows, because a non-numeric capacity share
- * would propagate straight into the cascade's per-country impact arithmetic.
- */
-export function submarineCablesToCableInputs(payload: unknown): CableInput[] {
-  const cables: CableInput[] = [];
-
-  for (const raw of arrayField(payload, 'cables')) {
-    const record = asRecord(raw);
-    if (!record) continue;
-    const id = nonEmptyString(record.id);
-    const name = nonEmptyString(record.name);
-    if (!id || !name) continue;
-
-    const countriesServed: NonNullable<CableInput['countriesServed']> = [];
-    for (const entry of asArray(record.countriesServed)) {
-      const served = asRecord(entry);
-      const country = nonEmptyString(served?.country);
-      if (!country) continue;
-      countriesServed.push({
-        country,
-        capacityShare: finiteNumber(served?.capacityShare) ?? 0,
-        isRedundant: served?.isRedundant === true,
-      });
-    }
-
-    const landingPoints: NonNullable<CableInput['landingPoints']> = [];
-    for (const entry of asArray(record.landingPoints)) {
-      const point = asRecord(entry);
-      const country = nonEmptyString(point?.country);
-      if (!country) continue;
-      landingPoints.push({
-        country,
-        countryName: nonEmptyString(point?.countryName) || undefined,
-        city: nonEmptyString(point?.city) || undefined,
-        lat: finiteNumber(point?.lat) ?? undefined,
-        lon: finiteNumber(point?.lon) ?? undefined,
-      });
-    }
-
-    // Route geometry ([lon, lat] pairs) is what chokepoint crossing detection
-    // reads; without it a cable that passes a strait without landing nearby
-    // (Bab el-Mandeb, Suez) is never counted as crossing it.
-    const points: [number, number][] = [];
-    for (const entry of asArray(record.points)) {
-      if (!Array.isArray(entry)) continue;
-      const lon = finiteNumber(entry[0]);
-      const lat = finiteNumber(entry[1]);
-      if (lon !== null && lat !== null) points.push([lon, lat]);
-    }
-
-    const cable: CableInput = { id, name, countriesServed, landingPoints };
-    if (points.length > 0) cable.points = points;
-    const rfsYear = finiteNumber(record.rfsYear);
-    if (rfsYear !== null) cable.rfsYear = rfsYear;
-    const owners = asArray(record.owners).map((owner) => nonEmptyString(owner)).filter(Boolean);
-    if (owners.length > 0) cable.owners = owners;
-
-    cables.push(cable);
-  }
-
-  return cables;
-}
 
 /** Curated maritime chokepoints in the graph builder's `WaterwayInput` shape. */
 export const MCP_CASCADE_WATERWAYS: WaterwayInput[] = STRATEGIC_WATERWAYS.map((waterway) => ({
