@@ -9,10 +9,12 @@
 // is read by column NAME, never by position, and an upstream column insertion
 // cannot shift a field silently.
 //
-// Deliberately free of filesystem reads, like _country-stock-index.mjs, and
-// free of network calls: the seeder injects fetch so this stays unit-testable.
+// Free of network calls of its own: the seeder injects fetch so this stays
+// unit-testable. The default fetch is moexFetch, which trusts the Russian root
+// CA that iss.moex.com chains to (a plain fetch fails TLS verification).
 
 import { buildCountryStockIndexSnapshotFromCloses } from './_country-stock-index.mjs';
+import { moexFetch } from './_moex-fetch.mjs';
 
 export const MOEX_SOURCE = 'moex-iss';
 export const MOEX_CURRENCY = 'RUB';
@@ -21,9 +23,9 @@ export const MOEX_USER_AGENT = 'WorldMonitor country-index seeder (+https://worl
 const MOEX_ISS_ORIGIN = 'https://iss.moex.com';
 const MOEX_TIMEOUT_MS = 15_000;
 
-/** @param {string} symbol @param {Date} [now] */
-export function moexHistoryUrl(symbol, now = new Date()) {
-  const from = new Date(now.getTime() - MOEX_HISTORY_DAYS * 24 * 3600 * 1000).toISOString().slice(0, 10);
+/** @param {string} symbol @param {Date} [now] @param {number} [days] */
+export function moexHistoryUrl(symbol, now = new Date(), days = MOEX_HISTORY_DAYS) {
+  const from = new Date(now.getTime() - days * 24 * 3600 * 1000).toISOString().slice(0, 10);
   const till = now.toISOString().slice(0, 10);
   const params = new URLSearchParams({
     'iss.meta': 'off',
@@ -62,6 +64,23 @@ export function parseMoexHistoryCloses(payload, beforeDate) {
       && (!beforeDate || row[dateAt] < beforeDate) && positivePrice(row[closeAt]))
     .sort((a, b) => String(a[dateAt]).localeCompare(String(b[dateAt])))
     .map((row) => Number(row[closeAt]));
+}
+
+/**
+ * Dated closes in trade-date order, for callers that need the calendar (the
+ * World Lens 30-day return), not just the price sequence.
+ * @param {unknown} payload @returns {Array<{ date: string, close: number }>}
+ */
+export function parseMoexHistoryBars(payload) {
+  const history = moexTable(payload, 'history');
+  if (!history) return [];
+  const dateAt = history.columns.indexOf('TRADEDATE');
+  const closeAt = history.columns.indexOf('CLOSE');
+  if (dateAt === -1 || closeAt === -1) return [];
+  return history.data
+    .filter((row) => Array.isArray(row) && typeof row[dateAt] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row[dateAt]) && positivePrice(row[closeAt]))
+    .map((row) => ({ date: String(row[dateAt]), close: Number(row[closeAt]) }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** @param {string} symbol */
@@ -106,7 +125,7 @@ export function buildMoexCountryStockIndexSnapshot(history, marketdata, index, f
  * @param {{ code: string, symbol: string, name: string }} index
  * @param {{ fetchImpl?: typeof fetch, now?: Date }} [options]
  */
-export async function fetchMoexCountryStockIndexSnapshot(index, { fetchImpl = (...args) => globalThis.fetch(...args), now = new Date() } = {}) {
+export async function fetchMoexCountryStockIndexSnapshot(index, { fetchImpl = moexFetch, now = new Date() } = {}) {
   const [history, marketdata] = await Promise.all(
     [moexHistoryUrl(index.symbol, now), moexMarketdataUrl(index.symbol)].map(async (url) => {
       const response = await fetchImpl(url, {

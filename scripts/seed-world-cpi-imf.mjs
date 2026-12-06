@@ -86,6 +86,15 @@ async function fetchFrequency(iso3Codes, frequency, observations) {
 }
 
 /**
+ * ISO-3 -> ISO-2 for the IMF CPI request. The IMF files the West Bank and Gaza under
+ * its own code WBG (the ISO code PSE returns nothing), so it is added here.
+ * @param {Record<string, string>} iso3ToIso2Object
+ */
+export function imfCpiCountryMap(iso3ToIso2Object) {
+  return new Map([...Object.entries(iso3ToIso2Object), ['WBG', 'PS']]);
+}
+
+/**
  * Split parsed SDMX rows into the national and harmonised maps, keyed by ISO-2.
  * Rows for aggregates (`WLD`, `EUU`, …) have no ISO-2 mapping and are dropped.
  * The index base comes from `COMMON_REFERENCE_PERIOD` (e.g. `2020A`).
@@ -135,7 +144,7 @@ export function buildImfCpiPayload(monthly, quarterly) {
 }
 
 async function fetchWorldCpiImf() {
-  const iso3ToIso2 = new Map(Object.entries(loadSharedConfig('iso3-to-iso2.json')));
+  const iso3ToIso2 = imfCpiCountryMap(loadSharedConfig('iso3-to-iso2.json'));
   const iso3Codes = [...iso3ToIso2.keys()].sort();
 
   const monthlyText = await fetchFrequency(iso3Codes, 'M', CPI_MONTHLY_WINDOW);

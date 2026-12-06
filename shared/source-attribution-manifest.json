@@ -11,6 +11,9 @@
       "status": "excluded",
       "references": [
         {
+          "path": "scripts/audit-world-lens-coverage.mjs"
+        },
+        {
           "path": "scripts/local/local-api-server.mjs"
         },
         {
@@ -1994,6 +1997,20 @@
       "references": [
         {
           "path": "server/_shared/brief-carousel-render.ts"
+        }
+      ]
+    },
+    {
+      "host": "cdn.tsetmc.com",
+      "provider": "cdn.tsetmc.com",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit cdn.tsetmc.com and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/_world-lens-stock-sources.mjs"
         }
       ]
     },

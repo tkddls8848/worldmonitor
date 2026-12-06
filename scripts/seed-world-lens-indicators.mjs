@@ -8,12 +8,14 @@ const WEO = { growth: 'NGDP_RPCH', debt: 'GGXWDG_NGDP' };
 const WDI = { trade: 'NE.TRD.GNFS.ZS', 'fuel-imports': 'TM.VAL.FUEL.ZS.UN' };
 const annual = (value, year) => [value, Date.UTC(Number(year), 11, 31), String(year)];
 const countryCode = (code) => /^[A-Z]{3}$/.test(code) ? iso3ToIso2[code] : undefined;
+// The IMF DataMapper uses its own codes for two economies the ISO table spells differently.
+const WEO_COUNTRY_ALIASES = { WBG: 'PS', UVK: 'XK' };
 
 export function parseWeo(payload, indicator, year) {
   if (payload?.indicators?.[indicator]?.dataset !== 'WEO') throw new Error(`Missing WEO series ${indicator}`);
   const values = payload.values?.[indicator] ?? {};
   return Object.fromEntries(Object.entries(values).flatMap(([code, series]) => {
-    const country = countryCode(code);
+    const country = WEO_COUNTRY_ALIASES[code] ?? countryCode(code);
     const value = series?.[year];
     return country && Number.isFinite(value) ? [[country, annual(value, year)]] : [];
   }));

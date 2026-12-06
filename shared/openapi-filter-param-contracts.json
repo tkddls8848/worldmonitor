@@ -177,8 +177,8 @@
       "name": "OMX Stockholm 30"
     },
     "NO": {
-      "symbol": "^OSEAX",
-      "name": "Oslo All Share"
+      "symbol": "OSEBX.OL",
+      "name": "Oslo Børs Benchmark"
     },
     "SG": {
       "symbol": "^STI",
