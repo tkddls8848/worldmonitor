@@ -65,9 +65,9 @@ async function fetchCBOE() {
 }
 
 // --- % of S&P 500 above 200d MA, from the published breadth-history series ---
-// One TradingView scan lives in seed-market-breadth. Reading that key keeps
-// Fear & Greed on last-good 200d when the scanner is down, instead of scoring
-// a quiet 50 while the dedicated seeder crash-loops.
+// The breadth series is no longer collected (TradingView forbids automated
+// access). Reading its last published value keeps Fear & Greed on that 200d
+// reading until it expires, after which the component scores a neutral 50.
 async function fetchPctAbove200d() {
   try {
     const value = await readPublishedPctAbove200d({
