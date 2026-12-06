@@ -35,6 +35,7 @@ import type { AviationCommandBar } from '@/components/AviationCommandBar';
 import { MobilePanelNav } from '@/components/MobilePanelNav';
 import { debounce, loadFromStorage, saveToStorage } from '@/utils';
 import { escapeHtml } from '@/utils/sanitize';
+import { DATA_CREDITS_TEXT } from '@/config/data-credits';
 import {
   DASHBOARD_EXTERNAL_SITE_LINKS,
   resolveDashboardSiteOrigin,
@@ -951,6 +952,8 @@ export class PanelLayoutManager implements AppModule {
         <footer class="site-footer" aria-label="World Monitor status">
           <span class="site-footer-meta">
             <span class="site-footer-version">v${__APP_VERSION__}</span>
+            <span class="site-footer-credits" tabindex="0" role="note" title="${escapeHtml(DATA_CREDITS_TEXT)}">Data credits</span>
+            <span class="site-footer-credits" tabindex="0" role="note" title="${escapeHtml(DATA_CREDITS_TEXT)}">Data credits</span>
           </span>
         </footer>
       </div>

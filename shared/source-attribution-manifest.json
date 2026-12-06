@@ -144,12 +144,15 @@
       "provider": "acleddata.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit acleddata.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "ACLED End User License Agreement (non-commercial incl. internal use); corporate licence needed for commercial entities. Limits: Automated access only through ACLED's designated API in strict compliance with rate limits (EULA 7.2); scraping/crawling the site prohibited (3.3). Conditions: Registered account/API key, API only (never scrape the website); non-commercial/internal use; do not redistribute or republish raw data - outputs must be 'transformative' and a dashboard alone does not count as transformative (3.1); keep dashboard private to the owner; do not use as embeddings/knowledge-base input for AI without written consent (7.1); delete data on termination. Checked 2026-12-06 (acleddata…",
+      "attribution": "Per ACLED Attribution Policy (incorporated by reference; not retrieved); AI uses must clearly attribute ACLED (EULA 7.3)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
+        },
+        {
+          "path": "scripts/personal-known-limits.mjs"
         },
         {
           "path": "scripts/seed-conflict-intel.mjs"
@@ -269,9 +272,9 @@
       "provider": "agsi.gie.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit agsi.gie.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Free reuse/repackaging allowed (no formal licence text found). Conditions: Register for an API key (mandatory for non-data-providers); credit GIE/AGSI as source; GIE may deactivate the key if no credit is given. Checked 2026-12-06 (agsi.gie.eu/account); from search summaries of the official page.",
+      "attribution": "Minimum: mention GIE, AGSI or ALSI as the data source (GIE account page)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-gas-storage-countries.mjs"
@@ -438,9 +441,9 @@
       "provider": "api.abuseipdb.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.abuseipdb.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "AbuseIPDB Terms of Use (custom). Limits: Free account about 1,000 checks/day (FAQ snippet; may have changed); blacklist endpoint 10,000 IPs, updated every 24h. Conditions: Own account/API key; website terms bar automated access except via the official API; stay within daily quota. Checked 2026-12-06 (www.abuseipdb.com/legal); from search summaries of the official page.",
+      "attribution": "not verified",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
@@ -475,9 +478,9 @@
       "provider": "airplanes.live",
       "kind": "structured",
       "observed": true,
-      "license": "Public API restricted to non-commercial use; 1 request/second limit",
-      "attribution": "airplanes.live; link to https://airplanes.live/api-guide/ and comply with its non-commercial restriction.",
-      "status": "terms-review",
+      "license": "Custom: 'Non-Commercial Use', no SLA. Limits: 1 request per second; no feeder currently required (may change). Conditions: Non-commercial use only; max 1 req/s; no uptime guarantee. Checked 2026-12-06 (airplanes.live/api-guide/); from search summaries of the official page.",
+      "attribution": "not stated in retrieved snippet",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-military-flights.mjs"
@@ -564,9 +567,9 @@
       "provider": "api.cloudflare.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.cloudflare.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "n/a. Limits: n/a. Conditions: Not a data source: management API of the owner's own Cloudflare account (KV/R2 storage), used with the owner's own token. Checked 2026-12-06 (www.cloudflare.com/terms/).",
+      "attribution": "n/a",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_kv-storage.mjs"
@@ -656,9 +659,9 @@
       "provider": "api.eia.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.eia.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Public domain (US Government). Conditions: Register a free API key; give 'Source: U.S. Energy Information Administration'; do not use EIA logo; third-party items may be copyrighted. Checked 2026-12-06 (www.eia.gov/about/copyrights_reuse.php).",
+      "attribution": "Source: U.S. Energy Information Administration (date)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/backfill-fuel-prices-prev.mjs"
@@ -750,9 +753,9 @@
       "provider": "api.fiscaldata.treasury.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Open, 'free, without restriction' (commercial and non-commercial). Conditions: None beyond courtesy rate; use a User-Agent. Checked 2026-12-06 (fiscaldata.treasury.gov/api-documentation/).",
       "attribution": "Credit api.fiscaldata.treasury.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-national-debt.mjs"
@@ -770,9 +773,9 @@
       "provider": "api.gdeltproject.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.gdeltproject.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Unrestricted use incl. commercial, no fee; redistribution allowed. Conditions: Cite GDELT and link https://www.gdeltproject.org/ wherever data is shown or redistributed; keep polling modest (API may throttle). Checked 2026-12-06 (www.gdeltproject.org/about.html).",
+      "attribution": "Required: citation of the GDELT Project with a link to https://www.gdeltproject.org/",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-gdelt-intel.mjs"
@@ -861,9 +864,9 @@
       "provider": "api.imf.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.imf.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "IMF Copyright and Terms: Data may be downloaded, copied, published, distributed and used with conditions; commercial reuse needs permission. Limits: 'prohibits bulk download of information by automated technology without explicit permission'; AI/LLM training prohibited without permission; APIs not mentioned. Conditions: Non-commercial use of Data allowed with the source line; keep automated pulls small, targeted (specific series), infrequent and cached - do not bulk mirror the databases; no LLM training use; commercial reuse needs copyright@imf.org permission. Checked 2026-12-06 (www.imf.org/en/About/copyright-and-terms).",
+      "attribution": "Source: International Monetary Fund, <Database Name>, <link to the dataset>; state material changes",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_seed-utils.mjs"
@@ -1019,9 +1022,9 @@
       "provider": "api.riksbank.se",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.riksbank.se and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Free of charge; no formal licence text found. Limits: Unregistered: 5 calls/min and 1,000/day per IP; registered key: 200 calls/min, 30,000/week (official FAQ via search snippet). Conditions: Register a free subscription key (Ocp-Apim-Subscription-Key header) and stay within limits; credit Sveriges Riksbank; Riksbank may change the API. Checked 2026-12-06 (www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/retrieving-interest-rates-and-exchange-rates-via-api/faq--the-api-for-interest-rates-and-exchange-rates/).",
+      "attribution": "Source: Sveriges Riksbank (Swedish FAQ: 'Kalla: Sveriges riksbank')",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-yield-curve-se.mjs"
@@ -1033,9 +1036,9 @@
       "provider": "Safecast",
       "kind": "structured",
       "observed": true,
-      "license": "Safecast data/API terms; verify dataset license by endpoint",
+      "license": "CC0 (public domain). Limits: none published; no account/key needed. Conditions: Keep polling light; use bulk CSV dump for large pulls. Safecast name/logo is a registered trademark (not data). Checked 2026-12-06 (safecast.org/data/).",
       "attribution": "Safecast; link to the measurement/API response.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-radiation-watch.mjs"
@@ -1089,8 +1092,8 @@
       "provider": "api.spdrgoldshares.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.spdrgoldshares.com and link to the original upstream API/dataset.",
+      "license": "Unresolved: SPDR's terms pages were not found (the terms-of-use URLs return 404; the GLD page cites Terms & Conditions without linking them) and no reuse statement sits beside the historical XLSX download. Fetched once a day for personal, non-commercial display. Checked 2026-12-06.",
+      "attribution": "SPDR Gold Shares (World Gold Trust Services); link to the GLD page.",
       "status": "terms-review",
       "references": [
         {
@@ -1103,9 +1106,9 @@
       "provider": "api.statistiken.bundesbank.de",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.statistiken.bundesbank.de and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "ESCB statistics reuse policy: free reuse, source quoted. Conditions: Quote the source; do not modify data or metadata; public series only; third-party data excluded. Checked 2026-12-06 (www.bundesbank.de/en/homepage/user-information/terms-of-use-regarding-the-reuse-of-escb-statistics-621188).",
+      "attribution": "Source: ECB statistics / cite Bundesbank as source",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-yield-curve-de.mjs"
@@ -1117,9 +1120,9 @@
       "provider": "api.stlouisfed.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.stlouisfed.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "FRED API Terms of Use (custom). Limits: Fed may set/change bandwidth and transaction limits at any time; no numeric limit in the terms. Conditions: Use your own API key; show the non-endorsement notice; copyrighted third-party series (marked 'Copyright' in notes) need owner permission beyond personal use; do not replicate FRED's user experience; no FRED/Fed name in hostname; may be terminated. Checked 2026-12-06 (fred.stlouisfed.org/docs/api/terms_of_use.html).",
+      "attribution": "App must show: 'This product uses the FRED(R) API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.'",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
@@ -1143,9 +1146,9 @@
       "provider": "api.ted.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.ted.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "EU reuse policy (Decision 2011/833/EU; CC BY 4.0 generally) - TED-specific licence text not retrieved. Limits: TED Fair Usage Policy applies; Search API usable anonymously; numeric limits on developers' corner / docs.ted.europa.eu (not retrieved). Conditions: Respect the TED fair-usage policy and API limits; technical users should use the API not the website. Checked 2026-12-06 (ted.europa.eu/en/fair-usage-policy-on-ted); from search summaries of the official page.",
+      "attribution": "not verified (EU reuse: acknowledge source)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-global-tenders.mjs"
@@ -1208,9 +1211,9 @@
       "provider": "api.unhcr.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit api.unhcr.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 (UNHCR Refugee Population Statistics Database; Operational Data Portal also CC BY 4.0). Limits: API open, no credentials; UNHCR may modify/discontinue the API or terminate access; no numeric limits seen. Conditions: Credit 'UNHCR Refugee Population Statistics Database'; third-party-sourced datasets may carry other conditions per metadata. Checked 2026-12-06 (www.unhcr.org/terms-use-datasets); from search summaries of the official page.",
+      "attribution": "UNHCR Refugee Population Statistics Database (link the dataset terms URL when sharing)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-displacement-summary.mjs"
@@ -1248,9 +1251,9 @@
       "provider": "api.weather.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Public domain; open data free for any purpose. Limits: Unpublished limit; retry after ~5 s; User-Agent REQUIRED (e.g. '(site, contact email)'); NWS may block abusive IPs. Conditions: Send an identifying User-Agent with contact; align polling with update cycles; limit retries; do not present data as official after modification. Checked 2026-12-06 (www.weather.gov/disclaimer).",
       "attribution": "Credit api.weather.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_weather-alert-select.mjs"
@@ -1420,9 +1423,9 @@
       "provider": "archive-api.open-meteo.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit archive-api.open-meteo.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 data; API free for non-commercial use only. Limits: Free tier: <10,000 calls/day, 5,000/hour, 600/min (some pages also list 300,000/month); per IP; may block misuse. Conditions: Non-commercial only (private/non-profit sites without ads/subscriptions, personal home automation OK); credit Open-Meteo; stay under limits. Checked 2026-12-06 (open-meteo.com/en/terms).",
+      "attribution": "Attribution to Open-Meteo required under CC BY 4.0",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_open-meteo-archive.mjs"
@@ -1476,9 +1479,9 @@
       "provider": "arxiv.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Metadata CC0 1.0; e-prints carry their own licences. Limits: No more than one request every 3 seconds, single connection, across all machines you control. Conditions: Max 1 request / 3 s with one connection; do not store or serve PDFs/source files unless the licence permits; do not imply arXiv endorsement; do not circumvent limits. Checked 2026-12-06 (info.arxiv.org/help/api/tou.html).",
       "attribution": "Credit arxiv.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-research.mjs"
@@ -1560,9 +1563,9 @@
       "provider": "SIPRI Arms Transfers Database",
       "kind": "structured",
       "observed": true,
-      "license": "SIPRI fair use permits limited non-commercial use; commercial use requires prior authorization and may require a royalty",
-      "attribution": "Credit the SIPRI Arms Transfers Database and link to SIPRI terms and the public database portal.",
-      "status": "terms-review",
+      "license": "SIPRI website terms: data may be freely downloaded, cited and used for statistical/analytical purposes under fair use; commercial use needs a licence. Limits: automated access not addressed; SIPRI may deny access without notice. Conditions: Non-commercial analytical use with due reference; do not reproduce >10% of a dataset or redistribute without authorisation; no commercial use without licence. Checked 2026-12-06 (www.sipri.org/about/terms-and-conditions).",
+      "attribution": "'Information from the Stockholm International Peace Research Institute (SIPRI)' with URL",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_defense-industrial-source.mjs"
@@ -1574,9 +1577,9 @@
       "provider": "opensky-network.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit auth.opensky-network.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "OpenSky data licence: non-profit research, non-profit education, internal commercial testing, government purposes; API docs: 'research and non-commercial purposes'. Limits: Daily credit quotas: anonymous 400, standard 4,000, active feeder 8,000, licensed 14,400/hour; 429 with X-Rate-Limit-Retry-After-Seconds; OAuth2 client credentials only (basic auth removed). Conditions: Personal non-commercial use with a registered OAuth2 client; stay within credits; commercial use needs a licence. Checked 2026-12-06 (opensky-network.org/about/terms-of-use); from search summaries of the official page.",
+      "attribution": "Citation of OpenSky (Schaefer et al.) in publications",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
@@ -2008,9 +2011,9 @@
       "provider": "cdn.tsetmc.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit cdn.tsetmc.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_world-lens-stock-sources.mjs"
@@ -2031,9 +2034,9 @@
       "provider": "CelesTrak",
       "kind": "structured",
       "observed": true,
-      "license": "Public U.S. Space Force GP orbit elements republished by CelesTrak; CelesTrak usage terms apply and require review",
+      "license": "Free public data; usage policy (no licence text); no attribution requirement stated. Limits: GP data updates every 2 h (SupGP 2 h minimum, EOP daily, space weather 3 h); do not query directory pages more than once/hour; stop all requests >=15 min after a 500/503 and on any non-200; request gzip/brotli; prefer CSV over JSON; download once per update. Conditions: Poll no more often than the update interval (>=2 h for GP), stop on non-200, back off 15 min on 5xx, use compression; abusive IPs are firewalled (HTTP 403). Checked 2026-12-06 (celestrak.org/usage-policy.php).",
       "attribution": "Orbit elements from CelesTrak; link to celestrak.org.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_orbital-catalog.mjs"
@@ -2163,9 +2166,9 @@
       "provider": "NASA Earthdata CMR",
       "kind": "structured",
       "observed": true,
-      "license": "U.S. government public metadata; NASA Earthdata terms apply",
+      "license": "NASA full and open data policy (no restrictions on use) - from search snippets of earthdata.nasa.gov; the policy page itself returned HTTP 403 to the fetcher. Limits: CMR enforces unpublished throttling (HTTP 429 'rate exceeded' reported on the Earthdata forum); no official numeric limit found; CMR docs warn about query-length 413. Conditions: Keep request volume modest, back off on 429, use a User-Agent. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy); from search summaries of the official page.",
       "attribution": "NASA Earthdata Common Metadata Repository (CMR); credit the dataset (NSIDC ICESat-2 ATL13 and ATL06).",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_reservoir-levels.mjs"
@@ -2294,9 +2297,9 @@
       "provider": "comtradeapi.un.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit comtradeapi.un.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "UN Comtrade licence agreement (custom); free tier requires registration/subscription key. Limits: free-tier call/record caps exist (sources conflict; not verified); usage monitored for fairness; re-dissemination of data as-is (e.g. via API/file download) restricted. Conditions: Register for a free key; internal/personal use only - do not re-disseminate or republish raw Comtrade data; cite UN Comtrade. Checked 2026-12-06 (comtrade.un.org/licenseagreement.html); from search summaries of the official page.",
+      "attribution": "Cite the data source as 'UN Comtrade'",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-comtrade-bilateral-hs4.mjs"
@@ -2323,9 +2326,9 @@
       "provider": "comtradeplus.un.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit comtradeplus.un.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "UN Comtrade licence agreement (custom); free tier requires registration/subscription key. Limits: free-tier call/record caps exist (sources conflict; not verified); usage monitored for fairness; re-dissemination of data as-is (e.g. via API/file download) restricted. Conditions: Register for a free key; internal/personal use only - do not re-disseminate or republish raw Comtrade data; cite UN Comtrade. Checked 2026-12-06 (comtrade.un.org/licenseagreement.html); from search summaries of the official page.",
+      "attribution": "Cite the data source as 'UN Comtrade'",
+      "status": "reviewed",
       "references": [
         {
           "path": "server/worldmonitor/world-overview/v1/get-event-exposure.ts"
@@ -2499,9 +2502,9 @@
       "provider": "fawazahmed0 currency-api",
       "kind": "structured",
       "observed": true,
-      "license": "CC0-1.0 per the project repository (github.com/fawazahmed0/exchange-api); aggregated daily exchange rates, upstream sources not itemised by the project",
+      "license": "CC0-1.0. Limits: No rate limits (per README); README asks clients to implement a fallback (cdn.jsdelivr.net primary, currency-api.pages.dev fallback). Conditions: Use the jsDelivr URL as primary and pages.dev as fallback as the maintainer requests; data is aggregated from third-party sources, accuracy not guaranteed. Checked 2026-12-06 (github.com/fawazahmed0/exchange-api).",
       "attribution": "Credit the fawazahmed0 currency-api for daily USD reference tables in the World Lens and as a fallback for unreliable Yahoo FX quotes.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_currency-api.mjs"
@@ -2638,9 +2641,9 @@
       "provider": "data-api.ecb.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit data-api.ecb.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "ESCB statistics reuse policy: free reuse if source is quoted. Conditions: Quote the source ('Source: ECB statistics'); do not modify statistics or metadata; public series only; third-party data needs originator permission; follow ECB/NCB disclaimers. Checked 2026-12-06 (www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html).",
+      "attribution": "Source: ECB statistics",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/lib/yield-curves/oecd-lt.mjs"
@@ -2675,9 +2678,9 @@
       "provider": "data.api.abs.gov.au",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit data.api.abs.gov.au and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 (excludes logos, microdata, third-party content). Conditions: Credit ABS; exclusions: microdata, logos, third-party content. Checked 2026-12-06 (www.abs.gov.au/website-privacy-copyright-and-disclaimer).",
+      "attribution": "Attribute the Australian Bureau of Statistics (see 'Attributing ABS material')",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-world-cpi-abs.mjs"
@@ -2703,9 +2706,9 @@
       "provider": "data.ecb.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit data.ecb.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "ESCB statistics reuse policy: free reuse if source is quoted. Conditions: Quote the source ('Source: ECB statistics'); do not modify statistics or metadata; public series only; third-party data needs originator permission; follow ECB/NCB disclaimers. Checked 2026-12-06 (www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html).",
+      "attribution": "Source: ECB statistics",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-fsi-eu.mjs"
@@ -2717,9 +2720,9 @@
       "provider": "data.humdata.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit data.humdata.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Per-dataset licence (CC BY, CC BY-IGO, CC BY-SA, ODbL, CC0, other); HAPI governed by HDX/HAPI Terms of Service. Limits: HAPI: moderate to about 1 request/second; app identifier required; no account needed; OCHA may log API calls. Conditions: Check each dataset's licence field; credit the data owner; HAPI app identifier; do not disrupt the API. Checked 2026-12-06 (docs.humdata.org/about/hdx-terms-of-service); from search summaries of the official page.",
+      "attribution": "Per dataset licence (CC BY: credit, link licence, indicate changes)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_conflict-hapi.mjs"
@@ -2762,9 +2765,9 @@
       "provider": "OpenSanctions",
       "kind": "structured",
       "observed": true,
-      "license": "CC BY-NC 4.0; non-commercial personal use only",
-      "attribution": "Credit OpenSanctions and link to the source dataset; use only for non-commercial personal use.",
-      "status": "terms-review",
+      "license": "CC BY-NC 4.0 (non-commercial); commercial use needs a Screening/Reseller licence. Conditions: Personal, non-commercial use only; do not use for commercial screening or redistribute in products; attribute OpenSanctions; underlying sources may carry their own terms. Checked 2026-12-06 (www.opensanctions.org/licensing/).",
+      "attribution": "Credit OpenSanctions per CC BY-NC 4.0 (no specific wording given)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_world-sanctions.mjs"
@@ -2790,9 +2793,9 @@
       "provider": "data.snb.ch",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit data.snb.ch and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "SNB copyright disclaimer: data may be saved/used for non-commercial purposes with source reference (wording seen on a snb.ch subdomain copy). Conditions: Non-commercial use with source reference; third-party series (e.g. FSO) need rights from the originator; SNB data not intended for financial transactions/benchmarks. Checked 2026-12-06 (www.snb.ch/en/srv/disclaimer_copyright); from search summaries of the official page.",
+      "attribution": "Reference the source (SNB)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-yield-curve-ch.mjs"
@@ -2847,9 +2850,9 @@
       "provider": "International Trade Administration (US Consolidated Screening List)",
       "kind": "structured",
       "observed": true,
-      "license": "US government work. The ITA Data API terms of service (developer.trade.gov/terms-of-service) require the notice: This product uses the International Trade Administration's Data API but is not endorsed or certified by the International Trade Administration.",
-      "attribution": "This product uses the International Trade Administration's Data API but is not endorsed or certified by the International Trade Administration. Verify listings against the Federal Register and the issuing agency.",
-      "status": "terms-review",
+      "license": "ITA Data API Terms of Service (custom); US Government data. Limits: Unspecified; ITA may limit/block calls. Conditions: Show the non-endorsement notice; do not modify ITA content or imply endorsement; CSL is not a substitute for due diligence; may be terminated at ITA's discretion. Checked 2026-12-06 (developer.trade.gov/terms-of-service).",
+      "attribution": "Must display notice that the product 'is not endorsed or certified by the International Trade Administration'",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_csl-sanctions.mjs"
@@ -2878,9 +2881,9 @@
       "provider": "data.weather.gov.hk",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit data.weather.gov.hk and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "HKO conditions of use: non-commercial reproduction free (no selling or exchanging for gain); commercial use needs written authorisation; data.gov.hk terms allow commercial with attribution. Conditions: Personal non-commercial use fine; credit HKO; do not sell/exchange the materials. Checked 2026-12-06 (www.hko.gov.hk/en/publica/non-commercialuse.htm); from search summaries of the official page.",
+      "attribution": "Acknowledge the Government/HKO as IP owner; reproduce the IP notice",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/natural/western-pacific-cyclones.mjs"
@@ -3162,9 +3165,9 @@
       "provider": "dtmapi.iom.int",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit dtmapi.iom.int and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "IOM DTM Terms and Conditions (custom): 'Materials may be viewed, downloaded, and printed for non-commercial use only'; no resale, redistribution or derivative works. Conditions: Register for a subscription key; private non-commercial display only; credit DTM with the required line; extraction/reproduction/distribution in any form needs IOM's written permission - do not publish or redistribute the data. Checked 2026-12-06 (dtm.iom.int/terms-and-conditions).",
+      "attribution": "'International Organization for Migration (IOM), [month, year], Displacement Tracking Matrix (DTM)' + URL; API citation: 'International Organization for Migration (IOM). Accessed on [date]. DTM API. Displacement Tracking Matrix.'",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-dtm-displacement.mjs"
@@ -3232,9 +3235,9 @@
       "provider": "Element84 Earth Search STAC",
       "kind": "structured",
       "observed": true,
-      "license": "AWS Open Data and dataset-specific collection licenses",
-      "attribution": "Element84 Earth Search; preserve the collection license and link to the item.",
-      "status": "terms-review",
+      "license": "Free-to-use STAC API; Sentinel data under Copernicus free, full and open terms. Conditions: Search-only STAC catalog queries; data is free/open; stay polite. Checked 2026-12-06 (registry.opendata.aws/sentinel-2-l2a-cogs/); from search summaries of the official page.",
+      "attribution": "Use 'Contains modified Copernicus Sentinel data' style credit (standard Copernicus condition; not verified here)",
+      "status": "reviewed",
       "references": [
         {
           "path": "server/worldmonitor/imagery/v1/search-imagery.ts"
@@ -3246,9 +3249,9 @@
       "provider": "earthobservatory.nasa.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "NASA full and open data policy (no restrictions on use) - from search snippets of earthdata.nasa.gov; the policy page itself returned HTTP 403 to the fetcher. Limits: CMR enforces unpublished throttling (HTTP 429 'rate exceeded' reported on the Earthdata forum); no official numeric limit found; CMR docs warn about query-length 413. Conditions: Credit NASA Earth Observatory; images by third parties may carry their own credit lines. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy); from search summaries of the official page.",
       "attribution": "Credit earthobservatory.nasa.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-climate-news.mjs"
@@ -3260,9 +3263,9 @@
       "provider": "earthquake.usgs.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit earthquake.usgs.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "U.S. Public Domain (USGS-authored); some third-party items copyrighted. Conditions: Credit USGS; do not use USGS identifier in a way implying endorsement. Checked 2026-12-06 (www.usgs.gov/information-policies-and-instructions/copyrights-and-credits).",
+      "attribution": "Credit requested: 'U.S. Geological Survey' / 'Department of the Interior/USGS'",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-earthquakes.mjs"
@@ -3274,9 +3277,9 @@
       "provider": "ec.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit ec.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 for editorial content; Eurostat statistical data reusable commercially and non-commercially with acknowledgement (Decision 2011/833/EU). Conditions: Acknowledge the source. Non-commercial-only exceptions: data from non-Eurostat sources, co-publications, data for countries outside EU/EFTA/candidates, some CH/LI/AT trade detail. Logos excluded. Checked 2026-12-06 (ec.europa.eu/eurostat/en/help/copyright-notice).",
+      "attribution": "Acknowledge Eurostat/European Commission as source and indicate changes; datasets cited by DOI/title+link",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_eurostat-utils.mjs"
@@ -3488,9 +3491,9 @@
       "provider": "energy.ec.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit energy.ec.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 for editorial content; Eurostat statistical data reusable commercially and non-commercially with acknowledgement (Decision 2011/833/EU). Conditions: Acknowledge the source. Non-commercial-only exceptions: data from non-Eurostat sources, co-publications, data for countries outside EU/EFTA/candidates, some CH/LI/AT trade detail. Logos excluded. Checked 2026-12-06 (ec.europa.eu/eurostat/en/help/copyright-notice).",
+      "attribution": "Acknowledge Eurostat/European Commission as source and indicate changes; datasets cited by DOI/title+link",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/backfill-fuel-prices-prev.mjs"
@@ -3620,9 +3623,9 @@
       "provider": "eonet.gsfc.nasa.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "NASA full and open data policy (no restrictions on use) - from search snippets of earthdata.nasa.gov; the policy page itself returned HTTP 403 to the fetcher. Limits: CMR enforces unpublished throttling (HTTP 429 'rate exceeded' reported on the Earthdata forum); no official numeric limit found; CMR docs warn about query-length 413. Conditions: Keep request volume modest, back off on 429, use a User-Agent. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy); from search summaries of the official page.",
       "attribution": "Credit eonet.gsfc.nasa.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-natural-events.mjs"
@@ -3736,9 +3739,9 @@
       "provider": "eur-lex.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit eur-lex.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Legal documents reusable for commercial or non-commercial purposes (Decision 2011/833/EU); editorial content and consolidated texts CC BY 4.0; metadata CC0 1.0. Conditions: Credit EUR-Lex/EU; third-party rights and industrial-property items (e.g. International Accounting Standards) excluded; EUR-Lex logo needs consent; keep SPARQL/web-service use modest. Checked 2026-12-06 (eur-lex.europa.eu/content/legal-notice/legal-notice.html).",
+      "attribution": "Acknowledge the source and indicate changes (CC BY 4.0 material); none for CC0 metadata",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-policy.mjs"
@@ -3821,9 +3824,9 @@
       "provider": "export.arxiv.org",
       "kind": "feed+structured",
       "observed": true,
-      "license": "Provider terms for this feed publisher; verify before redistribution",
+      "license": "Metadata CC0 1.0; e-prints carry their own licences. Limits: No more than one request every 3 seconds, single connection, across all machines you control. Conditions: Max 1 request / 3 s with one connection; do not store or serve PDFs/source files unless the licence permits; do not imply arXiv endorsement; do not circumvent limits. Checked 2026-12-06 (info.arxiv.org/help/api/tou.html).",
       "attribution": "Credit export.arxiv.org and link to the original feed publisher.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-research.mjs"
@@ -3838,9 +3841,9 @@
       "provider": "ezamowienia.gov.pl",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Platform API Regulamin (terms); no explicit open licence found. Limits: Free, no access application needed for BZP webservice; PDF regulations not read in full. Conditions: Follow the API Regulamin (Attachment 3 describes BZP integration); keep polling low-frequency. Checked 2026-12-06 (media.ezamowienia.gov.pl/pod/2023/01/Regulamin-korzystania-z-API.pdf); from search summaries of the official page.",
       "attribution": "Credit ezamowienia.gov.pl and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-tender-feeds.mjs"
@@ -3852,9 +3855,9 @@
       "provider": "factchecktools.googleapis.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit factchecktools.googleapis.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Google API Terms of Service. Limits: API key required for Claim Search; quotas not stated on page. Conditions: Use own API key; comply with Google API ToS; show the dataCommons contribution notice if the data is displayed. Checked 2026-12-06 (developers.google.com/fact-check/tools/api).",
+      "attribution": "Clients must tell users that the client contributes data to dataCommons (per Google page)",
+      "status": "reviewed",
       "references": [
         {
           "path": "server/_shared/fact-checks.ts"
@@ -3936,9 +3939,9 @@
       "provider": "fdw.fews.net",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit fdw.fews.net and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Custom use and attribution policy (no named open licence). Conditions: Use only Public-tier data; attribute per metadata; no endorsement claims; third-party records follow the primary source's policy. Checked 2026-12-06 (help.fews.net/fdp/data-and-information-use-and-attribution-policy); from search summaries of the official page.",
+      "attribution": "Attribute as indicated in the metadata included with each data record; do not imply FEWS NET endorsement or use its logos",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/lib/food-prices-adapters/fews.mjs"
@@ -4058,9 +4061,9 @@
       "provider": "FINRA",
       "kind": "structured",
       "observed": true,
-      "license": "FINRA feed terms",
+      "license": "Custom website terms of use. Limits: Terms bar bulk copying, scraping/data-mining tools and circumventing request-volume limits; RSS feeds are not addressed. Conditions: Only consume the published RSS feed at low frequency (daily is fine); do not scrape the HTML site; personal non-commercial/professional use only; no database building from the site. Checked 2026-12-06 (www.finra.org/terms-of-use); from search summaries of the official page.",
       "attribution": "Financial Industry Regulatory Authority (FINRA); link to the original notice.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-regulatory-actions.mjs"
@@ -4174,9 +4177,9 @@
       "provider": "feodotracker.abuse.ch",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "CC0 for Feodo Tracker, SSL Blacklist, YARAify. Limits: Terms prohibit high-volume automated access; query and export volume limited to what is reasonable for non-commercial use; platform access is for authenticated users (auth.abuse.ch). Conditions: Use an auth key if the endpoint requires it; poll rarely (daily); personal non-commercial use; no AI-model training with the data without consent. Checked 2026-12-06 (abuse.ch/terms-of-use/).",
       "attribution": "Credit feodotracker.abuse.ch and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-cyber-threats.mjs"
@@ -4247,9 +4250,9 @@
       "provider": "finnhub.io",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Commercial ToS; personal plan for non-professional use. Limits: Plan-based API limits plus a 30 calls/second cap; no redistribution or sharing of data or derived results with third parties. Conditions: Use your own API key on a plan that permits personal use; non-professional only; do not share/redistribute data; delete data when subscription ends. Checked 2026-12-06 (finnhub.io/terms-of-service).",
       "attribution": "Credit finnhub.io and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "api/symbol-search.ts"
@@ -4282,9 +4285,9 @@
       "provider": "NASA FIRMS",
       "kind": "structured",
       "observed": true,
-      "license": "NASA FIRMS provider terms apply; redistribution terms require review",
-      "attribution": "Credit NASA FIRMS and link to the original upstream API or dataset.",
-      "status": "terms-review",
+      "license": "NASA open data policy: free and open, CC0 unless an item is marked with a restriction. Limits: MAP_KEY required; 5000 transactions per 10-minute interval (multi-day requests count as several). Conditions: Free MAP_KEY; stay within 5000 transactions/10 min; acknowledge NASA FIRMS where data is displayed. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy); from search summaries of the official page.",
+      "attribution": "Acknowledgement requested (FIRMS/LANCE/ESDIS); data provided 'as is'",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
@@ -4308,9 +4311,9 @@
       "provider": "fiscaldata.treasury.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Offered free, without restriction (commercial or non-commercial). Conditions: Use GET requests only. Checked 2026-12-06 (fiscaldata.treasury.gov/api-documentation/).",
       "attribution": "Credit fiscaldata.treasury.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-impact-links.mjs"
@@ -4401,9 +4404,9 @@
       "provider": "fred.stlouisfed.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit fred.stlouisfed.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "FRED API Terms of Use. Limits: Bandwidth/transaction limits may be imposed at any time; no unreasonable bandwidth; cannot replicate the FRED website experience. Conditions: Own API key; show the required notice in the product; for third-party copyrighted series (e.g. OECD-sourced) only personal use unless owner permits. Checked 2026-12-06 (fred.stlouisfed.org/docs/api/terms_of_use.html).",
+      "attribution": "App must prominently display: 'This product uses the FRED(R) API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.'",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-oecd-cli.mjs"
@@ -4418,9 +4421,9 @@
       "provider": "freeipapi.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Custom terms; free plan. Limits: Free: 10 requests per 10 s, max 60 requests/minute; abuse or limit bypass may lead to suspension. Conditions: Stay under 60 requests/minute; no limit circumvention. Checked 2026-12-06 (freeipapi.com/terms); from search summaries of the official page.",
       "attribution": "Credit freeipapi.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-cyber-threats.mjs"
@@ -4540,9 +4543,9 @@
       "provider": "geospatial-usace.opendata.arcgis.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Public domain (US Gov work); older data.gov record lists USA.gov public domain label. Conditions: Dataset is a publicly-releasable DoD product; some sites are omitted for security. Checked 2026-12-06 (catalog.data.gov/dataset/military-installations-ranges-and-training-areas).",
       "attribution": "Credit geospatial-usace.opendata.arcgis.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/fetch-mirta-bases.mjs"
@@ -4563,9 +4566,9 @@
       "provider": "NASA GIBS",
       "kind": "structured",
       "observed": true,
-      "license": "NASA Earth science data are openly shared without restriction (CC0 unless marked); GIBS asks clients to acknowledge it",
-      "attribution": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
-      "status": "terms-review",
+      "license": "NASA open data policy (free and open). Conditions: Acknowledge GIBS/LANCE/ESDIS in the UI or docs; imagery provided 'as is'. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy); from search summaries of the official page.",
+      "attribution": "Acknowledgement requested naming LANCE, GIBS and ESDIS when GIBS is used in a client",
+      "status": "reviewed",
       "references": [
         {
           "path": "src/services/orbital/archive-gibs.ts"
@@ -4680,9 +4683,9 @@
       "provider": "gml.noaa.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit gml.noaa.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "NOAA GML/CCGG Data Policy (public data, credit expected; US Gov work). Conditions: Credit GML and cite the dataset; the policy asks to be informed for publications (co-authorship norm) - not relevant to a personal dashboard. Checked 2026-12-06 (www.gml.noaa.gov/ccgg/data/datause.html); from search summaries of the official page.",
+      "attribution": "'Data/Image provided by NOAA Global Monitoring Laboratory, Boulder, Colorado, USA' plus dataset citation (e.g. DOI 10.15138/yaf1-bk21 for Mauna Loa CO2)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-co2-monitoring.mjs"
@@ -4708,9 +4711,9 @@
       "provider": "gpsjam.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit gpsjam.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/fetch-gpsjam.mjs"
@@ -4797,9 +4800,9 @@
       "provider": "hapi.humdata.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit hapi.humdata.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "HAPI Terms of Service; dataset licences vary per source dataset (no single named licence). Limits: About 1 request per second requested; max 10,000 entries per call; 'app identifier' parameter required; no account needed. Conditions: Send the app_identifier (base64 of app name + email); keep ~1 req/s; do not interfere with the service; check licence of the underlying dataset when redistributing. Checked 2026-12-06 (docs.humdata.org/about/hdx-terms-of-service/hapi-terms-of-service).",
+      "attribution": "not stated (disclaimer: data does not reflect OCHA/UN opinion or endorsement)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_conflict-hapi.mjs"
@@ -5219,9 +5222,9 @@
       "provider": "ioda.inetintel.cc.gatech.edu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit ioda.inetintel.cc.gatech.edu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-ioda-outages.mjs"
@@ -5233,9 +5236,9 @@
       "provider": "ipinfo.io",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "IPinfo ToS, End-User License for self-service plans. Conditions: Use your own token/plan; data only for personal use within your application; no resale or redistribution. Checked 2026-12-06 (ipinfo.io/terms-of-service).",
       "attribution": "Credit ipinfo.io and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-cyber-threats.mjs"
@@ -5298,8 +5301,8 @@
       "provider": "iss.moex.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit iss.moex.com and link to the original upstream API/dataset.",
+      "license": "Unresolved: MOEX terms pages could not be read (TLS certificate error). A search summary says MOEX market data is for internal, non-commercial use; automated non-display processing may need a contract. Delayed ISS quotes fetched for personal display only. Checked 2026-12-06.",
+      "attribution": "Moscow Exchange (MOEX) ISS; delayed data.",
       "status": "terms-review",
       "references": [
         {
@@ -6089,9 +6092,9 @@
       "provider": "markets.newyorkfed.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit markets.newyorkfed.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Non-exclusive licence to use, copy, distribute, modify content for personal or business purposes. Limits: Automated access allowed provided it does not disable, damage or interfere with the site. Conditions: Do not impair the site; modified content must be labelled and not attributed to NY Fed; keep reference-rate disclaimers. Checked 2026-12-06 (www.newyorkfed.org/privacy/termsofuse).",
+      "attribution": "'(c) [year] Federal Reserve Bank of New York' plus reference to the Terms of Use; reference rates need specific notices",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_funding-stress.mjs"
@@ -6669,9 +6672,9 @@
       "provider": "news.usni.org",
       "kind": "feed+structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit news.usni.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "All rights reserved. Limits: Republishing needs prior written consent; fetch of terms page returned 403. Conditions: Only read headlines/short excerpts from the RSS feed with a link back; do not republish full articles; the fleet-tracker structured extraction is not covered by any permission found. Checked 2026-12-06 (www.usni.org/terms-use); from search summaries of the official page.",
+      "attribution": "credit USNI News",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/personal-collector-tasks.cjs"
@@ -6755,9 +6758,9 @@
       "provider": "NSIDC",
       "kind": "structured",
       "observed": true,
-      "license": "U.S. government/public dataset terms; collection-specific license applies",
-      "attribution": "National Snow and Ice Data Center (NSIDC); link to the dataset.",
-      "status": "terms-review",
+      "license": "Free; NASA data policy (CC0 for NASA-led mission data unless marked); most NSIDC data open access. Conditions: Cite the dataset in documentation; check product-specific restrictions. Checked 2026-12-06 (nsidc.org/about/data-use-and-copyright); from search summaries of the official page.",
+      "attribution": "Cite the product (citation on each product landing page); NSIDC photo credit line when applicable",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-climate-ocean-ice.mjs"
@@ -6845,9 +6848,9 @@
       "provider": "NSIDC",
       "kind": "structured",
       "observed": true,
-      "license": "U.S. government/public dataset terms; collection-specific license applies",
-      "attribution": "National Snow and Ice Data Center (NSIDC); link to the dataset.",
-      "status": "terms-review",
+      "license": "Free; most data open; NASA data policy for DAAC data. Conditions: Cite dataset; check product-specific restrictions. Checked 2026-12-06 (nsidc.org/about/data-use-and-copyright).",
+      "attribution": "Cite product per landing page; generic credit 'National Snow and Ice Data Center' for images",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-reservoir-levels.mjs"
@@ -6927,9 +6930,9 @@
       "provider": "ocds-api.etenders.gov.za",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "ODC PDDL (public domain) per Open Contracting Data Registry. Conditions: Data is voluntary and incomplete; be gentle with request rate. Checked 2026-12-06 (data.etenders.gov.za/Home/LearnMore).",
       "attribution": "Credit ocds-api.etenders.gov.za and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-tender-feeds.mjs"
@@ -6992,9 +6995,9 @@
       "provider": "oilprice.com",
       "kind": "feed+structured",
       "observed": true,
-      "license": "Provider terms for this feed publisher; verify before redistribution",
-      "attribution": "Credit oilprice.com and link to the original feed publisher.",
-      "status": "terms-review",
+      "license": "All rights reserved; personal non-commercial use only. Limits: Section 10(b) bans robots/spiders/automatic devices to monitor or copy pages without written permission; RSS not addressed. Conditions: Use only the public RSS feed, store titles/links, do not scrape article pages (energy-intelligence seeder must not fetch full pages); personal non-commercial. Checked 2026-12-06 (oilprice.com/terms-and-conditions).",
+      "attribution": "keep attribution/proprietary notices",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-energy-intelligence.mjs"
@@ -7023,9 +7026,9 @@
       "provider": "onemileatatime.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "All rights reserved. Limits: Automated tools (bots, spiders, scrapers) not allowed without prior permission; RSS not addressed. Conditions: Use only the published RSS feed (headline + link), not HTML scraping; no solicitation using retrieved data. Checked 2026-12-06 (onemileatatime.com/terms-of-use/).",
       "attribution": "Credit onemileatatime.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-aviation.mjs"
@@ -7049,9 +7052,9 @@
       "provider": "open.iub.gov.lv",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "CC0 (Public Domain). Conditions: From 2026 files are JSON-only on open.iub.gov.lv. Checked 2026-12-06 (www.iub.gov.lv/en/open-data).",
       "attribution": "Credit open.iub.gov.lv and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-tender-feeds.mjs"
@@ -7063,9 +7066,9 @@
       "provider": "opendap.earthdata.nasa.gov",
       "kind": "structured",
       "observed": true,
-      "license": "NASA Earth science data are openly accessible; Earthdata Login is required for this service.",
-      "attribution": "NASA OMI/Aura OMNO2d (GES DISC).",
-      "status": "terms-review",
+      "license": "NASA open data policy (free and open, CC0 unless marked). Limits: Earthdata Login (free account/token) is required for most OPeNDAP access; no numeric limit found. Conditions: Use own Earthdata Login credentials/token via loadEnvFile; do not share the token; cite dataset DOI. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy).",
+      "attribution": "Acknowledge/cite dataset (e.g. the OMI/TROPOMI NO2 product DOI)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-no2-activity.mjs"
@@ -7091,9 +7094,9 @@
       "provider": "adsb.fi Open Data",
       "kind": "structured",
       "observed": true,
-      "license": "Public API restricted to personal, non-commercial use; 1 request/second limit",
-      "attribution": "adsb.fi; cite and link to https://github.com/adsbfi/opendata and comply with its non-commercial restriction.",
-      "status": "terms-review",
+      "license": "Personal, non-commercial use only; no licensing/sale/rental. Limits: Public endpoints: 1 request/second; repeated 4xx/429 can trigger temporary IP restriction. Conditions: Personal non-commercial use; max 1 req/s; attribute adsb.fi; no data resale. Checked 2026-12-06 (github.com/adsbfi/opendata).",
+      "attribution": "Credit adsb.fi and link to its homepage",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-military-flights.mjs"
@@ -7145,9 +7148,9 @@
       "provider": "opensky-network.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit opensky-network.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "OpenSky terms/data licence: non-profit research, education, internal testing, government; commercial needs a licence. Limits: Credit-based; HTTP 429 with retry-after when exhausted; anonymous quota is small (figures unverified: ~400/day anonymous, 4000 registered). Conditions: Non-commercial only; prefer a registered account; honour X-Rate-Limit-Remaining and retry-after. Checked 2026-12-06 (opensky-network.org/about/terms-of-use); from search summaries of the official page.",
+      "attribution": "cite OpenSky when publishing (not verified)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/personal-providers.cjs"
@@ -7210,9 +7213,9 @@
       "provider": "otx.alienvault.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "OTX End-User Agreement: free for non-commercial use. Limits: No official numeric limit; agreement bars copying/downloading portions of OTX beyond intended use and sharing private indicators. Conditions: Own OTX API key; non-commercial; do not redistribute private pulses; poll sparingly. Checked 2026-12-06 (levelblue.com/terms/otx-eula).",
       "attribution": "Credit otx.alienvault.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
@@ -7343,9 +7346,9 @@
       "provider": "phys.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit phys.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "All rights reserved; personal non-commercial use. Limits: Terms do not mention scraping/RSS; republication needs written permission; no AI/ML training use. Conditions: Consume the public RSS feed only (headline + link); do not republish full articles. Checked 2026-12-06 (sciencex.com/help/terms/).",
+      "attribution": "credit Phys.org and link to the original article",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-climate-news.mjs"
@@ -7394,9 +7397,9 @@
       "provider": "Microsoft Planetary Computer",
       "kind": "structured",
       "observed": true,
-      "license": "Copernicus Sentinel data under the Copernicus open licence; Landsat data are USGS public domain; Planetary Computer terms of use apply",
-      "attribution": "Microsoft Planetary Computer; credit \"Contains modified Copernicus Sentinel data\" or \"Landsat imagery courtesy of the U.S. Geological Survey\" and link to the item.",
-      "status": "terms-review",
+      "license": "Supplemental Terms for Planetary Computer previews; per-dataset licences (e.g. Sentinel-2) differ. Limits: STAC metadata API needs no account; data assets need an expiring SAS token; tokens are personal, non-transferable; rate limiting applies, subscription key optional. Conditions: Obtain tokens via the official token endpoint; do not share tokens; check per-dataset licences. Checked 2026-12-06 (planetarycomputer.microsoft.com/terms); from search summaries of the official page.",
+      "attribution": "per dataset",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_orbital-change.mjs"
@@ -7417,9 +7420,9 @@
       "provider": "pncp.gov.br",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit pncp.gov.br and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-tender-feeds.mjs"
@@ -7507,8 +7510,8 @@
       "provider": "portwatch.imf.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit portwatch.imf.org and link to the original upstream API/dataset.",
+      "license": "Unresolved: no PortWatch-specific licence found. IMF terms allow reuse with attribution but prohibit bulk download by automated technology without permission; PortWatch is polled in small daily requests. Checked 2026-12-06.",
+      "attribution": "Source: International Monetary Fund, PortWatch, link to the dataset.",
       "status": "terms-review",
       "references": [
         {
@@ -7645,9 +7648,9 @@
       "provider": "public-api.prozorro.gov.ua",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit public-api.prozorro.gov.ua and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-tender-feeds.mjs"
@@ -7687,9 +7690,9 @@
       "provider": "publications.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit publications.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 for editorial content; reuse policy per Commission Decision 2011/833/EU (not mentioned on the page); EUR-Lex has its own notice. Limits: No SPARQL/Cellar access rules on the page; contact op-copyright@publications.europa.eu for CELLAR reuse. Conditions: Credit the EU; fair-use polling of the SPARQL endpoint (daily); third-party material excluded; EUR-Lex notice applies for legal texts. Checked 2026-12-06 (op.europa.eu/en/web/about-us/legal-notices/publications-office-of-the-european-union-copyright).",
+      "attribution": "Credit the EU as source and note modifications",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-policy.mjs"
@@ -7724,9 +7727,9 @@
       "provider": "qevdnlpgjxpwusesmtpx.supabase.co",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit qevdnlpgjxpwusesmtpx.supabase.co and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/fetch-pizzint-bases.mjs"
@@ -7958,9 +7961,9 @@
       "provider": "reliefweb.int",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit reliefweb.int and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "ReliefWeb Terms & Conditions; most content owned by contributing partners. Limits: Pre-approved appname required on every request (enforced from 1 November 2025); limit parameter max 1000; calls may be logged. Conditions: Register an appname; poll modestly; link to original source; do not republish partner content wholesale. Checked 2026-12-06 (apidoc.reliefweb.int/).",
+      "attribution": "Respect source publishers' rights; credit ReliefWeb and original source (exact wording not found)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-climate-news.mjs"
@@ -8285,9 +8288,9 @@
       "provider": "sanctionslistservice.ofac.treas.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "US Gov work; public sanctions data. Limits: OFAC: scheduled downloads of list files are the expected practice; the free search tool must not be driven by automated systems; only GET requests for file retrieval. Conditions: Download list files / delta files via SLS URLs (GET), not the search UI; send User-Agent. Checked 2026-12-06 (ofac.treasury.gov/sanctions-list-service).",
       "attribution": "Credit sanctionslistservice.ofac.treas.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-impact-links.mjs"
@@ -8301,15 +8304,10 @@
       "host": "scanner.tradingview.com",
       "provider": "TradingView",
       "kind": "structured",
-      "observed": true,
+      "observed": false,
       "license": "TradingView terms; the screener scan endpoint is undocumented and redistribution requires review",
       "attribution": "TradingView; link to the S&P 500 stock screener.",
-      "status": "terms-review",
-      "references": [
-        {
-          "path": "scripts/_sp500-breadth.mjs"
-        }
-      ]
+      "status": "excluded"
     },
     {
       "host": "sccd.royalnavy.mod.uk",
@@ -8399,9 +8397,9 @@
       "provider": "sdmx.oecd.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit sdmx.oecd.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 by default for content published from 1 July 2024; earlier data under terms similar to CC BY 4.0 (commercial and non-commercial). Limits: API rate limit reported as 20 queries/min and 60 data downloads/hour (raised from 20); exceeding it triggers a temporary block; no VPN/anonymised traffic; cache and use updatedAfter. Conditions: Cache results; stay below 60 downloads/hour and 20 queries/minute; attribute the OECD; third-party data excluded. Checked 2026-12-06 (www.oecd.org/en/about/terms-conditions.html); from search summaries of the official page.",
+      "attribution": "Credit the OECD (CC BY 4.0 attribution) and indicate changes",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-oecd-cli.mjs"
@@ -8413,9 +8411,9 @@
       "provider": "sealevel.nasa.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit sealevel.nasa.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "NASA open data policy (free and open, CC0 unless marked); NASA media guidelines for imagery. Conditions: Credit NASA; fetch daily or less. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy).",
+      "attribution": "Credit NASA/JPL (not verified for this site)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-climate-ocean-ice.mjs"
@@ -8445,9 +8443,9 @@
       "provider": "search.worldbank.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit search.worldbank.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 for open datasets (some exceptions: ODbL, microdata licence, third-party/custom); the general website terms (non-datasets) allow non-commercial use only. Limits: API use must not be excessive or abusive (as judged by WBG); must use latest API version. Conditions: Attribute World Bank; no excessive requests; for non-dataset 'Materials' (e.g. procurement notices from search.worldbank.org) only non-commercial use is allowed - fine for personal use. Checked 2026-12-06 (datacatalog.worldbank.org/public-licenses).",
+      "attribution": "Appropriate credit and indication of changes; name the World Bank Group as source",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-global-tenders.mjs"
@@ -8606,9 +8604,9 @@
       "provider": "severeweather.wmo.int",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit severeweather.wmo.int and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Information 'free for re-use by media or other websites'; no named open licence. Conditions: Credit the issuing national authority; do not imply WMO endorsement; each CAP alert may carry its originator's own conditions. Checked 2026-12-06 (severeweather.wmo.int/note.html).",
+      "attribution": "Credit the issuing body (relevant RSMC, TCWC or NMHS); WMO name/logo cannot be used by third parties without authorisation",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_weather-alert-select.mjs"
@@ -8666,9 +8664,9 @@
       "provider": "simpleflying.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit simpleflying.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "All rights reserved; personal non-commercial use only. Limits: Scraping, auto-downloading and data mining are prohibited (section 15); RSS feeds may be used but not altered (section 7); no AI/ML use. Conditions: Use only the unmodified RSS feed; no HTML scraping; headline plus link; personal non-commercial. Checked 2026-12-06 (www.valnetinc.com/en/terms-of-use).",
+      "attribution": "Link and brand credit for reproduction",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-aviation.mjs"
@@ -8729,9 +8727,9 @@
       "provider": "SlideRule Earth",
       "kind": "structured",
       "observed": true,
-      "license": "Public NASA-funded processing service; output carries the source dataset terms (ICESat-2 ATL13 and ATL06, NSIDC)",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Processed with SlideRule Earth (slideruleearth.io); credit NASA ICESat-2 ATL13 and ATL06 (NSIDC).",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_reservoir-levels.mjs"
@@ -8743,9 +8741,9 @@
       "provider": "SlideRule Earth",
       "kind": "structured",
       "observed": true,
-      "license": "Public NASA-funded processing service; output carries the source dataset terms (ICESat-2 ATL13 and ATL06, NSIDC)",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Processed with SlideRule Earth (slideruleearth.io); credit NASA ICESat-2 ATL13 and ATL06 (NSIDC).",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-reservoir-levels.mjs"
@@ -8826,9 +8824,9 @@
       "kind": "structured",
       "observed": true,
       "catalogActive": false,
-      "license": "RIPEstat Service Terms section 3.3: commercial reuse and redistribution require prior written RIPE NCC permission. Integration disabled by default until authorized.",
-      "attribution": "RIPEstat / RIPE NCC; routing origins from RIS and ASN holders from WHOIS; optional reverse DNS. Not attacker attribution. See https://www.ripe.net/about-us/legal/ripestat-service-terms-and-conditions/.",
-      "status": "terms-review",
+      "license": "RIPEstat Service Terms and Conditions (no open licence). Limits: No request cap, but register if more than 1,000 requests/day; max 8 concurrent requests per IP; set the sourceapp parameter. Conditions: Permitted purposes: network analysis, monitoring, debugging, research; commercial use needs written permission; no repackaging or redistribution of data; send sourceapp. Checked 2026-12-06 (www.ripe.net/about-us/legal/ripestat-service-terms-and-conditions).",
+      "attribution": "If publishing research from the service, credit the RIPE NCC and the original data source and email stat@ripe.net",
+      "status": "reviewed",
       "references": [
         {
           "path": "server/worldmonitor/cyber/v1/get-network-info.ts"
@@ -8871,9 +8869,9 @@
       "provider": "stats.bis.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit stats.bis.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "BIS statistics: use unrestricted provided BIS is named as source and no endorsement implied; general website terms allow non-commercial redistribution. Limits: APIs provided as-is; BIS may limit or suspend access (including by IP) in case of misuse; no numeric limit. Conditions: Cite BIS; do not imply endorsement; avoid heavy API use (daily fetch). Checked 2026-12-06 (www.bis.org/terms_statistics.htm); from search summaries of the official page.",
+      "attribution": "Name the BIS as the source (use the citation field in the data export menu)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-bis-data.mjs"
@@ -9090,9 +9088,9 @@
       "provider": "storage.data.gov.my",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit storage.data.gov.my and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 per DOSM catalogue (Malay page); Malaysia Government Open Data Terms of Use 1.0 allow copying and commercial use with credit. Limits: DOSM says the catalogue is not available via API; use the download links. Conditions: Attribute DOSM; download monthly files only when they change. Checked 2026-12-06 (open.dosm.gov.my/data-catalogue/pricecatcher).",
+      "attribution": "Credit DOSM/the data owner and link to the terms",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/lib/food-prices-adapters/pricecatcher.mjs"
@@ -9118,9 +9116,9 @@
       "provider": "api.gdeltproject.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit storage.googleapis.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "GDELT terms: free for unlimited and unrestricted use (academic, commercial, governmental); redistribution allowed. Conditions: Cite the GDELT Project and link to gdeltproject.org wherever data is shown or redistributed. Checked 2026-12-06 (www.gdeltproject.org/about.html).",
+      "attribution": "Must include a citation to the GDELT Project and a link to https://www.gdeltproject.org/",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_conflict-gdelt-bulk.mjs"
@@ -9394,9 +9392,9 @@
       "provider": "tenders.go.ke",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit tenders.go.ke and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-tender-feeds.mjs"
@@ -9408,9 +9406,9 @@
       "provider": "tenders.procurement.gov.ge",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit tenders.procurement.gov.ge and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "'No Copyright' per Open Contracting Data Registry (retrieved Jan 2023). Limits: open API/bulk reported; none stated. Conditions: Do not imply endorsement; the registry entry is secondary and dated. Checked 2026-12-06 (data.open-contracting.org/en/publication/24).",
+      "attribution": "do not imply the author endorses your use",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-tender-feeds.mjs"
@@ -9528,9 +9526,9 @@
       "provider": "thedocs.worldbank.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit the World Bank Prospects Group and link to the Pink Sheet.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 for open datasets; Pink Sheet is World Bank commodity data (licence on the data catalog entry not read). Limits: avoid excessive/abusive request volume. Conditions: Credit the World Bank; fetch the monthly Excel file at most once a month. Checked 2026-12-06 (datacatalog.worldbank.org/public-licenses).",
+      "attribution": "World Bank Group as source with indication of changes",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-pink-sheet.mjs"
@@ -9639,9 +9637,9 @@
       "provider": "thepointsguy.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "All rights reserved; personal non-commercial use only. Limits: Robots, spiders, scrapers and similar tools need prior written permission; text and data mining and AI use prohibited; RSS not mentioned. Conditions: Only consume the published RSS feed (headline + link); no HTML scraping; no AI/ML processing of the content. Checked 2026-12-06 (thepointsguy.com/terms-of-use/).",
       "attribution": "Credit thepointsguy.com and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-aviation.mjs"
@@ -9712,9 +9710,9 @@
       "provider": "thinkglobalhealth.github.io",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit thinkglobalhealth.github.io and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-disease-outbreaks.mjs"
@@ -9785,9 +9783,9 @@
       "provider": "tools.cdc.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit tools.cdc.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Most CDC information is public domain (not subject to copyright); CDC logo is not; content syndication requires registration (email, organisation, domain). Limits: Syndicated content may change without notice; usage guidelines at tools.cdc.gov (not read). Conditions: Cite CDC; do not use the CDC logo; follow syndication usage guidelines; poll daily at most. Checked 2026-12-06 (cdc.gov/other/agencymaterials.html); from search summaries of the official page.",
+      "attribution": "Cite CDC as the source",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-disease-outbreaks.mjs"
@@ -9813,9 +9811,9 @@
       "provider": "travel.state.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "State Department content generally public domain; only State Department photos are public domain on this site, other photos copyrighted. Conditions: Use advisory text only, do not reuse copyrighted photos or seals/logos; link to the source. Checked 2026-12-06 (www.travel.state.gov/content/travel/en/copyright-disclaimer.html); from search summaries of the official page.",
       "attribution": "Credit travel.state.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-security-advisories.mjs"
@@ -9983,9 +9981,9 @@
       "provider": "ucdpapi.pcr.uu.se",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit ucdpapi.pcr.uu.se and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0. Limits: API token and daily request cap not confirmed (docs at ucdp.uu.se/apidocs not read). Conditions: Cite the dataset publications; respect any API token and daily cap shown in the UCDP API docs. Checked 2026-12-06 (ucdp.uu.se/downloads/); from search summaries of the official page.",
+      "attribution": "Cite the publications listed with each dataset",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
@@ -10091,9 +10089,9 @@
       "provider": "unstats.un.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit unstats.un.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "UN terms of use: personal, non-commercial use. Conditions: Personal non-commercial use and acknowledgement. Commercial reuse needs UN permission. Checked 2026-12-06 (www.un.org/en/about-us/terms-of-use); from search summaries of the official page.",
+      "attribution": "Credit United Nations as source",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/build-un-m49-regions.mjs"
@@ -10105,9 +10103,9 @@
       "provider": "urlhaus-api.abuse.ch",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Free under fair-use principles; separate data licence not stated on API page. Limits: Auth-Key required (free); dumps regenerate every 5 minutes, do not fetch more often. Conditions: Free Auth-Key from the abuse.ch portal; fair use; commercial or for-profit use may need a paid subscription; no more than one fetch per 5 minutes. Checked 2026-12-06 (urlhaus.abuse.ch/api/).",
       "attribution": "Credit urlhaus-api.abuse.ch and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/local/local-api-server.mjs"
@@ -10308,9 +10306,9 @@
       "provider": "wabi-europe-north-b-api.analysis.windows.net",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit wabi-europe-north-b-api.analysis.windows.net and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-hormuz.mjs"
@@ -10350,9 +10348,9 @@
       "provider": "ENTSO-E Transparency Platform",
       "kind": "structured",
       "observed": true,
-      "license": "ENTSO-E Transparency Platform terms",
-      "attribution": "ENTSO-E Transparency Platform; link to the returned dataset.",
-      "status": "terms-review",
+      "license": "ENTSO-E Terms of Use; some data on a Free Re-use list. Limits: Security token required; about 400 requests/min. Conditions: Register, request RESTful API access, use your own token. Re-publication limited to data on the Free Re-use list; personal display is the intended API use. Checked 2026-12-06 (transparency.entsoe.eu (Terms of Use and List of Data Available for Free Re-use; page not fetchable)); from search summaries of the official page.",
+      "attribution": "Not confirmed",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-electricity-prices.mjs"
@@ -10392,8 +10390,8 @@
       "provider": "webgate.ec.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit webgate.ec.europa.eu and link to the original upstream API/dataset.",
+      "license": "Unresolved: the FSF licence page could not be read (redirect loop). Commission content is reusable under Decision 2011/833/EU (CC BY 4.0); the FSF documents a crawler download URL with a shared token. Checked 2026-12-06.",
+      "attribution": "European Commission, EU Financial Sanctions Files; indicate changes.",
       "status": "terms-review",
       "references": [
         {
@@ -10627,9 +10625,9 @@
       "provider": "ws.cso.ie",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit ws.cso.ie and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0. Conditions: Attribution; CSO logo not for commercial or misleading use. Checked 2026-12-06 (www.cso.ie/en/aboutus/whoweare/copyrightpolicy).",
+      "attribution": "Acknowledge CSO, e.g. Contains Irish Public Sector Data licensed under CC BY 4.0",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/lib/food-prices-adapters/cso.mjs"
@@ -10752,9 +10750,9 @@
       "provider": "www.afro.who.int",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.afro.who.int and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "WHO publications CC BY-NC-SA 3.0 IGO; web content for research or private study, not commercial. Conditions: Non-commercial only; credit WHO; no endorsement implied. Checked 2026-12-06 (www.who.int/about/policies/publishing/copyright).",
+      "attribution": "Credit WHO as source",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-security-advisories.mjs"
@@ -10822,9 +10820,9 @@
       "provider": "www.alphavantage.co",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "Custom ToS, free API key for non-commercial use. Limits: Free tier 25 requests/day, 5 per minute. Conditions: Own free API key, non-commercial use, stay under the free-tier cap, no redistribution. Checked 2026-12-06 (www.alphavantage.co/terms_of_service/).",
       "attribution": "Credit www.alphavantage.co and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_shared-av.mjs"
@@ -11047,9 +11045,9 @@
       "provider": "www.bankofengland.co.uk",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.bankofengland.co.uk and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Open Government Licence for Database data; some exchange-rate data excluded; personal and internal non-commercial use of site content. Conditions: Attribute under OGL; avoid excessive request rates; check that the yield-curve series is not on the excluded third-party list. Checked 2026-12-06 (www.bankofengland.co.uk/legal).",
+      "attribution": "OGL attribution; SONIA needs a specific statement",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-yield-curve-gb.mjs"
@@ -11219,9 +11217,9 @@
       "provider": "www.carbonbrief.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.carbonbrief.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Creative Commons (version not named); non-commercial, unadapted reproduction with credit. Conditions: Headline and link with credit; no adaptation; no commercial use. Checked 2026-12-06 (www.carbonbrief.org/about).",
+      "attribution": "Credit Carbon Brief and link to the article",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-climate-news.mjs"
@@ -11273,9 +11271,9 @@
       "provider": "www.cbr.ru",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.cbr.ru and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "User agreement: materials usable with rightsholder consent, quotes must link back. Limits: No abnormal load on the website. Conditions: Link to the source; avoid load that disrupts the site. English About page says materials may be reproduced without volume limit. Checked 2026-12-06 (cbr.ru/eng/user_agreement/).",
+      "attribution": "Link back to the website",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-cbr-rates.mjs"
@@ -11427,9 +11425,9 @@
       "provider": "www.climatecentral.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.climatecentral.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Climate Matters graphics CC BY 4.0; terms allow non-commercial, educational and news use. Conditions: Credit Climate Central; non-commercial; keep logo on its graphics. Checked 2026-12-06 (climatecentral.org/what-we-do/legal).",
+      "attribution": "Credit Climate Central",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-climate-news.mjs"
@@ -11518,9 +11516,9 @@
       "provider": "www.contractsfinder.service.gov.uk",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.contractsfinder.service.gov.uk and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Open Government Licence v3.0. Conditions: OGL attribution. Checked 2026-12-06 (www.contractsfinder.service.gov.uk/Home/TermsAndConditions).",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-global-tenders.mjs"
@@ -11783,9 +11781,9 @@
       "provider": "www.ecb.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.ecb.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "ECB copyright with free reuse under conditions. Conditions: Cite ECB, mark modifications, tell paying customers it is free from ECB. Checked 2026-12-06 (www.ecb.europa.eu/services/disclaimer/html/index.en.html).",
+      "attribution": "Cite the ECB as source; state any modifications",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-economic-calendar.mjs"
@@ -11797,9 +11795,9 @@
       "provider": "www.ecdc.europa.eu",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.ecdc.europa.eu and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0. Conditions: Attribution and change notice; logo needs permission. Checked 2026-12-06 (www.ecdc.europa.eu/en/copyright).",
+      "attribution": "Acknowledge ECDC, link to CC BY 4.0, indicate changes; database data: Dataset provided by ECDC based on data provided by public health authorities",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-disease-outbreaks.mjs"
@@ -11842,9 +11840,9 @@
       "provider": "www.eia.gov",
       "kind": "feed+structured",
       "observed": true,
-      "license": "Provider terms for this feed publisher; verify before redistribution",
-      "attribution": "Credit www.eia.gov and link to the original feed publisher.",
-      "status": "terms-review",
+      "license": "Public domain (US Gov). Conditions: Acknowledge EIA as source; logo and some photos have separate restrictions. Checked 2026-12-06 (www.eia.gov/about/copyrights_reuse.php).",
+      "attribution": "Source: U.S. Energy Information Administration (month year)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-oil-trade-series.mjs"
@@ -12006,9 +12004,9 @@
       "provider": "www.fao.org",
       "kind": "feed+structured",
       "observed": true,
-      "license": "Provider terms for this feed publisher; verify before redistribution",
-      "attribution": "Credit www.fao.org and link to the original feed publisher.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 for statistical databases (since 1 July 2024, unless dataset says otherwise); web content for non-commercial use with credit. Conditions: Credit FAO, no implied endorsement, check the food price index metadata for exceptions. Checked 2026-12-06 (www.fao.org/contact-us/terms/db-terms-of-use).",
+      "attribution": "Cite FAO with year, database name, access date, URL and Licence: CC-BY-4.0",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/lib/food-prices-fetch.mjs"
@@ -12060,9 +12058,9 @@
       "provider": "www.federalreserve.gov",
       "kind": "feed+structured",
       "observed": true,
-      "license": "Provider terms for this feed publisher; verify before redistribution",
-      "attribution": "Credit www.federalreserve.gov and link to the original feed publisher.",
-      "status": "terms-review",
+      "license": "Public domain unless otherwise indicated. Conditions: Third-party material needs its owner's permission; do not use Board seals. Checked 2026-12-06 (www.federalreserve.gov/disclaimer.htm).",
+      "attribution": "Cite the Board as source (requested)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-economic-calendar.mjs"
@@ -12374,9 +12372,9 @@
       "provider": "www.gov.uk",
       "kind": "feed+structured",
       "observed": true,
-      "license": "GOV.UK Open Government Licence v3.0 for Home Office small-boat arrival statistics; other publishers on this host retain their source terms.",
-      "attribution": "Credit the issuing department and original dataset. Home Office arrivals: Contains public sector information licensed under the Open Government Licence v3.0.",
-      "status": "terms-review",
+      "license": "Open Government Licence v3.0 (Crown copyright), except where stated. Conditions: OGL attribution; do not overload servers. Applies to the UK Sanctions List XML on sanctionslist.fcdo.gov.uk (same GOV.UK publication page). Checked 2026-12-06 (www.gov.uk/help/terms-conditions); from search summaries of the official page.",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_global-policy.mjs"
@@ -12541,9 +12539,9 @@
       "provider": "www.imf.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.imf.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "IMF Special Terms for Statistical Data (custom). Limits: General prohibitions: bulk download by automated technology without explicit permission; no LLM training. Conditions: Non-commercial reuse allowed with credit and note of material transformations; bulk automated download needs permission. The DataMapper API call for a few series at low frequency is not bulk, but this is a judgement. Checked 2026-12-06 (www.imf.org/en/about/copyright-and-terms).",
+      "attribution": "Source: International Monetary Fund, Database Name, link to the dataset",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-world-lens-indicators.mjs"
@@ -12611,9 +12609,9 @@
       "provider": "Global Affairs Canada (SEMA consolidated sanctions)",
       "kind": "structured",
       "observed": true,
-      "license": "Government of Canada website terms; no explicit redistribution licence on the SEMA XML. Canada.ca terms restrict commercial reproduction unless otherwise specified. The Open Government Licence page on this host covers international-assistance open data sets, not this sanctions list.",
-      "attribution": "Global Affairs Canada, Consolidated Canadian Autonomous Sanctions List; link to https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/consolidated-consolide.aspx?lang=eng",
-      "status": "terms-review",
+      "license": "Government of Canada terms: non-commercial reproduction free; commercial needs permission. Conditions: Non-commercial use, accuracy, source credit. The SEMA list has no legal force. Checked 2026-12-06 (www.canada.ca/en/transparency/terms.html).",
+      "attribution": "Credit title and author, say copy is based on the original URL",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/_sema-sanctions.mjs"
@@ -12843,9 +12841,9 @@
       "provider": "www.matteoiacoviello.com",
       "kind": "structured",
       "observed": true,
-      "license": "Creative Commons Attribution (CC BY)",
-      "attribution": "Credit Dario Caldara and Matteo Iacoviello and link to the Geopolitical Risk Index.",
-      "status": "terms-review",
+      "license": "Free use with credit (no formal licence). Conditions: Credit authors, paper and website. Checked 2026-12-06 (www.matteoiacoviello.com/gpr.htm); from search summaries of the official page.",
+      "attribution": "Caldara, Dario and Matteo Iacoviello (2022), Measuring Geopolitical Risk, American Economic Review, 112(4), 1194-1225",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-gpr.mjs"
@@ -13117,9 +13115,9 @@
       "provider": "www.newyorkfed.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.newyorkfed.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Non-exclusive licence to use, copy and distribute content for personal or business purposes. Limits: Automated access allowed if it does not interfere with the site; no rate stated. Conditions: Keep notices, label modifications, no endorsement, reference-rate data needs its disclaimer. Checked 2026-12-06 (www.newyorkfed.org/privacy/termsofuse.html).",
+      "attribution": "(c) year Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org.",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/personal-collector-tasks.cjs"
@@ -13292,9 +13290,9 @@
       "provider": "www.oref.org.il",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit www.oref.org.il and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/personal-providers.cjs"
@@ -13362,9 +13360,9 @@
       "provider": "www.pizzint.watch",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "license": "No terms published: none found when checked on 2026-12-06. Used for personal, non-commercial display only; no redistribution.",
       "attribution": "Credit www.pizzint.watch and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/personal-collector-tasks.cjs"
@@ -13535,9 +13533,9 @@
       "provider": "www.rba.gov.au",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.rba.gov.au and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "CC BY 4.0 for most material; Financial Data and Cash Rate have separate terms. Conditions: Credit RBA, no endorsement, not for use as a financial benchmark; charge-free notice if sold. Checked 2026-12-06 (www.rba.gov.au/copyright/).",
+      "attribution": "Source: Reserve Bank of Australia (year)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-yield-curve-au.mjs"
@@ -13774,8 +13772,8 @@
       "provider": "www.sesam.search.admin.ch",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.sesam.search.admin.ch and link to the original upstream API/dataset.",
+      "license": "Unresolved: SESAM carries no licence. The admin.ch copyright notice says downloading does not transfer rights and any reproduction needs the copyright holder's prior written consent; contact sanctions@seco.admin.ch. The XML list page reported itself unavailable on 2026-12-06. Personal display only.",
+      "attribution": "SECO (Swiss State Secretariat for Economic Affairs), SESAM sanctions list.",
       "status": "terms-review",
       "references": [
         {
@@ -13825,9 +13823,9 @@
       "provider": "www.smartraveller.gov.au",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.smartraveller.gov.au and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Creative Commons Attribution (version not read on the page itself). Conditions: Attribution; logo, coat of arms and some images excluded. Checked 2026-12-06 (www.smartraveller.gov.au/copyright); from search summaries of the official page.",
+      "attribution": "Credit the Department of Foreign Affairs and Trade Smartraveller website",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-security-advisories.mjs"
@@ -13853,8 +13851,8 @@
       "provider": "www.spdrgoldshares.com",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.spdrgoldshares.com and link to the original upstream API/dataset.",
+      "license": "Unresolved: SPDR's terms pages were not found, and a search summary reports a ban on monitoring the site other than through its navigation. Only the daily historical-archive download is used, for personal, non-commercial display. Checked 2026-12-06.",
+      "attribution": "SPDR Gold Shares (World Gold Trust Services); link to the GLD page.",
       "status": "terms-review",
       "references": [
         {
@@ -13890,9 +13888,9 @@
       "provider": "www.stats.gov.cn",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.stats.gov.cn and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Copyright NBS; statistical data may be downloaded and used per law. Limits: No scanning or interfering with the system. Conditions: Credit prominently, no distortion, no harm to the site. Checked 2026-12-06 (www.stats.gov.cn/english/nbs/200701/t20070104_59236.html).",
+      "attribution": "Reprinted from the website of the National Bureau of Statistics and www.stats.gov.cn",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/china-macro/calendar.mjs"
@@ -13935,8 +13933,8 @@
       "provider": "TeleGeography Submarine Cable Map",
       "kind": "structured",
       "observed": true,
-      "license": "TeleGeography proprietary/provider terms",
-      "attribution": "TeleGeography Submarine Cable Map; link to the source map.",
+      "license": "Unresolved: maps, URLs and screenshots are CC BY-SA 4.0 (TeleGeography citation page), but access to the underlying databases is stated as restricted to paying subscribers and no personal-use statement covers the API data. Fetched weekly for personal, non-commercial display. Checked 2026-12-06.",
+      "attribution": "Submarine Cable Map by TeleGeography (CC BY-SA 4.0); link to www.submarinecablemap.com.",
       "status": "terms-review",
       "references": [
         {
@@ -14098,9 +14096,9 @@
       "provider": "AusTender",
       "kind": "structured",
       "observed": true,
-      "license": "Australian Government data and feed terms",
-      "attribution": "Australian Government AusTender; link to the original notice/feed.",
-      "status": "terms-review",
+      "license": "CC BY 3.0 AU (data.gov.au listings). Limits: API token reportedly needed; limits unknown. Conditions: Attribution; API token if required. Checked 2026-12-06 (data.gov.au/data/dataset/austender-contract-notice-export); from search summaries of the official page.",
+      "attribution": "Per the AusTender terms; credit the Commonwealth of Australia (exact wording not read)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-global-tenders.mjs"
@@ -14259,9 +14257,9 @@
       "provider": "www.treasurydirect.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.treasurydirect.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Open data, free without restriction (FiscalData); web API terms apply. Limits: Unspecified; access may be blocked for exceeding or circumventing limits. Conditions: No implied endorsement; moderate request rate. Checked 2026-12-06 (treasurydirect.gov/legal-information/developers/web-api-terms/).",
+      "attribution": "May name Fiscal Service as source; no endorsement implied",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-treasury-auctions.mjs"
@@ -14426,9 +14424,9 @@
       "provider": "www.weather.gov.hk",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.weather.gov.hk and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "data.gov.hk Terms of Use: free commercial and non-commercial use. Conditions: Attribution; indemnity clause; data may be withdrawn. HKO website content has stricter non-commercial conditions, so prefer the open data feeds. Checked 2026-12-06 (data.gov.hk/en/terms-and-conditions).",
+      "attribution": "Identify source and credit the Government, the data provider and DATA.GOV.HK",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/natural/western-pacific-cyclones.mjs"
@@ -14468,9 +14466,9 @@
       "provider": "www.who.int",
       "kind": "feed+structured",
       "observed": true,
-      "license": "Provider terms for this feed publisher; verify before redistribution",
-      "attribution": "Credit www.who.int and link to the original feed publisher.",
-      "status": "terms-review",
+      "license": "CC BY-NC-SA 3.0 IGO for publications; website extracts for research or private study, not commercial. Conditions: Non-commercial use only; credit WHO; no endorsement. Checked 2026-12-06 (www.who.int/about/policies/publishing/copyright); from search summaries of the official page.",
+      "attribution": "Credit WHO as source",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-disease-outbreaks.mjs"
@@ -14516,9 +14514,9 @@
       "provider": "www.worldbank.org",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.worldbank.org and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Datasets default CC BY 4.0; site and API terms allow non-commercial use. Limits: Request volume must not be excessive or abusive; use latest API version. Conditions: Non-commercial API use, attribution, no abusive volume. Pink Sheet carries no licence line of its own, so the default dataset terms are assumed. Checked 2026-12-06 (www.worldbank.org/en/about/legal/terms-of-use-for-datasets).",
+      "attribution": "The World Bank: Dataset name: Data source (if known)",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-pink-sheet.mjs"
@@ -14839,9 +14837,9 @@
       "provider": "wwwnc.cdc.gov",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit wwwnc.cdc.gov and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Public domain for most content. Conditions: Credit CDC, state no endorsement, do not change substance, note it is free on the CDC site. Checked 2026-12-06 (www.cdc.gov/other/agencymaterials.html).",
+      "attribution": "Source: CDC",
+      "status": "reviewed",
       "references": [
         {
           "path": "scripts/seed-security-advisories.mjs"
