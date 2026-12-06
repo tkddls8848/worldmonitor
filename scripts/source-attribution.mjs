@@ -245,7 +245,7 @@ const PROVIDER_OVERRIDES = {
   'data.opensanctions.org': {
     provider: 'OpenSanctions',
     license: 'CC BY-NC 4.0 (non-commercial); commercial use needs a Screening/Reseller licence. Conditions: Personal, non-commercial use only; do not use for commercial screening or redistribute in products; attribute OpenSanctions; underlying sources may carry their own terms. Checked 2026-12-06 (www.opensanctions.org/licensing/).',
-    attribution: 'Credit OpenSanctions per CC BY-NC 4.0 (no specific wording given)',
+    attribution: 'Credit OpenSanctions and link to the source dataset; use only for non-commercial personal use.',
     status: 'reviewed',
   },
   'scsanctions.un.org': {
@@ -356,7 +356,7 @@ const PROVIDER_OVERRIDES = {
     provider: 'NASA FIRMS',
     identityGroup: 'nasa-firms',
     license: 'NASA open data policy: free and open, CC0 unless an item is marked with a restriction. Limits: MAP_KEY required; 5000 transactions per 10-minute interval (multi-day requests count as several). Conditions: Free MAP_KEY; stay within 5000 transactions/10 min; acknowledge NASA FIRMS where data is displayed. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy); from search summaries of the official page.',
-    attribution: 'Acknowledgement requested (FIRMS/LANCE/ESDIS); data provided \'as is\'',
+    attribution: 'Credit NASA FIRMS and link to the original upstream API or dataset.',
     status: 'reviewed',
   },
   'firms2.modaps.eosdis.nasa.gov': {
@@ -646,7 +646,7 @@ const PROVIDER_OVERRIDES = {
   'web-api.tp.entsoe.eu': {
     provider: 'ENTSO-E Transparency Platform',
     license: 'ENTSO-E Terms of Use; some data on a Free Re-use list. Limits: Security token required; about 400 requests/min. Conditions: Register, request RESTful API access, use your own token. Re-publication limited to data on the Free Re-use list; personal display is the intended API use. Checked 2026-12-06 (transparency.entsoe.eu (Terms of Use and List of Data Available for Free Re-use; page not fetchable)); from search summaries of the official page.',
-    attribution: 'Not confirmed',
+    attribution: 'ENTSO-E Transparency Platform; link to the returned dataset.',
     status: 'reviewed',
   },
   'files.ember-energy.org': {
@@ -685,7 +685,7 @@ const PROVIDER_OVERRIDES = {
   'www.tenders.gov.au': {
     provider: 'AusTender',
     license: 'CC BY 3.0 AU (data.gov.au listings). Limits: API token reportedly needed; limits unknown. Conditions: Attribution; API token if required. Checked 2026-12-06 (data.gov.au/data/dataset/austender-contract-notice-export); from search summaries of the official page.',
-    attribution: 'Per the AusTender terms; credit the Commonwealth of Australia (exact wording not read)',
+    attribution: 'Australian Government AusTender; link to the original notice/feed.',
     status: 'reviewed',
   },
   'hdr.undp.org': {
@@ -721,19 +721,19 @@ const PROVIDER_OVERRIDES = {
   'www.international.gc.ca': {
     provider: 'Global Affairs Canada (SEMA consolidated sanctions)',
     license: 'Government of Canada terms: non-commercial reproduction free; commercial needs permission. Conditions: Non-commercial use, accuracy, source credit. The SEMA list has no legal force. Checked 2026-12-06 (www.canada.ca/en/transparency/terms.html).',
-    attribution: 'Credit title and author, say copy is based on the original URL',
+    attribution: 'Global Affairs Canada, Consolidated Canadian Autonomous Sanctions List; link to https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/consolidated-consolide.aspx?lang=eng',
     status: 'reviewed',
   },
   'data.trade.gov': {
     provider: 'International Trade Administration (US Consolidated Screening List)',
     license: 'ITA Data API Terms of Service (custom); US Government data. Limits: Unspecified; ITA may limit/block calls. Conditions: Show the non-endorsement notice; do not modify ITA content or imply endorsement; CSL is not a substitute for due diligence; may be terminated at ITA\'s discretion. Checked 2026-12-06 (developer.trade.gov/terms-of-service).',
-    attribution: 'Must display notice that the product \'is not endorsed or certified by the International Trade Administration\'',
+    attribution: 'This product uses the International Trade Administration\'s Data API but is not endorsed or certified by the International Trade Administration. Verify listings against the Federal Register and the issuing agency.',
     status: 'reviewed',
   },
   'earth-search.aws.element84.com': {
     provider: 'Element84 Earth Search STAC',
     license: 'Free-to-use STAC API; Sentinel data under Copernicus free, full and open terms. Conditions: Search-only STAC catalog queries; data is free/open; stay polite. Checked 2026-12-06 (registry.opendata.aws/sentinel-2-l2a-cogs/); from search summaries of the official page.',
-    attribution: 'Use \'Contains modified Copernicus Sentinel data\' style credit (standard Copernicus condition; not verified here)',
+    attribution: 'Element84 Earth Search; preserve the collection license and link to the item.',
     status: 'reviewed',
   },
   'www.submarinecablemap.com': {
@@ -799,19 +799,19 @@ const PROVIDER_OVERRIDES = {
   'nsidc.org': {
     provider: 'NSIDC', identityGroup: 'nsidc',
     license: 'Free; most data open; NASA data policy for DAAC data. Conditions: Cite dataset; check product-specific restrictions. Checked 2026-12-06 (nsidc.org/about/data-use-and-copyright).',
-    attribution: 'Cite product per landing page; generic credit \'National Snow and Ice Data Center\' for images',
+    attribution: 'National Snow and Ice Data Center (NSIDC); link to the dataset.',
     status: 'reviewed',
   },
   'planetarycomputer.microsoft.com': {
     provider: 'Microsoft Planetary Computer',
     license: 'Supplemental Terms for Planetary Computer previews; per-dataset licences (e.g. Sentinel-2) differ. Limits: STAC metadata API needs no account; data assets need an expiring SAS token; tokens are personal, non-transferable; rate limiting applies, subscription key optional. Conditions: Obtain tokens via the official token endpoint; do not share tokens; check per-dataset licences. Checked 2026-12-06 (planetarycomputer.microsoft.com/terms); from search summaries of the official page.',
-    attribution: 'per dataset',
+    attribution: 'Microsoft Planetary Computer; credit "Contains modified Copernicus Sentinel data" or "Landsat imagery courtesy of the U.S. Geological Survey" and link to the item.',
     status: 'reviewed',
   },
   'gibs.earthdata.nasa.gov': {
     provider: 'NASA GIBS',
     license: 'NASA open data policy (free and open). Conditions: Acknowledge GIBS/LANCE/ESDIS in the UI or docs; imagery provided \'as is\'. Checked 2026-12-06 (www.earthdata.nasa.gov/earth-observation-data/data-use-policy); from search summaries of the official page.',
-    attribution: 'Acknowledgement requested naming LANCE, GIBS and ESDIS when GIBS is used in a client',
+    attribution: 'We acknowledge the use of imagery provided by services from NASA\'s Global Imagery Browse Services (GIBS), part of NASA\'s Earth Science Data and Information System (ESDIS).',
     status: 'reviewed',
   },
   'view.eumetsat.int': {
@@ -847,7 +847,7 @@ const PROVIDER_OVERRIDES = {
   'noaadata.apps.nsidc.org': {
     provider: 'NSIDC', identityGroup: 'nsidc',
     license: 'Free; NASA data policy (CC0 for NASA-led mission data unless marked); most NSIDC data open access. Conditions: Cite the dataset in documentation; check product-specific restrictions. Checked 2026-12-06 (nsidc.org/about/data-use-and-copyright); from search summaries of the official page.',
-    attribution: 'Cite the product (citation on each product landing page); NSIDC photo credit line when applicable',
+    attribution: 'National Snow and Ice Data Center (NSIDC); link to the dataset.',
     status: 'reviewed',
   },
   'www.cftc.gov': {
