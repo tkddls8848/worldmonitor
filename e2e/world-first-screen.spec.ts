@@ -292,7 +292,11 @@ for (const renderer of ['svg', 'deckgl'] as const) {
     const mode = page.getByRole('group', { name: '지도 표시 방식' });
     await mode.getByRole('button', { name: '변화' }).click();
     await expect(legend).toContainText('7일 변화');
-    await expect(legend.locator('.wl-scale > :nth-child(3)')).toHaveCSS('background-color', 'rgb(70, 83, 79)');
+    // Change mode uses one red-down / teal-up palette for every lens: 하락, five classes, 상승, no-baseline key.
+    await expect(legend.locator('.wl-scale > .wl-scale-end')).toHaveText(['하락', '상승']);
+    await expect(legend.locator('.wl-scale > :nth-child(2)')).toHaveCSS('background-color', 'rgb(255, 102, 106)');
+    await expect(legend.locator('.wl-scale > :nth-child(4)')).toHaveCSS('background-color', 'rgb(64, 74, 71)');
+    await expect(legend.locator('.wl-scale > :nth-child(6)')).toHaveCSS('background-color', 'rgb(45, 212, 191)');
     await expect(panel.locator('.wl-movers')).toContainText(/\+2%p \(7일\)/);
     await expect(page.locator('.wl-fallback')).toHaveText('30일 기준 없음 · 7일 변화 표시');
     await expect(panel.locator('.wl-pinned')).toContainText('비교 기준 없음');

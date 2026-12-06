@@ -50,6 +50,14 @@ export function lensChangeClass(id: string, delta: number): 0 | 1 | 2 | 3 | 4 {
   return 2;
 }
 
+/** Direction of a change, independent of whether a higher lens value is good or bad: red fell, teal rose. */
+export type LensChangeTone = 'down' | 'flat' | 'up';
+
+export function lensChangeTone(id: string, delta: number): LensChangeTone {
+  const cls = lensChangeClass(id, delta);
+  return cls <= 1 ? 'down' : cls >= 3 ? 'up' : 'flat';
+}
+
 export const lensScaleFor = (id: string): LensScale | undefined =>
   Object.prototype.hasOwnProperty.call(WORLD_LENS_SCALES, id) ? WORLD_LENS_SCALES[id as LensId] : undefined;
 

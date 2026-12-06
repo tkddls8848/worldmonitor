@@ -13,7 +13,7 @@ import { countryName } from '@/services/world-overview-view';
 import { getCurrentTheme } from '@/utils/theme-manager';
 import { safeStorageGet, safeStorageSet } from '@/utils/safe-storage';
 import type { WorldMapView } from '@/types/world-overview';
-import { lensChangeClass, lensChangeThresholds, lensClassCuts, lensScaleFor } from '../../../shared/world-lens-scales';
+import { lensChangeClass, lensChangeThresholds, lensChangeTone, lensClassCuts, lensScaleFor } from '../../../shared/world-lens-scales';
 import { NEWS_TENSION_MIN_ARTICLES, type LensDomain } from '../../../shared/world-lenses';
 import { battleButton, battleNode as node } from './BattleMapChrome';
 import type { LensMapAnnotation } from './BattleMapOverlay';
@@ -78,6 +78,18 @@ type LensSelection = { mode: LensMode; horizon: LensChangeHorizon };
 
 function profileChange(series: CountryLensSeries, horizon: LensChangeHorizon) {
   return horizon === 7 ? series.current?.change7d : series.current?.change30d;
+}
+
+/** Colour a delta by direction only (red fell, teal rose, grey inside the noise band), whatever the lens's good/bad reading. */
+function toned<T extends HTMLElement>(element: T, lens: string, delta: number | undefined): T {
+  if (delta !== undefined) element.dataset.tone = lensChangeTone(lens, delta);
+  return element;
+}
+
+function scaleEnd(text: string, tone: 'down' | 'up') {
+  const end = node('span', 'wl-scale-end', text);
+  end.dataset.tone = tone;
+  return end;
 }
 
 function deltaText(delta: number | undefined, lens?: LensDefinition) {
@@ -777,12 +789,14 @@ export class WorldLensWorkbench {
       ? `${lensLabel(definition)} · ${this.isChangeMap ? `${this.horizon}일 변화` : direction(definition)}` : '세계 분석 렌즈';
     const scale = node('span', 'wl-scale');
     const labels = this.isChangeMap ? changeClasses(this.lens) : legendClasses(id);
+    if (this.isChangeMap) scale.append(scaleEnd('하락', 'down'));
     for (const [i, color] of steps.entries()) {
       const swatch = node('span', '', labels[i]);
       swatch.style.setProperty('--wl-swatch', color);
       swatch.style.color = swatchText(color);
       scale.append(swatch);
     }
+    if (this.isChangeMap) scale.append(scaleEnd('상승', 'up'));
     const missing = node('span', 'wl-missing-key', this.isChangeMap ? '자료 또는 비교 기준 없음' : '자료 없음');
     missing.style.setProperty('--wl-swatch', LENS_NO_DATA[theme]);
     scale.append(missing);
@@ -795,7 +809,7 @@ export class WorldLensWorkbench {
     } else if (definition) {
       this.legendBody.replaceChildren(
         node('p', '', `${this.isChangeMap ? this.changes.size : definition.coverage}개국${definition.partial ? ' · ◐ 부분 집계' : ''} · 최신 자료 기준 ${this.latestObservation}`),
-        node('p', '', this.isChangeMap ? '현재 지표에서 비교 시점의 같은 지표를 뺀 값입니다. 파랑은 감소, 주황은 증가입니다.'
+        node('p', '', this.isChangeMap ? '현재 지표에서 비교 시점의 같은 지표를 뺀 값입니다. 빨강은 하락, 옥색은 상승이며 진할수록 변화가 큽니다. 렌즈의 높음·낮음이 좋은지 나쁜지와는 무관합니다.'
           : '색 구간은 고정된 원시값을 기준으로 합니다. 원시값이 같으면 순위도 같습니다.'),
         node('p', '', `${WORLD_LENS_LABELS[this.lens]?.method ?? definition.method} · 단위 ${unitOf(definition)}`),
         sourceLinks(definition.sources),
@@ -995,7 +1009,7 @@ export class WorldLensWorkbench {
       button.dataset.mover = `${mover.lens}:${mover.country}`;
       button.title = mover.sharedSeries ? mover.countries.map(country => countryName(country, 'ko')).join(', ') : location;
       button.append(node('span', 'wl-mover-name', `${location} · ${lensLabel(lens)}`),
-        node('strong', 'wl-mover-delta', `${deltaText(mover.change, lens)}${changeUnit(lens)} (${mover.horizon}일)`),
+        toned(node('strong', 'wl-mover-delta', `${deltaText(mover.change, lens)}${changeUnit(lens)} (${mover.horizon}일)`), lens.id, mover.change),
         node('small', 'wl-mover-level', `수준 ${rawValue(mover, lens)}${group}`));
       rows.append(button);
     }
@@ -1017,7 +1031,7 @@ export class WorldLensWorkbench {
       node('strong', 'wl-score', rawValue(first, lens)));
     const delta = this.changes.get(first.country);
     if ((delta !== undefined || this.isChangeMap) && members.every(row => this.changes.get(row.country) === delta)) {
-      heading.append(node('small', 'wl-delta', this.countryChange(first.country, lens)));
+      heading.append(toned(node('small', 'wl-delta', this.countryChange(first.country, lens)), lens.id, delta));
     }
     summary.append(heading);
     const group = node('details', 'wl-rank-group');
@@ -1041,12 +1055,13 @@ export class WorldLensWorkbench {
     else {
       button.append(node('strong', 'wl-score', rawValue(row, lens)));
       if (lens.id === 'conflict' && row.value === 0) button.append(node('small', 'wl-muted', observation(row, lens)));
-      if (delta !== undefined || this.isChangeMap) button.append(node('small', 'wl-delta', this.countryChange(row.country, lens)));
+      if (delta !== undefined || this.isChangeMap) button.append(toned(node('small', 'wl-delta', this.countryChange(row.country, lens)), lens.id, delta));
       else if (pinned && row.rank !== undefined) button.append(node('small', 'wl-muted', `#${row.rank}`));
     }
     if (showMover && delta) {
       const spark = node('span', 'wl-slope');
       spark.dataset.rising = String(delta > 0);
+      toned(spark, lens.id, delta);
       spark.setAttribute('aria-hidden', 'true');
       button.append(spark);
     }
@@ -1154,9 +1169,11 @@ export class WorldLensWorkbench {
           button.append(node('strong', 'wl-score', rawValue(row, lens)), this.track(lens.id, [row.display]));
           const delta = profileChange(series!, this.horizon);
           const source = SOURCE_LABELS[lens.id] ?? lens.sources[0]?.name;
-          button.append(node('small', 'wl-profile-period', [observation(row, lens),
+          const period = node('small', 'wl-profile-period', [observation(row, lens),
             lens.id === 'conflict' && row.value === 0 ? row.period : undefined,
-            source, delta === undefined ? undefined : `${deltaText(delta, lens)} ${changeUnit(lens)}`].filter(Boolean).join(' · ')));
+            source].filter(Boolean).join(' · '));
+          if (delta !== undefined) period.append(' · ', toned(node('span', 'wl-delta', `${deltaText(delta, lens)} ${changeUnit(lens)}`), lens.id, delta));
+          button.append(period);
           if (lens.id === this.lens) {
             const context = row.rank === undefined ? (lens.id === 'conflict' ? ` · ${observation(row, lens)}` : '')
               : ` · ${row.rank}위`;
@@ -1233,7 +1250,7 @@ export class WorldLensWorkbench {
           const cell = node('span', 'wl-matrix-cell', one?.value === undefined ? '—' : rawValue(one, lens));
           if (one?.value !== undefined && item) {
             const delta = profileChange(item, this.horizon);
-            if (delta !== undefined) cell.append(node('small', '', `${deltaText(delta, lens)} ${changeUnit(lens)}`));
+            if (delta !== undefined) cell.append(toned(node('small', 'wl-delta', `${deltaText(delta, lens)} ${changeUnit(lens)}`), lens.id, delta));
           }
           row.append(cell);
         }

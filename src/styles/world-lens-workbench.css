@@ -404,3 +404,13 @@
   .wl-exposure-banner .wl-button { margin-left: 2px; }
   .wl-panel, .world-lens .wfs-country-drawer { box-shadow: 0 -5px 18px #0002; }
 }
+
+/* Change mode: red = fell, teal = rose, in every lens, whatever its good/bad reading.
+   Text hues match the change map's strong classes and clear 4.5:1 on the panel surface in both themes. */
+.world-lens { --wl-down: #B42318; --wl-up: #0B7A6E; }
+:root[data-theme="dark"] .world-lens { --wl-down: #FF7A7E; --wl-up: #2DD4BF; }
+.world-lens [data-tone="down"] { color: var(--wl-down); }
+.world-lens [data-tone="up"] { color: var(--wl-up); }
+.wl-scale > .wl-scale-end { min-width: 0; padding-inline: 2px; background: none; font-weight: 700; }
+.wl-slope[data-tone="down"] { background: var(--wl-down); }
+.wl-slope[data-tone="up"] { background: var(--wl-up); }

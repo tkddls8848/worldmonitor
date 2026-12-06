@@ -15,8 +15,8 @@ import {
 } from '../src/generated/server/worldmonitor/world_overview/v1/service_server';
 import { groupLensRanking, lensBaseline, lensChanges, lensMovers, loadCountryLensProfile, loadEventExposure, loadWorldLenses, resolveLensMode } from '../src/services/world-lenses';
 import { CHOKEPOINT_EXPOSURE_KEY, CHOKEPOINT_EXPOSURE_SEED_META_KEY } from '../server/_shared/cache-keys';
-import { lensChangeClass, lensChangeThresholds, lensClassCuts, lensDisplay, WORLD_LENS_SCALES } from '../shared/world-lens-scales';
-import { lensStep } from '../src/config/world-lens-palette';
+import { lensChangeClass, lensChangeThresholds, lensChangeTone, lensClassCuts, lensDisplay, WORLD_LENS_SCALES } from '../shared/world-lens-scales';
+import { CHANGE_TEXT, LENS_NO_DATA, lensFill, lensPalette, lensStep } from '../src/config/world-lens-palette';
 
 const date = '2026-11-30';
 const at = Date.parse(date);
@@ -131,6 +131,52 @@ test('change classes are symmetric, including exact thresholds and measured zero
     assert.deepEqual([-outer, -inner, 0, inner, outer].map(delta => lensChangeClass(lens, delta)), [0, 1, 2, 3, 4]);
     assert.equal(lensChangeClass(lens, inner / 2), 2);
     assert.equal(lensChangeClass(lens, -inner / 2), 2);
+  }
+});
+
+const hue = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const delta = max - Math.min(r, g, b);
+  if (!delta) return 0;
+  const raw = max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  return Math.round(((raw * 60) + 360) % 360);
+};
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('change mode paints falls red and rises teal for every lens, whatever its good/bad direction', () => {
+  for (const theme of ['dark', 'light'] as const) {
+    const { steps } = lensPalette('change', theme);
+    assert.equal(steps.length, 5);
+    for (const down of [steps[0]!, steps[1]!]) assert.ok(hue(down) <= 12 || hue(down) >= 348, `${theme} down ${down} is red`);
+    for (const up of [steps[3]!, steps[4]!]) assert.ok(hue(up) >= 160 && hue(up) <= 180, `${theme} up ${up} is teal`);
+    assert.notEqual(steps[2], LENS_NO_DATA[theme]);
+    // Red and teal must differ in lightness too, so protan and deutan viewers can still tell them apart.
+    assert.ok(contrast(steps[0]!, steps[4]!) >= 1.5, `${theme} strong down/up lightness contrast`);
+    // The map ends and the delta text share one hue.
+    assert.equal(hue(CHANGE_TEXT[theme].down) >= 348 || hue(CHANGE_TEXT[theme].down) <= 12, true);
+    assert.equal(hue(CHANGE_TEXT[theme].up) >= 160 && hue(CHANGE_TEXT[theme].up) <= 180, true);
+  }
+  // A lens's own level palette no longer decides change colours; no lens is painted with another lens's level ramp here.
+  assert.deepEqual(lensPalette('change', 'dark'), lensPalette('change', 'dark'));
+  assert.notDeepEqual(lensPalette('conflict', 'dark').steps, lensPalette('change', 'dark').steps);
+  assert.notDeepEqual(lensPalette('fx-pressure', 'dark').steps, lensPalette('change', 'dark').steps, 'level mode keeps the per-lens palette');
+  assert.equal(lensFill('change', 'dark', null), LENS_NO_DATA.dark, 'no baseline keeps the no-data fill');
+});
+
+test('change direction ignores whether higher is worse or better', () => {
+  // conflict and debt are higher-is-worse, growth and stocks are higher-is-better.
+  for (const lens of Object.keys(WORLD_LENS_SCALES)) {
+    const [inner, outer] = lensChangeThresholds(lens);
+    assert.deepEqual([-outer, -inner, -inner / 2, 0, inner / 2, inner, outer].map(delta => lensChangeTone(lens, delta)),
+      ['down', 'down', 'flat', 'flat', 'flat', 'up', 'up'], lens);
   }
 });
 

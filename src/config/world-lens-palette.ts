@@ -12,7 +12,9 @@ const palettes = {
     displacement: ['#38BDF8', '#202F36', '#254D68', '#2B709E', '#3998D1', '#67C5F9'],
     gpr: ['#F472B6', '#2A2830', '#543952', '#864974', '#BC5A92', '#F478B4'],
     exposure: ['#FBBF24', '#232B2E', '#5E3852', '#9E4658', '#DA6842', '#FBBF24'],
-    change: ['#E5A468', '#3699DF', '#335E80', '#46534F', '#A46038', '#FFAC53'],
+    diverging: ['#E5A468', '#3699DF', '#335E80', '#46534F', '#A46038', '#FFAC53'],
+    // Change mode: red = fell, teal = rose, in every lens. Intensity is magnitude only.
+    change: ['#2DD4BF', '#FF666A', '#B5464E', '#404A47', '#1F8076', '#2DD4BF'],
   },
   light: {
     pressure: ['#B45309', '#F3F4ED', '#F4DFA0', '#E9AC63', '#D5673E', '#B11F3A'],
@@ -24,7 +26,8 @@ const palettes = {
     displacement: ['#0369A1', '#F1F5F7', '#CBE1F2', '#8ABCE2', '#3B86C4', '#15518E'],
     gpr: ['#BE185D', '#F6F2F4', '#EDD1DF', '#D996B7', '#B64E83', '#7E1952'],
     exposure: ['#B45309', '#F4F3F1', '#EED5BF', '#E39C71', '#C6583E', '#7C1D42'],
-    change: ['#A74C15', '#165A95', '#82B9E0', '#EFF1EB', '#F2BD82', '#B94D15'],
+    diverging: ['#A74C15', '#165A95', '#82B9E0', '#EFF1EB', '#F2BD82', '#B94D15'],
+    change: ['#0B7A6E', '#A21C12', '#EDA59C', '#EFF1EB', '#8FD1C8', '#0F8A7C'],
   },
 } as const;
 
@@ -32,10 +35,16 @@ const paletteByLens: Record<string, keyof typeof palettes.dark> = {
   pressure: 'pressure', conflict: 'conflict', growth: 'macro', cycle: 'macro',
   inflation: 'inflation', debt: 'financial', trade: 'displacement', 'fuel-imports': 'energy',
   displacement: 'displacement', gpr: 'gpr', exposure: 'exposure',
-  'fx-pressure': 'change', stocks: 'macro', 'news-tension': 'change', industrial: 'macro',
+  'fx-pressure': 'diverging', stocks: 'macro', 'news-tension': 'diverging', industrial: 'macro',
   advisories: 'pressure', earthquakes: 'energy', outbreaks: 'gpr', 'designation-stock': 'financial',
   change: 'change',
 };
+
+// Text colours for deltas on the workbench surfaces; the same hues as the change map ends.
+export const CHANGE_TEXT = {
+  dark: { down: '#FF7A7E', up: '#2DD4BF' },
+  light: { down: '#B42318', up: '#0B7A6E' },
+} as const;
 
 export const LENS_NO_DATA = { dark: '#161B19', light: '#E2E6E3' };
 export const LENS_BORDER = { dark: '#28332E', light: '#B2BFBB' };
