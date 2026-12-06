@@ -39,7 +39,8 @@ message GetFearGreedIndexResponse {
   double hy_spread = 16;
   double yield_10y = 17;
   double put_call_ratio = 18;
-  double pct_above_200d = 19;
+  reserved 19;
+  reserved "pct_above_200d";
   double cnn_fear_greed = 20;
   string cnn_label = 21;
   double aaii_bull = 22;

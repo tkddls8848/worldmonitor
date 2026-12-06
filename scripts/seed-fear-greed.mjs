@@ -2,7 +2,6 @@
 
 import { loadEnvFile, CHROME_UA, runSeed, readSeedSnapshot, sleep, resolveProxyForConnect } from './_seed-utils.mjs';
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
-import { readPublishedPctAbove200d } from './_sp500-breadth.mjs';
 loadEnvFile(import.meta.url);
 
 const _proxyAuth = resolveProxyForConnect();
@@ -62,24 +61,6 @@ async function fetchCBOE() {
     if (totalPc == null) console.warn('  Barchart $CPC: price not found in page');
     return { totalPc, equityPc: null };
   } catch (e) { console.warn(`  Barchart $CPC: ${e.message}`); return {}; }
-}
-
-// --- % of S&P 500 above 200d MA, from the published breadth-history series ---
-// The breadth series is no longer collected (TradingView forbids automated
-// access). Reading its last published value keeps Fear & Greed on that 200d
-// reading until it expires, after which the component scores a neutral 50.
-async function fetchPctAbove200d() {
-  try {
-    const value = await readPublishedPctAbove200d({
-      url: process.env.UPSTASH_REDIS_REST_URL,
-      token: process.env.UPSTASH_REDIS_REST_TOKEN,
-    });
-    if (value == null) console.warn('  S&P 500 % above 200d: unpublished (using RSP/SPY proxy if possible)');
-    return value;
-  } catch (e) {
-    console.warn('  S&P 500 % above 200d: unread:', e.message);
-    return null;
-  }
 }
 
 // --- CNN Fear & Greed ---
@@ -254,15 +235,16 @@ function scoreCategory(name, inputs) {
       return { score: Math.round(clamp(score, 0, 100)), inputs: { spxPrice: price, sma20: s20, sma50: s50, sma200: s200, aboveMaCount: aboveCount } };
     }
     case 'breadth': {
-      const { mmthPrice, rspCloses, spyCloses, advDecRatio } = inputs;
-      const breadthScore = mmthPrice != null ? clamp(mmthPrice, 0, 100) : 50;
+      // Equal-weight vs cap-weight divergence (RSP vs SPY, 30d). The share of S&P 500
+      // stocks above their 200d average is no longer collected, so it is dropped and the
+      // remaining inputs are re-weighted per the documented method: A/D (when present)
+      // and RSP/SPY split evenly, otherwise RSP/SPY alone.
+      const { rspCloses, spyCloses, advDecRatio } = inputs;
       const rspRoc = (rspCloses?.length && spyCloses?.length) ? (roc(rspCloses, 30) ?? 0) - (roc(spyCloses, 30) ?? 0) : null;
       const rspScore = rspRoc != null ? clamp(rspRoc * 10 + 50, 0, 100) : 50;
       const adScore = advDecRatio != null ? clamp((advDecRatio - 0.5) / 1.5 * 100, 0, 100) : 50;
-      const hasAd = advDecRatio != null;
-      const w = hasAd ? [0.4, 0.3, 0.3] : [0.57, 0, 0.43];
-      const score = breadthScore * w[0] + adScore * w[1] + rspScore * w[2];
-      return { score: Math.round(clamp(score, 0, 100)), degraded: mmthPrice == null, inputs: { pctAbove200d: mmthPrice, rspSpyRatio: rspRoc, advDecRatio: advDecRatio ?? null } };
+      const score = advDecRatio != null ? adScore * 0.5 + rspScore * 0.5 : rspScore;
+      return { score: Math.round(clamp(score, 0, 100)), degraded: rspRoc == null, inputs: { rspSpyRatio: rspRoc, advDecRatio: advDecRatio ?? null } };
     }
     case 'momentum': {
       const { spxCloses, sectorCloses } = inputs;
@@ -331,12 +313,11 @@ async function fetchAll() {
   const prevSnapshot = await readSeedSnapshot(FEAR_GREED_KEY).catch(() => null);
   const previousScore = prevSnapshot?.composite?.score ?? null;
 
-  const [yahooResults, cboeResult, cnnResult, aaiiResult, breadthResult] = await Promise.allSettled([
+  const [yahooResults, cboeResult, cnnResult, aaiiResult] = await Promise.allSettled([
     fetchAllYahoo(),
     fetchCBOE(),
     fetchCNN(),
     fetchAAII(),
-    fetchPctAbove200d(),
   ]);
 
   const yahoo = yahooResults.status === 'fulfilled' ? yahooResults.value : {};
@@ -346,13 +327,12 @@ async function fetchAll() {
 
   // Source status summary — visible in Railway container logs
   const yahooCount = Object.values(yahoo).filter(Boolean).length;
-  console.log(`  Sources: Yahoo=${yahooCount}/${YAHOO_SYMBOLS.length} | putCall=${cboe.totalPc ?? 'null'} | CNN=${cnn ? cnn.score : 'null'} | AAII bull=${aaii ? aaii.bull : 'null'} | S5>200d=${breadthResult.status === 'fulfilled' ? (breadthResult.value ?? 'null') : 'err'} | proxy=${_proxyAuth ? 'yes' : 'no'}`);
+  console.log(`  Sources: Yahoo=${yahooCount}/${YAHOO_SYMBOLS.length} | putCall=${cboe.totalPc ?? 'null'} | CNN=${cnn ? cnn.score : 'null'} | AAII bull=${aaii ? aaii.bull : 'null'}`);
 
   if (yahooResults.status === 'rejected') console.warn('  Yahoo batch failed:', yahooResults.reason?.message);
   if (cboeResult.status === 'rejected') console.warn('  CBOE failed:', cboeResult.reason?.message);
   if (cnnResult.status === 'rejected') console.warn('  CNN failed:', cnnResult.reason?.message);
   if (aaiiResult.status === 'rejected') console.warn('  AAII failed:', aaiiResult.reason?.message);
-  if (breadthResult.status === 'fulfilled' && breadthResult.value == null) console.warn('  S&P 500 % above 200d: unavailable (using RSP/SPY proxy if possible)');
 
   const [hyObs, igObs, m2Obs, walclObs, sofrObs, fedObs, curveObs, unrateObs, vixObs, dgs10Obs] = await Promise.all([
     readFred('BAMLH0A0HYM2'), readFred('BAMLC0A0CM'), readFred('M2SL'), readFred('WALCL'),
@@ -376,17 +356,12 @@ async function fetchAll() {
   const skewPrice = skew?.price ?? null;
   const sofrRate = fredLatest(sofrObs);
 
-  // Exact % of S&P 500 constituents above their 200d MA.
-  // Used for both breadth scoring and header display. Null → header shows N/A, breadth
-  // defaults to neutral 50 (rspScore still captures RSP/SPY signal independently).
-  const pctAbove200d = breadthResult.status === 'fulfilled' ? breadthResult.value : null;
-
   const cats = {
     sentiment: scoreCategory('sentiment', { cnnFg: cnn?.score ?? null, aaiBull: aaii?.bull ?? null, aaiBear: aaii?.bear ?? null }),
     volatility: scoreCategory('volatility', { vix: vixLive, vix9d: vix9dPrice, vix3m: vix3mPrice }),
     positioning: scoreCategory('positioning', { totalPc: cboe.totalPc, equityPc: cboe.equityPc, skew: skewPrice }),
     trend: scoreCategory('trend', { prices: gspc?.closes ?? [] }),
-    breadth: scoreCategory('breadth', { mmthPrice: pctAbove200d, rspCloses: rsp?.closes, spyCloses: spy?.closes, advDecRatio: null }),
+    breadth: scoreCategory('breadth', { rspCloses: rsp?.closes, spyCloses: spy?.closes, advDecRatio: null }),
     momentum: scoreCategory('momentum', { spxCloses: gspc?.closes, sectorCloses: { XLK: xlk?.closes, XLF: xlf?.closes, XLE: xle?.closes, XLV: xlv?.closes, XLY: xly?.closes, XLP: xlp?.closes, XLI: xli?.closes, XLB: xlb?.closes, XLU: xlu?.closes, XLRE: xlre?.closes, XLC: xlc?.closes } }),
     liquidity: scoreCategory('liquidity', { m2Obs, walclObs, sofr: sofrRate }),
     credit: scoreCategory('credit', { hyObs, igObs }),
@@ -446,7 +421,6 @@ async function fetchAll() {
       putCall:  cboe.totalPc != null ? { value: cboe.totalPc } : null,
       vix:      vixLive != null ? { value: vixLive } : null,
       hySpread: hySpreadVal != null ? { value: hySpreadVal } : null,
-      pctAbove200d: pctAbove200d != null ? { value: pctAbove200d } : null,
       yield10y: fredLatest(dgs10Obs) != null ? { value: fredLatest(dgs10Obs) } : null,
       fedRate:  fedRateStr ? { value: fedRateStr } : null,
       fsi:      fsiValue != null ? { value: fsiValue, label: fsiLabel, hygPrice, tltPrice } : null,

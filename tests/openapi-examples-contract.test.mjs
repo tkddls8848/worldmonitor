@@ -589,7 +589,7 @@ function honeypotRequestViolations(spec, label) {
 
 describe('OpenAPI examples contract', () => {
   // Bump these exact surface counts when adding or removing proto services/RPCs.
-  const expectedOperations = 235;
+  const expectedOperations = 234;
   it('audits the known service operation surface', () => {
     assert.equal(serviceSpecs.length, 36, `expected 36 service specs, found ${serviceSpecs.length}`);
     const total = serviceSpecs.reduce((sum, file) => {

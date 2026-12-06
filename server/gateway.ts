@@ -114,7 +114,6 @@ const RPC_CACHE_TIER: Record<string, CacheTier> = {
   '/api/market/v1/get-physical-divergence-index': 'no-store',
   '/api/market/v1/get-sector-summary': 'medium',
   '/api/market/v1/get-fear-greed-index': 'slow',
-  '/api/market/v1/get-market-breadth-history': 'daily',
   '/api/market/v1/list-gulf-quotes': 'medium',
   '/api/market/v1/analyze-stock': 'slow',
   '/api/infrastructure/v1/list-service-statuses': 'slow',

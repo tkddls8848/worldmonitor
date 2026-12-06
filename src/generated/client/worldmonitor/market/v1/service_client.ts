@@ -373,7 +373,6 @@ export interface GetFearGreedIndexResponse {
   hySpread: number;
   yield10y: number;
   putCallRatio: number;
-  pctAbove200d: number;
   cnnFearGreed: number;
   cnnLabel: string;
   aaiiBull: number;
@@ -451,25 +450,6 @@ export interface CotInstrument {
   smallTraderLong: string;
   smallTraderShort: string;
   smallTraderAvailable: boolean;
-}
-
-export interface GetMarketBreadthHistoryRequest {
-}
-
-export interface GetMarketBreadthHistoryResponse {
-  currentPctAbove20d?: number;
-  currentPctAbove50d?: number;
-  currentPctAbove200d?: number;
-  updatedAt: string;
-  history: BreadthSnapshot[];
-  unavailable: boolean;
-}
-
-export interface BreadthSnapshot {
-  date: string;
-  pctAbove20d?: number;
-  pctAbove50d?: number;
-  pctAbove200d?: number;
 }
 
 export interface GetGoldIntelligenceRequest {
@@ -975,29 +955,6 @@ export class MarketServiceClient {
     }
 
     return await resp.json() as GetCotPositioningResponse;
-  }
-
-  async getMarketBreadthHistory(_req: GetMarketBreadthHistoryRequest, options?: MarketServiceCallOptions): Promise<GetMarketBreadthHistoryResponse> {
-    let path = "/api/market/v1/get-market-breadth-history";
-    const url = this.baseURL + path;
-
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      ...this.defaultHeaders,
-      ...options?.headers,
-    };
-
-    const resp = await this.fetchFn(url, {
-      method: "GET",
-      headers,
-      signal: options?.signal,
-    });
-
-    if (!resp.ok) {
-      return this.handleError(resp);
-    }
-
-    return await resp.json() as GetMarketBreadthHistoryResponse;
   }
 
   async getGoldIntelligence(_req: GetGoldIntelligenceRequest, options?: MarketServiceCallOptions): Promise<GetGoldIntelligenceResponse> {

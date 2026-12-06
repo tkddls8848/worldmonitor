@@ -82,7 +82,7 @@ const PANEL_CLUSTER: Record<string, PanelChunkName> = {
   Fx: 'panels-markets',
   GoldIntelligence: 'panels-markets', LiquidityShifts: 'panels-markets',
   MacroSignals: 'panels-markets', Market: 'panels-markets',
-  MarketBreadth: 'panels-markets', MarketImplications: 'panels-markets',
+  MarketImplications: 'panels-markets',
   NewsMarketCorrelation: 'panels-markets',
   Positioning: 'panels-markets',
   YieldCurve: 'panels-markets',

@@ -373,7 +373,6 @@ export interface GetFearGreedIndexResponse {
   hySpread: number;
   yield10y: number;
   putCallRatio: number;
-  pctAbove200d: number;
   cnnFearGreed: number;
   cnnLabel: string;
   aaiiBull: number;
@@ -451,25 +450,6 @@ export interface CotInstrument {
   smallTraderLong: string;
   smallTraderShort: string;
   smallTraderAvailable: boolean;
-}
-
-export interface GetMarketBreadthHistoryRequest {
-}
-
-export interface GetMarketBreadthHistoryResponse {
-  currentPctAbove20d?: number;
-  currentPctAbove50d?: number;
-  currentPctAbove200d?: number;
-  updatedAt: string;
-  history: BreadthSnapshot[];
-  unavailable: boolean;
-}
-
-export interface BreadthSnapshot {
-  date: string;
-  pctAbove20d?: number;
-  pctAbove50d?: number;
-  pctAbove200d?: number;
 }
 
 export interface GetGoldIntelligenceRequest {
@@ -688,7 +668,6 @@ export interface MarketServiceHandler {
   getFearGreedIndex(ctx: ServerContext, req: GetFearGreedIndexRequest): Promise<GetFearGreedIndexResponse>;
   listEarningsCalendar(ctx: ServerContext, req: ListEarningsCalendarRequest): Promise<ListEarningsCalendarResponse>;
   getCotPositioning(ctx: ServerContext, req: GetCotPositioningRequest): Promise<GetCotPositioningResponse>;
-  getMarketBreadthHistory(ctx: ServerContext, req: GetMarketBreadthHistoryRequest): Promise<GetMarketBreadthHistoryResponse>;
   getGoldIntelligence(ctx: ServerContext, req: GetGoldIntelligenceRequest): Promise<GetGoldIntelligenceResponse>;
   getPerpPositioning(ctx: ServerContext, req: GetPerpPositioningRequest): Promise<GetPerpPositioningResponse>;
 }
@@ -1215,43 +1194,6 @@ export function createMarketServiceRoutes(
 
           const result = await handler.getCotPositioning(ctx, body);
           return new Response(JSON.stringify(result as GetCotPositioningResponse), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          });
-        } catch (err: unknown) {
-          if (err instanceof ValidationError) {
-            return new Response(JSON.stringify({ violations: err.violations }), {
-              status: 400,
-              headers: { "Content-Type": "application/json" },
-            });
-          }
-          if (options?.onError) {
-            return options.onError(err, req);
-          }
-          const message = "Internal server error";
-          return new Response(JSON.stringify({ message }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-      },
-    },
-    {
-      method: "GET",
-      path: "/api/market/v1/get-market-breadth-history",
-      handler: async (req: Request): Promise<Response> => {
-        try {
-          const pathParams: Record<string, string> = {};
-          const body = {} as GetMarketBreadthHistoryRequest;
-
-          const ctx: ServerContext = {
-            request: req,
-            pathParams,
-            headers: Object.fromEntries(req.headers.entries()),
-          };
-
-          const result = await handler.getMarketBreadthHistory(ctx, body);
-          return new Response(JSON.stringify(result as GetMarketBreadthHistoryResponse), {
             status: 200,
             headers: { "Content-Type": "application/json" },
           });

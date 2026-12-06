@@ -788,53 +788,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
-    /api/market/v1/get-market-breadth-history:
-        get:
-            tags:
-                - MarketService
-            summary: GetMarketBreadthHistory
-            description: Review historical S&P 500 market breadth, including the percentage of stocks above 20, 50 and 200-day moving averages, with current readings and dated history.
-            operationId: GetMarketBreadthHistory
-            parameters:
-                - name: jmespath
-                  in: query
-                  description: |-
-                    Optional JMESPath expression applied server-side to project or reduce the JSON response before it is returned (mirrors the MCP jmespath argument). Invalid expressions, expressions larger than 1024 UTF-8 bytes, or projections that exceed the 256 KB output cap return HTTP 400 with a {_jmespath_error, original_keys} envelope. Grammar and worked examples: https://www.worldmonitor.app/docs/mcp-jmespath.
-                  required: false
-                  example: "keys(@)"
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: Successful response
-                    content:
-                        application/json:
-                            example:
-                                "currentPctAbove200d": 1.5
-                                "currentPctAbove20d": 1.5
-                                "currentPctAbove50d": 1.5
-                                "history":
-                                    - "date": "2026-01-15"
-                                      "pctAbove200d": 1.5
-                                      "pctAbove20d": 1.5
-                                      "pctAbove50d": 1.5
-                                "unavailable": false
-                            schema:
-                                $ref: '#/components/schemas/GetMarketBreadthHistoryResponse'
-                "400":
-                    description: Validation error
-                    content:
-                        application/json:
-                            schema:
-                                oneOf:
-                                    - $ref: '#/components/schemas/ValidationError'
-                                    - $ref: '#/components/schemas/JmespathProjectionError'
-                default:
-                    description: Error response
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/Error'
     /api/market/v1/get-gold-intelligence:
         get:
             tags:
@@ -2099,9 +2052,6 @@ components:
                 putCallRatio:
                     type: number
                     format: double
-                pctAbove200d:
-                    type: number
-                    format: double
                 cnnFearGreed:
                     type: number
                     format: double
@@ -2284,49 +2234,6 @@ components:
                 smallTraderAvailable:
                     type: boolean
                     description: False for cache rows written before the non-reportable fields were added.
-        GetMarketBreadthHistoryRequest:
-            type: object
-        GetMarketBreadthHistoryResponse:
-            type: object
-            properties:
-                currentPctAbove20d:
-                    type: number
-                    format: double
-                currentPctAbove50d:
-                    type: number
-                    format: double
-                currentPctAbove200d:
-                    type: number
-                    format: double
-                updatedAt:
-                    type: string
-                history:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/BreadthSnapshot'
-                unavailable:
-                    type: boolean
-                    description: |-
-                        True when the upstream or seed-backed variant is unavailable; empty payload fields
-                         are graceful degradation, not confirmed zero data.
-        BreadthSnapshot:
-            type: object
-            properties:
-                date:
-                    type: string
-                pctAbove20d:
-                    type: number
-                    format: double
-                    description: |-
-                        Optional so a missing/failed Barchart reading serializes as JSON null
-                         instead of collapsing to 0, which would render identically to a real 0%
-                         reading (severe market dislocation with no S&P stocks above SMA).
-                pctAbove50d:
-                    type: number
-                    format: double
-                pctAbove200d:
-                    type: number
-                    format: double
         GetGoldIntelligenceRequest:
             type: object
         GetGoldIntelligenceResponse:

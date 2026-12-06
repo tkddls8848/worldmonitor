@@ -7,7 +7,7 @@
  * (the server owns healthy aggregate caching), so every re-entry is a full RPC
  * round-trip — and `fetchData()` used to open with an unconditional
  * `showLoading()`, replacing live content with the loading radar for the whole
- * round-trip, on every scroll frame. Sibling panels (e.g. MarketBreadthPanel)
+ * round-trip, on every scroll frame. Sibling panels (e.g. FearGreedPanel)
  * only show loading/error states when nothing is rendered yet; these tests pin
  * the China pair to the same contract.
  *

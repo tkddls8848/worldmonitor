@@ -26,7 +26,6 @@ interface FearGreedData {
   hySpread: number;
   yield10y: number;
   putCallRatio: number;
-  pctAbove200d: number;
   cnnFearGreed: number;
   cnnLabel: string;
   aaiiBull: number;
@@ -152,7 +151,6 @@ function mapSeedPayload(raw: Record<string, unknown>): FearGreedData | null {
     hySpread: Number(hdr?.hySpread?.value ?? 0),
     yield10y: Number(hdr?.yield10y?.value ?? 0),
     putCallRatio: Number(hdr?.putCall?.value ?? 0),
-    pctAbove200d: Number(hdr?.pctAbove200d?.value ?? 0),
     cnnFearGreed: Number(hdr?.cnnFearGreed?.value ?? 0),
     cnnLabel: String(hdr?.cnnFearGreed?.label ?? ''),
     aaiiBull: Number(hdr?.aaiBull?.value ?? 0),
@@ -267,7 +265,6 @@ export class FearGreedPanel extends Panel {
       hdrMetric('HY Spread', d.hySpread > 0 ? `${fmt(d.hySpread, 2)}%` : 'N/A'),
       hdrMetric('10Y Yield', d.yield10y > 0 ? `${fmt(d.yield10y, 2)}%` : 'N/A'),
       hdrMetric('P/C Ratio', d.putCallRatio > 0 ? fmt(d.putCallRatio, 2) : 'N/A'),
-      hdrMetric('% > 200d', d.pctAbove200d ? `${fmt(d.pctAbove200d, 1)}%` : 'N/A'),
       hdrMetric('CNN F&G', d.cnnFearGreed ? `${Math.round(d.cnnFearGreed)}` : 'N/A'),
       hdrMetric('AAII Bull', d.aaiiBull ? `${fmt(d.aaiiBull, 1)}%` : 'N/A'),
       hdrMetric('AAII Bear', d.aaiiBear ? `${fmt(d.aaiiBear, 1)}%` : 'N/A'),

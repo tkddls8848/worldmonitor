@@ -120,7 +120,6 @@ const MARKETS_EQUITIES_KEYS = new Set<string>([
   'macro-signals',
   'macro-tiles',
   'fear-greed',
-  'market-breadth',
   'news-market-correlation',
   'fsi',
   'yield-curve',

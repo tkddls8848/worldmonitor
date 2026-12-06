@@ -7,8 +7,6 @@ import {
 } from '../scripts/personal-known-limits.mjs';
 import { __testing__ } from '../api/health.js';
 
-// Not tied to the environment: the source's terms forbid the collection.
-const ALWAYS = 'tradingview-terms';
 const ALL_SET = {
   AISSTREAM_API_KEY: 'x', ENTSO_E_TOKEN: 'x', CONSUMER_PRICES_CORE_BASE_URL: 'http://core', EXA_API_KEY: 'x', ICAO_API_KEY: 'x',
   ORBITAL_WATCH_ENABLED: 'true', PROXY_URL: 'http://proxy',
@@ -24,9 +22,8 @@ test('every published key is a registered health freshness key', () => {
 test('an entry applies only while its credential is missing', async () => {
   const probe = async () => null;
   const ids = (env) => activeKnownLimits(env, { probe })
-    .then((limits) => limits.map((limit) => limit.id).filter((id) => id !== ALWAYS));
+    .then((limits) => limits.map((limit) => limit.id));
   assert.deepEqual(await ids(ALL_SET), []);
-  assert.ok((await activeKnownLimits(ALL_SET, { probe })).some((limit) => limit.id === ALWAYS));
   assert.deepEqual(await ids({ ...ALL_SET, AISSTREAM_API_KEY: '' }), ['aisstream']);
   assert.deepEqual(await ids({ ...ALL_SET, EXA_API_KEYS: 'a,b', EXA_API_KEY: '' }), []);
   assert.deepEqual(await ids({ ...ALL_SET, PROXY_URL: '', JAPAN_MOD_PROXY_URL: 'http://jp' }), []);
@@ -44,11 +41,11 @@ test('ACLED counts only when its data API refuses the account, and is probed rar
   const state = {};
   const probe = async () => { calls += 1; return 403; };
   const first = await activeKnownLimits(ALL_SET, { state, now: 1000, probe });
-  assert.deepEqual(first.map((limit) => limit.id).filter((id) => id !== ALWAYS), ['acled-access']);
+  assert.deepEqual(first.map((limit) => limit.id), ['acled-access']);
   await activeKnownLimits(ALL_SET, { state, now: 1000 + ACLED_PROBE_INTERVAL_MS - 1, probe });
   assert.equal(calls, 1);
   const open = await activeKnownLimits(ALL_SET, { state, now: 1000 + ACLED_PROBE_INTERVAL_MS, probe: async () => 200 });
-  assert.deepEqual(open.map((limit) => limit.id), [ALWAYS]);
+  assert.deepEqual(open.map((limit) => limit.id), []);
   assert.equal((await activeKnownLimits(ALL_SET, { state: {}, probe: async () => null })).filter((limit) => limit.id === 'acled-access').length, 0, 'an unreachable probe proves nothing');
 });
 

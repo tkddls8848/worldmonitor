@@ -22,7 +22,7 @@ Each category scores **0–100** (0 = Extreme Fear, 100 = Extreme Greed). The we
 | 2 | **Volatility**  | 10%    | VIX level, VIX term structure (contango/backwardation) |
 | 3 | **Positioning** | 15%    | Put/Call ratios, options skew (CBOE SKEW) |
 | 4 | **Trend**       | 10%    | SPX vs 20d/50d/200d MAs, price momentum |
-| 5 | **Breadth**     | 10%    | % stocks > 200 DMA, advance/decline ratio, equal-weight divergence |
+| 5 | **Breadth**     | 10%    | Equal-weight divergence (RSP vs SPY), advance/decline ratio when available |
 | 6 | **Momentum**    | 10%    | Sector RSI spread, rate of change |
 | 7 | **Liquidity**   | 15%    | M2 growth, Fed balance sheet, SOFR rate |
 | 8 | **Credit**      | 10%    | HY spreads, IG spreads, credit ETF trends |
@@ -50,7 +50,6 @@ Each category scores **0–100** (0 = Extreme Fear, 100 = Extreme Greed). The we
 | VIX | Yahoo / FRED | % change |
 | HY Spread | FRED | vs long-term average |
 | F&G Header FSI | Yahoo + FRED | bespoke HYG/TLT/VIX/HY OAS stress ratio |
-| % > 200 DMA | TradingView S&P 500 constituent scan | exact S&P 500 share above 200 DMA |
 | 10Y Yield | FRED | level |
 | Fed Rate | FRED | current range |
 
@@ -88,7 +87,6 @@ All sources are free with no paid API keys required.
 | **CNN Fear & Greed** | `production.dataviz.cnn.io/index/fearandgreed/current` | JSON | User-Agent header | MEDIUM |
 | **AAII Sentiment** | `aaii.com/sentimentsurvey` (HTML scrape) | HTML | User-Agent header | LOW (blocks bots) |
 | **Barchart Total P/C** | `barchart.com/stocks/quotes/%24CPC` | HTML / Next data | User-Agent header | MEDIUM |
-| **TradingView S&P 500 > 200 DMA** | `scanner.tradingview.com/america/scan` (S&P 500 symbol set, close vs SMA200) | JSON | User-Agent header | MEDIUM |
 
 ### Yahoo Finance Symbols (22 total)
 
@@ -121,8 +119,8 @@ Uses `query1.finance.yahoo.com/v8/finance/chart` — no API key, User-Agent head
 
 **Notes:**
 
-- The implemented % above **200-day** MA input is computed from the TradingView S&P 500 constituent scan (close above SMA200); `^MMTH` is not fetched by the current seeder.
-- Advance/decline ratio is currently `null`. Breadth drops `ad_score` and reweights to `breadth_score * 0.57 + rsp_score * 0.43`.
+- The share of S&P 500 stocks above their 200-day average is not collected (the only source forbade automated access), so Breadth has no such input; `^MMTH` is not fetched either.
+- Advance/decline ratio is currently `null`. Breadth drops `ad_score` and scores `rsp_score` alone.
 - Fallback: VIX can fall back to FRED `VIXCLS`; Yahoo failures for ETF symbols leave their derived categories neutral or degraded.
 
 ---
@@ -192,13 +190,12 @@ score = (above_count / 3) * 50 + clamp(distance_200 * 500 + 50, 0, 100) * 0.5
 ### 5. Breadth (10%)
 
 ```
-inputs: Pct_Above_200DMA from the TradingView S&P 500 scan, Advance_Decline, RSP_SPY_Divergence
-breadth_score = Pct_Above_200DMA  // already 0-100
+inputs: Advance_Decline, RSP_SPY_Divergence
 ad_score = clamp((AD_Ratio - 0.5) / 1.5 * 100, 0, 100)
 rsp_score = clamp(RSP_SPY_30d_diff * 10 + 50, 0, 100)
-score = breadth_score * 0.4 + ad_score * 0.3 + rsp_score * 0.3
-// implemented degraded path when AD_Ratio is null:
-score = breadth_score * 0.57 + rsp_score * 0.43
+score = ad_score * 0.5 + rsp_score * 0.5
+// implemented path while AD_Ratio is null:
+score = rsp_score
 ```
 
 ### 6. Momentum (10%)
@@ -315,13 +312,12 @@ not treat it as a live key.
 |--------|-------|--------------|------|
 | Yahoo Finance | 22 symbols | 150ms gaps | User-Agent only |
 | Barchart | 1 HTML quote page (`$CPC`) | No | User-Agent only |
-| TradingView | 1 screener scan (S&P 500 symbol set) | No | User-Agent only |
 | CNN dataviz | 1 | No | User-Agent only |
 | AAII | 1 | Blocks bots | User-Agent + scrape |
 | Redis reads | ~10 FRED series | No | Bearer token |
 | **Total** | **~34** | — | — |
 
-**Estimated runtime**: ~3.3s (Yahoo sequential) + ~2s (Barchart/TradingView/CNN/AAII parallel) + ~1s (Redis) = **~6-7s per run**
+**Estimated runtime**: ~3.3s (Yahoo sequential) + ~2s (Barchart/CNN/AAII parallel) + ~1s (Redis) = **~6-7s per run**
 
 **Timeouts**: Set `AbortSignal.timeout(8000)` on AAII scrape (frequently stalls). AAII failure must not block the entire seed run — wrap in `try/catch`, log warn, continue with degraded Sentiment scoring.
 
@@ -341,7 +337,7 @@ not treat it as a live key.
     "volatility": { "score": 47, "weight": 0.10, "contribution": 4.7, "inputs": { "vix": 26.78, "vix9d": 28.1, "vix3m": 24.5, "termStructure": "backwardation" } },
     "positioning": { "score": 34, "weight": 0.15, "contribution": 5.1, "inputs": { "putCallRatio": 1.01, "skew": 135 } },
     "trend": { "score": 52, "weight": 0.10, "contribution": 5.2, "inputs": { "spxPrice": 5667, "sma20": 5580, "sma50": 5520, "sma200": 5200, "aboveMaCount": 3 } },
-    "breadth": { "score": 40, "weight": 0.10, "contribution": 4.0, "inputs": { "pctAbove200d": 43.93, "rspSpyRatio": -2.1, "advDecRatio": null } },
+    "breadth": { "score": 40, "weight": 0.10, "contribution": 4.0, "inputs": { "rspSpyRatio": -2.1, "advDecRatio": null } },
     "momentum": { "score": 13, "weight": 0.10, "contribution": 1.3, "inputs": { "spxRoc20d": -3.2, "sectorRsiAvg": 38 } },
     "liquidity": { "score": 26, "weight": 0.15, "contribution": 3.9, "inputs": { "m2Yoy": 1.2, "fedBsMom": -0.8, "sofr": 5.31 } },
     "credit": { "score": 68, "weight": 0.10, "contribution": 6.8, "inputs": { "hySpread": 3.27, "igSpread": 1.15, "hyTrend30d": "narrowing" } },
@@ -356,7 +352,6 @@ not treat it as a live key.
     "vix": { "value": 26.78, "context": "+11.31%" },
     "hySpread": { "value": 3.27, "context": "vs LT avg" },
     "fsi": { "value": 0.7421, "label": "Elevated Stress", "hygPrice": 79.46, "tltPrice": 83.66 },
-    "pctAbove200d": { "value": 43.93, "context": "Down from 68.5%" },
     "yield10y": { "value": 4.25 },
     "fedRate": { "value": "3.50-3.75%" }
   },
@@ -421,6 +416,6 @@ Build the initial version using only data we already have + easy additions:
 7. **Momentum** — Sector ETF returns from Yahoo
 8. **Cross-Asset** — GLD/TLT/SPY/DXY returns from Yahoo
 9. **Positioning** — Barchart `$CPC` put/call + SKEW from Yahoo
-10. **Breadth** — TradingView S&P 500 scan (% above 200 DMA) + RSP/SPY divergence, with advance/decline currently null
+10. **Breadth** — RSP/SPY divergence, with advance/decline currently null
 
 All 10 categories covered from day one. No paid sources needed.

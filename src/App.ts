@@ -639,9 +639,6 @@ export class App {
       const panel = this.state.panels['gold-intelligence'] as GoldIntelligencePanel | undefined;
       if (panel) primeTask('gold-intelligence', () => panel.fetchData());
     }
-    if (shouldPrime('market-breadth')) {
-      primeTask('marketBreadth', () => this.dataLoader.loadMarketBreadth());
-    }
     if (shouldPrime('news-market-correlation')) {
       const panel = this.state.panels['news-market-correlation'] as NewsMarketCorrelationPanel | undefined;
       if (panel) primeTask('news-market-correlation', () => panel.fetchData());
@@ -914,7 +911,7 @@ export class App {
 
     if (storageAvailable) {
       const PANEL_PRUNE_KEY = 'worldmonitor-panel-prune-v2';
-      const PANEL_RETIREMENT_KEY = 'worldmonitor-panel-retirement-v2';
+      const PANEL_RETIREMENT_KEY = 'worldmonitor-panel-retirement-v3';
       const needsLegacyPrune = !localStorage.getItem(PANEL_PRUNE_KEY);
       const needsPanelRetirement = !safeStorageGet(PANEL_RETIREMENT_KEY);
       if (needsLegacyPrune) {
@@ -3119,12 +3116,6 @@ export class App {
       () => (this.state.panels['gold-intelligence'] as GoldIntelligencePanel).fetchData(),
       REFRESH_INTERVALS.goldIntelligence,
       () => this.isPanelNearViewport('gold-intelligence')
-    );
-    this.refreshScheduler.scheduleRefresh(
-      'market-breadth',
-      () => this.dataLoader.loadMarketBreadth(),
-      REFRESH_INTERVALS.marketBreadth,
-      () => this.isPanelNearViewport('market-breadth')
     );
     this.refreshScheduler.scheduleRefresh(
       'news-market-correlation',

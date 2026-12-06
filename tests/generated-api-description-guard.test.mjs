@@ -54,7 +54,6 @@ const LEGACY_HIGH_RISK_DESCRIPTION_GAPS = new Set([
   'MarketService.openapi.json:GetFearGreedIndexResponse.compositeScore',
   'MarketService.openapi.json:GetFearGreedIndexResponse.fedRate',
   'MarketService.openapi.json:GetFearGreedIndexResponse.hySpread',
-  'MarketService.openapi.json:GetFearGreedIndexResponse.pctAbove200d',
   'MarketService.openapi.json:GetFearGreedIndexResponse.previousScore',
   'MarketService.openapi.json:GetFearGreedIndexResponse.putCallRatio',
   'MarketService.openapi.json:GetFearGreedIndexResponse.seededAt',

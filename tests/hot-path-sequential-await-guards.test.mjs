@@ -31,7 +31,6 @@ const LAZY_PANEL_CLIENTS = [
   'src/components/FearGreedPanel.ts',
   'src/components/LiquidityShiftsPanel.ts',
   'src/components/MacroTilesPanel.ts',
-  'src/components/MarketBreadthPanel.ts',
   'src/components/PositioningPanel.ts',
   'src/components/YieldCurvePanel.ts',
 ];

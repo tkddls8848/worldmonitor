@@ -21,7 +21,6 @@ import { analyzeStock } from './analyze-stock';
 import { getFearGreedIndex } from './get-fear-greed-index';
 import { listEarningsCalendar } from './list-earnings-calendar';
 import { getCotPositioning } from './get-cot-positioning';
-import { getMarketBreadthHistory } from './get-market-breadth-history';
 import { getGoldIntelligence } from './get-gold-intelligence';
 import { getPerpPositioning } from './get-perp-positioning';
 import { getPhysicalPremiums } from './get-physical-premiums';
@@ -40,7 +39,6 @@ export const marketHandler: MarketServiceHandler = {
   getFearGreedIndex,
   listEarningsCalendar,
   getCotPositioning,
-  getMarketBreadthHistory,
   getGoldIntelligence,
   getPerpPositioning,
 };

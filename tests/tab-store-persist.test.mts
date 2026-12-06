@@ -91,6 +91,7 @@ describe('loadTabsState', () => {
       'windy-webcams': widget,
       'live-youtube': widget,
       'pinned-webcams': widget,
+      'market-breadth': widget,
     };
     const order = Object.keys(settings);
     saveTabsState({ ...sample, tabs: [{ ...tab, panelSettings: settings, panelOrder: order, bottomSet: order, panelFilters: { 'live-webcams': 'europe', forecast: 'asia' } }] });

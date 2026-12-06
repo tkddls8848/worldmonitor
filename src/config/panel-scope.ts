@@ -65,7 +65,6 @@ export const PANEL_SCOPE_BEHAVIOUR: Readonly<Record<string, PanelScopeBehaviour>
   bonds: 'global', // Fixed Income
   'macro-tiles': 'global', // Macro Indicators
   'fear-greed': 'global', // Fear & Greed
-  'market-breadth': 'global', // Market Breadth
   fsi: 'global', // Financial Stress
   'yield-curve': 'global', // Yield Curve
   'economic-calendar': 'global', // Economic Calendar

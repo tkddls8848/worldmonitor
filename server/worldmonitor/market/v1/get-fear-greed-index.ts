@@ -58,7 +58,6 @@ export async function getFearGreedIndex(
       hySpread: Number(hdr?.hySpread?.value ?? 0),
       yield10y: Number(hdr?.yield10y?.value ?? 0),
       putCallRatio: Number(hdr?.putCall?.value ?? 0),
-      pctAbove200d: Number(hdr?.pctAbove200d?.value ?? 0),
       cnnFearGreed: Number(hdr?.cnnFearGreed?.value ?? 0),
       cnnLabel: String(hdr?.cnnFearGreed?.label ?? ''),
       aaiiBull: Number(hdr?.aaiBull?.value ?? 0),

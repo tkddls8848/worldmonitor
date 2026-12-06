@@ -53,7 +53,6 @@ export const CAPTURED_BASE_TIER_KEYS = Object.freeze({
     'ecbFxRates', 'euFsi', 'pizzint', 'diseaseOutbreaks', 'economicStress',
     'oilStocksAnalysis', 'lngVulnerability', 'pipelinesGas', 'pipelinesOil',
     'storageFacilities', 'fuelShortages', 'energyCrisisPolicies', 'aaiiSentiment',
-    'breadthHistory',
   ]),
 });
 
@@ -147,7 +146,6 @@ export const CAPTURED_KEY_DECODED_BYTES = Object.freeze({
   fuelShortages: 22_020,
   energyCrisisPolicies: 28_423,
   aaiiSentiment: 4_623,
-  breadthHistory: 8_059,
 });
 
 // Both renamed datasets serve a subset of the captured fields or rows.

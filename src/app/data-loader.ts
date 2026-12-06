@@ -141,7 +141,6 @@ import type { SupplyChainPanel } from '@/components/SupplyChainPanel';
 import type { ChinaCorridorPanel } from '@/components/ChinaCorridorPanel';
 import type { ChinaActivityNowcastPanel } from '@/components/ChinaActivityNowcastPanel';
 import type { DiseaseOutbreaksPanel } from '@/components/DiseaseOutbreaksPanel';
-import type { MarketBreadthPanel } from '@/components/MarketBreadthPanel';
 import type { SatelliteFiresPanel } from '@/components/SatelliteFiresPanel';
 // #4571: renewable-energy-data (+ its transitive economic edge) dynamic-imported
 // inside loadRenewableData so it doesn't parse/execute at boot — the renewable
@@ -4317,16 +4316,6 @@ export class DataLoaderManager implements AppModule {
     } catch (error) {
       console.error('[App] Thermal escalation fetch failed:', error);
       this.callPanel('thermal-escalation', 'showError');
-    }
-  }
-
-  async loadMarketBreadth(): Promise<void> {
-    const panel = this.ctx.panels['market-breadth'] as MarketBreadthPanel | undefined;
-    if (!panel) return;
-    try {
-      await panel.fetchData();
-    } catch (e) {
-      console.error('[App] Market breadth load failed:', e);
     }
   }
 

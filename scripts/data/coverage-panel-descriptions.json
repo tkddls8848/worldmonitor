@@ -20,7 +20,6 @@
   "latest-brief": "Shows the cover card of your latest World Monitor Brief, the AI-written intelligence digest, with a link to read the full edition.",
   "live-news": "Streams live news video channels from YouTube, such as Bloomberg, Sky News, DW and Al Jazeera, in a switchable player.",
   "map": "Maps conflicts, military activity, hotspots, nuclear sites, sanctions, weather and outages as toggleable layers on a WebGL map with an optional 3D globe.",
-  "market-breadth": "Charts the share of S&P 500 stocks trading above their 20, 50 and 200-day moving averages, computed from a TradingView screener scan.",
   "markets-news": "Lists market and business headlines from news feeds including CNBC, MarketWatch, Yahoo Finance and Reuters Markets.",
   "national-debt": "Shows government debt by country as a running clock built on IMF World Economic Outlook data and US Treasury FiscalData, sortable by debt-to-GDP.",
   "news-market-correlation": "Charts GDELT news volume on a topic against an asset's price and reports their Pearson correlation and which series leads by up to six hours.",

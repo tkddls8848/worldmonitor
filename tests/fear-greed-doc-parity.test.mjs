@@ -45,15 +45,6 @@ function parseSentimentWeights(source) {
   };
 }
 
-function parseBreadthWeights(source) {
-  const match = source.match(/const w = hasAd \? \[([0-9.]+), ([0-9.]+), ([0-9.]+)\] : \[([0-9.]+), ([0-9.]+), ([0-9.]+)\];/);
-  assert.ok(match, 'Breadth branch weights not found in seed-fear-greed');
-  return {
-    normal: match.slice(1, 4).map(Number),
-    degraded: match.slice(4, 7).map(Number),
-  };
-}
-
 function parseAaiiTimeoutMs(source) {
   const fetchStart = source.indexOf('async function fetchAAII()');
   assert.notEqual(fetchStart, -1, 'fetchAAII not found');
@@ -141,13 +132,12 @@ describe('Fear & Greed docs match seed-fear-greed source', () => {
     assert.match(doc, new RegExp(`AbortSignal\\.timeout\\(${aaiiTimeoutMs}\\)`));
   });
 
-  it('documents source-derived Breadth branch weights and current AD-ratio gate', () => {
-    const { normal, degraded } = parseBreadthWeights(source);
-
+  it('documents the Breadth branch weights and current AD-ratio gate', () => {
     assert.match(source, /advDecRatio:\s*null/);
     assert.match(doc, /Advance\/decline ratio is currently `null`/);
-    assert.match(doc, new RegExp(`breadth_score \\* ${normal[0]} \\+ ad_score \\* ${normal[1]} \\+ rsp_score \\* ${normal[2]}`));
-    assert.match(doc, new RegExp(`breadth_score \\* ${degraded[0]} \\+ rsp_score \\* ${degraded[2]}`));
+    assert.match(source, /score = advDecRatio != null \? adScore \* 0\.5 \+ rspScore \* 0\.5 : rspScore;/);
+    assert.match(doc, /score = ad_score \* 0\.5 \+ rsp_score \* 0\.5/);
+    assert.match(doc, /score = rsp_score\n/);
   });
 
   it('keeps the output schema example aligned with emitted category input keys', () => {

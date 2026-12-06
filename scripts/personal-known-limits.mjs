@@ -66,12 +66,6 @@ export const KNOWN_LIMITS = [
     blocked: (env) => !has(env, 'ICAO_API_KEY'),
   },
   {
-    id: 'tradingview-terms',
-    reason: 'S&P 500 breadth came from the TradingView scanner endpoint, whose Terms of Use prohibit automated access; the collector was removed',
-    metaKeys: ['seed-meta:market:breadth-history'],
-    blocked: () => true,
-  },
-  {
     id: 'orbital-watch',
     reason: 'ORBITAL_WATCH_ENABLED is not true; watched-site seeding is switched off',
     metaKeys: ['seed-meta:orbital:sites'],
