@@ -31,3 +31,8 @@ docker/umami/session-data-upsert.patch -whitespace
 # Font licenses copied byte-for-byte from google/fonts (scripts/brief-fonts checks their sha256),
 # CRLF endings and trailing spaces included.
 public/assets/brief-fonts/*-OFL.txt -text -whitespace
+
+# Generated OpenAPI YAML and the NGA memo fixtures are parsed with exact "\n"
+# patterns; a CRLF checkout (core.autocrlf on Windows) breaks those readers.
+docs/api/*.yaml text eol=lf
+tests/fixtures/nga-daily-memos/** text eol=lf
