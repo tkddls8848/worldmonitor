@@ -7,7 +7,7 @@
   "totalTolerancePct": 0.25,
   "totalToleranceBytes": 16384,
   "total": {
-    "raw": 337155
+    "raw": 314786
   },
   "chunks": {
     "i18n": {
@@ -15,25 +15,25 @@
       "files": 1
     },
     "main": {
-      "raw": 284695,
+      "raw": 262326,
       "files": 1
     }
   },
   "deferred": {
     "total": {
-      "raw": 1381480
+      "raw": 1381179
     },
     "chunks": {
       "App": {
-        "raw": 1252637,
+        "raw": 1278228,
         "files": 1
       },
       "dom-utils": {
-        "raw": 17371,
+        "raw": 16720,
         "files": 1
       },
       "panel-display-name": {
-        "raw": 100517,
+        "raw": 75276,
         "files": 1
       },
       "persistent-cache": {
