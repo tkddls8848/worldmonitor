@@ -27,14 +27,14 @@ const ROWS = [
   ['impactLinks', 'world:impact-links:v1', 'seed-meta:world:impact-links', 90],
   ['globalPolicyActions', 'policy:global-actions:v1', 'seed-meta:policy:global-actions', 1440],
   ['worldLensIndicators', 'world:lens-indicators:v1', 'seed-meta:world:lens-indicators', 2880],
-  ['worldLensFx', 'world:lens-fx:v1', 'seed-meta:world:lens-fx', 2880],
+  ['worldLensFx', 'world:lens-fx:v2', 'seed-meta:world:lens-fx', 2880],
   ['worldLensStocks', 'world:lens-stocks:v1', 'seed-meta:world:lens-stocks', 2880],
   ['worldLenses', 'world:lenses:v1', 'seed-meta:world:lenses', 90],
 ];
 
 test('registers world overview probes as on-demand standalone keys with activation markers', () => {
   for (const [name, key, meta, minutes] of ROWS) {
-    const activationKey = `seed-activated:${key.replace(/:v1$/, '')}`;
+    const activationKey = `seed-activated:${key.replace(/:v\d+$/, '')}`;
     assert.equal(__testing__.STANDALONE_KEYS[name], key);
     assert.deepEqual(__testing__.SEED_META[name], { key: meta, maxStaleMin: minutes, activationKey,
       cutover: { mode: 'activation-marker', fromKey: null, issue: 9, activationKey } });

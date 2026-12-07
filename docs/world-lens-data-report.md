@@ -67,7 +67,7 @@ The API exposes the ranked country set at `get-world-lenses`, profiles and histo
 
 | Lens | Native units and measurement | Source cadence | Level goalposts | Change thresholds |
 | --- | --- | --- | --- | --- |
-| Currency pressure | 30-calendar-day loss in the USD price of one unit of local currency, %. USD users are measured at zero. | Daily | −12, −4, −1, 0, 1, 4, 12% | ±0.5, ±2 percentage points |
+| Currency value | 30-calendar-day change in the USD price of one unit of local currency, %; positive is a stronger currency. USD users are measured at zero. | Daily | −12, −4, −1, 0, 1, 4, 12% | ±0.5, ±2 percentage points |
 | Equity benchmarks | 30-calendar-day local-currency price return, %. Uses previous completed exchange-date bars and the nearest earlier session within five calendar days if a target falls on a market closure. | Daily | −20, −7, −2, 0, 2, 7, 20% | ±1, ±4 percentage points |
 | Conflict news coverage | Recent 7-day share of conflict-coded country article observations minus the preceding 7-day share. Both windows require all 96 export cohorts per day and at least 300 article observations for the country. Article counts are deduplicated within each cohort. | Existing hourly GDELT 2 Events materializer, complete UTC windows | −15, −5, −1, 0, 1, 5, 15 percentage points | ±1, ±5 percentage points |
 | Industrial activity | National tropospheric NO₂, YoY % from NASA OMI. Compares valid daily means over 56 days with the matching calendar days a year earlier, using existing cloud and holiday screens. NO₂ also varies with traffic, weather, and other emissions. | Daily | −50, −20, −5, 0, 5, 20, 50% | ±2, ±10 percentage points |
@@ -81,6 +81,8 @@ Change mode uses five symmetric classes. The neutral class lies between the inne
 The 300-observation floor comes from the GDELT windows ending November 30, 2026 UTC. A floor of 100 still admitted Haiti's −42.23 pp swing. A floor of 200 admitted Colombia's +29.58 pp swing across weeks with 300, 212 and 210 observations. The floor of 300 retained 52 countries with seven-day comparisons, with the largest move at −16.37 pp. This is a fixed coverage rule. Published shares use the observed counts directly.
 
 Each reading retains the total and conflict-coded observation counts for the recent and preceding weeks. When the third week is complete, its counts also travel with the reading as the seven-day comparison evidence. Both readings must qualify for any change or mover. A seven-day change can use three complete, consecutive weeks because the readings share the middle week. Archived comparisons must use qualifying readings whose observation dates are exactly the requested interval apart. Archived readings without counts are unavailable under the new rule. The map and profile display `보도량 부족` when the known counts fall below the floor.
+
+The currency value lens (id `fx-pressure`) replaced a lens that measured the loss against USD. The old reading is the exact negation of the new one, so the first publication after the change negated the retained FX values and source baselines and marked the archive `fxBasis: value`; 7- and 30-day changes stay continuous. The FX source key moved to `world:lens-fx:v2` so a cached reading with the old sign cannot be published. Rankings put the strongest currencies first. A change-map or mover delta is the movement of the 30-day figure, in percentage points.
 
 The FX mapping comes from [Unicode CLDR 48.2 currency data](https://github.com/unicode-org/cldr-json/blob/48.2.0/cldr-json/cldr-core/supplemental/currencyData.json), used under the [Unicode License](../scripts/shared/world-lens-currencies.LICENSE.txt). Euro, CFA franc, and Eastern Caribbean currency users share their respective series. For multiple legal tenders, the mapping uses BTN in Bhutan, HTG in Haiti, LSL in Lesotho, and NAD in Namibia. Panama uses USD at par with the balboa. The Palestinian territories and Zimbabwe are left unmeasured because one locally representative series cannot be selected from their parallel currencies.
 
@@ -100,7 +102,7 @@ The inner change threshold is the minimum absolute change for a mover. The outer
 | Sanctions designations | 1 | 10 |
 | Policy pressure | 1 | 5 |
 | Geopolitical risk | 0.05 | 0.25 |
-| Currency pressure | 0.5 | 2 |
+| Currency value | 0.5 | 2 |
 | Equity benchmarks | 1 | 4 |
 | Consumer inflation | 0.25 | 1 |
 | Economic growth | 0.25 | 1 |
@@ -150,7 +152,7 @@ Measured counts are of 239. The gap classes count the priority countries without
 | Sanctions designations | 177 | 62 / 62 | 0 | 0 | 0 | 0 | Complete |
 | Policy pressure | 24 | 20 / 62 | 42 | 0 | 0 | 0 | Needs a directed sanctions or tariff link seen in the last seven days |
 | Geopolitical risk | 44 | 33 / 62 | 29 | 0 | 0 | 0 | Caldara–Iacoviello publishes 44 countries |
-| Currency pressure | 236 | 61 / 62 | 1 | 0 | 0 | 0 | PS: no single representative currency, by design |
+| Currency value | 236 | 61 / 62 | 1 | 0 | 0 | 0 | PS: no single representative currency, by design |
 | Equity benchmarks | 32 → 35 | 23 → 26 / 62 | 8 | 9 | 1 | 18 | See the equity table below |
 | Consumer inflation | 135 | 48 / 62 | 13 | 1 | 0 | 0 | The rule moved from 120 to 150 days on Dec 6, 2026 (120 countries to 135): TH, NG, ET, LB and PS (Aug 2026, 127 days old) joined, with BZ, BB, BW, CG, DJ, LK, MK, MR, PE and UY. The IMF newest print is still older than 150 days for 13 priority countries (SY 2019, YE 2015, SD 2023, MM 2020, CD 2017, AF Jan 2025, SS 2025, QA Aug 2025, AE Dec 2025; KW, SO Jul 2026). AU is pinned to its quarterly series on purpose (b). TW and KP are not in the IMF CPI dataset |
 | Economic growth | 193 → 195 | 59 → 60 / 62 | 2 | 0 | 0 | 0 | SY and KP are not in the WEO. PS and XK were dropped by a code mapping bug, fixed |

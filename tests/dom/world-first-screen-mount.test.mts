@@ -300,6 +300,34 @@ describe('mountWorldFirstScreen', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('words the currency value lens as a signed move, with the ranked movement under a mover headline', async () => {
+    mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
+    mocks.lenses.mockResolvedValue({
+      ...fixture('fx-pressure'),
+      lensesWithBaselines: 1,
+      worldMovers: [{ lens: 'fx-pressure', country: 'TR', countries: ['TR'], sharedSeries: '', horizon: 7, change: -1.1, value: -4.2 }],
+      countries: [reading('NO', 2.5, 70, 1), reading('US', 0, 50, 2), reading('TR', -4.2, 19, 3)],
+    });
+    const { slots, ctx } = setup();
+    const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
+    try {
+      const mover = await vi.waitFor(() => {
+        const card = slots.stage.querySelector<HTMLElement>('[data-mover="fx-pressure:TR"]');
+        if (!card) throw new Error('Movers are loading');
+        return card;
+      });
+      expect(mover.querySelector('.wl-mover-name')?.textContent).toBe('튀르키예 · 통화 가치');
+      const headline = mover.querySelector<HTMLElement>('.wl-mover-delta')!;
+      expect(headline.textContent).toBe('−4.2% (30일)');
+      expect(headline.dataset.tone).toBe('down');
+      expect(mover.querySelector('.wl-mover-level')?.textContent).toBe('7일 전보다 −1.1%p');
+      expect(Array.from(slots.stage.querySelectorAll('.wl-rank-list .wl-score'), score => score.textContent))
+        .toEqual(['+2.5 %', '0 %', '−4.2 %']);
+    } finally {
+      mounted.destroy();
+    }
+  });
+
   it('expands a shared currency once in the ranking and keeps its members selectable', async () => {
     mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
     mocks.lenses.mockResolvedValue({

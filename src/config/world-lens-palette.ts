@@ -35,7 +35,7 @@ const paletteByLens: Record<string, keyof typeof palettes.dark> = {
   pressure: 'pressure', conflict: 'conflict', growth: 'macro', cycle: 'macro',
   inflation: 'inflation', debt: 'financial', trade: 'displacement', 'fuel-imports': 'energy',
   displacement: 'displacement', gpr: 'gpr', exposure: 'exposure',
-  'fx-pressure': 'diverging', stocks: 'macro', 'news-tension': 'diverging', industrial: 'macro',
+  'fx-pressure': 'macro', stocks: 'macro', 'news-tension': 'diverging', industrial: 'macro',
   advisories: 'pressure', earthquakes: 'energy', outbreaks: 'gpr', 'designation-stock': 'financial',
   change: 'change',
 };

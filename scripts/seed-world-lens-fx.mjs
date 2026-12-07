@@ -9,21 +9,22 @@ export function fxReadings(latest, history) {
   const start = shiftLensDate(latest.date, -30);
   const asOf = Date.parse(latest.date);
   const rate = (row, code) => code === 'usd' ? 1 : row?.usd?.[code];
-  const pressure = (end, code) => {
+  // Percentage change in the USD value of the currency: tables quote units per USD, so open / close.
+  const valueChange = (end, code) => {
     const close = rate(end, code);
     const open = rate(history.get(shiftLensDate(end.date, -30)), code);
     if (!Number.isFinite(close) || !Number.isFinite(open) || close <= 0 || open <= 0) return undefined;
-    return Number((100 * (1 - open / close)).toFixed(4));
+    return Number((100 * (open / close - 1)).toFixed(4)) + 0; // -0 reads as 0
   };
   if (!history.has(start)) return {};
   const readings = {};
   for (const [code, countries] of Object.entries(currencies)) {
-    const value = pressure(latest, code);
+    const value = valueChange(latest, code);
     if (value === undefined) continue;
     const comparisons = {};
     for (const days of [7, 30]) {
       const previous = history.get(shiftLensDate(latest.date, -days));
-      const baseline = previous && history.has(shiftLensDate(previous.date, -30)) ? pressure(previous, code) : undefined;
+      const baseline = previous && history.has(shiftLensDate(previous.date, -30)) ? valueChange(previous, code) : undefined;
       if (baseline !== undefined) comparisons[days] = baseline;
     }
     for (const country of countries.split(' ')) {

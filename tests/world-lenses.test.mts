@@ -259,6 +259,34 @@ test('news coverage and movers share the floor, even with legacy values or an ar
   assert.equal(series?.history.at(-1)?.value, undefined);
 });
 
+test('the FX archive published as USD loss is negated once into currency value, keeping history continuous', () => {
+  // [value, baselines] as the loss lens stored them; USD users sat at zero.
+  const loss = (value: number, series: string): LensReading => [value, at, series, {}, { 7: value - 1, 30: 0 }, series];
+  const legacy = { dates: [week], lenses: {
+    'fx-pressure': { TR: [[week, loss(4.2, 'TRY')]], US: [[week, loss(0, 'USD')]], JP: [[week, loss(-1, 'JPY')], [week]] },
+    growth: { KR: [[week, reading(3)]] },
+  } } as unknown as Parameters<typeof publishLensDay>[0];
+  const value: LensReading = [-4.2, at, 'TRY', {}, { 7: -3.2, 30: 0 }, 'TRY'];
+  const published = publishLensDay(legacy, { 'fx-pressure': { TR: value }, growth: { KR: reading(3) } }, date);
+  assert.equal(published.fxBasis, 'value');
+  assert.deepEqual(published.lenses['fx-pressure']?.TR, [[week, value]], 'an unchanged rate adds no run');
+  assert.ok(Object.is(published.lenses['fx-pressure']?.US?.[0]?.[1]?.[0], 0), 'zero stays unsigned');
+  assert.deepEqual(published.lenses.growth?.KR, [[week, reading(3)]], 'other lenses keep their sign');
+  assert.equal(rankLens(published, 'fx-pressure', date)[0]?.change7d, 0);
+  const next = publishLensDay(published, { 'fx-pressure': { TR: value } }, shiftLensDate(date, 1));
+  assert.deepEqual(next.lenses['fx-pressure']?.TR, [[week, value]], 'a converted archive is not negated again');
+});
+
+test('the FX lens reads as currency value: strongest first, symmetric goalposts, teal above zero', () => {
+  const scale = WORLD_LENS_SCALES['fx-pressure'];
+  assert.deepEqual(scale.knots, [...scale.knots].reverse().map(knot => 0 - knot));
+  const fx = publishLensDay(null, { 'fx-pressure': { TR: reading(-4), NO: reading(2), US: reading(0) } }, date);
+  assert.deepEqual(rankLens(fx, 'fx-pressure', date).map(row => row.country), ['NO', 'US', 'TR']);
+  for (const theme of ['dark', 'light'] as const) {
+    assert.deepEqual(lensPalette('fx-pressure', theme).steps, lensPalette('stocks', theme).steps, 'higher is the teal end');
+  }
+});
+
 test('current ranking counts shared observations once and keeps independent ties and changes distinct', async () => {
   const aud: LensReading = [7, at, date, {}, { 7: 1 }, 'AUD'];
   const result = await worldMovers({ 'fx-pressure': {

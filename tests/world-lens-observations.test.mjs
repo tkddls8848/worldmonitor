@@ -12,17 +12,17 @@ import fixture from './fixtures/world-lens-fast-sources.json' with { type: 'json
 
 const now = Date.parse(`${fixture.capturedAt}T12:45:00Z`);
 
-test('dated FX rates measure USD depreciation, union membership, and dollarization', async () => {
+test('dated FX rates measure the change in currency value, union membership, and dollarization', async () => {
   const [latest] = fixture.fx;
   const tables = new Map(fixture.fx.map(row => [row.date, row]));
   const rows = fxReadings(latest, tables);
-  assert.equal(rows.KR[0], -0.3253);
+  assert.equal(rows.KR[0], 0.3253, 'a won that buys more dollars is positive');
   assert.equal(rows.KR[5], 'KRW');
-  assert.deepEqual(rows.KR[4], { 7: 1.5329, 30: -1.815 });
+  assert.deepEqual(rows.KR[4], { 7: -1.5329, 30: 1.815 });
   for (const [left, right] of [['FR', 'DE'], ['CM', 'GA'], ['SN', 'CI'], ['AG', 'DM']]) {
     assert.deepEqual(rows[left], rows[right]);
   }
-  for (const code of ['US', 'EC', 'PA', 'SV', 'TL', 'FM']) assert.equal(rows[code][0], 0);
+  for (const code of ['US', 'EC', 'PA', 'SV', 'TL', 'FM']) assert.ok(Object.is(rows[code][0], 0), `${code} is a measured, unsigned zero`);
   assert.equal(rows.ZW, undefined);
   assert.equal(rows.PS, undefined);
   assert.equal(rows.JP, undefined, 'Missing rate is unmeasured');

@@ -347,7 +347,7 @@ const STANDALONE_KEYS = {
   impactLinks: 'world:impact-links:v1',
   globalPolicyActions: 'policy:global-actions:v1',
   worldLensIndicators: 'world:lens-indicators:v1',
-  worldLensFx: 'world:lens-fx:v1',
+  worldLensFx: 'world:lens-fx:v2',
   worldLensStocks: 'world:lens-stocks:v1',
   worldLenses: 'world:lenses:v1',
   newsImpactEvents: 'news:impact-events:v1',

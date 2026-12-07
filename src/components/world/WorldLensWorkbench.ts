@@ -59,7 +59,8 @@ const missingValue = (row: Partial<Pick<LensCountryValue, 'components'>> | undef
     || (row.components.previousArticles ?? 0) < NEWS_TENSION_MIN_ARTICLES) ? '보도량 부족' : '자료 없음';
 const rawValue = (row: Pick<LensCountryValue, 'value'> & Partial<Pick<LensCountryValue, 'components'>>, lens: LensDefinition) => row.value === undefined
   ? missingValue(row, lens)
-  : `${(lens.id === 'gpr' ? GPR_NUMBER : NUMBER).format(row.value)} ${WORLD_LENS_LABELS[lens.id]?.unit ?? lens.unit}`;
+  // The FX level is itself a change, so it carries its sign.
+  : `${lens.id === 'fx-pressure' ? deltaText(row.value) : (lens.id === 'gpr' ? GPR_NUMBER : NUMBER).format(row.value)} ${unitOf(lens)}`;
 const observation = (row: LensCountryValue, lens: LensDefinition) =>
   lens.id === 'conflict' && row.value === 0 ? '기록된 사망 없음' : row.period || dataDay(row.asOf);
 const percent = (value: number) => `${Math.min(100, Math.max(0, value))}%`;
@@ -1008,9 +1009,13 @@ export class WorldLensWorkbench {
       });
       button.dataset.mover = `${mover.lens}:${mover.country}`;
       button.title = mover.sharedSeries ? mover.countries.map(country => countryName(country, 'ko')).join(', ') : location;
+      // The FX level is already the currency's 30-day move: headline it, with the movement that ranked the card below.
+      const fx = lens.id === 'fx-pressure';
+      const change = `${deltaText(mover.change, lens)}${changeUnit(lens)}`;
+      const headline = fx ? mover.value : mover.change;
       button.append(node('span', 'wl-mover-name', `${location} · ${lensLabel(lens)}`),
-        toned(node('strong', 'wl-mover-delta', `${deltaText(mover.change, lens)}${changeUnit(lens)} (${mover.horizon}일)`), lens.id, mover.change),
-        node('small', 'wl-mover-level', `수준 ${rawValue(mover, lens)}${group}`));
+        toned(node('strong', 'wl-mover-delta', fx ? `${deltaText(mover.value)}${unitOf(lens)} (30일)` : `${change} (${mover.horizon}일)`), lens.id, headline),
+        node('small', 'wl-mover-level', `${fx ? `${mover.horizon}일 전보다 ${change}` : `수준 ${rawValue(mover, lens)}`}${group}`));
       rows.append(button);
     }
     card.append(rows);

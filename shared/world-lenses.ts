@@ -3,7 +3,7 @@ import { describeLensScale, lensDisplay, WORLD_LENS_SCALES } from './world-lens-
 
 export const WORLD_LENSES_KEY = 'world:lenses:v1';
 export const WORLD_LENS_INDICATORS_KEY = 'world:lens-indicators:v1';
-export const WORLD_LENS_FX_KEY = 'world:lens-fx:v1';
+export const WORLD_LENS_FX_KEY = 'world:lens-fx:v2';
 export const WORLD_LENS_STOCKS_KEY = 'world:lens-stocks:v1';
 export const WORLD_LENS_COUNTRIES = GEOMETRY_ISO2_CODES;
 export const WORLD_LENS_DAY = 86_400_000;
@@ -20,7 +20,7 @@ export const LENS_CATALOG = [
   { id: 'designation-stock', domain: 'security', label: 'Sanctions designations', metric: 'Active sanctions list associations with a country', unit: 'designations', direction: 'More recorded list associations', cadence: 'Four hours', sources: [{ name: 'US Treasury OFAC Sanctions List Service', url: 'https://ofac.treasury.gov/sanctions-list-service' }, { name: 'Global Affairs Canada SEMA', url: 'https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/index.aspx?lang=eng' }, { name: 'EU Financial Sanctions Files', url: 'https://www.sanctionsmap.eu/' }, { name: 'UK Sanctions List (FCDO)', url: 'https://www.gov.uk/government/publications/the-uk-sanctions-list' }, { name: 'UN Security Council consolidated list', url: 'https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list' }], method: 'Stock of active OFAC, Canadian SEMA, EU, UK and UN Security Council entries attributed to each country. One person on two lists counts twice. The EU, UK and UN lists attribute a designation to the state a country-specific regime targets, otherwise to the designee nationality or address country. Countries without an attributed count are unmeasured.' },
   { id: 'pressure', domain: 'security', label: 'Incoming policy pressure', metric: 'Observed sanctions and tariff impact-link magnitude', unit: 'impact-link points', direction: 'More observed pressure', cadence: '30 minutes', partial: true, sources: [{ name: 'World Monitor impact links', url: '/api/world-overview/v1/get-impact-links' }], method: 'Sum of directed sanctions and tariff link magnitudes with evidence in the previous 30 days. Actors are the US (Federal Register, OFAC), Canada, the EU, the UK and the UN Security Council (new list entries), plus EU anti-dumping and countervailing regulations. Components are observed sums by kind. Coverage follows captured actions.' },
   { id: 'gpr', domain: 'security', label: 'Geopolitical risk', metric: 'Country geopolitical risk index', unit: 'index', direction: 'More geopolitical risk coverage', cadence: 'Monthly', partial: true, sources: [{ name: 'Caldara and Iacoviello GPR', url: 'https://www.matteoiacoviello.com/gpr.htm' }], method: 'Latest monthly country GPR from newspaper articles. Cross-country ranks reflect relative press coverage and use the published index levels.' },
-  { id: 'fx-pressure', domain: 'economy', label: 'Currency pressure', metric: '30-day loss in currency value against USD', unit: '%', direction: 'Greater depreciation against USD', cadence: 'Daily', sources: [{ name: 'Fawaz Ahmed Currency API', url: 'https://github.com/fawazahmed0/exchange-api' }, { name: 'Unicode CLDR currency data', url: 'https://cldr.unicode.org/' }], method: 'Loss in the USD price of one unit of local currency over 30 calendar days. Shared currencies have the same return. USD users have a measured zero. Aggregated reference rates may differ from rates available locally.' },
+  { id: 'fx-pressure', domain: 'economy', label: 'Currency value', metric: '30-day change in currency value against USD', unit: '%', direction: 'Stronger currency against USD', cadence: 'Daily', sources: [{ name: 'Fawaz Ahmed Currency API', url: 'https://github.com/fawazahmed0/exchange-api' }, { name: 'Unicode CLDR currency data', url: 'https://cldr.unicode.org/' }], method: 'Change in the USD price of one unit of local currency over 30 calendar days; positive means the currency strengthened. Shared currencies have the same return. USD users have a measured zero. Aggregated reference rates may differ from rates available locally.' },
   { id: 'stocks', domain: 'economy', label: 'Equity benchmarks', metric: '30-day local benchmark price return', unit: '%', direction: 'Higher local index return', cadence: 'Daily', sources: [{ name: 'Yahoo Finance', url: 'https://finance.yahoo.com/' }, { name: 'Moscow Exchange ISS (Russia)', url: 'https://iss.moex.com/iss/reference/' }, { name: 'Tehran Securities Exchange TSETMC (Iran)', url: 'https://www.tsetmc.com/' }], method: 'Local-currency price return for the benchmark between completed daily closes, using the previous session when the 30-day target is a non-trading day. Dividends and FX are excluded. The period of each reading names the provider that supplied it. Where Yahoo returns only the latest quote, the collector keeps its own daily closes and reports once they span 30 days.' },
   { id: 'inflation', domain: 'economy', label: 'Consumer inflation', metric: 'National consumer price index, year-over-year change', unit: '% year-over-year', direction: 'Higher inflation', cadence: 'Monthly', sources: [{ name: 'IMF Consumer Price Index', url: 'https://data.imf.org/en/datasets/IMF.STA:CPI' }], method: 'Latest usable month within 150 days, using national CPI for that month and the same month a year earlier. Negative readings indicate deflation.' },
   { id: 'growth', domain: 'economy', label: 'Economic growth', metric: 'Real GDP growth', unit: '% annual change', direction: 'Higher growth', cadence: 'Annual', sources: [weo], method: 'Prior calendar year, latest WEO vintage. WEO historical estimates may be revised.' },
@@ -43,6 +43,8 @@ type ReadingRun = [date: string, reading?: LensReading];
 export type LensReadings = Partial<Record<LensId, Record<string, LensReading>>>;
 export type WorldLensArchive = {
   dates: string[];
+  /** Set once the FX history holds the change in currency value. Without it, it holds the loss against USD. */
+  fxBasis?: 'value';
   lenses: Partial<Record<LensId, Record<string, ReadingRun[]>>>;
 };
 
@@ -75,6 +77,18 @@ export function sharedLensReadingKey(
   return series ? JSON.stringify([lens, series, asOf, period, value, ...comparison]) : undefined;
 }
 
+// The FX lens first stored the loss against USD, which is the exact negation of the change in currency value.
+function negateRuns(cells: Record<string, ReadingRun[]>): Record<string, ReadingRun[]> {
+  const negate = (value: number) => 0 - value; // keeps zero unsigned
+  return Object.fromEntries(Object.entries(cells).map(([country, runs]) => [country, runs.map(([date, reading]): ReadingRun => {
+    if (!reading) return [date];
+    const next: LensReading = [...reading];
+    if (next[0] !== null) next[0] = negate(next[0]);
+    if (next[4]) next[4] = Object.fromEntries(Object.entries(next[4]).map(([horizon, value]) => [horizon, negate(value)]));
+    return [date, next];
+  })]));
+}
+
 /** Store each changed reading once and preserve explicit gaps. Refreshing today replaces today's state. */
 export function publishLensDay(previous: WorldLensArchive | null, readings: LensReadings, date: string): WorldLensArchive {
   const latest = previous?.dates[previous.dates.length - 1];
@@ -84,7 +98,8 @@ export function publishLensDay(previous: WorldLensArchive | null, readings: Lens
   const start = dates[0]!;
   const lenses: WorldLensArchive['lenses'] = {};
   for (const { id } of LENS_CATALOG) {
-    const prior = previous?.lenses[id] ?? {};
+    const stored = previous?.lenses[id] ?? {};
+    const prior = id === 'fx-pressure' && previous?.fxBasis !== 'value' ? negateRuns(stored) : stored;
     const current = readings[id] ?? {};
     const cells: Record<string, ReadingRun[]> = {};
     for (const country of new Set([...Object.keys(prior), ...Object.keys(current)])) {
@@ -98,7 +113,7 @@ export function publishLensDay(previous: WorldLensArchive | null, readings: Lens
     }
     lenses[id] = cells;
   }
-  return { dates, lenses };
+  return { dates, fxBasis: 'value', lenses };
 }
 
 export function describeLenses(coverages: Partial<Record<LensId, number>>) {
