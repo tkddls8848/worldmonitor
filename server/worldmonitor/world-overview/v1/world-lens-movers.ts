@@ -1,7 +1,7 @@
 import type { WorldLensMover } from '../../../../src/generated/server/worldmonitor/world_overview/v1/service_server';
-import { lensChangeThresholds, lensDisplay, lensDisplayClass } from '../../../../shared/world-lens-scales';
+import { lensChangeClass, lensChangeThresholds, lensDisplay, lensDisplayClass } from '../../../../shared/world-lens-scales';
 import {
-  LENS_CATALOG, lensComparisonBaseline, lensComparisonDates, lensDelta, measuredLensReading, readingAt,
+  LENS_CATALOG, lensChangeKind, lensComparisonChange, lensComparisonDates, lensDelta, measuredLensReading, readingAt,
   sharedLensReadingKey, sharedLensSeries,
   type WorldLensArchive,
 } from '../../../../shared/world-lenses';
@@ -21,7 +21,7 @@ export function rankWorldLensMovers(archive: WorldLensArchive, date: string) {
   let lensesWithBaselines = 0;
   for (const { id } of LENS_CATALOG) {
     let hasBaseline = false;
-    const [noise, goalpost] = lensChangeThresholds(id);
+    const ownReturn = lensChangeKind(id) === 'own-return';
     for (const [country, runs] of Object.entries(archive.lenses[id] ?? {})) {
       const reading = readingAt(runs, date);
       if (!measuredLensReading(id, reading)) continue;
@@ -31,12 +31,15 @@ export function rankWorldLensMovers(archive: WorldLensArchive, date: string) {
       let best: Candidate | undefined;
       let groupKey = '';
       for (const horizon of [30, 7] as const) {
-        const baseline = lensComparisonBaseline(id, runs, reading, horizon, prior[horizon]);
-        if (baseline === undefined) continue;
+        const change = lensComparisonChange(id, runs, reading, horizon, prior[horizon]);
+        if (change === undefined) continue;
         hasBaseline = true;
-        const change = lensDelta(value, baseline);
+        const [noise, goalpost] = lensChangeThresholds(id, horizon);
         if (!Number.isFinite(change) || Math.abs(change) < noise) continue;
-        const jump = Math.abs(currentClass - lensDisplayClass(lensDisplay(id, baseline)));
+        // A level that changed class jumps. A return has no earlier level, so a strong move counts as one class.
+        const jump = ownReturn
+          ? Number(Math.abs(lensChangeClass(id, change, horizon) - 2) === 2)
+          : Math.abs(currentClass - lensDisplayClass(lensDisplay(id, lensDelta(value, change))));
         const score = Math.log1p(Math.abs(change) / goalpost) + jump;
         const candidate = { lens: id, country, countries: [country], sharedSeries, horizon, change, value, score };
         if (best && compare(candidate, best) >= 0) continue;

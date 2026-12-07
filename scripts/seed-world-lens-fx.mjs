@@ -10,26 +10,22 @@ export function fxReadings(latest, history) {
   const asOf = Date.parse(latest.date);
   const rate = (row, code) => code === 'usd' ? 1 : row?.usd?.[code];
   // Percentage change in the USD value of the currency: tables quote units per USD, so open / close.
-  const valueChange = (end, code) => {
-    const close = rate(end, code);
-    const open = rate(history.get(shiftLensDate(end.date, -30)), code);
+  const valueChange = (code, days) => {
+    const close = rate(latest, code);
+    const open = rate(history.get(shiftLensDate(latest.date, -days)), code);
     if (!Number.isFinite(close) || !Number.isFinite(open) || close <= 0 || open <= 0) return undefined;
     return Number((100 * (open / close - 1)).toFixed(4)) + 0; // -0 reads as 0
   };
   if (!history.has(start)) return {};
   const readings = {};
   for (const [code, countries] of Object.entries(currencies)) {
-    const value = valueChange(latest, code);
+    const value = valueChange(code, 30);
     if (value === undefined) continue;
-    const comparisons = {};
-    for (const days of [7, 30]) {
-      const previous = history.get(shiftLensDate(latest.date, -days));
-      const baseline = previous && history.has(shiftLensDate(previous.date, -30)) ? valueChange(previous, code) : undefined;
-      if (baseline !== undefined) comparisons[days] = baseline;
-    }
+    const week = valueChange(code, 7);
+    const moves = { ...(week === undefined ? {} : { 7: week }), 30: value };
     for (const country of countries.split(' ')) {
       const currency = code.toUpperCase();
-      readings[country] = [value, asOf, `${currency} · ${start} – ${latest.date}`, {}, comparisons, currency];
+      readings[country] = [value, asOf, `${currency} · ${start} – ${latest.date}`, {}, {}, currency, moves];
     }
   }
   return readings;
@@ -44,7 +40,7 @@ export async function fetchWorldLensFx(now = Date.now(), fetchSnapshot = fetchCu
   let latest;
   for (let offset = 0; offset < 4 && !latest; offset++) latest = await load(shiftLensDate(today, -offset));
   if (!latest) throw new Error('No recent USD reference table');
-  const snapshots = await Promise.all([7, 30, 37, 60].map(days => load(shiftLensDate(latest.date, -days))));
+  const snapshots = await Promise.all([7, 30].map(days => load(shiftLensDate(latest.date, -days))));
   return fxReadings(latest, new Map(snapshots.filter(Boolean).map(row => [row.date, row])));
 }
 

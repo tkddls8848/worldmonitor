@@ -1,7 +1,7 @@
 // Benchmark closes -> World Lens equity readings, one adapter per upstream.
 //
 // Every adapter ends in `readingFromBars`, so the 30-day rule (and the 7/30-day
-// comparison baselines) is identical whatever the provider. The provider is part
+// price returns behind change mode) is identical whatever the provider. The provider is part
 // of the reading's period text ("KOSPI · Yahoo Finance · 2026-10-30 – 2026-11-30"),
 // which is where the lens shows per-country provenance.
 //
@@ -63,20 +63,16 @@ export function readingFromBars(history, today, label) {
     const bar = completed.findLast(item => item.date <= date);
     return bar?.date >= shiftLensDate(date, -5) ? bar : undefined;
   };
-  const read = end => {
-    if (!end) return undefined;
-    const start = at(shiftLensDate(end.date, -30));
+  const end = at(shiftLensDate(today, -1));
+  const read = days => {
+    const start = end && at(shiftLensDate(end.date, -days));
     return start && { start, value: Number((100 * (end.close / start.close - 1)).toFixed(4)) };
   };
-  const end = at(shiftLensDate(today, -1));
-  const current = read(end);
-  if (!current) return undefined;
-  const comparisons = {};
-  for (const days of [7, 30]) {
-    const previous = read(at(shiftLensDate(end.date, -days)));
-    if (previous) comparisons[days] = previous.value;
-  }
-  return [current.value, Date.parse(end.date), `${label} · ${current.start.date} – ${end.date}`, {}, comparisons];
+  const month = read(30);
+  if (!month) return undefined;
+  const week = read(7);
+  const moves = { ...(week ? { 7: week.value } : {}), 30: month.value };
+  return [month.value, Date.parse(end.date), `${label} · ${month.start.date} – ${end.date}`, {}, {}, undefined, moves];
 }
 
 const validClose = close => Number.isFinite(close) && close > 0;

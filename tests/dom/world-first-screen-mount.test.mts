@@ -300,13 +300,19 @@ describe('mountWorldFirstScreen', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('words the currency value lens as a signed move, with the ranked movement under a mover headline', async () => {
+  it('words the currency value lens as the currency\u2019s own signed move in %, in movers, ranking and legend', async () => {
     mocks.load.mockResolvedValue({ snapshot, archivedDates: [] });
     mocks.lenses.mockResolvedValue({
       ...fixture('fx-pressure'),
       lensesWithBaselines: 1,
-      worldMovers: [{ lens: 'fx-pressure', country: 'TR', countries: ['TR'], sharedSeries: '', horizon: 7, change: -1.1, value: -4.2 }],
-      countries: [reading('NO', 2.5, 70, 1), reading('US', 0, 50, 2), reading('TR', -4.2, 19, 3)],
+      worldMovers: [
+        { lens: 'fx-pressure', country: 'TR', countries: ['TR'], sharedSeries: '', horizon: 7, change: -1.1, value: -4.2 },
+        { lens: 'fx-pressure', country: 'BR', countries: ['BR'], sharedSeries: '', horizon: 30, change: -3.5, value: -3.5 },
+      ],
+      countries: [
+        { ...reading('NO', 2.5, 70, 1), change30d: 2.5 }, { ...reading('US', 0, 50, 2), change30d: 0 },
+        { ...reading('TR', -4.2, 19, 3), change30d: -4.2 },
+      ],
     });
     const { slots, ctx } = setup();
     const mounted = mountWorldFirstScreen(ctx, slots, { openFullView() {}, openCountryBrief() {} });
@@ -318,11 +324,20 @@ describe('mountWorldFirstScreen', () => {
       });
       expect(mover.querySelector('.wl-mover-name')?.textContent).toBe('튀르키예 · 통화 가치');
       const headline = mover.querySelector<HTMLElement>('.wl-mover-delta')!;
-      expect(headline.textContent).toBe('−4.2% (30일)');
+      expect(headline.textContent).toBe('−1.1% (7일)');
       expect(headline.dataset.tone).toBe('down');
-      expect(mover.querySelector('.wl-mover-level')?.textContent).toBe('7일 전보다 −1.1%p');
+      expect(mover.querySelector('.wl-mover-level')?.textContent).toBe('30일 −4.2%');
+      const month = slots.stage.querySelector('[data-mover="fx-pressure:BR"]')!;
+      expect(month.querySelector('.wl-mover-name')?.textContent).toBe('브라질 · 통화 가치');
+      expect(month.querySelector('.wl-mover-delta')?.textContent).toBe('−3.5% (30일)');
+      expect(month.querySelector('.wl-mover-level')).toBeNull();
       expect(Array.from(slots.stage.querySelectorAll('.wl-rank-list .wl-score'), score => score.textContent))
         .toEqual(['+2.5 %', '0 %', '−4.2 %']);
+      expect(Array.from(slots.stage.querySelectorAll('.wl-rank-list .wl-delta'), delta => delta.textContent))
+        .toEqual(['+2.5 %', '0 %', '−4.2 %']);
+      const legend = slots.stage.querySelector('.wl-legend') ?? document.querySelector('.wl-legend');
+      expect(legend?.querySelector('.wl-scale-unit')?.textContent).toBe(' · %');
+      expect(legend?.textContent).toContain('≤−4');
     } finally {
       mounted.destroy();
     }

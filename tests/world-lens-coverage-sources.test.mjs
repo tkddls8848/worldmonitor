@@ -33,7 +33,7 @@ test('MOEX ISS history becomes a 30-day return with the exchange as provenance',
   assert.equal(reading[0], expected);
   assert.equal(reading[1], Date.parse('2026-12-04'));
   assert.equal(reading[2], 'MOEX Russia Index · Moscow Exchange ISS · 2026-11-03 – 2026-12-04');
-  assert.deepEqual(Object.keys(reading[4]), ['7', '30']);
+  assert.deepEqual(reading[6], { 7: Number((100 * (close('2026-12-04') / close('2026-11-27') - 1)).toFixed(4)), 30: expected });
   assert.equal(moexReading({ history: { columns: ['CLOSE'], data: [[1]] } }, MOEX, now), undefined, 'columns are read by name');
 });
 

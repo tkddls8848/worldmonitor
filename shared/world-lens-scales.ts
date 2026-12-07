@@ -33,16 +33,24 @@ const CHANGE_THRESHOLDS: Readonly<Record<LensId, readonly [number, number]>> = {
   conflict: [10, 100], growth: [0.25, 1], inflation: [0.25, 1], debt: [1, 5],
   trade: [1, 5], 'fuel-imports': [0.5, 2], displacement: [100, 1_000],
   pressure: [1, 5], cycle: [0.1, 0.5], gpr: [0.05, 0.25],
-  'fx-pressure': [0.5, 2], stocks: [1, 4], 'news-tension': [1, 5], industrial: [2, 10],
+  'fx-pressure': [1, 4], stocks: [2, 7], 'news-tension': [1, 5], industrial: [2, 10],
   advisories: [1, 2], earthquakes: [1, 4], outbreaks: [1, 3], 'designation-stock': [1, 10],
 };
 
-export function lensChangeThresholds(id: string): readonly [number, number] {
+// Lenses whose change is the series' own return over the horizon: a month moves further than a week.
+const HORIZON_CHANGE_THRESHOLDS: Readonly<Partial<Record<string, Record<7 | 30, readonly [number, number]>>>> = {
+  'fx-pressure': { 7: [0.5, 2], 30: [1, 4] },
+  stocks: { 7: [1, 4], 30: [2, 7] },
+};
+
+export function lensChangeThresholds(id: string, horizon: 7 | 30 = 30): readonly [number, number] {
+  const own = HORIZON_CHANGE_THRESHOLDS[id];
+  if (own) return own[horizon];
   return Object.prototype.hasOwnProperty.call(CHANGE_THRESHOLDS, id) ? CHANGE_THRESHOLDS[id as LensId] : [1, 5];
 }
 
-export function lensChangeClass(id: string, delta: number): 0 | 1 | 2 | 3 | 4 {
-  const [inner, outer] = lensChangeThresholds(id);
+export function lensChangeClass(id: string, delta: number, horizon: 7 | 30 = 30): 0 | 1 | 2 | 3 | 4 {
+  const [inner, outer] = lensChangeThresholds(id, horizon);
   if (delta <= -outer) return 0;
   if (delta <= -inner) return 1;
   if (delta >= outer) return 4;
@@ -53,8 +61,8 @@ export function lensChangeClass(id: string, delta: number): 0 | 1 | 2 | 3 | 4 {
 /** Direction of a change, independent of whether a higher lens value is good or bad: red fell, teal rose. */
 export type LensChangeTone = 'down' | 'flat' | 'up';
 
-export function lensChangeTone(id: string, delta: number): LensChangeTone {
-  const cls = lensChangeClass(id, delta);
+export function lensChangeTone(id: string, delta: number, horizon: 7 | 30 = 30): LensChangeTone {
+  const cls = lensChangeClass(id, delta, horizon);
   return cls <= 1 ? 'down' : cls >= 3 ? 'up' : 'flat';
 }
 

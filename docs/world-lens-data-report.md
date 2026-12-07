@@ -59,7 +59,7 @@ Refugees abroad uses absolute counts to answer how many people are living abroad
 
 Rankings and profiles show the raw reading first. Descending competition ranks use raw values even past the display cap. Equal raw values share a position. Count-like zero readings remain measured and unranked. A missing observation has no raw value, display score or rank. Annual `asOf` values mark year-end, monthly values identify the first day of the reported month, and policy pressure carries an evidence timestamp.
 
-The archive retains a 90-day span inclusive of both endpoints and writes only changed values, periods and explicit gaps. The latest successful write within a UTC day replaces that day's snapshot. The archive builds from actual collection dates. The source period and the archive date answer different questions. The API first compares the exact archived endpoints for 7- and 30-day changes, then uses a like-for-like older observation from source history when available. The Workbench calculates 90-day ranking changes from the exact archived endpoint. Missing observations or comparison bases remain unmeasured.
+The archive retains a 90-day span inclusive of both endpoints and writes only changed values, periods and explicit gaps. The latest successful write within a UTC day replaces that day's snapshot. The archive builds from actual collection dates. The source period and the archive date answer different questions. The API first compares the exact archived endpoints for 7- and 30-day changes, then uses a like-for-like older observation from source history when available. Lenses whose level is itself a return (`changeKind: 'own-return'` in the catalog: currency value and equity benchmarks) instead show the series' own move over 7 or 30 days, computed by the collector from the source's daily rates or closes. The Workbench calculates 90-day ranking changes from the exact archived endpoint. Missing observations or comparison bases remain unmeasured.
 
 The API exposes the ranked country set at `get-world-lenses`, profiles and history for one to three countries at `get-country-lens-profile`, and event exposure at `get-event-exposure`, all under `/api/world-overview/v1`. The World Lens RPCs read on demand. Annual inputs refresh daily. The watch collector rebuilds the lens archive after the impact-link collector using the latest published UCDP, CPI, CLI, GPR and annual inputs.
 
@@ -67,8 +67,8 @@ The API exposes the ranked country set at `get-world-lenses`, profiles and histo
 
 | Lens | Native units and measurement | Source cadence | Level goalposts | Change thresholds |
 | --- | --- | --- | --- | --- |
-| Currency value | 30-calendar-day change in the USD price of one unit of local currency, %; positive is a stronger currency. USD users are measured at zero. | Daily | −12, −4, −1, 0, 1, 4, 12% | ±0.5, ±2 percentage points |
-| Equity benchmarks | 30-calendar-day local-currency price return, %. Uses previous completed exchange-date bars and the nearest earlier session within five calendar days if a target falls on a market closure. | Daily | −20, −7, −2, 0, 2, 7, 20% | ±1, ±4 percentage points |
+| Currency value | 30-calendar-day change in the USD price of one unit of local currency, %; positive is a stronger currency. USD users are measured at zero. | Daily | −12, −4, −1, 0, 1, 4, 12% | 7 days ±0.5, ±2%; 30 days ±1, ±4% |
+| Equity benchmarks | 30-calendar-day local-currency price return, %. Uses previous completed exchange-date bars and the nearest earlier session within five calendar days if a target falls on a market closure. | Daily | −20, −7, −2, 0, 2, 7, 20% | 7 days ±1, ±4%; 30 days ±2, ±7% |
 | Conflict news coverage | Recent 7-day share of conflict-coded country article observations minus the preceding 7-day share. Both windows require all 96 export cohorts per day and at least 300 article observations for the country. Article counts are deduplicated within each cohort. | Existing hourly GDELT 2 Events materializer, complete UTC windows | −15, −5, −1, 0, 1, 5, 15 percentage points | ±1, ±5 percentage points |
 | Industrial activity | National tropospheric NO₂, YoY % from NASA OMI. Compares valid daily means over 56 days with the matching calendar days a year earlier, using existing cloud and holiday screens. NO₂ also varies with traffic, weather, and other emissions. | Daily | −50, −20, −5, 0, 5, 20, 50% | ±2, ±10 percentage points |
 | Travel advisories | Highest country-level advisory tier from the US and Australian four-tier registers. Requires both registers to be present. UK and CDC categories and regional advisories use different definitions. | 30 minutes | Discrete tiers 1, 2, 3, 4 | ±1, ±2 tiers |
@@ -82,7 +82,9 @@ The 300-observation floor comes from the GDELT windows ending November 30, 2026 
 
 Each reading retains the total and conflict-coded observation counts for the recent and preceding weeks. When the third week is complete, its counts also travel with the reading as the seven-day comparison evidence. Both readings must qualify for any change or mover. A seven-day change can use three complete, consecutive weeks because the readings share the middle week. Archived comparisons must use qualifying readings whose observation dates are exactly the requested interval apart. Archived readings without counts are unavailable under the new rule. The map and profile display `보도량 부족` when the known counts fall below the floor.
 
-The currency value lens (id `fx-pressure`) replaced a lens that measured the loss against USD. The old reading is the exact negation of the new one, so the first publication after the change negated the retained FX values and source baselines and marked the archive `fxBasis: value`; 7- and 30-day changes stay continuous. The FX source key moved to `world:lens-fx:v2` so a cached reading with the old sign cannot be published. Rankings put the strongest currencies first. A change-map or mover delta is the movement of the 30-day figure, in percentage points.
+The currency value lens (id `fx-pressure`) replaced a lens that measured the loss against USD. The old reading is the exact negation of the new one, so the first publication after the change negated the retained FX values and source baselines and marked the archive `fxBasis: value`; 7- and 30-day changes stay continuous. The FX source key moved to `world:lens-fx:v2` so a cached reading with the old sign cannot be published. Rankings put the strongest currencies first.
+
+Change mode for the currency value and equity benchmark lenses is the actual move over the selected horizon, in %. A currency that lost value over 30 days is red even when its loss is smaller than a month earlier; until Dec 7, 2026 these lenses subtracted the earlier 30-day figure, which could paint a falling currency teal. Currency moves come from the dated daily rate tables (today against 7 and 30 days earlier) and equity moves from completed exchange closes. Neither reads the lens archive. The level is the 30-day move, so archived dates keep their 30-day change; a 7-day change exists from the first publication that recorded it. A mover for these lenses counts a move past the outer threshold as one class jump, because a return has no earlier level.
 
 The FX mapping comes from [Unicode CLDR 48.2 currency data](https://github.com/unicode-org/cldr-json/blob/48.2.0/cldr-json/cldr-core/supplemental/currencyData.json), used under the [Unicode License](../scripts/shared/world-lens-currencies.LICENSE.txt). Euro, CFA franc, and Eastern Caribbean currency users share their respective series. For multiple legal tenders, the mapping uses BTN in Bhutan, HTG in Haiti, LSL in Lesotho, and NAD in Namibia. Panama uses USD at par with the balboa. The Palestinian territories and Zimbabwe are left unmeasured because one locally representative series cannot be selected from their parallel currencies.
 
@@ -102,8 +104,8 @@ The inner change threshold is the minimum absolute change for a mover. The outer
 | Sanctions designations | 1 | 10 |
 | Policy pressure | 1 | 5 |
 | Geopolitical risk | 0.05 | 0.25 |
-| Currency value | 0.5 | 2 |
-| Equity benchmarks | 1 | 4 |
+| Currency value (7 days / 30 days) | 0.5 / 1 | 2 / 4 |
+| Equity benchmarks (7 days / 30 days) | 1 / 2 | 4 / 7 |
 | Consumer inflation | 0.25 | 1 |
 | Economic growth | 0.25 | 1 |
 | Government debt | 1 | 5 |

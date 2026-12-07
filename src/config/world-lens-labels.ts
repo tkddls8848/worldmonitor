@@ -8,8 +8,8 @@ export const WORLD_LENS_DOMAINS = {
 } satisfies Record<LensDomain, string>;
 
 export const WORLD_LENS_LABELS: Record<string, { name: string; direction: string; unit: string; method: string }> = {
-  'fx-pressure': { name: '통화 가치', direction: '높을수록 통화 강세 (달러 대비 30일 변화)', unit: '%', method: '최근 30일간 현지 통화 1단위의 달러 가치 변화율입니다. 양수는 강세, 음수는 약세입니다. 변화 지도는 이 30일 변화율이 비교 시점보다 얼마나 오르내렸는지(%p)를 보여 줍니다. 같은 통화를 사용하는 국가는 같은 값을 표시하며, 미국 달러 사용국은 0%입니다.' },
-  stocks: { name: '증시', direction: '높을수록 현지 주가지수 수익률이 높음', unit: '%', method: '현지 통화 기준 대표 주가지수의 최근 30일 종가 수익률입니다. 휴장일에는 직전 거래일을 사용합니다.' },
+  'fx-pressure': { name: '통화 가치', direction: '높을수록 통화 강세 (달러 대비 30일 변화)', unit: '%', method: '최근 30일간 현지 통화 1단위의 달러 가치 변화율입니다. 양수는 강세, 음수는 약세입니다. 변화 지도는 선택한 기간(7일·30일) 동안 통화 가치가 실제로 움직인 비율(%)입니다. 같은 통화를 사용하는 국가는 같은 값을 표시하며, 미국 달러 사용국은 0%입니다.' },
+  stocks: { name: '증시', direction: '높을수록 현지 주가지수 수익률이 높음', unit: '%', method: '현지 통화 기준 대표 주가지수의 최근 30일 종가 수익률입니다. 휴장일에는 직전 거래일을 사용합니다. 변화 지도는 선택한 기간(7일·30일) 동안의 지수 수익률(%)입니다.' },
   'news-tension': { name: '뉴스 긴장도', direction: '높을수록 직전 주보다 분쟁 보도 비중이 크게 늘어남', unit: '%p', method: 'GDELT의 최근 7일과 직전 7일을 비교합니다. 두 기간 모두 수집 구간이 완전하고 해당 국가 기사 관측값이 각각 300건 이상일 때 분쟁 보도 비중 차이를 표시합니다. 변화와 급변 순위에도 두 시점에 같은 기준을 적용합니다.' },
   industrial: { name: '산업 활동(NO₂)', direction: '높을수록 전년 같은 기간보다 관측된 NO₂가 많음', unit: '%', method: 'NASA 위성이 관측한 최근 56일 평균 NO₂를 전년 같은 기간과 비교합니다. 날씨나 교통 등 산업 외 요인도 관측값에 영향을 줍니다.' },
   advisories: { name: '여행 경보', direction: '높을수록 여행 자제 권고가 강함', unit: '단계', method: '미국과 호주의 국가 단위 여행 권고 중 높은 단계를 표시합니다. 지역별 경보는 집계에서 제외합니다.' },

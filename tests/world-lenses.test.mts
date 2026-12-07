@@ -4,7 +4,7 @@ import { parseUnhcrOrigins, parseWdi, parseWeo } from '../scripts/seed-world-len
 import { collectWorldLenses, conflictDeaths, monthlyInflation, monthlyLens, policyPressure } from '../scripts/seed-world-lenses.mjs';
 import ucdp from '../scripts/shared/ucdp-candidate.cjs';
 import {
-  publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_DAY,
+  lensChangeKind, publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_DAY,
   LENS_CATALOG, type LensReading, type LensReadings,
 } from '../shared/world-lenses';
 import { getCountryLensProfile, getWorldLenses } from '../server/worldmonitor/world-overview/v1/get-world-lenses';
@@ -213,6 +213,9 @@ test('change selection retains measured zeros, tries the other horizon, and then
 
 const movement = (value: number, baseline: number, period = date): LensReading =>
   [value, at, period, {}, { 7: baseline, 30: baseline }];
+// Own-return lenses: the level is the 30-day move, and the reading carries the series' own 7- and 30-day moves.
+const returns = (value: number, weekMove: number, period = date, series?: string): LensReading =>
+  [value, at, period, {}, {}, series, { 7: weekMove, 30: value }];
 const news = (value: number | null, baseline: number, currentArticles = 300, baselineArticles = 300): LensReading =>
   [value, at, date, { currentArticles, previousArticles: 300, baselineArticles }, { 7: baseline }];
 const worldMovers = (readings: LensReadings, lens = 'growth') =>
@@ -222,13 +225,13 @@ test('world movers use noise, log-normalized magnitude, class jumps and determin
   const result = await worldMovers({
     growth: { KR: movement(100, 90), JP: movement(102, 92), US: movement(2, -2), EG: movement(1, 0.8) },
     'news-tension': { AR: news(100, 88), MX: news(4, 4) },
-    stocks: { GB: [7, at, date, {}, { 7: -8, 30: 6 }], CL: reading(20) },
+    debt: { GB: [70, at, date, {}, { 7: 40, 30: 69 }], CL: reading(20) },
     inflation: { BE: movement(2, 2) },
   });
   assert.equal(result.lensesWithBaselines, 4);
   // Class jumps outweigh larger raw moves within a single class.
   assert.deepEqual(result.worldMovers.map(row => [row.lens, row.country, row.horizon, row.change]), [
-    ['stocks', 'GB', 7, 15], ['growth', 'US', 30, 4], ['growth', 'JP', 30, 10],
+    ['debt', 'GB', 7, 30], ['growth', 'US', 30, 4], ['growth', 'JP', 30, 10],
     ['growth', 'KR', 30, 10], ['news-tension', 'AR', 7, 12],
   ]);
   const boundary = await worldMovers({ 'news-tension': { AR: news(2, 1) } });
@@ -272,7 +275,8 @@ test('the FX archive published as USD loss is negated once into currency value, 
   assert.deepEqual(published.lenses['fx-pressure']?.TR, [[week, value]], 'an unchanged rate adds no run');
   assert.ok(Object.is(published.lenses['fx-pressure']?.US?.[0]?.[1]?.[0], 0), 'zero stays unsigned');
   assert.deepEqual(published.lenses.growth?.KR, [[week, reading(3)]], 'other lenses keep their sign');
-  assert.equal(rankLens(published, 'fx-pressure', date)[0]?.change7d, 0);
+  assert.equal(rankLens(published, 'fx-pressure', date).find(row => row.country === 'TR')?.change30d, -4.2, 'the level is the 30-day move');
+  assert.equal(rankLens(published, 'fx-pressure', date)[0]?.change7d, undefined, 'no 7-day move was recorded then');
   const next = publishLensDay(published, { 'fx-pressure': { TR: value } }, shiftLensDate(date, 1));
   assert.deepEqual(next.lenses['fx-pressure']?.TR, [[week, value]], 'a converted archive is not negated again');
 });
@@ -288,11 +292,11 @@ test('the FX lens reads as currency value: strongest first, symmetric goalposts,
 });
 
 test('current ranking counts shared observations once and keeps independent ties and changes distinct', async () => {
-  const aud: LensReading = [7, at, date, {}, { 7: 1 }, 'AUD'];
+  const aud = returns(7, 6, date, 'AUD');
   const result = await worldMovers({ 'fx-pressure': {
     AU: aud, KI: aud, NF: aud,
-    CA: [7, at, date, {}, { 7: 1 }, 'CAD'],
-    NZ: [4, at, date, {}, { 7: 1 }, 'NZD'],
+    CA: returns(7, 6, date, 'CAD'),
+    NZ: returns(4, 3, date, 'NZD'),
   } }, 'fx-pressure');
   const rows = result.countries.filter(row => row.value !== undefined);
   const groups = groupLensRanking('fx-pressure', rows);
@@ -308,9 +312,9 @@ test('current ranking counts shared observations once and keeps independent ties
 test('world movers group identical source series and apply both diversity caps before filling slots', async () => {
   const eur = 'EUR · 2026-10-31 – 2026-11-30';
   const fx = {
-    FR: movement(15, -8, eur), DE: movement(15, -8, eur), PT: movement(15, -8, eur),
-    CA: movement(15, -8, 'CAD · 2026-10-31 – 2026-11-30'),
-    CH: movement(9, -2, 'CHF · 2026-10-31 – 2026-11-30'),
+    FR: returns(43, 2, eur), DE: returns(43, 2, eur), PT: returns(43, 2, eur),
+    CA: returns(43, 2, 'CAD · 2026-10-31 – 2026-11-30'),
+    CH: returns(11, 1, 'CHF · 2026-10-31 – 2026-11-30'),
   };
   const sparse = await worldMovers({
     'fx-pressure': fx, growth: { FR: movement(5, 4), JP: movement(2, 0) },
@@ -323,7 +327,7 @@ test('world movers group identical source series and apply both diversity caps b
   assert.equal(group?.sharedSeries, 'EUR');
   const abundant = await worldMovers({
     'fx-pressure': fx,
-    growth: { FR: movement(7, 1), KR: movement(5, 2), JP: movement(2, 0) },
+    growth: { FR: movement(3, 1), KR: movement(5, 2), JP: movement(2, 0) },
     advisories: { TR: movement(4, 1), GB: movement(2, 1) },
     earthquakes: { AU: movement(5, 2), CN: movement(4, 3) },
   });
@@ -336,18 +340,55 @@ test('world movers group identical source series and apply both diversity caps b
 });
 
 test('archive comparisons use an exact day first and source history for missing readings', async () => {
-  const prior = publishLensDay(null, { stocks: { KR: reading(0) } }, week);
-  const current = publishLensDay(prior, { stocks: {
+  const prior = publishLensDay(null, { debt: { KR: reading(0) } }, week);
+  const current = publishLensDay(prior, { debt: {
     KR: [2, at, date, {}, { 7: 7, 30: -1 }],
     JP: [3, at, date, {}, { 7: 3, 30: 4 }],
     US: [12, at, date],
   } }, date);
-  const snapshot = await getWorldLenses(ctx, { lens: 'stocks', date }, async () => current);
+  const snapshot = await getWorldLenses(ctx, { lens: 'debt', date }, async () => current);
   assert.deepEqual(snapshot.movers7d.map(row => [row.country, row.change7d]), [['KR', 2]]);
   assert.deepEqual([...lensChanges(snapshot, 7)].sort(), [['JP', 0], ['KR', 2]]);
   assert.deepEqual(snapshot.movers30d.map(row => [row.country, row.change30d]), [['KR', 3], ['JP', -1]]);
   const profile = await getCountryLensProfile(ctx, { countries: 'KR', date }, async () => current);
-  assert.equal(profile.profiles[0]?.lenses.find(row => row.lens === 'stocks')?.current?.change30d, 3);
+  assert.equal(profile.profiles[0]?.lenses.find(row => row.lens === 'debt')?.current?.change30d, 3);
+});
+
+test('own-return lenses show the series\u2019 own move over the horizon, never the shift of the 30-day figure', async () => {
+  assert.deepEqual(LENS_CATALOG.filter(({ id }) => lensChangeKind(id) === 'own-return').map(({ id }) => id), ['fx-pressure', 'stocks']);
+  assert.equal(lensChangeKind('growth'), 'archive-delta');
+  for (const lens of ['fx-pressure', 'stocks'] as const) {
+    // The 30-day figure improved from -9 to -3.53, but the series still fell over 30 days.
+    const prior = publishLensDay(publishLensDay(null, { [lens]: { BR: returns(-9, -1) } }, old), { [lens]: { BR: returns(-9, -1) } }, week);
+    const current = publishLensDay(prior, { [lens]: { BR: returns(-3.53, 0.8) } }, date);
+    const read = async () => current;
+    const response = await getWorldLenses(ctx, { lens, date }, read);
+    const row = response.countries.find(item => item.country === 'BR');
+    assert.deepEqual([row?.change7d, row?.change30d], [0.8, -3.53]);
+    assert.deepEqual(response.movers30d.map(item => [item.country, item.change30d]), [['BR', -3.53]]);
+    const profile = await getCountryLensProfile(ctx, { countries: 'BR', date }, read);
+    const series = profile.profiles[0]?.lenses.find(item => item.lens === lens);
+    assert.deepEqual([series?.current?.change7d, series?.current?.change30d], [0.8, -3.53]);
+    assert.ok(response.catalog.every(definition => !('changeKind' in definition)), 'the response keeps the proto shape');
+  }
+});
+
+test('own-return change thresholds are percentages that widen with the horizon', () => {
+  assert.deepEqual([lensChangeThresholds('fx-pressure', 7), lensChangeThresholds('fx-pressure', 30)], [[0.5, 2], [1, 4]]);
+  assert.deepEqual([lensChangeThresholds('stocks', 7), lensChangeThresholds('stocks', 30)], [[1, 4], [2, 7]]);
+  assert.deepEqual(lensChangeThresholds('growth', 7), lensChangeThresholds('growth', 30));
+  assert.deepEqual([lensChangeClass('fx-pressure', -3.53, 30), lensChangeClass('fx-pressure', -3.53, 7)], [1, 0]);
+  assert.deepEqual([lensChangeTone('stocks', 1.5, 7), lensChangeTone('stocks', 1.5, 30)], ['up', 'flat']);
+});
+
+test('world movers rank own-return lenses on the move itself with that horizon\u2019s thresholds', async () => {
+  const result = await worldMovers({ 'fx-pressure': {
+    BR: returns(-3.53, -0.2), KR: returns(0.6, -2.5), JP: returns(0.9, 0.4), TR: returns(-8, -0.3),
+  } });
+  assert.deepEqual(result.worldMovers.map(row => [row.country, row.horizon, row.change, row.value]), [
+    ['TR', 30, -8, -8], ['KR', 7, -2.5, 0.6], ['BR', 30, -3.53, -3.53],
+  ]);
+  assert.equal(result.lensesWithBaselines, 1);
 });
 
 test('pressure counts only supported, directed, recent incoming policy links', async () => {

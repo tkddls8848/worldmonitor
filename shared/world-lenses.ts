@@ -20,8 +20,8 @@ export const LENS_CATALOG = [
   { id: 'designation-stock', domain: 'security', label: 'Sanctions designations', metric: 'Active sanctions list associations with a country', unit: 'designations', direction: 'More recorded list associations', cadence: 'Four hours', sources: [{ name: 'US Treasury OFAC Sanctions List Service', url: 'https://ofac.treasury.gov/sanctions-list-service' }, { name: 'Global Affairs Canada SEMA', url: 'https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/index.aspx?lang=eng' }, { name: 'EU Financial Sanctions Files', url: 'https://www.sanctionsmap.eu/' }, { name: 'UK Sanctions List (FCDO)', url: 'https://www.gov.uk/government/publications/the-uk-sanctions-list' }, { name: 'UN Security Council consolidated list', url: 'https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list' }], method: 'Stock of active OFAC, Canadian SEMA, EU, UK and UN Security Council entries attributed to each country. One person on two lists counts twice. The EU, UK and UN lists attribute a designation to the state a country-specific regime targets, otherwise to the designee nationality or address country. Countries without an attributed count are unmeasured.' },
   { id: 'pressure', domain: 'security', label: 'Incoming policy pressure', metric: 'Observed sanctions and tariff impact-link magnitude', unit: 'impact-link points', direction: 'More observed pressure', cadence: '30 minutes', partial: true, sources: [{ name: 'World Monitor impact links', url: '/api/world-overview/v1/get-impact-links' }], method: 'Sum of directed sanctions and tariff link magnitudes with evidence in the previous 30 days. Actors are the US (Federal Register, OFAC), Canada, the EU, the UK and the UN Security Council (new list entries), plus EU anti-dumping and countervailing regulations. Components are observed sums by kind. Coverage follows captured actions.' },
   { id: 'gpr', domain: 'security', label: 'Geopolitical risk', metric: 'Country geopolitical risk index', unit: 'index', direction: 'More geopolitical risk coverage', cadence: 'Monthly', partial: true, sources: [{ name: 'Caldara and Iacoviello GPR', url: 'https://www.matteoiacoviello.com/gpr.htm' }], method: 'Latest monthly country GPR from newspaper articles. Cross-country ranks reflect relative press coverage and use the published index levels.' },
-  { id: 'fx-pressure', domain: 'economy', label: 'Currency value', metric: '30-day change in currency value against USD', unit: '%', direction: 'Stronger currency against USD', cadence: 'Daily', sources: [{ name: 'Fawaz Ahmed Currency API', url: 'https://github.com/fawazahmed0/exchange-api' }, { name: 'Unicode CLDR currency data', url: 'https://cldr.unicode.org/' }], method: 'Change in the USD price of one unit of local currency over 30 calendar days; positive means the currency strengthened. Shared currencies have the same return. USD users have a measured zero. Aggregated reference rates may differ from rates available locally.' },
-  { id: 'stocks', domain: 'economy', label: 'Equity benchmarks', metric: '30-day local benchmark price return', unit: '%', direction: 'Higher local index return', cadence: 'Daily', sources: [{ name: 'Yahoo Finance', url: 'https://finance.yahoo.com/' }, { name: 'Moscow Exchange ISS (Russia)', url: 'https://iss.moex.com/iss/reference/' }, { name: 'Tehran Securities Exchange TSETMC (Iran)', url: 'https://www.tsetmc.com/' }], method: 'Local-currency price return for the benchmark between completed daily closes, using the previous session when the 30-day target is a non-trading day. Dividends and FX are excluded. The period of each reading names the provider that supplied it. Where Yahoo returns only the latest quote, the collector keeps its own daily closes and reports once they span 30 days.' },
+  { id: 'fx-pressure', domain: 'economy', label: 'Currency value', metric: '30-day change in currency value against USD', unit: '%', changeKind: 'own-return', direction: 'Stronger currency against USD', cadence: 'Daily', sources: [{ name: 'Fawaz Ahmed Currency API', url: 'https://github.com/fawazahmed0/exchange-api' }, { name: 'Unicode CLDR currency data', url: 'https://cldr.unicode.org/' }], method: 'Change in the USD price of one unit of local currency over 30 calendar days; positive means the currency strengthened. Shared currencies have the same return. USD users have a measured zero. The 7- and 30-day change is the same measure over that horizon, from the daily rate tables. Aggregated reference rates may differ from rates available locally.' },
+  { id: 'stocks', domain: 'economy', label: 'Equity benchmarks', metric: '30-day local benchmark price return', unit: '%', changeKind: 'own-return', direction: 'Higher local index return', cadence: 'Daily', sources: [{ name: 'Yahoo Finance', url: 'https://finance.yahoo.com/' }, { name: 'Moscow Exchange ISS (Russia)', url: 'https://iss.moex.com/iss/reference/' }, { name: 'Tehran Securities Exchange TSETMC (Iran)', url: 'https://www.tsetmc.com/' }], method: 'Local-currency price return for the benchmark between completed daily closes, using the previous session when the 30-day target is a non-trading day. The 7- and 30-day change is the benchmark price return over that horizon. Dividends and FX are excluded. The period of each reading names the provider that supplied it. Where Yahoo returns only the latest quote, the collector keeps its own daily closes and reports once they span 30 days.' },
   { id: 'inflation', domain: 'economy', label: 'Consumer inflation', metric: 'National consumer price index, year-over-year change', unit: '% year-over-year', direction: 'Higher inflation', cadence: 'Monthly', sources: [{ name: 'IMF Consumer Price Index', url: 'https://data.imf.org/en/datasets/IMF.STA:CPI' }], method: 'Latest usable month within 150 days, using national CPI for that month and the same month a year earlier. Negative readings indicate deflation.' },
   { id: 'growth', domain: 'economy', label: 'Economic growth', metric: 'Real GDP growth', unit: '% annual change', direction: 'Higher growth', cadence: 'Annual', sources: [weo], method: 'Prior calendar year, latest WEO vintage. WEO historical estimates may be revised.' },
   { id: 'debt', domain: 'economy', label: 'Public debt', metric: 'General government gross debt', unit: '% of GDP', direction: 'Higher debt ratio', cadence: 'Annual', sources: [weo], method: 'Prior calendar year, latest WEO vintage. A debt stock measure.' },
@@ -37,7 +37,18 @@ export const LENS_CATALOG = [
 export type LensId = typeof LENS_CATALOG[number]['id'];
 export type LensDomain = typeof LENS_CATALOG[number]['domain'];
 export const NEWS_TENSION_MIN_ARTICLES = 300;
-export type LensReading = [value: number | null, asOf: number, period: string, components?: Record<string, number>, sourceBaseline?: Partial<Record<7 | 30, number>>, sharedSeries?: string];
+/**
+ * How a lens measures its 7- and 30-day change. 'archive-delta' (the default) subtracts the reading as it
+ * stood then. 'own-return' is for lenses whose level is itself a 30-day return: the change is the source
+ * series' own move over the horizon, computed by the collector from the source's daily history.
+ */
+export type LensChangeKind = 'archive-delta' | 'own-return';
+const OWN_RETURN_LEVEL_DAYS = 30;
+export const lensChangeKind = (id: string): LensChangeKind => {
+  const definition = LENS_CATALOG.find(item => item.id === id);
+  return definition && 'changeKind' in definition ? definition.changeKind : 'archive-delta';
+};
+export type LensReading = [value: number | null, asOf: number, period: string, components?: Record<string, number>, sourceBaseline?: Partial<Record<7 | 30, number>>, sharedSeries?: string, ownReturn?: Partial<Record<7 | 30, number>>];
 type MeasuredLensReading = LensReading & [value: number, ...metadata: unknown[]];
 type ReadingRun = [date: string, reading?: LensReading];
 export type LensReadings = Partial<Record<LensId, Record<string, LensReading>>>;
@@ -117,13 +128,17 @@ export function publishLensDay(previous: WorldLensArchive | null, readings: Lens
 }
 
 export function describeLenses(coverages: Partial<Record<LensId, number>>) {
-  return LENS_CATALOG.map(({ sources, ...definition }) => ({
+  return LENS_CATALOG.map(({ sources, ...entry }) => {
+    // The change definition is shared code, not part of the response schema.
+    const { changeKind: _changeKind, ...definition } = { changeKind: undefined, ...entry };
+    return {
     ...definition,
     normalization: describeLensScale(definition.id, definition.unit),
     sources: [...sources],
     coverage: coverages[definition.id] ?? 0,
-    partial: ('partial' in definition && definition.partial) || (coverages[definition.id] ?? 0) < 100,
-  }));
+    partial: ('partial' in entry && entry.partial) || (coverages[definition.id] ?? 0) < 100,
+    };
+  });
 }
 
 export function lensPeriod(lens: LensId, reading: LensReading | undefined) {
@@ -138,7 +153,7 @@ export function lensComparisonDates(archive: WorldLensArchive, date: string) {
   return { 7: archive.dates.includes(week) ? week : '', 30: archive.dates.includes(month) ? month : '' };
 }
 
-export function lensComparisonBaseline(lens: LensId, runs: ReadingRun[], reading: MeasuredLensReading, horizon: 7 | 30, priorDate: string) {
+function lensComparisonBaseline(lens: LensId, runs: ReadingRun[], reading: MeasuredLensReading, horizon: 7 | 30, priorDate: string) {
   const prior = priorDate ? readingAt(runs, priorDate) : undefined;
   if (lens === 'news-tension' && horizon === 7 && reading[3]?.baselineArticles !== undefined) {
     const baseline = reading[4]?.[7];
@@ -151,6 +166,17 @@ export function lensComparisonBaseline(lens: LensId, runs: ReadingRun[], reading
 }
 
 export const lensDelta = (current: number, baseline: number) => Number((current - baseline).toFixed(8));
+
+/** The change a lens shows for a horizon, according to its change definition. */
+export function lensComparisonChange(lens: LensId, runs: ReadingRun[], reading: MeasuredLensReading, horizon: 7 | 30, priorDate: string) {
+  if (lensChangeKind(lens) === 'own-return') {
+    // Readings archived before the collectors recorded moves still know their own level window.
+    const move = reading[6]?.[horizon] ?? (horizon === OWN_RETURN_LEVEL_DAYS ? reading[0] : undefined);
+    return Number.isFinite(move) ? move : undefined;
+  }
+  const baseline = lensComparisonBaseline(lens, runs, reading, horizon, priorDate);
+  return baseline === undefined ? undefined : lensDelta(reading[0], baseline);
+}
 
 /** Rank by raw value, even when outliers have the same clamped display score. */
 export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) {
@@ -174,8 +200,8 @@ export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) 
         sharedSeries: sharedLensSeries(lens, reading),
         display,
         ...(unranked ? {} : { rank: start + 1 }),
-        ...deltaField('change7d', value, lensComparisonBaseline(lens, cells[country]!, reading, 7, prior[7])),
-        ...deltaField('change30d', value, lensComparisonBaseline(lens, cells[country]!, reading, 30, prior[30])),
+        ...changeField('change7d', lensComparisonChange(lens, cells[country]!, reading, 7, prior[7])),
+        ...changeField('change30d', lensComparisonChange(lens, cells[country]!, reading, 30, prior[30])),
         components: reading[3] ?? {},
       });
     }
@@ -184,6 +210,6 @@ export function rankLens(archive: WorldLensArchive, lens: LensId, date: string) 
   return result;
 }
 
-function deltaField<K extends 'change7d' | 'change30d'>(field: K, value: number, baseline: number | undefined) {
-  return baseline === undefined ? {} : { [field]: lensDelta(value, baseline) } as Record<K, number>;
+function changeField<K extends 'change7d' | 'change30d'>(field: K, change: number | undefined) {
+  return change === undefined ? {} : { [field]: change } as Record<K, number>;
 }

@@ -18,7 +18,8 @@ test('dated FX rates measure the change in currency value, union membership, and
   const rows = fxReadings(latest, tables);
   assert.equal(rows.KR[0], 0.3253, 'a won that buys more dollars is positive');
   assert.equal(rows.KR[5], 'KRW');
-  assert.deepEqual(rows.KR[4], { 7: -1.5329, 30: 1.815 });
+  // The won's own move: 1344.07 per USD a week earlier, 1329.21 now.
+  assert.deepEqual(rows.KR[6], { 7: 1.1179, 30: 0.3253 });
   for (const [left, right] of [['FR', 'DE'], ['CM', 'GA'], ['SN', 'CI'], ['AG', 'DM']]) {
     assert.deepEqual(rows[left], rows[right]);
   }
@@ -37,9 +38,13 @@ test('dated FX rates measure the change in currency value, union membership, and
 test('Yahoo closes align with the exchange calendar and skip the exchange current day', () => {
   const index = { symbol: '^KS11', name: 'KOSPI' };
   const row = stockReading(fixture.stock, index, now);
+  // The index's own close-to-close move over the last week.
+  const { timestamp, indicators } = fixture.stock.chart.result[0];
+  const close = date => indicators.quote[0].close[timestamp.findIndex(time => new Date(time * 1000).toISOString().startsWith(date))];
+  const ownWeek = Number((100 * (close('2026-11-30') / close('2026-11-23') - 1)).toFixed(4));
   assert.equal(row[0], -8.8919);
   assert.equal(row[1], Date.parse('2026-11-30'));
-  assert.deepEqual(row[4], { 7: -15.166, 30: -16.1932 });
+  assert.deepEqual(row[6], { 7: ownWeek, 30: -8.8919 });
   assert.equal(stockReading(fixture.stock, { ...index, symbol: '^GSPC' }, now), undefined);
   assert.equal(stockReading(fixture.stock, index, now + 15 * day), undefined);
 });
