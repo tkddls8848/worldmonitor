@@ -637,6 +637,10 @@ export function discoverFijiFuelPdfs(index) {
 }
 
 const FJ_FUEL = { 'Motor Spirit': 'FJD/l', Premix: 'FJD/l', Kerosene: 'FJD/l', Diesel: 'FJD/l' };
+// Month misspellings FCCC has printed in a schedule heading (December 2026).
+// The heading must still agree with the effective date.
+const FJ_MONTH_TYPOS = { DECEMEBER: 'DECEMBER' };
+
 const FJ_LPG = { '4.5 Kg Cylinder': ['LPG 4.5 Kg Cylinder', 'FJD/4.5kg'], '12 Kg Cylinder': ['LPG 12 Kg Cylinder', 'FJD/12kg'], 'Bulk (Kg)': ['LPG Bulk', 'FJD/kg'], 'Autogas (Litre)': ['LPG Autogas', 'FJD/l'] };
 
 // Items come from pdfAllItems: the release's tables span page breaks.
@@ -646,8 +650,9 @@ export function parseFijiFuel(items) {
   const headings = { fuel: null, lpg: null };
   const effectiveDates = [];
   for (const i of ordered) {
-    const h = i.text.match(new RegExp(`NEW APPROVED RETAIL (FUEL|LPG) PRICES? FOR (${EN_MONTH_RE}) (20\\d{2})`, 'i'));
-    if (h) headings[h[1].toLowerCase()] = `${h[3]}-${pad2(EN_MONTHS.indexOf(h[2].toUpperCase()) + 1)}`;
+    const h = i.text.match(new RegExp(`NEW APPROVED RETAIL (FUEL|LPG) PRICES? FOR (${EN_MONTH_RE}|${Object.keys(FJ_MONTH_TYPOS).join('|')}) (20\\d{2})`, 'i'));
+    const named = h?.[2].toUpperCase();
+    if (h) headings[h[1].toLowerCase()] = `${h[3]}-${pad2(EN_MONTHS.indexOf(FJ_MONTH_TYPOS[named] ?? named) + 1)}`;
     const e = i.text.trim().match(new RegExp(`^\\(Effective\\s+(\\d{1,2})\\s+(${EN_MONTH_RE})(?:\\s+(20\\d{2}))?\\)?$`, 'i'));
     if (e) effectiveDates.push({ day: Number(e[1]), month: EN_MONTHS.indexOf(e[2].toUpperCase()) + 1, year: e[3] ? Number(e[3]) : null });
   }

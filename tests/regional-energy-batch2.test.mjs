@@ -231,6 +231,21 @@ describe('Fiji FCCC fuel prices', () => {
     // Content age starts at Fiji's local midnight, not a UTC midnight 12 hours ahead.
     assert.equal(regionalEnergyContentMeta(served, Date.parse('2026-10-31T12:30:00Z')).newestItemAt, Date.parse('2026-10-31T12:00:00Z'));
   });
+
+  it('reads the December 2026 release, whose LPG heading misspells the month', () => {
+    const items = json('fccc-items-2026-12.json');
+    const dec = parseFijiFuel(items);
+    assertUnique(dec);
+    assert.equal(dec.length, 6 * 4 + 4 * 4);
+    assert.equal(value(dec, 'fuel.retail_price', '2026-12-01', 'Motor Spirit; Schedule 1'), 3.78);
+    assert.equal(value(dec, 'fuel.retail_price', '2026-12-01', 'Diesel; Schedule 6'), 4.46);
+    assert.equal(value(dec, 'fuel.retail_price', '2026-12-01', 'LPG Bulk; LPG Schedule 1'), 3.47);
+    assert.equal(value(dec, 'fuel.retail_price', '2026-12-01', 'LPG 12 Kg Cylinder; LPG Schedule 4'), 58.59);
+    const heading = month => items.map(i => ({ ...i, text: i.text.replace('DECEMEBER', month) }));
+    assert.throws(() => parseFijiFuel(heading('NOVEMBER')), /heading month does not match/);
+    // Only the misspelling FCCC actually printed is understood.
+    assert.throws(() => parseFijiFuel(heading('DECMBER')), /Unknown FCCC price release/);
+  });
 });
 
 describe('Guatemala MEM fuel prices', () => {

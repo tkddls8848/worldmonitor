@@ -137,11 +137,14 @@ stale in health and keep retrying; nothing is substituted for them.
 | Feed | Status | Observed failure | Tried |
 | --- | --- | --- | --- |
 | PGCB | Collecting again since 2026-12-08 | The table gained a `Nuclear` column; the parser now reads it | |
+| FCCC | Collecting again since 2026-12-08 | The December release misspells its LPG heading month (`DECEMEBER`); the parser reads that spelling and still checks it against the effective date | |
+| ERB | Collecting again since 2026-12-08 | The December build-up dropped `<month> PUMP PRICE BUILD UP`; the month is read from `<month> PRICE ADJUSTMENT` under `UNIFORM PUMP PRICE BUILD-UP` | |
+| NPA | Upstream failing since 2026-12-08 (first recorded), retrying | `npa.gov.gh` answered HTTP 500, later nothing at all: HTTPS requests time out | `www` host, plain HTTP (redirects to the same HTTPS host), media REST API, 90 s timeout |
 | CAMMESA | Upstream blocked since 2026-12-08 (first recorded), retrying | TCP connect to `api.cammesa.com` times out on both published addresses | IPv4 only, 40 s timeout, plain HTTP, CAMMESA's other web hosts, Argentina's open-data hosts (timeout or server error) |
 | MEM (Guatemala) | Upstream blocked since 2026-12-08 (first recorded), retrying | Cloudflare "you have been blocked" (HTTP 403), now on the upload files too | `www` host, HTTP, `Accept` header, REST API, RSS feed, `datos.gob.gt`: all 403 |
 | ZERA | Upstream blocked since 2026-12-03, retrying | Certificate for `*.zera.co.zw` expired 2026-12-02 23:59:59 UTC | Apex host (same certificate); plain HTTP redirects to HTTPS; no other official host found. Verification stays on |
 
-CAMMESA, MEM and ZERA need the publisher or the network path to change. They
+CAMMESA, MEM, NPA and ZERA need the publisher or the network path to change. They
 resume without a code change when the same URLs answer again.
 
 ## Collection and activation

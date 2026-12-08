@@ -30,6 +30,10 @@ User-Agent. It holds the worksheet's cell values: the title and header rows,
 the newest 40 dated rows and the source and note rows. Dates are stored as
 `{ "date": ISO }`; the tests rebuild a workbook from these rows.
 
+`fccc-items-2026-12.json` and `erb-items-2026-12.json` were captured on
+2026-12-08 from the December release PDFs with the WorldMonitor User-Agent: all
+pages of the FCCC release and the single ERB build-up page.
+
 Batch 3 fixtures (#10051) were captured on 2026-11-02 with the WorldMonitor
 User-Agent. `qatarenergy-items.json`, `erb-items-2026-11.json`,
 `anptl-items-2026-10-20.json` and `doe-ncr-items-2026-10-27.json` hold the text

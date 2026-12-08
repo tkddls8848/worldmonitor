@@ -150,6 +150,24 @@ describe('Zambia ERB pump price build-up', () => {
     assert.throws(() => discoverErbBuildUps([{ ...posts[0], content: { rendered: posts[0].content.rendered.replace(/www\.erb\.org\.zm/g, 'evil.example') } }]), /Unapproved/);
   });
 
+  it('reads the December 2026 build-up, whose month moved to the price adjustment line', () => {
+    const items = json('erb-items-2026-12.json');
+    const points = parseErbBuildUp(items, '2026-12-01');
+    assertUnique(points);
+    assert.equal(points.length, 6);
+    assert.equal(value(points, 'fuel.retail_price', '2026-12-01', 'Petrol'), 34.63029);
+    assert.equal(value(points, 'fuel.retail_price', '2026-12-01', 'Diesel'), 38.17996);
+    assert.equal(value(points, 'fuel.retail_price', '2026-12-01', 'Kerosene'), 33.94474);
+    assert.equal(value(points, 'fuel.wholesale_price', '2026-12-01', 'Petrol'), 21.53567);
+    assert.throws(() => parseErbBuildUp(items, '2026-11-01'), /does not match its release/);
+    // "<month> PRICE ADJUSTMENT" dates the document only under the build-up title.
+    assert.throws(() => parseErbBuildUp(items.filter(i => i.text.trim() !== 'UNIFORM PUMP PRICE BUILD-UP'), '2026-12-01'), /does not match its release/);
+    // Every month the document states must agree with the release.
+    const november = json('erb-items-2026-11.json');
+    const mixed = november.map(i => ({ ...i, text: i.text.replace('NOVEMBER 2026 PRICE ADJUSTMENT', 'OCTOBER 2026 PRICE ADJUSTMENT') }));
+    assert.throws(() => parseErbBuildUp(mixed, '2026-11-01'), /does not match its release/);
+  });
+
   it('serves October until November starts in Lusaka', async () => {
     const routes = { [ERB_INDEX_URL]: posts, [novemberUrl]: 'pdf', [octoberUrl]: 'pdf' };
     const october = json('erb-items-2026-11.json').map(i => ({ ...i, text: i.text.replace(/NOVEMBER/g, 'OCTOBER') }));
