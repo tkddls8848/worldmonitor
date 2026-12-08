@@ -163,7 +163,7 @@ function runOne(name, timeoutMs, log) {
     child.stderr.on('data', keep);
     if (name.startsWith('bundle-')) {
       createInterface({ input: child.stdout }).on('line', (line) => {
-        if (/^\[Bundle:[^\]]+\] section=\S+ status=SKIPPED reason=/.test(line)) log(`      ${line}`);
+        if (/^\[Bundle:[^\]]+\] section=\S+ status=SKIPPED reason=/.test(line) || /\[regional-energy:\w+\] attempt /.test(line)) log(`      ${line.trim()}`);
       });
     }
     const timer = setTimeout(() => child.kill(), timeoutMs);

@@ -129,6 +129,21 @@ ANP weekly prices and Eskom weekly outages have 21-day content budgets. Other
 budgets are in the registry. Optional feed failures do not discard peer feeds or
 the existing profile. Core profile-cache failures retain their existing HTTP 503.
 
+## Feed status
+
+Checked 2026-12-08 from the personal machine. Blocked feeds stay `EMPTY` or
+stale in health and keep retrying; nothing is substituted for them.
+
+| Feed | Status | Observed failure | Tried |
+| --- | --- | --- | --- |
+| PGCB | Collecting again since 2026-12-08 | The table gained a `Nuclear` column; the parser now reads it | |
+| CAMMESA | Upstream blocked since 2026-12-08 (first recorded), retrying | TCP connect to `api.cammesa.com` times out on both published addresses | IPv4 only, 40 s timeout, plain HTTP, CAMMESA's other web hosts, Argentina's open-data hosts (timeout or server error) |
+| MEM (Guatemala) | Upstream blocked since 2026-12-08 (first recorded), retrying | Cloudflare "you have been blocked" (HTTP 403), now on the upload files too | `www` host, HTTP, `Accept` header, REST API, RSS feed, `datos.gob.gt`: all 403 |
+| ZERA | Upstream blocked since 2026-12-03, retrying | Certificate for `*.zera.co.zw` expired 2026-12-02 23:59:59 UTC | Apex host (same certificate); plain HTTP redirects to HTTPS; no other official host found. Verification stays on |
+
+CAMMESA, MEM and ZERA need the publisher or the network path to change. They
+resume without a code change when the same URLs answer again.
+
 ## Collection and activation
 
 Each `scripts/seed-regional-energy-<id>.mjs` supports `--dry-run`. This fetches and
@@ -147,6 +162,12 @@ The `seed-bundle-regional-energy` service owns every regional writer. It runs ev
 fifteen minutes, and each feed keeps its own interval gate. The daily
 `seed-bundle-energy-sources` service is unchanged, so a failing regional host
 retries only on this service's ticks.
+
+A failed attempt backs the feed off: the next one is due after 15 minutes, then
+30, 60, 120 and at most 240 minutes (`scripts/_regional-energy-backoff.mjs`).
+Each attempt logs one `[regional-energy:<id>] attempt N failed` line, a waiting
+feed logs `reason=backoff`, and success clears the delay. Last-good data is kept
+and health reports it stale. Running a feed's seeder by hand skips the wait.
 
 Every tick has a 570-second budget. Each regional child has a 120-second
 lifecycle deadline, including an 80-second fetch deadline and forty-second

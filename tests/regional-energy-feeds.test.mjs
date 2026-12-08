@@ -93,14 +93,22 @@ describe('regional energy source observations', () => {
 
   it('reads PGCB fuel columns without hidden demand or load-shedding cells', () => {
     const rows = parsePgcb(fixture('pgcb.html'));
-    assert.equal(point(rows, 'generation').value, 15636);
-    assert.equal(point(rows, 'generation.gas').value, 4593);
-    assert.equal(point(rows, 'imports.india').value, 1972);
-    assert.equal(point(rows, 'imports.nepal').value, 38);
-    assert.equal(point(rows, 'generation.solar').value, 0);
-    assert.equal(rows[0].period, '2026-10-29T13:30:00.000Z');
+    assert.equal(point(rows, 'generation').value, 11542);
+    assert.equal(point(rows, 'generation.gas').value, 4375);
+    assert.equal(point(rows, 'generation.solar').value, 574);
+    assert.equal(point(rows, 'generation.nuclear').value, 0);
+    assert.equal(point(rows, 'imports.india').value, 1555);
+    assert.equal(point(rows, 'imports.nepal').value, 0);
+    assert.equal(rows[0].period, '2026-12-08T07:00:00.000Z');
     assert.equal(point(rows, 'demand'), undefined);
     assert.equal(point(rows, 'load_shedding'), undefined);
+    // The fuel and import columns add up to the published total, so a shifted column shows.
+    const parts = rows.filter(r => r.period === rows[0].period && r.metric !== 'generation');
+    assert.equal(parts.reduce((sum, r) => sum + r.value, 0), 11542);
+  });
+
+  it('rejects a PGCB table without the nuclear column', () => {
+    assert.throws(() => parsePgcb(fixture('pgcb.html').replace('>Nuclear<', '>Biomass<')), /Changed PGCB fuel table/);
   });
 
   it('reads dated NISO daily energy separately from peak power', () => {

@@ -108,8 +108,9 @@ test('fresh ANP prices do not conceal stale monthly trade', async () => {
 
 test('a provider response survives publication envelope, Redis decoding and both profile paths', async t => {
   const html = readFileSync(new URL('./fixtures/regional-energy/pgcb.html', import.meta.url), 'utf8');
+  const captured = Date.parse('2026-12-08T08:00:00Z');
   const data = await fetchRegionalEnergyFeed('pgcb', {
-    nowMs: now,
+    nowMs: captured,
     fetchFn: async (url, options) => {
       assert.equal(url, 'https://erp.powergrid.gov.bd/w/generations/view_generations');
       assert.match(options.headers['User-Agent'], /WorldMonitor/);
@@ -117,7 +118,7 @@ test('a provider response survives publication envelope, Redis decoding and both
       return new Response(html);
     },
   });
-  const published = buildEnvelope({ fetchedAt: now, recordCount: data.observations.length,
+  const published = buildEnvelope({ fetchedAt: captured, recordCount: data.observations.length,
     sourceVersion: 'regional-energy-pgcb-v1', schemaVersion: 1, state: 'OK', data,
     ...regionalEnergyContentMeta(data), maxContentAgeMin: 720 });
   const savedEnv = { ...process.env }, savedFetch = globalThis.fetch;
@@ -132,8 +133,8 @@ test('a provider response survives publication envelope, Redis decoding and both
     const response = await getCountryEnergyProfile({ request: new Request('https://www.worldmonitor.app'), pathParams: {}, headers: {} }, { countryCode: 'BD' });
     assert.equal(response.mixAvailable, spine !== null);
     const pgcb = response.regionalEnergyFeeds.find(f => f.sourceId === 'pgcb')!;
-    assert.equal(pgcb.observations.find(p => p.metric === 'generation')!.value, 15636);
-    assert.equal(pgcb.observations.find(p => p.metric === 'generation.solar')!.value, 0);
+    assert.equal(pgcb.observations.find(p => p.metric === 'generation')!.value, 11542);
+    assert.equal(pgcb.observations.find(p => p.metric === 'generation.nuclear')!.value, 0);
     assert.equal(pgcb.observedAt, Date.parse(data.observedAt));
     assert.equal(pgcb.licence, 'Unconfirmed');
     assert.deepEqual(pgcb.dataUrls, data.dataUrls);

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { runBundle } from './_bundle-runner.mjs';
+import { runBundle, disabledMembersFromEnv } from './_bundle-runner.mjs';
 import { claimBundleTurn, acknowledgeBundleTurn } from './_bundle-turn.mjs';
 import { orderRegionalEnergySections } from './_regional-energy-order.mjs';
+import { readRegionalEnergyBackoffs } from './_regional-energy-backoff.mjs';
 
 // Regional grid and fuel feeds (#9842, #9893, #10051). They run in their own service so the
 // daily energy-sources bundle keeps its cadence, and so a failing government
@@ -40,7 +41,17 @@ if (!claim) {
   console.log('[Bundle:regional-energy] scheduler lease held or Redis unavailable; deferring this tick.');
   process.exit(0);
 }
-const sections = orderRegionalEnergySections(SECTIONS, claim.turn);
+// A feed that keeps failing sits out until its next attempt is due. A disabled
+// member stays listed so the runner still recognises its kill switch.
+const feedId = section => section.seedMetaKey.replace('energy:regional-', '');
+const backoffs = await readRegionalEnergyBackoffs(SECTIONS.map(feedId));
+const disabled = disabledMembersFromEnv('regional-energy');
+const sections = orderRegionalEnergySections(SECTIONS, claim.turn).filter((section) => {
+  const state = backoffs.get(feedId(section));
+  if (!state || disabled.has(section.label)) return true;
+  console.log(`[Bundle:regional-energy] section=${section.label} status=SKIPPED reason=backoff failures=${state.failures} next=${new Date(state.retryAt).toISOString()}`);
+  return false;
+});
 console.log(`[Bundle:regional-energy] turn ${claim.turn} — order: ${sections.map(s => s.label).join(' -> ')}`);
 
 await runBundle('regional-energy', sections, {
