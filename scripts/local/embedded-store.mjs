@@ -11,7 +11,6 @@ import crypto from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
-import readline from 'node:readline';
 import { createRequire } from 'node:module';
 import { luaAvailable, runLuaScript } from './embedded-lua.mjs';
 
@@ -607,12 +606,25 @@ async function loadSnapshot(engine, file) {
     if (error.code === 'ENOENT') return 0;
     throw error;
   }
+  // Split on the newline character only. readline also breaks on U+2028, U+2029 and U+0085, which JSON.stringify
+  // leaves raw inside strings, so one such character in a cached headline made the file unloadable.
   let loaded = 0;
-  for await (const line of readline.createInterface({ input: stream, crlfDelay: Infinity })) {
-    if (!line) continue;
+  let pending = '';
+  const take = (line) => {
+    if (!line) return;
     engine.restore(line);
     loaded += 1;
+  };
+  for await (const chunk of stream) {
+    pending += chunk;
+    let end = pending.indexOf('\n');
+    while (end >= 0) {
+      take(pending.slice(0, end));
+      pending = pending.slice(end + 1);
+      end = pending.indexOf('\n');
+    }
   }
+  take(pending);
   return loaded;
 }
 

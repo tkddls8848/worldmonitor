@@ -269,6 +269,22 @@ test('data survives a restart and expired keys do not', async (t) => {
   assert.deepEqual(second.engine.exec(['LRANGE', 'list', '0', '-1']), ['1', '2']);
 });
 
+test('a value holding Unicode line separators survives a restart', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'wm-embedded-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'store.ndjson');
+  const headline = 'Bessent warns Iran  of pressure\u0085 - Al Arabiya';
+  const first = await startEmbeddedStore({ token: TOKEN, port: 0, file });
+  first.engine.exec(['SET', 'rss', headline]);
+  first.engine.exec(['SET', 'after', 'ok']);
+  await first.close();
+  const second = await startEmbeddedStore({ token: TOKEN, port: 0, file });
+  t.after(() => second.close());
+  assert.equal(second.loaded, 2);
+  assert.equal(second.engine.exec(['GET', 'rss']), headline);
+  assert.equal(second.engine.exec(['GET', 'after']), 'ok');
+});
+
 test('the store refuses weak tokens and non-loopback binds', async () => {
   await assert.rejects(startEmbeddedStore({ token: 'short', port: 0 }), /at least 16/);
   await assert.rejects(startEmbeddedStore({ token: TOKEN, port: 0, host: '0.0.0.0' }), /loopback/);
