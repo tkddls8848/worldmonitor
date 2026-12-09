@@ -30,7 +30,8 @@ import { markActivated } from './_world-overview-io.mjs';
 import { NEWS_EVENTS_KEY } from './_news-events.mjs';
 import { readNewsEventRevocations } from './seed-news-events.mjs';
 import { detectSyndication } from '../shared/syndication.js';
-import { GLOBAL_POLICY_KEY, LISTS as GLOBAL_LISTS, EU_TRADE_SOURCE } from './_global-policy.mjs';
+import { GLOBAL_POLICY_KEY, LISTS as GLOBAL_LISTS, EU_TRADE_SOURCE, TRADE_ACTION_SOURCES } from './_global-policy.mjs';
+import { EU_ACTS_SOURCE, JP_MOF_SOURCE, UK_TRA_SOURCE } from './_actor-actions.mjs';
 
 const KEYS = {
   federalRegister: 'policy:federal-register:v1',
@@ -109,6 +110,7 @@ const SANCTIONS_LISTS = new Map([
 
 const LEDGER_SOURCES = new Set([...SANCTIONS_LISTS.values()].map(([, source]) => source));
 const GLOBAL_SOURCES = new Set(Object.values(GLOBAL_LISTS).map(({ source }) => source));
+const TRADE_ACTION_NAMES = new Set([UK_TRA_SOURCE, JP_MOF_SOURCE]);
 
 function sanctionsChanges(payload, add, now) {
   const batches = new Map();
@@ -136,7 +138,10 @@ function sanctionsChanges(payload, add, now) {
   }
 }
 
-/** EU, UK and UN designations and EU trade-defence regulations (policy:global-actions:v1). */
+/**
+ * Non-US designations and trade measures (policy:global-actions:v1): EU, UK, UN, Japanese, Chinese and
+ * Russian lists, EU trade defence and Council acts, UK Trade Remedies Authority, Japan MOF duty decisions.
+ */
 function globalPolicy(payload, add) {
   for (const list of Object.values(payload?.lists ?? {})) {
     if (!['ok', 'retained'].includes(list?.status)) continue;
@@ -154,9 +159,30 @@ function globalPolicy(payload, add) {
   }
   for (const item of rows(payload?.tradeDefence?.items)) {
     for (const target of rows(item?.targets)) {
-      add('tariffs', 'EU', target, item.stage === 'provisional' ? 5 : 12, {
+      add('tariffs', 'EU', target, item.stage === 'initiation' ? 4 : item.stage === 'provisional' ? 5 : 12, {
         source: EU_TRADE_SOURCE, title: item.title, url: item.url, publishedAt: item.at,
       }, { eventId: item.celex, keepEarliest: true });
+    }
+  }
+  if (['ok', 'retained'].includes(payload?.restrictive?.status)) {
+    for (const item of rows(payload.restrictive.items)) {
+      for (const target of rows(item?.targets)) {
+        add('sanctions', 'EU', target, 12, {
+          source: EU_ACTS_SOURCE, title: item.title, url: item.url, publishedAt: item.at,
+        }, { eventId: item.eventId || item.celex, keepEarliest: true });
+      }
+    }
+  }
+  for (const key of TRADE_ACTION_SOURCES) {
+    const source = payload?.tradeActions?.[key];
+    if (!['ok', 'retained'].includes(source?.status)) continue;
+    for (const item of rows(source.items)) {
+      if (item?.actor !== key) continue;
+      for (const target of rows(item.targets)) {
+        add('tariffs', item.actor, target, Number.isFinite(item.points) ? item.points : 5, {
+          source: item.source, title: item.title, url: item.url, publishedAt: item.at,
+        }, { eventId: `${item.actor}:${item.id}`, keepEarliest: true });
+      }
     }
   }
 }
@@ -375,6 +401,8 @@ export function buildImpactLinks(inputs, now, previous = [], revoked = new Set()
       if (row.kind === 'sanctions' && LEDGER_SOURCES.has(row.evidence.source) && Array.isArray(inputs.sanctionsChanges?.events)) continue;
       if (row.kind === 'sanctions' && GLOBAL_SOURCES.has(row.evidence.source) && inputs.globalPolicy?.lists) continue;
       if (row.kind === 'tariffs' && row.evidence.source === EU_TRADE_SOURCE && inputs.globalPolicy?.tradeDefence) continue;
+      if (row.kind === 'sanctions' && row.evidence.source === EU_ACTS_SOURCE && inputs.globalPolicy?.restrictive) continue;
+      if (row.kind === 'tariffs' && TRADE_ACTION_NAMES.has(row.evidence.source) && inputs.globalPolicy?.tradeActions) continue;
       if (row.kind === 'conflict' && Array.isArray(inputs.ucdp?.events)) continue;
       add(row.kind, row.actor, row.target, row.points, row.evidence, row);
     }

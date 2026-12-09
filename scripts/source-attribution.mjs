@@ -116,6 +116,12 @@ export const PROVIDER_IDENTITY_GROUPS = Object.freeze({
     reason: 'sliderule.slideruleearth.io is the processing API documented by the SlideRule Earth site at slideruleearth.io.',
     reviewReference: 'Strategic Water Levels (ICESat-2 ATL13) provider identity, issue #10490',
   }),
+  opensanctions: Object.freeze({
+    provider: 'OpenSanctions',
+    memberHosts: Object.freeze(['api.opensanctions.org', 'data.opensanctions.org', 'www.opensanctions.org']),
+    reason: 'The evidence links name the OpenSanctions dataset page that documents the table served from data.opensanctions.org.',
+    reviewReference: 'Issue #9 non-US actor actions review (Japan, China and Russia lists), 2026-12-09',
+  }),
   nvd: Object.freeze({
     provider: 'NVD (NIST)',
     memberHosts: Object.freeze(['nvd.nist.gov', 'services.nvd.nist.gov']),
@@ -243,9 +249,21 @@ const PROVIDER_OVERRIDES = {
     status: 'terms-review',
   },
   'data.opensanctions.org': {
-    provider: 'OpenSanctions',
+    provider: 'OpenSanctions', identityGroup: 'opensanctions',
     license: 'CC BY-NC 4.0 (non-commercial); commercial use needs a Screening/Reseller licence. Conditions: Personal, non-commercial use only; do not use for commercial screening or redistribute in products; attribute OpenSanctions; underlying sources may carry their own terms. Checked 2026-12-06 (www.opensanctions.org/licensing/).',
     attribution: 'Credit OpenSanctions and link to the source dataset; use only for non-commercial personal use.',
+    status: 'reviewed',
+  },
+  'www.opensanctions.org': {
+    provider: 'OpenSanctions', identityGroup: 'opensanctions',
+    license: 'CC BY-NC 4.0 (non-commercial); commercial use needs a Screening/Reseller licence. Conditions: Personal, non-commercial use only; do not use for commercial screening or redistribute in products; attribute OpenSanctions; underlying sources may carry their own terms. Checked 2026-12-09 (www.opensanctions.org/licensing/).',
+    attribution: 'Credit OpenSanctions and link to the dataset page that the evidence names; use only for non-commercial personal use.',
+    status: 'reviewed',
+  },
+  'www.mof.go.jp': {
+    provider: 'Ministry of Finance Japan',
+    license: 'Public Data License 1.0 (PDL1.0, compatible with CC BY 4.0) unless a page states otherwise. Conditions: cite the source, state any processing. Checked 2026-12-09 (www.mof.go.jp/about_mof/notice/).',
+    attribution: 'Cite 財務省 (Ministry of Finance Japan) and link the notice; the title shown is the ministry\'s own.',
     status: 'reviewed',
   },
   'scsanctions.un.org': {
@@ -713,7 +731,7 @@ const PROVIDER_OVERRIDES = {
     status: 'terms-review',
   },
   'api.opensanctions.org': {
-    provider: 'OpenSanctions',
+    provider: 'OpenSanctions', identityGroup: 'opensanctions',
     license: 'OpenSanctions terms; dataset-specific license varies by source',
     attribution: 'OpenSanctions; link to the matching entity/dataset.',
     status: 'terms-review',
@@ -1075,7 +1093,8 @@ const PROVIDER_OVERRIDES = {
 // a provider-bearing override a separate, explicit lifecycle event instead of
 // something `--write` can silently normalize into the manifest.
 export const PROVIDER_IDENTITY_REVIEW = Object.freeze({
-  sha256: '49afe4bdf82732c25098fdfcee216fe2528ce08d23f8506be8e3ad02fe7eba87',
+  sha256: '5a7993e6501ab8a7c44bbecd19a617666d2127bac52e0760a035f1949f24e7f4',
+  // 2026-12-09: group the OpenSanctions data and dataset-page hosts; name Japan's Ministry of Finance.
   // 2026-12-06: retire the TeleGeography Submarine Cable Map identity; the submarine cable layer was
   // then removed entirely, so no cable provider remains.
   // 2026-11-27: remove the provider identities exclusive to the retired Canadian local-data bundle.

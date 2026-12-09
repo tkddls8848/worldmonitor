@@ -78,7 +78,7 @@ test('trade defence keeps duty-imposing regulations and drops corrections and te
 
 test('a failed list keeps its last summary as retained, then expires', () => {
   const first = buildGlobalPolicy({ lists: { EU: parsed.EU, GB: parsed.GB, UN: parsed.UN }, tradeDefence: { items: [] }, previous: null, now });
-  assert.deepEqual(Object.values(first.lists).map((list: any) => list.status), ['ok', 'ok', 'ok']);
+  assert.deepEqual(['EU', 'GB', 'UN'].map((list) => first.lists[list].status), ['ok', 'ok', 'ok']);
   const later = now + 2 * DAY;
   const retained = buildGlobalPolicy({ lists: { EU: { error: new Error('HTTP 503') }, GB: parsed.GB, UN: parsed.UN },
     tradeDefence: { error: new Error('HTTP 500') }, previous: first, now: later });
@@ -105,7 +105,7 @@ test('the collector publishes whatever sources answer and fails only when none d
   });
   assert.equal(partial.tradeDefence.status, 'ok');
   assert.ok(partial.tradeDefence.items.length >= 5);
-  assert.deepEqual(Object.values(partial.lists).map((list: any) => list.status), ['unavailable', 'unavailable', 'unavailable']);
+  assert.ok(Object.values(partial.lists).every((list: any) => list.status === 'unavailable'));
 });
 
 const globalInputs = () => ({

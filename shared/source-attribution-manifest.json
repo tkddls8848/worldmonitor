@@ -2770,6 +2770,9 @@
       "status": "reviewed",
       "references": [
         {
+          "path": "scripts/_actor-actions.mjs"
+        },
+        {
           "path": "scripts/_world-sanctions.mjs"
         }
       ]
@@ -3743,6 +3746,9 @@
       "attribution": "Acknowledge the source and indicate changes (CC BY 4.0 material); none for CC0 metadata",
       "status": "reviewed",
       "references": [
+        {
+          "path": "scripts/_actor-actions.mjs"
+        },
         {
           "path": "scripts/_global-policy.mjs"
         }
@@ -7694,6 +7700,9 @@
       "attribution": "Credit the EU as source and note modifications",
       "status": "reviewed",
       "references": [
+        {
+          "path": "scripts/_actor-actions.mjs"
+        },
         {
           "path": "scripts/_global-policy.mjs"
         }
@@ -12377,6 +12386,9 @@
       "status": "reviewed",
       "references": [
         {
+          "path": "scripts/_actor-actions.mjs"
+        },
+        {
           "path": "scripts/_global-policy.mjs"
         },
         {
@@ -12971,13 +12983,16 @@
     },
     {
       "host": "www.mof.go.jp",
-      "provider": "www.mof.go.jp",
+      "provider": "Ministry of Finance Japan",
       "kind": "structured",
       "observed": true,
-      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
-      "attribution": "Credit www.mof.go.jp and link to the original upstream API/dataset.",
-      "status": "terms-review",
+      "license": "Public Data License 1.0 (PDL1.0, compatible with CC BY 4.0) unless a page states otherwise. Conditions: cite the source, state any processing. Checked 2026-12-09 (www.mof.go.jp/about_mof/notice/).",
+      "attribution": "Cite 財務省 (Ministry of Finance Japan) and link the notice; the title shown is the ministry's own.",
+      "status": "reviewed",
       "references": [
+        {
+          "path": "scripts/_actor-actions.mjs"
+        },
         {
           "path": "scripts/seed-yield-curve-jp.mjs"
         }
@@ -13273,6 +13288,20 @@
       "references": [
         {
           "path": "scripts/seed-energy-intelligence.mjs"
+        }
+      ]
+    },
+    {
+      "host": "www.opensanctions.org",
+      "provider": "OpenSanctions",
+      "kind": "structured",
+      "observed": true,
+      "license": "CC BY-NC 4.0 (non-commercial); commercial use needs a Screening/Reseller licence. Conditions: Personal, non-commercial use only; do not use for commercial screening or redistribute in products; attribute OpenSanctions; underlying sources may carry their own terms. Checked 2026-12-09 (www.opensanctions.org/licensing/).",
+      "attribution": "Credit OpenSanctions and link to the dataset page that the evidence names; use only for non-commercial personal use.",
+      "status": "reviewed",
+      "references": [
+        {
+          "path": "scripts/_actor-actions.mjs"
         }
       ]
     },

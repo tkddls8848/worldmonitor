@@ -4,8 +4,11 @@
 //   EU  Financial Sanctions Files (Commission FSF, regulation publication dates)
 //   GB  UK Sanctions List (FCDO, DateDesignated)
 //   UN  Security Council consolidated list (LISTED_ON)
-// plus EU anti-dumping and countervailing regulations from the Publications
-// Office (Cellar) SPARQL endpoint. Tests import this module, not the seeder.
+// plus EU anti-dumping and countervailing regulations and Council restrictive-
+// measures acts from the Publications Office (Cellar) SPARQL endpoint, the UK
+// Trade Remedies Authority and Japan MOF duty decisions, and OpenSanctions
+// tables for the Japanese, Chinese and Russian lists (see _actor-actions.mjs).
+// Tests import this module, not the seeder.
 //
 // A designation's target is the state the regime is aimed at when the regime is
 // country-specific (Iran, Syria, Belarus...). Thematic regimes (cyber, human
@@ -17,6 +20,10 @@
 import { createRequire } from 'node:module';
 import { CHROME_UA } from './_seed-utils.mjs';
 import { readResponseLimited } from './_sema-sanctions.mjs';
+import {
+  OPEN_SANCTIONS_LISTS, fetchJpMof, fetchOpenSanctions, fetchRestrictiveMeasures, fetchUkTra, openSanctionsPage,
+  openSanctionsUrl, parseOpenSanctionsList,
+} from './_actor-actions.mjs';
 
 const require = createRequire(import.meta.url);
 const { countryNameToIso2 } = require('./shared/country-name-to-iso2.cjs');
@@ -29,7 +36,7 @@ export const POLICY_WINDOW_DAYS = 30;
 export const RETAIN_DAYS = 45;
 export const LIST_BYTES = 80 * 1024 * 1024;
 
-export const LISTS = Object.freeze({
+export const LISTS = {
   EU: { actor: 'EU', source: 'EU Financial Sanctions Files',
     url: 'https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw',
     page: 'https://www.sanctionsmap.eu/' },
@@ -39,7 +46,13 @@ export const LISTS = Object.freeze({
   UN: { actor: 'UN', source: 'UN Security Council consolidated list',
     url: 'https://scsanctions.un.org/resources/xml/en/consolidated.xml',
     page: 'https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list' },
-});
+};
+
+// Lists that come from OpenSanctions tables keep the same shape as the official XML lists.
+for (const [key, list] of Object.entries(OPEN_SANCTIONS_LISTS)) {
+  LISTS[key] = { actor: list.actor, source: list.source, url: openSanctionsUrl(key), page: openSanctionsPage(key) };
+}
+Object.freeze(LISTS);
 
 export const CELLAR_SPARQL = 'https://publications.europa.eu/webapi/rdf/sparql';
 export const EU_TRADE_SOURCE = 'EU Official Journal (EUR-Lex)';
@@ -158,7 +171,10 @@ export function parseUnList(xml) {
   return toList('UN', entries, Number.isFinite(generated) ? generated : 0);
 }
 
-export const PARSERS = { EU: parseEuFsf, GB: parseUkList, UN: parseUnList };
+export const PARSERS = {
+  EU: parseEuFsf, GB: parseUkList, UN: parseUnList,
+  ...Object.fromEntries(Object.keys(OPEN_SANCTIONS_LISTS).map((key) => [key, (csv) => parseOpenSanctionsList(key, csv)])),
+};
 
 /** Countries a designation is aimed at, never the actor itself. */
 export function entryTargets(entry, actor) {
@@ -206,7 +222,9 @@ export function tradeDefenceTargets(title) {
 }
 
 const DUTY = /\b(?:anti-?dumping|countervailing) dut(?:y|ies)\b/i;
-const IMPOSES = /\b(?:imposing|extending|reimposing|re-imposing)\b/i;
+// Notices in the C series: the Commission opens (or reopens) a proceeding against named origins.
+const INITIATION = /^Notice of initiation (?:of |concerning )?(?:an? )?(?:(?:expiry|interim|accelerated|partial interim) )?(?:review|proceeding|anti-dumping|anti-subsidy|countervailing)\b/i;
+const IMPOSES =/\b(?:imposing|extending|reimposing|re-imposing)\b/i;
 
 /** Map Cellar SPARQL bindings to measure items. Corrections, terminations and repeals are not measures. */
 export function parseTradeDefence(bindings, now) {
@@ -215,7 +233,18 @@ export function parseTradeDefence(bindings, now) {
     const title = decode(row.title?.value);
     const celex = decode(row.celex?.value);
     const at = Date.parse(row.date?.value ?? '');
-    if (!title || !/^3\d{4}[A-Z]\d{4}$/.test(celex) || !Number.isFinite(at) || at > now) continue;
+    if (!title || !Number.isFinite(at) || at > now) continue;
+    if (/^5\d{4}XC\d{4,5}$/.test(celex)) {
+      if (!INITIATION.test(title) || !/\b(?:anti-?dumping|anti-?subsid|countervailing)/i.test(title)) continue;
+      const origins = tradeDefenceTargets(title);
+      if (!origins.length) continue;
+      items.set(celex, {
+        celex, at, title: title.slice(0, 320), targets: origins, stage: 'initiation',
+        url: `https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:${celex}`,
+      });
+      continue;
+    }
+    if (!/^3\d{4}[A-Z]\d{4}$/.test(celex)) continue;
     if (!DUTY.test(title) || !IMPOSES.test(title) || /\b(?:correcting|repealing|terminating the (?:anti-?dumping|investigation|proceeding))\b/i.test(title)) continue;
     const targets = tradeDefenceTargets(title);
     if (!targets.length) continue;
@@ -237,7 +266,7 @@ SELECT ?date ?celex ?title WHERE {
  ?work cdm:resource_legal_id_celex ?celex .
  ?exp cdm:expression_belongs_to_work ?work ; cdm:expression_title ?title ;
       cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> .
- FILTER(?date >= "${from}"^^xsd:date && regex(str(?title), "anti-dumping dut|countervailing dut", "i"))
+ FILTER(?date >= "${from}"^^xsd:date && regex(str(?title), "anti-dumping dut|countervailing dut|^Notice of initiation", "i"))
 } ORDER BY DESC(?date) LIMIT 200`;
 }
 
@@ -255,6 +284,7 @@ export async function fetchTradeDefence(now, { fetchFn = globalThis.fetch } = {}
 }
 
 export async function fetchList(list, { fetchFn = globalThis.fetch } = {}) {
+  if (OPEN_SANCTIONS_LISTS[list]) return fetchOpenSanctions(list, { fetchFn });
   const { url } = LISTS[list];
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:') throw new Error('UNTRUSTED_SOURCE_HOST');
@@ -273,8 +303,18 @@ export async function fetchList(list, { fetchFn = globalThis.fetch } = {}) {
  * Build the stored payload. A list that fails this pass keeps its previous
  * summary, marked retained, until the retention window passes.
  */
-export function buildGlobalPolicy({ lists, tradeDefence, previous, now }) {
+export const TRADE_ACTION_SOURCES = ['GB', 'JP'];
+
+function carried(result, prior, now) {
+  if (result && !result.error) return { status: 'ok', fetchedAt: now, items: result.items };
+  if (prior?.fetchedAt && now - prior.fetchedAt < RETAIN_DAYS * DAY) return { ...prior, status: 'retained' };
+  return { status: 'unavailable', fetchedAt: 0, items: [] };
+}
+
+export function buildGlobalPolicy({ lists, tradeDefence, restrictive, tradeActions, previous, now }) {
   const out = { asOf: now, lists: {}, tradeDefence: { status: 'unavailable', fetchedAt: 0, items: [] } };
+  out.restrictive = carried(restrictive, previous?.restrictive, now);
+  out.tradeActions = Object.fromEntries(TRADE_ACTION_SOURCES.map((key) => [key, carried(tradeActions?.[key], previous?.tradeActions?.[key], now)]));
   for (const list of Object.keys(LISTS)) {
     const result = lists[list];
     const prior = previous?.lists?.[list];

@@ -12,7 +12,7 @@ The inventory is **generated, not hand-written**: `scripts/source-attribution.mj
 ## Observed Source Inventory
 
 {/* BEGIN GENERATED SOURCE ATTRIBUTION */}
-This generated inventory covers **763 active source hosts** representing **743 active providers** (**363 structured/API**, **381 feed**, and **30 operational-status** hosts). It is derived from source declarations in `scripts/`, `server/`, `api/`, and `src/`. Each row shows the configured provider identity and where the source is referenced. Syndication transports such as FeedBurner and Google News remain listed as hosts and are not counted as publishers.
+This generated inventory covers **764 active source hosts** representing **743 active providers** (**364 structured/API**, **381 feed**, and **30 operational-status** hosts). It is derived from source declarations in `scripts/`, `server/`, `api/`, and `src/`. Each row shows the configured provider identity and where the source is referenced. Syndication transports such as FeedBurner and Google News remain listed as hosts and are not counted as publishers.
 
 | Provider | Observed surface |
 | --- | --- |
@@ -279,7 +279,7 @@ This generated inventory covers **763 active source hosts** representing **743 a
 | es.euronews.com (es.euronews.com) | feed — shared/news-catalog.json |
 | eu-startups.com (eu-startups.com) | Excluded / candidate — No current fetch observed |
 | EUMETSAT EUMETView (view.eumetsat.int) | structured — src/services/orbital/archive-eumetsat.ts, src/services/orbital/crop-url.ts |
-| eur-lex.europa.eu (eur-lex.europa.eu) | structured — scripts/_global-policy.mjs |
+| eur-lex.europa.eu (eur-lex.europa.eu) | structured — scripts/_actor-actions.mjs, scripts/_global-policy.mjs |
 | euractiv.com (euractiv.com) | Excluded / candidate — No current fetch observed |
 | eurasianet.org (eurasianet.org) | feed — shared/news-catalog.json |
 | euromaidanpress.com (euromaidanpress.com) | feed — shared/news-catalog.json |
@@ -484,6 +484,7 @@ This generated inventory covers **763 active source hosts** representing **743 a
 | miit.gov.cn (miit.gov.cn) | Excluded / candidate — No current fetch observed |
 | mining-journal.com (mining-journal.com) | feed — shared/news-catalog.json |
 | miningweekly.com (miningweekly.com) | feed — shared/news-catalog.json |
+| Ministry of Finance Japan (www.mof.go.jp) | structured — scripts/_actor-actions.mjs, scripts/seed-yield-curve-jp.mjs |
 | mm.usembassy.gov (mm.usembassy.gov) | structured — scripts/seed-security-advisories.mjs |
 | mofcom.gov.cn (mofcom.gov.cn) | feed — shared/news-catalog.json |
 | montrealgazette.com (montrealgazette.com) | feed — shared/news-catalog.json |
@@ -544,7 +545,8 @@ This generated inventory covers **763 active source hosts** representing **743 a
 | opendap.earthdata.nasa.gov (opendap.earthdata.nasa.gov) | structured — scripts/seed-no2-activity.mjs |
 | openrouter.ai (openrouter.ai) | structured — scripts/eval-classify-labels.mjs, scripts/lib/brief-dedup-consts.mjs, scripts/local/local-api-server.mjs, scripts/regional-snapshot/weekly-brief.mjs |
 | OpenSanctions (api.opensanctions.org) | Excluded / candidate — No current fetch observed |
-| OpenSanctions (data.opensanctions.org) | structured — scripts/_world-sanctions.mjs |
+| OpenSanctions (data.opensanctions.org) | structured — scripts/_actor-actions.mjs, scripts/_world-sanctions.mjs |
+| OpenSanctions (www.opensanctions.org) | structured — scripts/_actor-actions.mjs |
 | opensky-network.org (auth.opensky-network.org) | structured — scripts/local/local-api-server.mjs, scripts/seed-military-flights.mjs |
 | opensky-network.org (opensky-network.org) | structured — scripts/personal-providers.cjs, scripts/seed-military-flights.mjs, server/worldmonitor/military/v1/list-military-flights.ts, src/components/MapPopup.ts |
 | openstreetmap.org (openstreetmap.org) | structured — src/config/basemap-styles.ts |
@@ -583,7 +585,7 @@ This generated inventory covers **763 active source hosts** representing **743 a
 | public-api.prozorro.gov.ua (public-api.prozorro.gov.ua) | structured — scripts/_global-tender-feeds.mjs |
 | public.govdelivery.com (public.govdelivery.com) | structured — scripts/seed-regulatory-actions.mjs |
 | publicacionexterna.azurewebsites.net (publicacionexterna.azurewebsites.net) | structured — scripts/seed-fuel-prices.mjs |
-| publications.europa.eu (publications.europa.eu) | structured — scripts/_global-policy.mjs |
+| publications.europa.eu (publications.europa.eu) | structured — scripts/_actor-actions.mjs, scripts/_global-policy.mjs |
 | PURL namespace (purl.org) | Excluded / candidate — No current fetch observed |
 | qevdnlpgjxpwusesmtpx.supabase.co (qevdnlpgjxpwusesmtpx.supabase.co) | structured — scripts/fetch-pizzint-bases.mjs |
 | query.sse.com.cn (query.sse.com.cn) | structured — scripts/china-corporate-disclosures/adapters.mjs |
@@ -928,7 +930,7 @@ This generated inventory covers **763 active source hosts** representing **743 a
 | www.google.com (www.google.com) | structured — scripts/personal-providers.cjs, src/components/AviationCommandBar.ts, src/components/MapPopup.ts |
 | www.googleapis.com (www.googleapis.com) | Excluded / candidate — No current fetch observed |
 | www.gov.br (www.gov.br) | structured — scripts/seed-fuel-prices.mjs, scripts/shared/regional-energy-feeds.json |
-| www.gov.uk (www.gov.uk) | feed+structured — scripts/_global-policy.mjs, scripts/lib/border-route-sources.mjs, scripts/seed-fuel-prices.mjs, scripts/seed-security-advisories.mjs, +2 more |
+| www.gov.uk (www.gov.uk) | feed+structured — scripts/_actor-actions.mjs, scripts/_global-policy.mjs, scripts/lib/border-route-sources.mjs, scripts/seed-fuel-prices.mjs, +3 more |
 | www.gub.uy (www.gub.uy) | structured — scripts/shared/regional-energy-feeds.json |
 | www.handybulk.com (www.handybulk.com) | structured — scripts/seed-supply-chain-trade.mjs |
 | www.hotnews.ro (www.hotnews.ro) | feed — shared/news-catalog.json |
@@ -966,7 +968,6 @@ This generated inventory covers **763 active source hosts** representing **743 a
 | www.mining.com (www.mining.com) | feed — shared/news-catalog.json |
 | www.mnd.gov.tw (www.mnd.gov.tw) | structured — scripts/cross-strait-activity/adapters.mjs, src/components/cross-strait-activity-summary.ts |
 | www.mod.go.jp (www.mod.go.jp) | structured — scripts/cross-strait-activity/adapters.mjs, src/components/cross-strait-activity-summary.ts |
-| www.mof.go.jp (www.mof.go.jp) | structured — scripts/seed-yield-curve-jp.mjs |
 | www.myjoyonline.com (www.myjoyonline.com) | feed — shared/news-catalog.json |
 | www.nabc.go.th (www.nabc.go.th) | structured — scripts/lib/food-prices-adapters/nabc.mjs |
 | www.naftemporiki.gr (www.naftemporiki.gr) | feed — shared/news-catalog.json |
