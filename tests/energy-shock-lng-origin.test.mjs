@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 
 import { computeEnergyShockScenario } from '../server/worldmonitor/intelligence/v1/compute-energy-shock.ts';
 import { CHOKEPOINT_LNG_EXPOSURE, computeGasDisruption } from '../server/worldmonitor/intelligence/v1/_shock-compute.ts';
-import { buildLngOriginShares, parseLngRows, LNG_HORMUZ_SHARE_KEY } from '../scripts/shared/comtrade-lng-origin.mjs';
-import { normalizeComtradePartner } from '../scripts/shared/comtrade.mjs';
+import { buildLngOriginShares, parseLngRows, LNG_HORMUZ_SHARE_KEY } from '../shared/comtrade-lng-origin.mjs';
+import { normalizeComtradePartner } from '../shared/comtrade.mjs';
 import { installRedis } from './helpers/fake-upstash-redis.mts';
 
 const ORIGINAL_FETCH = globalThis.fetch;

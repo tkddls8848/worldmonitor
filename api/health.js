@@ -1508,7 +1508,7 @@ const SEED_META = {
     minRankableRecordCount: SUPPLY_VULNERABILITY_MIN_RANKABLE_RECORD_COUNT,
     requiredRedistributionPolicyVersion: 1,
     // Mirrors buildVulnerabilityCoverageRequirements() in
-    // scripts/shared/supply-vulnerability-coverage.mjs; the operations test pins
+    // shared/supply-vulnerability-coverage.mjs; the operations test pins
     // this object to that output. completeCountryCount is diagnostic only.
     requireVulnerabilityCoverage: {
       countrySpecificImportCountryCount: 110,
@@ -2736,7 +2736,7 @@ const ACTIVATION_MARKERS = {
   globalTendersMalaysiaMyprocurement: SEED_META.globalTendersMalaysiaMyprocurement.activationKey,
   ukmtoIncidents: 'seed-activated:maritime:ukmto-incidents',
   chinaCoverage: 'seed-activated:health:china-coverage',
-  // Written by the PizzINT archive's Lua (scripts/shared/pizzint-history.cjs).
+  // Written by the PizzINT archive's Lua (shared/pizzint-history.cjs).
   pizzintHistory: SEED_META.pizzintHistory.activationKey,
   riskScoresHistory: SEED_META.riskScoresHistory.activationKey,
   ciiStructuralPrior: SEED_META.ciiStructuralPrior.activationKey,

@@ -24,7 +24,7 @@ import type {
 import type {
   ChinaCorridorDirectionalSnapshot,
 } from '../server/worldmonitor/economic/v1/china-corridor-breadth-history';
-import { NO2_ACTIVITY_KEY } from '../scripts/shared/no2-activity.mjs';
+import { NO2_ACTIVITY_KEY } from '../shared/no2-activity.mjs';
 import { no2ActivityDataset } from './helpers/no2-activity-fixture.mjs';
 
 const EVALUATED_AT = '2026-07-25T12:00:00.000Z';

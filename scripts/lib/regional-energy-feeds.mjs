@@ -1,4 +1,4 @@
-import feeds from '../shared/regional-energy-feeds.json' with { type: 'json' };
+import feeds from '../../shared/regional-energy-feeds.json' with { type: 'json' };
 import Papa from 'papaparse';
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];

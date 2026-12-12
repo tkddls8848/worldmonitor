@@ -13,14 +13,14 @@ import iso3ToIso2Json from '../../../../shared/iso3-to-iso2.json';
 import { getCachedJson, readCachedJson, readCachedEnvelopeJson, setCachedJson, cachedFetchJsonWithMeta, runRedisPipeline } from '../../../_shared/redis';
 import { CLIMATE_ANOMALIES_KEY, CII_RISK_SCORE_CACHE_KEYS } from '../../../_shared/cache-keys';
 import { CII_DAY_MS, parseCiiDailyPoints } from '../../../../shared/cii-daily-history';
-import { ciiCountryAt, ciiCountryForIso2, ciiIsLand } from '../../../../scripts/shared/cii-country-borders.mjs';
+import { ciiCountryAt, ciiCountryForIso2, ciiIsLand } from '../../../../shared/cii-country-borders.mjs';
 import {
   parseWildfireFiresSummary,
   summarizeWildfireDetections,
   WILDFIRE_FIRES_SUMMARY_KEY,
   type WildfireFireIntensity,
-} from '../../../../scripts/shared/wildfire-fires-summary.mjs';
-import { parsePartyMonths } from '../../../../scripts/shared/ucdp-state-parties.cjs';
+} from '../../../../shared/wildfire-fires-summary.mjs';
+import { parsePartyMonths } from '../../../../shared/ucdp-state-parties.cjs';
 import { TIER1_COUNTRIES } from './_shared';
 import { fetchAcledCached } from '../../../_shared/acled';
 import { isAcledConfigured } from '../../../_shared/acled-auth';
@@ -212,7 +212,7 @@ export function climateCountriesForAnomaly(anomaly: any): string[] {
   return [...countries].filter((code) => code in TIER1_COUNTRIES);
 }
 
-// Real borders (scripts/shared/cii-country-borders.mjs, generated from the
+// Real borders (shared/cii-country-borders.mjs, generated from the
 // Natural Earth 1:50m map), shared with scripts/seed-military-cii.mjs so the
 // military seeder places flights and vessels exactly as the scorer does.
 // Points on non-Tier-1 land, or more than 12 nautical miles offshore, are null.
@@ -855,7 +855,7 @@ export interface AuxiliarySources {
   outages: any[];
   climate: any[];
   // Detections inside each Tier-1 country, from wildfire:fires-summary:v1
-  // (scripts/shared/wildfire-fires-summary.mjs). Null when the summary was
+  // (shared/wildfire-fires-summary.mjs). Null when the summary was
   // present but unscorable.
   fires: Record<string, WildfireFireIntensity[]> | null;
   gpsHexes: any[];

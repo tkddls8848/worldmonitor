@@ -8,7 +8,7 @@ import { evaluateChinaActivityNowcast } from '../shared/china-activity-nowcast';
 import { CHINA_ENERGY_DEMAND_METRIC_KEYS } from '../shared/china-corridor-control-towers';
 import { buildSpineEntry } from '../scripts/seed-energy-spine.mjs';
 import { extractCountryData } from '../scripts/seed-jodi-oil.mjs';
-import { DEMAND_CHANGE_BASIS } from '../scripts/shared/jodi-demand-change.mjs';
+import { DEMAND_CHANGE_BASIS } from '../shared/jodi-demand-change.mjs';
 
 // The demand change crosses two runtime boundaries that share no code: the
 // Railway seeders write JSON into Redis, and the Vercel handlers read it back.

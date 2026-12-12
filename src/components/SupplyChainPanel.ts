@@ -18,7 +18,7 @@ import { runScenario, getScenarioStatus } from '@/services/scenario';
 import { setTrustedHtml, trustedHtml } from '@/utils/dom-utils';
 import { bindActivationKeys } from '@/utils/activation';
 import { ISO2_TO_ISO3 } from '@/utils/country-codes';
-import COUNTRY_PORT_CLUSTERS from '../../scripts/shared/country-port-clusters.json';
+import COUNTRY_PORT_CLUSTERS from '../../shared/country-port-clusters.json';
 
 
 type TabId = 'chokepoints' | 'shipping' | 'indicators' | 'minerals' | 'stress';

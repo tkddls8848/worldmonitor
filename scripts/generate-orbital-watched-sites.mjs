@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes the composed watched-site registry (shared/watched-sites.ts) to
-// scripts/shared/, where the Railway site seeder can import it without the TypeScript
+// shared/, where the Railway site seeder can import it without the TypeScript
 // sources. Run through `npm run generate`; `--check` fails when the committed copy is stale.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { composeWatchedSites } from '../shared/watched-sites.ts';
 import { isMainModule } from './lib/main-module.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const WATCHED_SITES_OUTPUT = 'scripts/shared/orbital-watched-sites.generated.mjs';
+export const WATCHED_SITES_OUTPUT = 'shared/orbital-watched-sites.generated.mjs';
 
 export function renderWatchedSitesModule(sites) {
   const lines = sites.map((site) => `  ${JSON.stringify(site)},`);
@@ -21,7 +21,7 @@ export function renderWatchedSitesModule(sites) {
 
 export const WATCHED_SITES_VERSION = ${JSON.stringify(version)};
 
-/** @type {ReadonlyArray<import('../../shared/watched-sites.ts').WatchedSite>} */
+/** @type {ReadonlyArray<import('./watched-sites.ts').WatchedSite>} */
 export const WATCHED_SITES = Object.freeze([
 ${lines.join('\n')}
 ]);

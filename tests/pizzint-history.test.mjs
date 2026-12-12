@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import history from '../scripts/shared/pizzint-history.cjs';
+import history from '../shared/pizzint-history.cjs';
 
 const { buildPizzintHistoryWrite, decodePizzintHistoryRecord, evaluatePizzintHistory, recordPizzintHistory, SUSPECT_ZERO_MIN_BASELINE } = history;
 

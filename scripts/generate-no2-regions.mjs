@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates the NO2 activity region registry (#9722):
-//   scripts/shared/no2-regions.generated.mjs        every region the seeder refreshes
-//   scripts/shared/no2-region-geometries.generated.json  country polygons for regional masks
+//   shared/no2-regions.generated.mjs        every region the seeder refreshes
+//   shared/no2-region-geometries.generated.json  country polygons for regional masks
 //
 // Countries come from public/data/countries.geojson (every ISO 3166-1 alpha-2
 // feature with geometry, Antarctica excluded); the industrial clusters are the
@@ -16,8 +16,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const NO2_REGIONS_PATH = 'scripts/shared/no2-regions.generated.mjs';
-export const NO2_GEOMETRIES_PATH = 'scripts/shared/no2-region-geometries.generated.json';
+export const NO2_REGIONS_PATH = 'shared/no2-regions.generated.mjs';
+export const NO2_GEOMETRIES_PATH = 'shared/no2-region-geometries.generated.json';
 const COUNTRIES_PATH = 'public/data/countries.geojson';
 
 export const RESOLUTIONS_DEGREES = Object.freeze([0.05, 0.1, 0.25, 0.5, 1]);

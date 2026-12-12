@@ -33,9 +33,9 @@
  * fails.
  */
 
-import { exposureLocationKey } from './shared/exposure-location-key.mjs';
-import countryNames from './shared/country-name-to-iso2.cjs';
-import iso3ToIso2 from './shared/iso3-to-iso2.json' with { type: 'json' };
+import { exposureLocationKey } from '../shared/exposure-location-key.mjs';
+import countryNames from '../shared/country-name-to-iso2.cjs';
+import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 
 // Both UCDP writers (scripts/personal-providers.cjs and scripts/seed-ucdp-events.mjs)
 // publish the projection under these keys. The bootstrap slow tier reads the

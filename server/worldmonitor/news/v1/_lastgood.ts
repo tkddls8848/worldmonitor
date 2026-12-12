@@ -17,7 +17,7 @@ import {
   countDigestItems,
   isAcceptableDigest,
   type DigestLike,
-} from '../../../../scripts/shared/digest-acceptance.mjs';
+} from '../../../../shared/digest-acceptance.mjs';
 
 export { countDigestItems, isAcceptableDigest, type DigestLike };
 

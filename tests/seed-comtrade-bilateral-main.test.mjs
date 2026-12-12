@@ -805,7 +805,7 @@ test('the write pipeline flushes on accumulated bytes, not only on the command c
 // went unrefreshed run after run until MAX_PRESERVE_RUNS let them expire.
 const reporterOf = (href) => new URL(href).searchParams.get('reporterCode');
 /** A real seed-meta records every registry country; these start as refreshed. */
-const ROSTER = Object.keys(JSON.parse(readFileSync(new URL('../scripts/shared/country-port-clusters.json', import.meta.url), 'utf8')))
+const ROSTER = Object.keys(JSON.parse(readFileSync(new URL('../shared/country-port-clusters.json', import.meta.url), 'utf8')))
   .filter(k => k !== '_comment' && k.length === 2);
 const priorRun = (overrides, preserveStreaks = {}) => JSON.stringify({
   fetchedAt: Date.now() - 40 * 24 * 60 * 60 * 1000,

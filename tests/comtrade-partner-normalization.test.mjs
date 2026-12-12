@@ -14,7 +14,7 @@ test('world total is not a country candidate', () => {
   assert.deepEqual(groupByProduct([{cmdCode:'2804',partnerCode:'0',primaryValue:100,year:2024}]), []);
 });
 
-import { parseRecords } from '../scripts/shared/comtrade.mjs';
+import { parseRecords } from '../shared/comtrade.mjs';
 for (const body of [{}, {data:{}}, {data:[{cmdCode:'2804',partnerCode:842,primaryValue:'not-a-number',period:2024}]}]) {
   test('malformed upstream data cannot be recorded as valid empty', () => assert.throws(() => parseRecords(body), /Malformed/));
 }
@@ -61,8 +61,8 @@ test('a World row from an older year is not used as the denominator', () => {
   assert.equal(product.year, 2024);
 });
 
-import { comtradeFailureState, PREVIEW_MAX_RECORDS } from '../scripts/shared/comtrade.mjs';
-import { createComtradeBilateralCatalogue } from '../scripts/shared/comtrade-bilateral.mjs';
+import { comtradeFailureState, PREVIEW_MAX_RECORDS } from '../shared/comtrade.mjs';
+import { createComtradeBilateralCatalogue } from '../shared/comtrade-bilateral.mjs';
 
 const thrown = (fn) => { try { fn(); } catch (error) { return error; } assert.fail('expected a throw'); };
 
@@ -112,11 +112,11 @@ import {
   leadingExporters,
   quantityUnitAbbr,
   selectPartners,
-} from '../scripts/shared/comtrade.mjs';
+} from '../shared/comtrade.mjs';
 import { computeProductImportHhi } from '../scripts/seed-supply-vulnerability.mjs';
 
 const QUANTITY_UNITS = JSON.parse(
-  readFileSync(new URL('../scripts/shared/comtrade-quantity-units.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../shared/comtrade-quantity-units.json', import.meta.url), 'utf8'),
 );
 
 /** One upstream row with the provider's field names, defaults filled in. */
@@ -335,8 +335,8 @@ test('both comtrade adapters expose the same names', () => {
     }
     return [...names].sort();
   };
-  const mjs = exportNames('../scripts/shared/comtrade.mjs');
-  assert.deepEqual(mjs, exportNames('../scripts/shared/comtrade.ts'));
+  const mjs = exportNames('../shared/comtrade.mjs');
+  assert.deepEqual(mjs, exportNames('../shared/comtrade.ts'));
   for (const name of ['selectPartners', 'leadingExporters', 'toCanonicalProduct', 'toPartnersProduct', 'quantityUnitAbbr', 'groupWorldExports', 'MIN_PARTNER_SHARE', 'MIN_PARTNERS', 'MAX_PARTNERS']) {
     assert.ok(mjs.includes(name), `comtrade adapters must export ${name}`);
   }
@@ -348,7 +348,7 @@ test('both comtrade adapters expose the same names', () => {
 // much" for every reporter at once. The brief reads the result to state a
 // supplier's scale and rank, so the ordering IS the published fact.
 
-import { groupWorldExports } from '../scripts/shared/comtrade.mjs';
+import { groupWorldExports } from '../shared/comtrade.mjs';
 
 test('parseRecords carries the reporter code a world-exports response adds', () => {
   const [row] = parseRecords({ data: [{ cmdCode: '2804', reporterCode: 156, partnerCode: '0', primaryValue: 10, period: 2024 }] });
@@ -436,7 +436,7 @@ test('a heading every reporter filed in the same year leaves no reporter unranke
 // same type with no runtime validation. The shapes therefore come from one
 // function each, and these tests pin them.
 
-import { toCanonicalProduct, toPartnersProduct } from '../scripts/shared/comtrade.mjs';
+import { toCanonicalProduct, toPartnersProduct } from '../shared/comtrade.mjs';
 
 const sevenPartners = () => groupByProduct([
   { cmdCode: '2804', partnerCode: '0', primaryValue: 2000, year: 2024, netWeightKg: 5000, netWeightEstimated: false, quantity: null, quantityUnitCode: null },

@@ -1,4 +1,4 @@
-import COMTRADE_REPORTER_OVERRIDES from '../scripts/shared/comtrade-reporter-overrides.json';
+import COMTRADE_REPORTER_OVERRIDES from './comtrade-reporter-overrides.json';
 
 const ISO2_TO_UN: Record<string, string> = {
   AD: '020', AE: '784', AF: '004', AG: '028', AI: '660', AL: '008', AM: '051', AO: '024',

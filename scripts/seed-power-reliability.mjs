@@ -12,7 +12,7 @@
 // OECD economies typically 3-8%.
 
 import { loadEnvFile, CHROME_UA, runSeed } from './_seed-utils.mjs';
-import iso3ToIso2 from './shared/iso3-to-iso2.json' with { type: 'json' };
+import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 // Pure contentMeta + year parser live in their own module so tests can
 // import the real code (no replicas, no drift). Per-country annual shape:
 // each country reports its own year; newestItemAt = max year across all.

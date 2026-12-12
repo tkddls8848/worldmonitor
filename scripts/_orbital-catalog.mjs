@@ -1,5 +1,5 @@
-import { parseOrbitElements } from './shared/orbital/pass-geometry.js';
-import { matchSensorProfile, SENSOR_INVENTORY_VERSION } from './shared/orbital/sensor-profiles.js';
+import { parseOrbitElements } from '../shared/orbital/pass-geometry.js';
+import { matchSensorProfile, SENSOR_INVENTORY_VERSION } from '../shared/orbital/sensor-profiles.js';
 
 export const ORBITAL_CATALOG_KEY = 'orbital:catalog:v1';
 export const ORBITAL_CATALOG_ACTIVATION_KEY = 'seed-activated:orbital:catalog';

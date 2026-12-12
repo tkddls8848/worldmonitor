@@ -24,8 +24,8 @@ const {
   normalizeSuppressedHost,
   parseSuppressionEntries,
   isLinkSuppressed,
-} = require(resolve(__dirname, '..', 'scripts', 'shared', 'notification-link-suppression.cjs'));
-const { classifyNotificationLink } = require(resolve(__dirname, '..', 'scripts', 'shared', 'notify-fields.cjs'));
+} = require(resolve(__dirname, '..', 'shared', 'notification-link-suppression.cjs'));
+const { classifyNotificationLink } = require(resolve(__dirname, '..', 'shared', 'notify-fields.cjs'));
 
 const EVIL = 'https://evil.example/phish?x=1';
 

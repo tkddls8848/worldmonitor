@@ -73,7 +73,7 @@ test('shared/brief-filter.js sources keywords from canonical JSON', async () => 
 
 test('scripts/_clustering.mjs sources keywords from canonical JSON', async () => {
   const src = await readFromRoot('scripts/_clustering.mjs');
-  // Either `./shared/diplomacy-keywords.json` (scripts/shared mirror)
+  // Either `./shared/diplomacy-keywords.json` (shared mirror)
   // or `../shared/diplomacy-keywords.json` (root) is acceptable.
   // _clustering.mjs uses the mirror because seed-insights.mjs deploys
   // via nixpacks with rootDirectory=scripts. The mirror is enforced
@@ -97,7 +97,7 @@ test('scripts/_clustering.mjs sources keywords from canonical JSON', async () =>
 
 test('scripts/seed-digest-notifications.mjs sources keywords from canonical JSON', async () => {
   const src = await readFromRoot('scripts/seed-digest-notifications.mjs');
-  // Either `./shared/...` (scripts/shared mirror) or `../shared/...`
+  // Either `./shared/...` (shared mirror) or `../shared/...`
   // (root). seed-digest-notifications runs under Dockerfile.digest-
   // notifications which COPYs root shared/ explicitly, so `../shared/`
   // is fine. Accepting both forms keeps the test robust to a future

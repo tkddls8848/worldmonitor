@@ -35,7 +35,7 @@
 import { GDELT_PUBLICATION_LEAD_MS, gdeltTimestampToMs } from './_conflict-gdelt-bulk.mjs';
 import { GDELT_FIPS_TO_ISO2 } from './_gdelt-country-codes.mjs';
 import { dyadDayExportTimestamps } from './_gdelt-dyad-tension.mjs';
-import ISO3_TO_ISO2 from './shared/iso3-to-iso2.json' with { type: 'json' };
+import ISO3_TO_ISO2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 
 const DAY_MS = 86_400_000;
 const COHORTS_PER_DAY = 96;

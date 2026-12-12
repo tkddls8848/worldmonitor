@@ -10,7 +10,7 @@ const {
   SPARKLINE_HISTORY_QUERY,
   SPARKLINE_HISTORY_RETRY_SECONDS,
   buildQuoteSparkline,
-} = require('../scripts/shared/quote-sparkline.cjs');
+} = require('../shared/quote-sparkline.cjs');
 
 const MINUTE = 60;
 const T0 = Date.UTC(2026, 10, 10, 4, 0, 0) / 1000;

@@ -22,7 +22,7 @@ import { personalOrigin } from './lib/classify-digest-request.cjs';
 
 const require = createRequire(import.meta.url);
 const { fetchDigestWarmCell, runDigestWarmCycle, summarizeDigestWarmCycle } = require('./lib/news-digest-warm.cjs');
-const WARM_CELLS = require('./shared/news-digest-warm-cells.json');
+const WARM_CELLS = require('../shared/news-digest-warm-cells.json');
 
 export const PERSONAL_DIGEST_CELLS = WARM_CELLS.filter(({ edition, lang }) =>
   lang === 'en' || (edition === 'full' && lang === 'ko'));

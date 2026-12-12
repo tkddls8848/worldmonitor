@@ -7,8 +7,8 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import sax from 'sax';
 import { ingestSemaEntries, mergeSanctionEntries, ofacRegistrationToIdentifier, parseSemaXml, SEMA_SOURCE, SEMA_TIMEOUT_MS, SANCTIONS_SOURCE_VERSION } from '../scripts/_sema-sanctions.mjs';
 import { CSL_ROW_ID, CSL_SOURCES, CSL_TIMEOUT_MS } from '../scripts/_csl-sanctions.mjs';
-import { aircraftRegistrationCountry } from '../scripts/shared/aircraft-registration-country.mjs';
-import { countryNameToIso2, COUNTRY_NAME_TO_ISO2, normalizeCountryToken } from '../scripts/shared/country-name-to-iso2.cjs';
+import { aircraftRegistrationCountry } from '../shared/aircraft-registration-country.mjs';
+import { countryNameToIso2, COUNTRY_NAME_TO_ISO2, normalizeCountryToken } from '../shared/country-name-to-iso2.cjs';
 
 // Normalize values produced inside a vm context to host-realm equivalents.
 // Needed because deepStrictEqual checks prototypes — vm Arrays ≠ host Arrays.

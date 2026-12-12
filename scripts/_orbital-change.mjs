@@ -10,7 +10,7 @@ import {
   MAX_FLAG_EVENTS,
   newTrack,
   siteFlagState,
-} from './shared/orbital/flag-record.js';
+} from '../shared/orbital/flag-record.js';
 
 /**
  * While shadowed, flag records live only under their own keys: site records and country

@@ -101,7 +101,7 @@ const parseProxyUrl = parseProxyConfig;
 const httpsKeepAliveAgent = new https.Agent({ keepAlive: true, maxSockets: 6, timeout: 60_000 });
 
 function requireShared(name) {
-  const candidates = [path.join(__dirname, '..', 'shared', name), path.join(__dirname, 'shared', name)];
+  const candidates = [path.join(__dirname, '..', 'shared', name)];
   for (const p of candidates) { try { return require(p); } catch {} }
   throw new Error(`Cannot find shared/${name}`);
 }

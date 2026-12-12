@@ -436,7 +436,7 @@ const SEED_LOCK_FENCED_SET_SCRIPT = [
   'end',
   "return {1, ''}",
 ].join('\n');
-// PINNED COPY of WRITE_LUA in scripts/shared/pizzint-history.cjs. Kept inline:
+// PINNED COPY of WRITE_LUA in shared/pizzint-history.cjs. Kept inline:
 // this file connects to Redis at import time, and the command-gate tests eval
 // the source instead of importing it. The EVAL gate matches script text exactly,
 // so a one-character divergence here rejects every archive write at runtime.

@@ -9,7 +9,7 @@
  *
  * This is the standard mirror-script pair:
  *
- *   npm run bundle:budgets   regenerate scripts/shared/bundle-budgets.json
+ *   npm run bundle:budgets   regenerate shared/bundle-budgets.json
  *                            from a fresh dist/ (write mode)
  *   npm run bundle:check     compare a fresh dist/ against the committed
  *                            snapshot (check mode; CI runs this in test.yml's
@@ -120,9 +120,9 @@ const DEFAULT_DIST_DIRS = {
   embed: 'dist',
 };
 const DEFAULT_BUDGET_PATHS = {
-  dashboard: 'scripts/shared/bundle-budgets.json',
-  pro: 'scripts/shared/bundle-budgets-pro.json',
-  embed: 'scripts/shared/bundle-budgets-embed.json',
+  dashboard: 'shared/bundle-budgets.json',
+  pro: 'shared/bundle-budgets-pro.json',
+  embed: 'shared/bundle-budgets-embed.json',
 };
 
 function toleranceForSurface(surface) {

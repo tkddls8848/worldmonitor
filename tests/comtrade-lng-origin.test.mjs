@@ -16,9 +16,9 @@ import {
   buildLngOriginShares,
   lngOriginRequests,
   parseLngRows,
-} from '../scripts/shared/comtrade-lng-origin.mjs';
-import { normalizeComtradePartner } from '../scripts/shared/comtrade.mjs';
-import { ComtradeResponseError } from '../scripts/shared/comtrade-bilateral.mjs';
+} from '../shared/comtrade-lng-origin.mjs';
+import { normalizeComtradePartner } from '../shared/comtrade.mjs';
+import { ComtradeResponseError } from '../shared/comtrade-bilateral.mjs';
 
 const fixture = (name) => JSON.parse(readFileSync(
   new URL(`./fixtures/energy-shock/comtrade-lng-271111-${name}-2026-10-28.json`, import.meta.url), 'utf8'));

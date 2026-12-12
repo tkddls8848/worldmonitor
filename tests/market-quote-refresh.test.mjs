@@ -8,7 +8,7 @@ const {
   mergeLastGoodQuotes,
   planYahooRefresh,
   resolveMergedQuotesAsOf,
-} = require('../scripts/shared/market-quote-refresh.cjs');
+} = require('../shared/market-quote-refresh.cjs');
 
 describe('market quote refresh resilience', () => {
   it('retains last-good rows when a refresh succeeds for only part of the basket', () => {

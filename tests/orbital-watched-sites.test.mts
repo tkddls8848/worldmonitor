@@ -7,9 +7,9 @@ import { describe, it } from 'node:test';
 import { composeWatchedSites, type WatchedSiteCandidate } from '../shared/watched-sites.ts';
 import { NUCLEAR_FACILITIES } from '../shared/nuclear-facilities-data.ts';
 import { isWatchedSitesModuleCurrent, renderWatchedSitesModule } from '../scripts/generate-orbital-watched-sites.mjs';
-import { WATCHED_SITES } from '../scripts/shared/orbital-watched-sites.generated.mjs';
+import { WATCHED_SITES } from '../shared/orbital-watched-sites.generated.mjs';
 
-const generated = readFileSync(new URL('../scripts/shared/orbital-watched-sites.generated.mjs', import.meta.url), 'utf8');
+const generated = readFileSync(new URL('../shared/orbital-watched-sites.generated.mjs', import.meta.url), 'utf8');
 const sites = composeWatchedSites();
 
 describe('watched-site registry', () => {

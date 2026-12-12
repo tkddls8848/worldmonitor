@@ -206,7 +206,6 @@ test('CPI-only sources traverse the real collector; empty, changed and future re
 
 test('all new sources have identical browser/worker registration and real collectors', () => {
   const sources = JSON.parse(readFileSync(new URL('../shared/food-price-sources.json', import.meta.url)));
-  assert.deepEqual(JSON.parse(readFileSync(new URL('../scripts/shared/food-price-sources.json', import.meta.url))), sources);
   const ids = [...Object.keys(FEWS_COUNTRIES), 'twmoa', 'geostat', 'pricecatcher', 'mcba', 'cso', 'statec', ...Object.keys(FOAG_CUBES), 'csblv', 'makstat'];
   assert.equal(ids.length, 15);
   for (const id of ids) {

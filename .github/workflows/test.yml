@@ -29,7 +29,6 @@ jobs:
       - name: Install Redis for the archive Lua suite
         uses: ./.github/actions/install-redis
       - uses: ./.github/actions/install-root-deps
-      - run: npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
       - run: npm run test:data -- --built-output=exclude --shard=${{ matrix.shard }}/3 --concurrency=4
 
   built-output:

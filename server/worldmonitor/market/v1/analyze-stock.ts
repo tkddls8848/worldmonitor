@@ -669,7 +669,7 @@ export function computeMaxDrawdown(closes: number[]): number {
 }
 
 // ── US-equity market session (#4922d) ───────────────────────────────────────
-// TypeScript twin of scripts/shared/market-hours.cjs — the single source of
+// TypeScript twin of shared/market-hours.cjs — the single source of
 // truth for relays/seeders. Server code must NOT import that .cjs (Vercel
 // bundling), so the ~40 lines of session rules are duplicated here. Keep the
 // boundaries in lockstep: pre 04:00–09:30, regular 09:30–16:00, post

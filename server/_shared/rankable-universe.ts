@@ -1,4 +1,4 @@
-import sovereignStatus from '../../scripts/shared/sovereign-status.json';
+import sovereignStatus from '../../shared/sovereign-status.json';
 
 export type SovereignStatus = 'un-member' | 'sar';
 

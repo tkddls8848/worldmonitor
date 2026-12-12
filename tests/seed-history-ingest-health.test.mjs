@@ -26,7 +26,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { IntelHistoryStoreError, openIntelHistoryStore } from '../shared/intel-history-store.mjs';
-import sovereignStatus from '../scripts/shared/sovereign-status.json' with { type: 'json' };
+import sovereignStatus from '../shared/sovereign-status.json' with { type: 'json' };
 import { CII_RISK_SCORES_META_KEY, healthyCiiInputs } from './helpers/health-pipeline-fixture.mjs';
 
 const originalFetch = globalThis.fetch;

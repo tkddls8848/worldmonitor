@@ -24,7 +24,7 @@
 // schedule by Railway (the cron/job config lives in the Railway dashboard, not the repo).
 // Run cadence ~10 min; the output key TTL (3600s) tolerates a few skipped runs.
 // Self-contained by necessity — scripts/ cannot import from server/ or src/ under the
-// Railway nixpacks packaging. Code shared with the server lives in scripts/shared/.
+// Railway nixpacks packaging. Code shared with the server lives in shared/.
 //
 // Railway service config (set up manually via Railway dashboard or `railway service`):
 //   - Service name: seed-military-cii
@@ -38,7 +38,7 @@ import { personalOrigin } from './lib/classify-digest-request.cjs';
 import { loadEnvFile, CHROME_UA, getRedisCredentials, acquireLockSafely, releaseLock, withRetry, writeFreshnessMetadata } from './_seed-utils.mjs';
 // Flights, vessels and AIS disruptions are placed by real borders through the
 // CII scorer's own module, so this seeder and the CII cannot disagree on a coordinate.
-import { ciiCountryAt as geoToCountry } from './shared/cii-country-borders.mjs';
+import { ciiCountryAt as geoToCountry } from '../shared/cii-country-borders.mjs';
 
 loadEnvFile(import.meta.url);
 

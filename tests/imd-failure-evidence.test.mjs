@@ -36,7 +36,7 @@ test('private bundle replays failure and carried records offline with original c
   const bundle = await readImdFailure(path);
   assert.equal(bundle.runStartedAtMs, now);
   assert.match(bundle.runtime.parserSha256, /^[a-f0-9]{64}$/);
-  const lock = await readFile(new URL('../scripts/package-lock.json', import.meta.url));
+  const lock = await readFile(new URL('../package-lock.json', import.meta.url));
   assert.equal(bundle.runtime.lockSha256, createHash('sha256').update(lock).digest('hex'));
   assert.equal((await stat(path)).mode & 0o777, 0o600);
   t.mock.method(globalThis, 'fetch', () => { throw new Error('network forbidden'); });

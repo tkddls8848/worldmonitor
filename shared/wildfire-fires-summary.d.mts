@@ -1,4 +1,4 @@
-// Types for scripts/shared/wildfire-fires-summary.mjs so server/*.ts consumers
+// Types for shared/wildfire-fires-summary.mjs so server/*.ts consumers
 // stay covered by `npm run typecheck:api` (tsconfig.api.json includes server/).
 
 export declare const WILDFIRE_FIRES_SUMMARY_KEY: 'wildfire:fires-summary:v1';

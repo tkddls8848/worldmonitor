@@ -3,8 +3,8 @@ import Papa from 'papaparse';
 import { CHROME_UA, sleep, withRetry } from './_seed-utils.mjs';
 
 const require = createRequire(import.meta.url);
-const ISO3_TO_ISO2 = require('./shared/iso3-to-iso2.json');
-const { countryNameToIso2 } = require('./shared/country-name-to-iso2.cjs');
+const ISO3_TO_ISO2 = require('../shared/iso3-to-iso2.json');
+const { countryNameToIso2 } = require('../shared/country-name-to-iso2.cjs');
 
 export const WB_DEFENSE_INDICATORS = Object.freeze([
   { key: 'expenditurePctGdp', id: 'MS.MIL.XPND.GD.ZS' },

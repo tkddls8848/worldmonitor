@@ -17,7 +17,7 @@ import { roundGeoCoordinate } from './_seed-utils.mjs';
 import { finiteLat, finiteLon, lonLatPair } from './lib/geo-coord.mjs';
 
 const ISO3_TO_ISO2 = JSON.parse(
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'shared/iso3-to-iso2.json'), 'utf8'),
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../shared/iso3-to-iso2.json'), 'utf8'),
 );
 
 export const MAX_ALERTS = 50;

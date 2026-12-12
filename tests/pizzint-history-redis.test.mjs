@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import history from '../scripts/shared/pizzint-history.cjs';
+import history from '../shared/pizzint-history.cjs';
 
 const cli = process.env.REDIS_CLI_BIN || 'redis-cli';
 const server = process.env.REDIS_SERVER_BIN || 'redis-server';

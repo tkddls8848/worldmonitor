@@ -130,7 +130,7 @@ export const LAYER_EXPLANATIONS: Partial<Record<keyof MapLayers, LayerExplanatio
   tradeRoutes: { key: 'tradeRoutes', coverage: 'curated', evidence: ['src/config/trade-routes.ts', 'src/services/supply-chain/index.ts'] },
   cyberThreats: { key: 'cyberThreats', coverage: 'curated', evidence: ['scripts/seed-cyber-threats.mjs', 'server/worldmonitor/cyber/v1/list-cyber-threats.ts'] },
   hotspots: { key: 'hotspots', coverage: 'curated', evidence: ['src/config/geo.ts', 'src/services/hotspot-escalation.ts'] },
-  no2Activity: { key: 'no2Activity', coverage: 'curated', evidence: ['scripts/seed-no2-activity.mjs', 'scripts/shared/no2-activity.mjs', 'api/health.js', 'server/worldmonitor/economic/v1/get-no2-activity.ts'] },
+  no2Activity: { key: 'no2Activity', coverage: 'curated', evidence: ['scripts/seed-no2-activity.mjs', 'shared/no2-activity.mjs', 'api/health.js', 'server/worldmonitor/economic/v1/get-no2-activity.ts'] },
   reservoirLevels: { key: 'reservoirLevels', coverage: 'curated', evidence: ['scripts/_reservoir-levels.mjs', 'scripts/seed-reservoir-levels.mjs', 'tests/reservoir-levels-validation.test.mjs', 'server/worldmonitor/climate/v1/list-reservoir-levels.ts'] },
 };
 

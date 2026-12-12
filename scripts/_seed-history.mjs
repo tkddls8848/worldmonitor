@@ -27,7 +27,7 @@
  *
  * Boundary rules: `scripts/**` ships to Railway via nixpacks with
  * `root_dir=scripts`, so this file may only import from within
- * `scripts/`, `node:*`, and bare packages in scripts/package.json.
+ * `scripts/`, `node:*`, and bare packages in package.json.
  * See tests/scripts-railway-nixpacks-no-escape-import.test.mts.
  */
 

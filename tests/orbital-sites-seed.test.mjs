@@ -26,7 +26,7 @@ import {
 } from '../scripts/_orbital-sites.mjs';
 import { buildSeedOptions, makeFetchSites, publicationCommands } from '../scripts/seed-orbital-sites.mjs';
 import { PUBLISH_BLOCKED_EXIT_CODE } from '../scripts/_seed-utils.mjs';
-import { WATCHED_SITES } from '../scripts/shared/orbital-watched-sites.generated.mjs';
+import { WATCHED_SITES } from '../shared/orbital-watched-sites.generated.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const celestrakFixture = JSON.parse(readFileSync(new URL('./fixtures/orbital/celestrak-gp-2026-11-13.json', import.meta.url), 'utf8'));

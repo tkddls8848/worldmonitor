@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseUnhcrOrigins, parseWdi, parseWeo } from '../scripts/seed-world-lens-indicators.mjs';
 import { collectWorldLenses, conflictDeaths, monthlyInflation, monthlyLens, policyPressure } from '../scripts/seed-world-lenses.mjs';
-import ucdp from '../scripts/shared/ucdp-candidate.cjs';
+import ucdp from '../shared/ucdp-candidate.cjs';
 import {
   lensChangeKind, publishLensDay, rankLens, readingAt, shiftLensDate, WORLD_LENSES_KEY, WORLD_LENS_INDICATORS_KEY, WORLD_LENS_DAY,
   LENS_CATALOG, type LensReading, type LensReadings,

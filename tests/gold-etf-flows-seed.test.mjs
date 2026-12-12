@@ -12,9 +12,7 @@ import {
   readGldArchive,
 } from '../scripts/seed-gold-etf-flows.mjs';
 
-// exceljs lives in scripts/node_modules (not the repo root) — resolve from
-// the scripts package the seeder itself ships from.
-const require = createRequire(new URL('../scripts/package.json', import.meta.url));
+const require = createRequire(import.meta.url);
 
 // Build a synthetic XLSX in memory that mirrors the real SPDR layout:
 //   sheet "US GLD Historical Archive"

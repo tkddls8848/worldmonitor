@@ -11,7 +11,7 @@ import path from 'node:path';
 import { feature as topojsonFeature } from 'topojson-client';
 
 import { resolveIso2 } from './_country-resolver.mjs';
-import { actorName, withoutHistoricalName } from './shared/ucdp-state-parties.cjs';
+import { actorName, withoutHistoricalName } from '../shared/ucdp-state-parties.cjs';
 
 export const ACTIVE_WAR_DEATH_THRESHOLD = 25;
 export const ACTIVE_WARS_SOURCE = 'UCDP Georeferenced Event Dataset (candidate release)';

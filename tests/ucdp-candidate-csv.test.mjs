@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
-import ucdp from '../scripts/shared/ucdp-candidate.cjs';
+import ucdp from '../shared/ucdp-candidate.cjs';
 
 test('maps Candidate CSV rows including death bounds and missing coordinates', async () => {
   const csv = 'id,date_start,date_end,latitude,longitude,country,country_id,where_prec,where_coordinates,side_a,side_b,best,low,high,type_of_violence,source_original\n42,2026-10-03,2026-10-03,,,Example,999,0,,"Side, A",Side B,12,8,20,2,Report\n';

@@ -17,10 +17,10 @@ import { getRedisCredentials, loadEnvFile, redisCommand, runSeed } from './_seed
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
 import { defaultRedisPipeline } from './lib/_upstash-pipeline.mjs';
 import { readStoryTracksChunked } from './lib/story-track-batch-reader.mjs';
-import { CORRELATION_RUNTIME_MODE_KEY, resolveCorrelationRuntimeMode } from './shared/correlation-runtime-mode.js';
-import { detectMarketAlerts, detectPipelineFlowDrops, extractTopics, predictionChangesSnapshot } from './shared/market-alert-core.js';
-import { extractEntityContexts } from './shared/entity-extraction-core.js';
-import { clusterNewsCore } from './shared/news-clustering-core.js';
+import { CORRELATION_RUNTIME_MODE_KEY, resolveCorrelationRuntimeMode } from '../shared/correlation-runtime-mode.js';
+import { detectMarketAlerts, detectPipelineFlowDrops, extractTopics, predictionChangesSnapshot } from '../shared/market-alert-core.js';
+import { extractEntityContexts } from '../shared/entity-extraction-core.js';
+import { clusterNewsCore } from '../shared/news-clustering-core.js';
 import {
   MARKET_ALERT_ACTIVATION_KEY,
   MARKET_ALERT_LEDGER_KEY,
@@ -40,7 +40,7 @@ import {
 loadEnvFile(import.meta.url);
 
 const require = createRequire(import.meta.url);
-const SOURCE_TIERS = require('./shared/source-tiers.json');
+const SOURCE_TIERS = require('../shared/source-tiers.json');
 
 export { MARKET_ALERT_LEDGER_KEY, MARKET_ALERT_WINDOW_MS };
 export const SNAPSHOT_KEY = MARKET_ALERT_SNAPSHOT_KEY;

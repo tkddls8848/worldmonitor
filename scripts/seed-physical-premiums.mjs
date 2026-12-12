@@ -38,8 +38,8 @@ import {
   isPhysicalDivergenceInstant,
   isPhysicalDivergencePrintFuture,
   physicalDivergenceStaleReason,
-} from './shared/physical-divergence-staleness.js';
-import { PHYSICAL_DIVERGENCE_CONTRACT } from './shared/physical-divergence-contract.js';
+} from '../shared/physical-divergence-staleness.js';
+import { PHYSICAL_DIVERGENCE_CONTRACT } from '../shared/physical-divergence-contract.js';
 import {
   HISTORY_LIMIT,
   METHODOLOGY_VERSION,

@@ -339,7 +339,7 @@ describe('SIPRI chunked sweep (#6806)', () => {
 
   const DAY = 24 * 3600_000;
   const importerCodes = [...new Set(Object.values(JSON.parse(
-    readFileSync(new URL('../scripts/shared/country-names.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../shared/country-names.json', import.meta.url), 'utf8'),
   )))].slice(0, 60);
   const importerCatalog = (count = importerCodes.length) => Array.from(
     { length: Math.max(150, count * 3) },

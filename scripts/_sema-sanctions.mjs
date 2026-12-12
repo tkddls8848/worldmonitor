@@ -7,7 +7,7 @@ import { decodeHtmlEntities } from './_html-entities.mjs';
 import { DAY_MIN, periodTokenToMs } from './_content-age-helpers.mjs';
 
 const require = createRequire(import.meta.url);
-const { countryNameToIso2 } = require('./shared/country-name-to-iso2.cjs');
+const { countryNameToIso2 } = require('../shared/country-name-to-iso2.cjs');
 
 export const SEMA_SOURCE = 'sema-ca';
 export const SEMA_HOST = 'www.international.gc.ca';

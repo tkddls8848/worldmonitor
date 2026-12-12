@@ -28,7 +28,7 @@ import {
   type No2ActivityDataset,
   type No2Region,
   type No2RegionResult,
-} from '../../../../scripts/shared/no2-activity.mjs';
+} from '../../../../shared/no2-activity.mjs';
 import { readCachedJson } from '../../../_shared/redis';
 
 /** Must equal api/health.js SEED_META.no2Activity.maxStaleMin; pinned by tests. */

@@ -16,7 +16,7 @@ import {
   parseBgsRecords,
   mergeUsgsThenBgs,
   buildMineralProductionPayload,
-} from './shared/mineral-production-parse.mjs';
+} from '../shared/mineral-production-parse.mjs';
 
 loadEnvFile(import.meta.url);
 

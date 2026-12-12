@@ -87,7 +87,7 @@ message GetNo2ActivityResponse {
   string generated_at = 2;
   // Older than the 72 h health budget.
   bool stale = 3;
-  // Pins the method constants in scripts/shared/no2-activity.mjs.
+  // Pins the method constants in shared/no2-activity.mjs.
   string method_version = 4;
   // Required Copernicus credit line.
   string attribution = 5;

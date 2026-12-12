@@ -115,7 +115,7 @@ describe('cron seeders (fetchYahooQuoteChart)', () => {
 
 describe('previous session close from a daily chart (gold-extended Prev and drivers)', () => {
   it('is the close before the session of the last trade, not the close before the chart range', async () => {
-    const { previousSessionClose } = await import('../scripts/shared/yahoo-closed-session.cjs');
+    const { previousSessionClose } = await import('../shared/yahoo-closed-session.cjs');
     // The 1y chart's chartPreviousClose is the close one year ago (4014).
     assert.equal(GC_DAILY_1Y.chart.result[0].meta.chartPreviousClose, 4014);
     assert.equal(previousSessionClose(GC_DAILY_1Y), GC_FRIDAY_CLOSE);
@@ -142,7 +142,7 @@ function extractFunction(name) {
 }
 
 async function loadRelayQuoteFetch(responses) {
-  const shared = await import('../scripts/shared/yahoo-closed-session.cjs');
+  const shared = await import('../shared/yahoo-closed-session.cjs');
   const requests = [];
   const parse = Function('awaitsSessionOpen', `
     ${extractFunction('_finiteObservation')}

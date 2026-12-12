@@ -13,7 +13,7 @@ import {
   TRADE_FLOW_RATE_LIMIT_RETRY_BUDGET,
 } from '../scripts/seed-trade-flows.mjs';
 import { HS4_CODES as bilateralHs4Codes } from '../scripts/seed-comtrade-bilateral-hs4.mjs';
-import strategicProducts from '../scripts/shared/comtrade-strategic-products.json' with { type: 'json' };
+import strategicProducts from '../shared/comtrade-strategic-products.json' with { type: 'json' };
 
 const requiredStrategicProducts = [
   'semiconductors',
@@ -35,7 +35,7 @@ function read(path) {
 
 describe('shared China strategic-product metadata', () => {
   it('records the active UN Comtrade HS 2022 revision and required products', () => {
-    const metadata = JSON.parse(read('../scripts/shared/comtrade-strategic-products.json'));
+    const metadata = JSON.parse(read('../shared/comtrade-strategic-products.json'));
 
     assert.equal(metadata.schemaVersion, 1);
     assert.deepEqual(
@@ -90,7 +90,7 @@ describe('shared China strategic-product metadata', () => {
   });
 
   it('preserves the existing major China import/export dependency products', () => {
-    const metadata = JSON.parse(read('../scripts/shared/comtrade-strategic-products.json'));
+    const metadata = JSON.parse(read('../shared/comtrade-strategic-products.json'));
     const bilateralCodes = new Set(metadata.products.map((product) => product.bilateralHs4Code).filter(Boolean));
 
     for (const code of ['8517', '8703', '3004', '8471', '8411', '7601', '7202', '3901', '2902', '1001', '1201', '6204', '0203', '8704', '8708']) {

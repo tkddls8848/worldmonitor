@@ -15,7 +15,7 @@ import {
   isIso2,
   resolveIso2,
 } from './_country-resolver.mjs';
-import { isInRankableUniverse } from './shared/rankable-universe.mjs';
+import { isInRankableUniverse } from '../shared/rankable-universe.mjs';
 
 export { createCountryResolvers, resolveIso2 } from './_country-resolver.mjs';
 

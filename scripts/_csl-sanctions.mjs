@@ -10,7 +10,7 @@ import { CHROME_UA } from './_seed-utils.mjs';
 import { normalizeName, readResponseLimited } from './_sema-sanctions.mjs';
 
 const require = createRequire(import.meta.url);
-const { countryNameToIso2 } = require('./shared/country-name-to-iso2.cjs');
+const { countryNameToIso2 } = require('../shared/country-name-to-iso2.cjs');
 
 export const CSL_HOST = 'data.trade.gov';
 export const CSL_URL = 'https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.json';

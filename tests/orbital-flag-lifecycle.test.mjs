@@ -13,7 +13,7 @@ import {
   newTrack,
   projectFlag,
   siteFlagState,
-} from '../scripts/shared/orbital/flag-record.js';
+} from '../shared/orbital/flag-record.js';
 
 const GEOMETRY = { constellation: 'sentinel-1', relativeOrbit: 65, orbitState: 'descending', mode: 'IW', polarizations: ['VH', 'VV'] };
 const BASELINE_DB = [40.0, 40.2, 39.9, 40.1, 39.8, 40.0];

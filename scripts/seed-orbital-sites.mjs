@@ -34,7 +34,7 @@ import {
   sleep,
 } from './_seed-utils.mjs';
 import { isMainModule } from './lib/main-module.mjs';
-import { WATCHED_SITES, WATCHED_SITES_VERSION } from './shared/orbital-watched-sites.generated.mjs';
+import { WATCHED_SITES, WATCHED_SITES_VERSION } from '../shared/orbital-watched-sites.generated.mjs';
 
 loadEnvFile(import.meta.url);
 

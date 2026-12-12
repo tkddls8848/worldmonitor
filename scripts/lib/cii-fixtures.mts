@@ -6,11 +6,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { parsePartyMonths } from '../shared/ucdp-state-parties.cjs';
+import { parsePartyMonths } from '../../shared/ucdp-state-parties.cjs';
 import iso3ToIso2 from '../../shared/iso3-to-iso2.json' with { type: 'json' };
 import { isAssignedCountryCode, resolveCountryCode } from '../../shared/country-code-resolve.ts';
-import { ciiCountryForIso2 } from '../shared/cii-country-borders.mjs';
-import { parseWildfireFiresSummary, summarizeWildfireDetections } from '../shared/wildfire-fires-summary.mjs';
+import { ciiCountryForIso2 } from '../../shared/cii-country-borders.mjs';
+import { parseWildfireFiresSummary, summarizeWildfireDetections } from '../../shared/wildfire-fires-summary.mjs';
 import {
   assessCiiInputAvailability,
   computeCiiScoreTable,

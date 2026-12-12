@@ -3,7 +3,7 @@ import { loadEnvFile, runSeed } from './_seed-utils.mjs';
 import { fetchCurrencyApiSnapshot } from './_currency-api.mjs';
 import { markActivated } from './_world-overview-io.mjs';
 import { WORLD_LENS_FX_KEY, shiftLensDate, utcDay } from '../shared/world-lenses.ts';
-import currencies from './shared/world-lens-currencies.json' with { type: 'json' };
+import currencies from '../shared/world-lens-currencies.json' with { type: 'json' };
 
 export function fxReadings(latest, history) {
   const start = shiftLensDate(latest.date, -30);

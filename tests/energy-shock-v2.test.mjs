@@ -6,7 +6,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import reporterOverrides from '../scripts/shared/comtrade-reporter-overrides.json' with { type: 'json' };
+import reporterOverrides from '../shared/comtrade-reporter-overrides.json' with { type: 'json' };
 
 import {
   deriveCoverageLevel,

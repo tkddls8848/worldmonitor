@@ -7,7 +7,7 @@
  *  - The product's lines come live from `exportList` (about 0.5 s) and are
  *    cached for a day.
  *  - Chapter 99 coverage is seeded by scripts/seed-supply-chain-trade.mjs
- *    (see scripts/shared/us-hts-chapter99.mjs): a catalog of measures and one
+ *    (see shared/us-hts-chapter99.mjs): a catalog of measures and one
  *    coverage shard per HS chapter, keyed by HTS release. The coverage lives in
  *    5 MB of chapter 99 U.S. notes, too large to parse per request.
  *
@@ -42,7 +42,7 @@ import { CHROME_UA } from '../../../_shared/constants';
 export const HTS_REST_BASE = 'https://hts.usitc.gov/reststop';
 export const US_IMPORT_DUTY_SOURCE = 'USITC Harmonized Tariff Schedule';
 
-// Must match scripts/shared/us-hts-chapter99.mjs (pinned by a test).
+// Must match shared/us-hts-chapter99.mjs (pinned by a test).
 export const US_HTS_CATALOG_KEY = 'trade:us-hts:catalog:v1';
 export const US_HTS_COVERAGE_PREFIX = 'trade:us-hts:coverage:v1';
 export const US_HTS_LINES_KEY_PREFIX = 'trade:us-hts:lines:v1';
@@ -118,7 +118,7 @@ const REASON = {
 } as const satisfies Record<string, UsImportDutyUnavailableReason>;
 
 // ---------------------------------------------------------------------------
-// Seeded index shapes (written by scripts/shared/us-hts-chapter99.mjs)
+// Seeded index shapes (written by shared/us-hts-chapter99.mjs)
 // ---------------------------------------------------------------------------
 
 export interface UsDutyMeasure {

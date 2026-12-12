@@ -1,7 +1,7 @@
 import {
   HS4_CODES, HS4_BATCHES, PREVIEW_MAX_RECORDS, parseRecords, groupByProduct, comtradeFailureState,
   toCanonicalProduct, toPartnersProduct,
-} from '../../../../scripts/shared/comtrade';
+} from '../../../../shared/comtrade';
 /**
  * Lazy-fetch fallback for the bilateral-hs4 store.
  *
@@ -40,10 +40,10 @@ import {
 
 import type { BilateralHs4Payload } from './get-country-products';
 import { readCachedJson, setCachedJson, setCachedJsonIfAbsent } from '../../../_shared/redis';
-import UN_TO_ISO2 from '../../../../scripts/shared/un-to-iso2.json';
-import COMTRADE_REPORTER_OVERRIDES from '../../../../scripts/shared/comtrade-reporter-overrides.json';
+import UN_TO_ISO2 from '../../../../shared/un-to-iso2.json';
+import COMTRADE_REPORTER_OVERRIDES from '../../../../shared/comtrade-reporter-overrides.json';
 
-import { recentPeriod } from '../../../../scripts/shared/comtrade-period.mjs';
+import { recentPeriod } from '../../../../shared/comtrade-period.mjs';
 
 const COMTRADE_BASE = 'https://comtradeapi.un.org/public/v1/preview/C/A/HS';
 const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36';

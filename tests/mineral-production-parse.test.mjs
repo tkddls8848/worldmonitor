@@ -14,7 +14,7 @@ import {
   decodeUsgsCsvText,
   loadMineralVocab,
   mergeUsgsThenBgs,
-} from '../scripts/shared/mineral-production-parse.mjs';
+} from '../shared/mineral-production-parse.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const mcsCsv = readFileSync(resolve(here, 'fixtures/mineral-production/mcs-sample.csv'), 'utf8');

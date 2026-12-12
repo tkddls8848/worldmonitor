@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 const registry = JSON.parse(readFileSync(
-  new URL('../scripts/shared/comtrade-transit-hubs.json', import.meta.url),
+  new URL('../shared/comtrade-transit-hubs.json', import.meta.url),
   'utf8',
 ));
 const briefSource = readFileSync(

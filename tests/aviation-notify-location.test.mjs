@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { airportNotifyLocation } from '../scripts/lib/airport-notify-location.mjs';
 import { AIRPORTS } from '../scripts/seed-aviation.mjs';
-import countryNameMap from '../scripts/shared/country-name-to-iso2.cjs';
+import countryNameMap from '../shared/country-name-to-iso2.cjs';
 
 const aviationSrc = readFileSync(
   fileURLToPath(new URL('../scripts/seed-aviation.mjs', import.meta.url)),

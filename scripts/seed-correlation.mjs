@@ -6,7 +6,7 @@ import { resolveIso2, normalizeCountryToken } from './_country-resolver.mjs';
 import {
   CORRELATION_RUNTIME_MODE_KEY,
   resolveCorrelationRuntimeMode,
-} from './shared/correlation-runtime-mode.js';
+} from '../shared/correlation-runtime-mode.js';
 
 loadEnvFile(import.meta.url);
 

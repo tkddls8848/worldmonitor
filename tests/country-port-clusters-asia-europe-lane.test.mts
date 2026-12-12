@@ -2,7 +2,7 @@
  * Regression lock for the Asian-port-cluster ↔ Germany lane gap.
  *
  * PR #3828 fixed HK→DE by adding `china-europe-suez` and `asia-europe-cape` to
- * HK's `nearestRouteIds` in `scripts/shared/country-port-clusters.json`. The
+ * HK's `nearestRouteIds` in `shared/country-port-clusters.json`. The
  * same gap existed for TW/KR/JP/VN/TH/PH (the deferred follow-up noted in
  * #3828's commit message) and for IN.
  *
@@ -25,7 +25,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import COUNTRY_PORT_CLUSTERS from '../scripts/shared/country-port-clusters.json' with { type: 'json' };
+import COUNTRY_PORT_CLUSTERS from '../shared/country-port-clusters.json' with { type: 'json' };
 import { computeLane } from '../server/worldmonitor/supply-chain/v1/get-route-explorer-lane.ts';
 
 const ASIAN_PORT_COUNTRIES = ['CN', 'HK', 'TW', 'JP', 'KR', 'SG', 'MY', 'ID', 'TH', 'VN', 'PH', 'IN'] as const;
@@ -71,7 +71,7 @@ describe('country-port-clusters: Asian export hubs share a lane with DE', () => 
       gaps,
       [],
       `Found ${gaps.length} Asian port country/countries with no modeled lane to DE.\n` +
-      `Add 'china-europe-suez' and/or 'asia-europe-cape' (or, for IN, 'india-europe' to DE) in scripts/shared/country-port-clusters.json:\n  ${gaps.join('\n  ')}`,
+      `Add 'china-europe-suez' and/or 'asia-europe-cape' (or, for IN, 'india-europe' to DE) in shared/country-port-clusters.json:\n  ${gaps.join('\n  ')}`,
     );
   });
 

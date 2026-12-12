@@ -1,4 +1,4 @@
-import { COUNTRY_NAME_TO_ISO2, normalizeCountryToken } from '../scripts/shared/country-name-to-iso2.cjs';
+import { COUNTRY_NAME_TO_ISO2, normalizeCountryToken } from '../shared/country-name-to-iso2.cjs';
 import { buildSanctionsChanges } from '../scripts/_sanctions-changes.mjs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';

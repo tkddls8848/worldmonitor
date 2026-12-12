@@ -23,7 +23,7 @@ import {
 } from '../server/worldmonitor/scorecard/v1/_read-snapshot';
 import { REDIS_OP_TIMEOUT_MS, REDIS_PIPELINE_TIMEOUT_MS } from '../server/_shared/redis';
 import { runSeed } from '../scripts/_seed-utils.mjs';
-import { listRankableCountries } from '../scripts/shared/rankable-universe.mjs';
+import { listRankableCountries } from '../shared/rankable-universe.mjs';
 import {
   declareScorecardRecords,
   publishScorecardCohortAtomically,
@@ -35,7 +35,7 @@ import {
   stageScorecardReadModel,
 } from '../scripts/seed-five-factor-scorecard.mjs';
 import { withSeedLockFence } from './helpers/seed-lock-fence.mjs';
-import scorecardAtomicPublishScript from '../scripts/shared/scorecard-atomic-publish-script.cjs';
+import scorecardAtomicPublishScript from '../shared/scorecard-atomic-publish-script.cjs';
 
 
 const sources = {

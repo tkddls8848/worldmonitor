@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import {
   jevEndpoint, JEV_MODEL, THREAT_LEVELS, buildJevRequest, parseJevAnswers, hasNonLatinLetters,
 } from '../shared/jev-classify.js';
-import { isAcceptableDigest } from './shared/digest-acceptance.mjs';
+import { isAcceptableDigest } from '../shared/digest-acceptance.mjs';
 
 const args = Object.fromEntries(
   process.argv.slice(2).join(' ').split('--').filter(Boolean).map((a) => {

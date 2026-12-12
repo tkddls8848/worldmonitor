@@ -20,7 +20,7 @@ import {
 describe('getAllCountries', () => {
   it('matches the authoritative port-cluster country registry exactly', () => {
     const list = getAllCountries();
-    const clusters = JSON.parse(readFileSync(new URL('../scripts/shared/country-port-clusters.json', import.meta.url), 'utf8'));
+    const clusters = JSON.parse(readFileSync(new URL('../shared/country-port-clusters.json', import.meta.url), 'utf8'));
     const expectedIso2 = Object.keys(clusters).filter((key) => /^[A-Z]{2}$/.test(key)).sort();
     assert.deepEqual(list.map((country) => country.iso2).sort(), expectedIso2);
     assert.equal(new Set(list.map((country) => country.iso2)).size, list.length, 'country ISO2 identities must be unique');

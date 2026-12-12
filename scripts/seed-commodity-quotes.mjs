@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { loadEnvFile, loadSharedConfig, sleep, runSeed, writeExtraKey, writeExtraKeyWithMeta, getRedisCredentials, redisCommand } from './_seed-utils.mjs';
-import { previousSessionClose } from './shared/yahoo-closed-session.cjs';
+import { previousSessionClose } from '../shared/yahoo-closed-session.cjs';
 import { fetchYahooJson, fetchYahooQuoteChart, createSparklineHistoryCache } from './_yahoo-fetch.mjs';
 import { AV_PHYSICAL_MAP, fetchAvPhysicalCommodity, fetchAvBulkQuotes } from './_shared-av.mjs';
 

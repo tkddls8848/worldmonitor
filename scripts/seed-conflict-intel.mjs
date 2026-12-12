@@ -47,7 +47,7 @@ import {
 } from './_conflict-hapi.mjs';
 import { makeSeedHistoryAfterPublish } from './_seed-history.mjs';
 import { resolveIso2 } from './_country-resolver.mjs';
-import { pizzintVenuePoint } from './shared/pizzint-location.cjs';
+import { pizzintVenuePoint } from '../shared/pizzint-location.cjs';
 
 export {
   HAPI_HDX_MAX_RESPONSE_BYTES,

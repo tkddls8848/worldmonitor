@@ -18,11 +18,11 @@ import {
   buildChinaRowDiagnostic,
   hasFiniteMeasurementAtPaths,
   jodiDatasetContentMeta,
-} from './shared/jodi-content-age.mjs';
+} from '../shared/jodi-content-age.mjs';
 
 loadEnvFile(import.meta.url);
 const require = createRequire(import.meta.url);
-const JODI_MEASUREMENT_FIELDS = require('./shared/jodi-measurement-fields.json');
+const JODI_MEASUREMENT_FIELDS = require('../shared/jodi-measurement-fields.json');
 
 const inflateRawAsync = promisify(inflateRaw);
 

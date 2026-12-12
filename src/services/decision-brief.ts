@@ -1,6 +1,6 @@
 import { IntelligenceServiceClient } from '@/services/generated-rpc-clients';
 import { getRpcBaseUrl } from '@/services/rpc-client';
-import commodityRegistry from '../../scripts/shared/supply-vulnerability-commodities.json';
+import commodityRegistry from '../../shared/supply-vulnerability-commodities.json';
 import type { CountryBriefSource } from '@/services/country-brief-source';
 import type { DecisionBriefCapture, DecisionBriefSelection } from '@/types/decision-brief';
 

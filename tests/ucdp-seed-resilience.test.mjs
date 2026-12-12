@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { discoverVersion as discoverStandaloneUcdpVersion } from '../scripts/seed-ucdp-events.mjs';
-import ucdpCandidate from '../scripts/shared/ucdp-candidate.cjs';
+import ucdpCandidate from '../shared/ucdp-candidate.cjs';
 
 const src = readFileSync('scripts/personal-providers.cjs', 'utf8');
 const standaloneSrc = readFileSync('scripts/seed-ucdp-events.mjs', 'utf8');

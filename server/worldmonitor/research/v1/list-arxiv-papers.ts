@@ -10,7 +10,7 @@ import type {
 } from '../../../../src/generated/server/worldmonitor/research/v1/service_server';
 
 import { ValidationError } from '../../../../src/generated/server/worldmonitor/research/v1/service_server';
-import trackedCategories from '../../../../scripts/shared/research-arxiv-categories.json';
+import trackedCategories from '../../../../shared/research-arxiv-categories.json';
 import { resolvePageSize } from '../../../_shared/constants';
 import { getCachedJson } from '../../../_shared/redis';
 import { markNoStoreFallbackResponse } from '../../../_shared/response-headers';

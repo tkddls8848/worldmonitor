@@ -1,4 +1,4 @@
-import { normalizeComtradeProducts } from '../../../../scripts/shared/comtrade';
+import { normalizeComtradeProducts } from '../../../../shared/comtrade';
 /**
  * GET /api/supply-chain/v1/get-route-impact
  *
@@ -23,7 +23,7 @@ import { lazyFetchBilateralHs4 } from './_bilateral-hs4-lazy';
 import { ROUTE_IMPACT_KEY } from '../../../_shared/cache-keys';
 import { CHOKEPOINT_REGISTRY } from '../../../_shared/chokepoint-registry';
 import { BYPASS_CORRIDORS_BY_CHOKEPOINT } from '../../../_shared/bypass-corridors';
-import COUNTRY_PORT_CLUSTERS from '../../../../scripts/shared/country-port-clusters.json';
+import COUNTRY_PORT_CLUSTERS from '../../../../shared/country-port-clusters.json';
 
 const CACHE_TTL_SECONDS = 86400; // 24h
 

@@ -3,7 +3,7 @@ import {
   NO2_ACTIVITY_METHOD_VERSION,
   NO2_REGIONS,
   signalFor,
-} from '../../scripts/shared/no2-activity.mjs';
+} from '../../shared/no2-activity.mjs';
 
 const DAY_MS = 86_400_000;
 

@@ -6,8 +6,8 @@ import { loadEnvFile, CHROME_UA, runSeed, sleep, readSeedSnapshot, writeExtraKey
 loadEnvFile(import.meta.url);
 
 const require = createRequire(import.meta.url);
-const UN_TO_ISO2 = require('./shared/un-to-iso2.json');
-const COMTRADE_REPORTER_OVERRIDES = require('./shared/comtrade-reporter-overrides.json');
+const UN_TO_ISO2 = require('../shared/un-to-iso2.json');
+const COMTRADE_REPORTER_OVERRIDES = require('../shared/comtrade-reporter-overrides.json');
 
 const CANONICAL_KEY = 'resilience:recovery:import-hhi:v1';
 // Separate checkpoint key so partial writes cannot overwrite the canonical
@@ -132,7 +132,7 @@ const MAX_IMPORT_HHI_CONCURRENCY = IMPORT_HHI_RUNTIME_CONFIG.maxConcurrency;
 const MIN_IMPORT_HHI_PUBLISH_COUNTRY_COUNT = 135;
 
 // UN M49 codes mostly match UN Comtrade reporterCodes, except for known
-// non-standard reporters listed in scripts/shared/comtrade-reporter-overrides.json.
+// non-standard reporters listed in shared/comtrade-reporter-overrides.json.
 // Using M49 codes for these silently returns count:0 from the Comtrade API.
 const ISO2_TO_UN = Object.fromEntries(
   Object.entries(UN_TO_ISO2).map(([un, iso2]) => [iso2, un]),

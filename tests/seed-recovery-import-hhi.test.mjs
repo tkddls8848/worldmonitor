@@ -21,7 +21,7 @@ import { ISO2_TO_COMTRADE } from '../server/worldmonitor/intelligence/v1/_comtra
 
 const seedSrc = readFileSync(new URL('../scripts/seed-recovery-import-hhi.mjs', import.meta.url), 'utf8');
 const reporterOverrides = JSON.parse(
-  readFileSync(new URL('../scripts/shared/comtrade-reporter-overrides.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../shared/comtrade-reporter-overrides.json', import.meta.url), 'utf8'),
 );
 
 describe('seed-recovery-import-hhi', () => {
@@ -39,7 +39,7 @@ describe('seed-recovery-import-hhi', () => {
 
   it('shared Comtrade override file mirrors the canonical reporter map deltas', () => {
     const unToIso2 = JSON.parse(
-      readFileSync(new URL('../scripts/shared/un-to-iso2.json', import.meta.url), 'utf8'),
+      readFileSync(new URL('../shared/un-to-iso2.json', import.meta.url), 'utf8'),
     );
     const iso2ToUn = Object.fromEntries(Object.entries(unToIso2).map(([un, iso2]) => [iso2, un]));
     const expectedOverrides = {};
@@ -50,7 +50,7 @@ describe('seed-recovery-import-hhi', () => {
   });
 
   it('applies Comtrade reporter overrides before falling back to ISO2_TO_UN', () => {
-    const overrideIdx = seedSrc.indexOf("require('./shared/comtrade-reporter-overrides.json')");
+    const overrideIdx = seedSrc.indexOf("require('../shared/comtrade-reporter-overrides.json')");
     const mergeIdx = seedSrc.indexOf('for (const [iso2, code] of Object.entries(COMTRADE_REPORTER_OVERRIDES))');
     const iso2ToUnIdx = seedSrc.indexOf('ISO2_TO_UN[iso2] = code', mergeIdx);
     assert.ok(overrideIdx !== -1, 'seeder must define COMTRADE_REPORTER_OVERRIDES');

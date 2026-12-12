@@ -92,7 +92,7 @@ if (isMainModule(import.meta.url, process.argv[1])) {
         output: { type: 'string' },
       },
     });
-    const target = new URL('./shared/data-test-durations.json', import.meta.url);
+    const target = new URL('../shared/data-test-durations.json', import.meta.url);
     const root = new URL('../', import.meta.url);
     const patterns = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
       .scripts['test:data'].trim().split(/\s+/).slice(2);

@@ -1,5 +1,5 @@
 // Places a coordinate in a Tier-1 CII country using real borders
-// (scripts/shared/cii-country-borders.data.mjs, generated from the Natural Earth
+// (shared/cii-country-borders.data.mjs, generated from the Natural Earth
 // 1:50m map by scripts/generate-cii-country-borders.mjs).
 //
 // Shared by the CII scorer (server/worldmonitor/intelligence/v1/get-risk-scores.ts)

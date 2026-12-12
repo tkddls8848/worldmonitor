@@ -15,9 +15,9 @@ import { createRequire } from 'node:module';
 import { luaAvailable, runLuaScript } from './embedded-lua.mjs';
 
 const require = createRequire(import.meta.url);
-const { COMPARE_AND_DELETE_SCRIPT } = require('../shared/compare-and-delete-script.cjs');
-const SCORECARD_ATOMIC_PUBLISH_SCRIPT = require('../shared/scorecard-atomic-publish-script.cjs');
-const COUNTRY_HISTORY_WRITE_SCRIPT = require('../shared/country-history-write-script.cjs');
+const { COMPARE_AND_DELETE_SCRIPT } = require('../../shared/compare-and-delete-script.cjs');
+const SCORECARD_ATOMIC_PUBLISH_SCRIPT = require('../../shared/scorecard-atomic-publish-script.cjs');
+const COUNTRY_HISTORY_WRITE_SCRIPT = require('../../shared/country-history-write-script.cjs');
 
 // Exact texts of scripts/_seed-utils.mjs SEED_LOCK_RENEW_SCRIPT and
 // SEED_LOCK_FENCED_SET_SCRIPT. Not imported: that module is a 2k-line seeder

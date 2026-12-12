@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Generates scripts/shared/cii-country-borders.data.mjs: the country borders the
+// Generates shared/cii-country-borders.data.mjs: the country borders the
 // CII uses to place a coordinate in a Tier-1 country
-// (scripts/shared/cii-country-borders.mjs reads it).
+// (shared/cii-country-borders.mjs reads it).
 //
 // Source: public/data/countries-50m.json, the Natural Earth 1:50m admin-0
 // TopoJSON the map already ships. Each shared border arc is simplified once,
@@ -32,7 +32,7 @@ const SOURCE_PATH = 'public/data/countries-50m.json';
 // An inline ES module, not JSON: the file is reached from Vercel Edge handlers,
 // where `with { type: 'json' }` breaks the bundle, and from plain Node seeders,
 // where a bare JSON import throws (tests/no-json-import-attributes-on-edge-path).
-export const CII_COUNTRY_BORDERS_PATH = 'scripts/shared/cii-country-borders.data.mjs';
+export const CII_COUNTRY_BORDERS_PATH = 'shared/cii-country-borders.data.mjs';
 
 // Douglas-Peucker tolerance in degrees (~1 km). The source's own grid is
 // 0.0036 deg of longitude, and 1:50m borders are generalised by a few km, so

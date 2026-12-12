@@ -1,6 +1,6 @@
-import { normalizeComtradePartner, quantityUnitAbbr } from '../../scripts/shared/comtrade';
-import commodityRegistry from '../../scripts/shared/supply-vulnerability-commodities.json';
-import transitHubRegistry from '../../scripts/shared/comtrade-transit-hubs.json';
+import { normalizeComtradePartner, quantityUnitAbbr } from '../../shared/comtrade';
+import commodityRegistry from '../../shared/supply-vulnerability-commodities.json';
+import transitHubRegistry from '../../shared/comtrade-transit-hubs.json';
 import { computeSupplierRouteRisk } from './supplier-route-risk';
 import { MEASURED_LNG_BASIS, SUPPORTED_GAS_MODEL_BASES, ZERO_LNG_BASIS, lngWindowLabel } from './gas-model-basis';
 import type { CommodityBriefCapture, CommodityBriefSelection, CommodityBriefSnapshot } from '../types/decision-brief';

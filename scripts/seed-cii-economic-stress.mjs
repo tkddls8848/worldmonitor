@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getRedisCredentials, loadEnvFile, writeExtraKeyWithMetaAtomically } from './_seed-utils.mjs';
 import { upstashCommand } from './_upstash-rest.mjs';
-import ISO3_TO_ISO2 from './shared/iso3-to-iso2.json' with { type: 'json' };
+import ISO3_TO_ISO2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 
 export const ECONOMIC_KEY = 'intelligence:cii-economic-stress:v1';
 export const ECONOMIC_META_KEY = 'seed-meta:intelligence:cii-economic-stress';

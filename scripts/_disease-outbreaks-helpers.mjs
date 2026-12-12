@@ -16,7 +16,7 @@
 // of truth — drift between test fixtures and seeder shape is impossible
 // because the test imports the same code.
 
-import { extractCountryCode } from './shared/geo-extract.mjs';
+import { extractCountryCode } from '../shared/geo-extract.mjs';
 import { decodeHtmlEntities } from './_html-entities.mjs';
 import { countryCentroid } from './lib/country-centroid.mjs';
 import outbreakPlaces from './data/outbreak-places.json' with { type: 'json' };

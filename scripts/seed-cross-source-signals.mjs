@@ -4,9 +4,9 @@ import { pathToFileURL } from 'node:url';
 import { loadEnvFile, runSeed, getRedisCredentials } from './_seed-utils.mjs';
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
 import { CII_RISK_SCORE_CACHE_KEYS } from './_cii-risk-cache-keys.mjs';
-import { regionForCountry } from './shared/geography.js';
-import iso3ToIso2 from './shared/iso3-to-iso2.json' with { type: 'json' };
-import { physicalDivergenceStaleReason } from './shared/physical-divergence-staleness.js';
+import { regionForCountry } from '../shared/geography.js';
+import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
+import { physicalDivergenceStaleReason } from '../shared/physical-divergence-staleness.js';
 import { METHODOLOGY_VERSION as PHYSICAL_DIVERGENCE_METHODOLOGY_VERSION } from './lib/physical-divergence.mjs';
 
 loadEnvFile(import.meta.url);

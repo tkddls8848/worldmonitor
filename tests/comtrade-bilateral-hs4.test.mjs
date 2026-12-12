@@ -118,7 +118,7 @@ describe('Comtrade bilateral HS4 seeder (scripts/seed-comtrade-bilateral-hs4.mjs
 
   it('falls back to an earlier period per-reporter when the primary period is empty', () => {
     // Behavioural, not a source grep: the helper now lives in
-    // scripts/shared/comtrade-period.mjs and is re-exported, so a text match on
+    // shared/comtrade-period.mjs and is re-exported, so a text match on
     // `export function candidatePeriods` would fail on a working seeder — and,
     // worse, would pass on a broken one that merely kept the token.
     assert.deepEqual(
@@ -249,10 +249,10 @@ describe('Comtrade bilateral HS4 seeder (scripts/seed-comtrade-bilateral-hs4.mjs
 
   it('defines COMTRADE_REPORTER_OVERRIDES for all countries with non-standard Comtrade codes', () => {
     assert.ok(
-      src.includes("require('./shared/comtrade-reporter-overrides.json')"),
+      src.includes("require('../shared/comtrade-reporter-overrides.json')"),
       'seeder: must read the shared reporter override file to handle non-standard Comtrade reporter codes',
     );
-    const overrides = JSON.parse(readFileSync(join(root, 'scripts', 'shared', 'comtrade-reporter-overrides.json'), 'utf8'));
+    const overrides = JSON.parse(readFileSync(join(root, 'shared', 'comtrade-reporter-overrides.json'), 'utf8'));
     assert.equal(overrides.FR, '251', "shared overrides must map FR to '251'");
     assert.equal(overrides.IT, '381', "shared overrides must map IT to '381'");
     assert.equal(overrides.US, '842', "shared overrides must map US to '842'");
@@ -284,7 +284,7 @@ describe('Comtrade bilateral HS4 lazy fallback (server/worldmonitor/supply-chain
 
   it('reads the shared Comtrade reporter override file', () => {
     assert.ok(
-      src.includes("scripts/shared/comtrade-reporter-overrides.json"),
+      src.includes("shared/comtrade-reporter-overrides.json"),
       'lazy fallback: must use the shared reporter override file so NO/CH drift does not regress',
     );
   });
@@ -384,7 +384,7 @@ describe('Comtrade reporter-code source-of-truth guard', () => {
       assert.equal(
         hasStaleInlineReporterMap(src),
         false,
-        `${filePath}: Comtrade reporter overrides must come from scripts/shared/comtrade-reporter-overrides.json`,
+        `${filePath}: Comtrade reporter overrides must come from shared/comtrade-reporter-overrides.json`,
       );
     }
   });

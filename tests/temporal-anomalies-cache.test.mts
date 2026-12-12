@@ -19,7 +19,7 @@ import {
 } from '../server/worldmonitor/infrastructure/v1/_shared.ts';
 import { __resetKeyPrefixCacheForTests } from '../server/_shared/redis.ts';
 import { listTemporalAnomalies } from '../server/worldmonitor/infrastructure/v1/list-temporal-anomalies.ts';
-import { summarizeWildfireDetections, WILDFIRE_FIRES_SUMMARY_KEY } from '../scripts/shared/wildfire-fires-summary.mjs';
+import { summarizeWildfireDetections, WILDFIRE_FIRES_SUMMARY_KEY } from '../shared/wildfire-fires-summary.mjs';
 
 /**
  * Drive the handler against a counting Redis stub.

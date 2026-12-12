@@ -19,7 +19,7 @@ import {
   isHolidayMasked,
   signalFor,
   validateNo2ActivityDataset,
-} from '../scripts/shared/no2-activity.mjs';
+} from '../shared/no2-activity.mjs';
 import { no2ActivityDataset } from './helpers/no2-activity-fixture.mjs';
 
 describe('NO2 activity region registry (#9722)', () => {

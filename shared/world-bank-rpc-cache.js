@@ -7,9 +7,6 @@
  * cache key stable so seed-wb-indicators.mjs can populate the same keys the
  * RPC reads, and so a seeded `all` snapshot can filter custom country lists
  * when the live provider fails.
- *
- * Mirrored at scripts/shared/world-bank-rpc-cache.js for Railway
- * (rootDirectory=scripts). Keep the copies byte-identical.
  */
 
 export const WORLD_BANK_RPC_CACHE_PREFIX = 'economic:worldbank:v2';

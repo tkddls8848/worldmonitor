@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { pizzintVenuePoint } from '../scripts/shared/pizzint-location.cjs';
+import { pizzintVenuePoint } from '../shared/pizzint-location.cjs';
 
 // Shape PizzINT returned on 2026-10-05 for Extreme Pizza near the Pentagon.
 const EXTREME_PIZZA = {

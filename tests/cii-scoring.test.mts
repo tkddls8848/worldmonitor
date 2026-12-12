@@ -1886,7 +1886,7 @@ describe('CII scoring', () => {
       scoreHelperInputs,
       scoreLevelCutoffs: extractScoreLevelCutoffs(cachedRiskSource, 'getScoreLevel'),
       // Coordinate attribution: which Tier-1 country a fire, jamming hex, quake or strike scores to.
-      countryBordersSha256: createHash('sha256').update(readRepoFile('scripts/shared/cii-country-borders.data.mjs')).digest('hex'),
+      countryBordersSha256: createHash('sha256').update(readRepoFile('shared/cii-country-borders.data.mjs')).digest('hex'),
     };
 
     assert.equal(

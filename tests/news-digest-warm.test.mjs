@@ -21,9 +21,9 @@ const {
   summarizeDigestWarmCycle,
 } = require('../scripts/lib/news-digest-warm.cjs');
 
-const cells = JSON.parse(readFileSync(join(root, 'scripts/shared/news-digest-warm-cells.json'), 'utf8'));
+const cells = JSON.parse(readFileSync(join(root, 'shared/news-digest-warm-cells.json'), 'utf8'));
 const catalog = JSON.parse(readFileSync(join(root, 'shared/news-catalog.json'), 'utf8'));
-const editions = JSON.parse(readFileSync(join(root, 'scripts/shared/news-digest-editions.json'), 'utf8'));
+const editions = JSON.parse(readFileSync(join(root, 'shared/news-digest-editions.json'), 'utf8'));
 
 const coverage = (overrides = {}) => ({
   coverage: { state: 'complete', feedTotal: 40, feedCompleted: 38, servedStale: false, staleReason: '', ...overrides },

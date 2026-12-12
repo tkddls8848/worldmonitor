@@ -2,11 +2,11 @@
 // the satellites that passed over it recently and their tier, the next imaging windows,
 // and which operators' satellites cover it. Pure functions; the seeder owns Redis.
 import { createHash } from 'node:crypto';
-import { findPasses, parseOrbitElements } from './shared/orbital/pass-geometry.js';
-import { SENSOR_PROFILES } from './shared/orbital/sensor-profiles.js';
-import { decidePassTier } from './shared/orbital/tiers.js';
-import { projectFlag } from './shared/orbital/flag-record.js';
-import { ROLLUP_MAX_AGE_MS, SITES_SCHEMA } from './shared/orbital/country-rollup.js';
+import { findPasses, parseOrbitElements } from '../shared/orbital/pass-geometry.js';
+import { SENSOR_PROFILES } from '../shared/orbital/sensor-profiles.js';
+import { decidePassTier } from '../shared/orbital/tiers.js';
+import { projectFlag } from '../shared/orbital/flag-record.js';
+import { ROLLUP_MAX_AGE_MS, SITES_SCHEMA } from '../shared/orbital/country-rollup.js';
 import { flagShadowKey, RADAR_COLLECTION, radarGeometry, STAC_RADAR_FIELDS } from './_orbital-change.mjs';
 
 export const ORBITAL_SITES_KEY = 'orbital:sites:v1';

@@ -1,4 +1,4 @@
-import feeds from './shared/regional-energy-feeds.json' with { type: 'json' };
+import feeds from '../shared/regional-energy-feeds.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { rootCertificates } from 'node:tls';
 import { Agent, fetch as undiciFetch } from 'undici';

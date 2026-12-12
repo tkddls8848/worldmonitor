@@ -2,14 +2,14 @@
 // so tests can import without triggering the top-level runSeed() call.
 
 import { isBriefLeadEligible } from './_clustering.mjs';
-import { countPublisherFamilies } from './shared/publisher-families.js';
+import { countPublisherFamilies } from '../shared/publisher-families.js';
 import {
   validateNoHallucinatedProperNouns,
   validateNoHallucinatedFacts,
   validateNoHallucinatedStatusQualifiers,
   checkLeadGrounding,
   verifyCitationIndexes,
-} from './shared/brief-llm-core.js';
+} from '../shared/brief-llm-core.js';
 
 // A dotted acronym ("U.S.", "U.N.", "D.O.J.") that is provably NOT at a sentence
 // boundary, in one of two shapes:

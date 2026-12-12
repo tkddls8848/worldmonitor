@@ -31,7 +31,7 @@ import {
 } from '../scripts/_weather-alert-select.mjs';
 
 const require = createRequire(import.meta.url);
-const { buildDedupMaterial } = require('../scripts/shared/notification-dedup.cjs');
+const { buildDedupMaterial } = require('../shared/notification-dedup.cjs');
 
 const AIS_RELAY_SOURCE = readFileSync(
   new URL('../scripts/personal-providers.cjs', import.meta.url),

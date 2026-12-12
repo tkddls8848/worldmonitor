@@ -1,5 +1,5 @@
-import COUNTRY_PORT_CLUSTERS from '../../scripts/shared/country-port-clusters.json';
-import COUNTRY_REGIONS from '../../scripts/shared/iso2-to-region.json';
+import COUNTRY_PORT_CLUSTERS from '../../shared/country-port-clusters.json';
+import COUNTRY_REGIONS from '../../shared/iso2-to-region.json';
 import { TRADE_ROUTES } from '@/config/trade-routes';
 import { CHOKEPOINT_REGISTRY } from '@/config/chokepoint-registry';
 

@@ -21,13 +21,13 @@ import {
   monthIndex,
   monthPeriodEnd,
   shiftMonth,
-} from './shared/jodi-demand-change.mjs';
+} from '../shared/jodi-demand-change.mjs';
 
 loadEnvFile(import.meta.url);
 const require = createRequire(import.meta.url);
-const UN_TO_ISO2 = require('./shared/un-to-iso2.json');
-const COMTRADE_REPORTER_OVERRIDES = require('./shared/comtrade-reporter-overrides.json');
-const JODI_MEASUREMENT_FIELDS = require('./shared/jodi-measurement-fields.json');
+const UN_TO_ISO2 = require('../shared/un-to-iso2.json');
+const COMTRADE_REPORTER_OVERRIDES = require('../shared/comtrade-reporter-overrides.json');
+const JODI_MEASUREMENT_FIELDS = require('../shared/jodi-measurement-fields.json');
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

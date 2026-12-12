@@ -7,10 +7,6 @@
  * No `node:*` imports. Hashing via Web Crypto (`crypto.subtle.digest`),
  * which is available in both Edge and modern Node. Everything else is
  * pure string manipulation.
- *
- * Any change here MUST be mirrored byte-for-byte to
- * `scripts/shared/brief-llm-core.js` (enforced by the shared-mirror
- * parity test; see `feedback_shared_dir_mirror_requirement`).
  */
 
 /**

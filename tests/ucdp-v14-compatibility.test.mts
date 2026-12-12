@@ -7,7 +7,7 @@ import { CII_FORMULA_VERSION } from '../server/worldmonitor/intelligence/v1/_ris
 import { TIER1_COUNTRIES } from '../server/worldmonitor/intelligence/v1/_shared.ts';
 
 const require = createRequire(import.meta.url);
-const { summarizeUcdpWindow } = require('../scripts/shared/ucdp-candidate.cjs');
+const { summarizeUcdpWindow } = require('../shared/ucdp-candidate.cjs');
 
 it('released v14 reads the same sample-month inputs and table with the additive writer payload', () => {
   assert.equal(CII_FORMULA_VERSION, 'v14');

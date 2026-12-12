@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// Sibling JSON in the same scripts/shared/ directory — no path
+// Sibling JSON in the same shared/ directory — no path
 // traversal, no cross-directory dependency, container-safe.
 const SOVEREIGN_STATUS_PATH = resolve(here, 'sovereign-status.json');
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { NEWS_TENSION_MIN_ARTICLES, WORLD_LENS_COUNTRIES, WORLD_LENS_DAY, shiftLensDate, utcDay } from '../shared/world-lenses.ts';
-import { pointInRing } from './shared/point-in-ring.mjs';
+import { pointInRing } from '../shared/point-in-ring.mjs';
 
 const countries = new Set(WORLD_LENS_COUNTRIES);
 const finiteTime = (at, now, maxAge) => Number.isSafeInteger(at) && at <= now && at >= now - maxAge;

@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const {
   marketQuotesKey,
   maintainClosedMarketEquityKeys,
-} = require('../scripts/shared/closed-market-equity-maintenance.cjs');
+} = require('../shared/closed-market-equity-maintenance.cjs');
 
 describe('closed-market equity key maintenance', () => {
   it('builds the stock quotes key with sorted symbols', () => {

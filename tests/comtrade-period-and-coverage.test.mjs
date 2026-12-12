@@ -16,7 +16,7 @@ import {
   candidatePeriods,
   periodWindow,
   recentPeriod,
-} from '../scripts/shared/comtrade-period.mjs';
+} from '../shared/comtrade-period.mjs';
 import {
   periodCandidates,
   coverageStatus,
@@ -214,7 +214,7 @@ test('the coverage floor stays below the country roster it is measured against',
   // A floor at or above the roster size can never be met, which would pin
   // /api/health to a permanent COVERAGE_PARTIAL warn that no operator can clear.
   const clusters = JSON.parse(
-    readFileSync(join(root, 'scripts', 'shared', 'country-port-clusters.json'), 'utf8'),
+    readFileSync(join(root, 'shared', 'country-port-clusters.json'), 'utf8'),
   );
   const roster = Object.keys(clusters).filter(k => k !== '_comment' && k.length === 2).length;
 

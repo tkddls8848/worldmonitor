@@ -75,9 +75,9 @@ function matchCountryNamesInText(text) {
 }
 
 // City and region names -> ISO2 (scripts/build-news-places.mjs), longest phrase first.
-const NEWS_PLACES = require('../shared/news-places.json');
+const NEWS_PLACES = require('../../shared/news-places.json');
 const NEWS_PLACE_MAX_WORDS = 4;
-// Mirrors stripPublisherSuffix in scripts/shared/geo-extract.mjs.
+// Mirrors stripPublisherSuffix in shared/geo-extract.mjs.
 const THREAT_PUBLISHER_CREDIT_WORDS = /\b(?:post|times|news|journal|herald|tribune|guardian|telegraph|gazette|press|reuters|bloomberg|jazeera|bbc|cnn|nbc|cbs|npr|afp|tv|television|radio|daily|weekly|observer|independent|monitor|chronicle|express|mail|standard|insider|magazine|media|network|wire|agency|today|online)\b|\.(?:com|org|net|gov)\b/i;
 const THREAT_CREDIT_TAIL_CHARS = 120;
 // Every country a lowercased, diacritic-free text names. Place phrases resolve first and are

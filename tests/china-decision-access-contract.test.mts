@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import sovereignStatus from '../scripts/shared/sovereign-status.json' with { type: 'json' };
+import sovereignStatus from '../shared/sovereign-status.json' with { type: 'json' };
 
 import seedHealthHandler from '../api/seed-health.js';
 import { CII_RISK_SCORES_META_KEY, healthyCiiInputs } from './helpers/health-pipeline-fixture.mjs';

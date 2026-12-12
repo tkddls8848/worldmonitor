@@ -12,7 +12,7 @@ import {
   setCachedJsonIfAbsent,
   type CacheReadResult,
 } from '../../../_shared/redis';
-import { summarizeWildfireDetections } from '../../../../scripts/shared/wildfire-fires-summary.mjs';
+import { summarizeWildfireDetections } from '../../../../shared/wildfire-fires-summary.mjs';
 import {
   BASELINE_TTL,
   MIN_SAMPLES,

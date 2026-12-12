@@ -11,7 +11,7 @@ import { getCachedJson } from '../../../_shared/redis';
 import { CHOKEPOINT_STATUS_KEY } from '../../../_shared/cache-keys';
 import { BYPASS_CORRIDORS_BY_CHOKEPOINT, corridorServesOrigin, type CargoType } from '../../../_shared/bypass-corridors';
 import { CHOKEPOINT_REGISTRY } from '../../../_shared/chokepoint-registry';
-import COUNTRY_PORT_CLUSTERS from '../../../../scripts/shared/country-port-clusters.json';
+import COUNTRY_PORT_CLUSTERS from '../../../../shared/country-port-clusters.json';
 
 interface PortClusterEntry {
   nearestRouteIds: string[];

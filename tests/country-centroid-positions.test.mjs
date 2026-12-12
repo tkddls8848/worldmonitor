@@ -12,7 +12,7 @@ import { countryCentroid } from '../scripts/lib/country-centroid.mjs';
 import { mapItem, rssNormalizeItem, tghNormalizeItem, whoNormalizeItem } from '../scripts/_disease-outbreaks-helpers.mjs';
 import { mapReliefItem } from '../scripts/seed-climate-disasters.mjs';
 
-const bboxes = JSON.parse(readFileSync(new URL('../scripts/shared/country-bboxes.json', import.meta.url), 'utf8'));
+const bboxes = JSON.parse(readFileSync(new URL('../shared/country-bboxes.json', import.meta.url), 'utf8'));
 const centroids = JSON.parse(readFileSync(new URL('../scripts/data/country-centroids.json', import.meta.url), 'utf8'));
 
 describe('country centroid table', () => {

@@ -4,10 +4,10 @@
 // the slice so it ships only what the browser serves (no server-only fields,
 // notes or server placements). It is a TS module rather than JSON because Vite
 // inlines large JSON as an escaped JSON.parse string, which costs ~5 KB here.
-// It also writes scripts/shared/news-digest-editions.json, the edition list
+// It also writes shared/news-digest-editions.json, the edition list
 // the relay's classify loop iterates, so the relay image ships a few bytes
 // instead of the whole catalog and does not redeploy on every feed edit, and
-// scripts/shared/news-digest-warm-cells.json, the (edition, language) digests
+// shared/news-digest-warm-cells.json, the (edition, language) digests
 // the relay's warm cycle requests, and shared/news-pool-layout.generated.ts,
 // the editions, categories and languages ListNewsPool and the MCP news tools
 // accept.
@@ -23,8 +23,8 @@ import { getOutletProfile } from '../server/_shared/outlet-profile.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const BROWSER_CATALOG_PATH = 'src/config/news-catalog.browser.generated.ts';
-export const DIGEST_EDITIONS_PATH = 'scripts/shared/news-digest-editions.json';
-export const DIGEST_WARM_CELLS_PATH = 'scripts/shared/news-digest-warm-cells.json';
+export const DIGEST_EDITIONS_PATH = 'shared/news-digest-editions.json';
+export const DIGEST_WARM_CELLS_PATH = 'shared/news-digest-warm-cells.json';
 export const NEWS_POOL_LAYOUT_PATH = 'shared/news-pool-layout.generated.ts';
 
 export function renderDigestEditions() {

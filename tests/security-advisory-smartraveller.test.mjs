@@ -59,7 +59,7 @@ const CDC = {
 const respond = (body, status = 200) => async () => new Response(body, { status });
 
 // 120 State Dept register items, enough to clear MIN_ADVISORY_COUNTRY_COVERAGE.
-const COUNTRY_NAMES = Object.keys(JSON.parse(readFileSync(new URL('../scripts/shared/country-names.json', import.meta.url), 'utf8')));
+const COUNTRY_NAMES = Object.keys(JSON.parse(readFileSync(new URL('../shared/country-names.json', import.meta.url), 'utf8')));
 const STATE_DEPT_RSS = `<rss><channel>${COUNTRY_NAMES.slice(0, 400).map((name, i) => (
   `<item><title>${name} - Level ${(i % 4) + 1}: Advisory</title><link>https://travel.state.gov/${i}</link><pubDate>Mon, 20 Oct 2026 00:00:00 GMT</pubDate></item>`
 )).join('')}</channel></rss>`;

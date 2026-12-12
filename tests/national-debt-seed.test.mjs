@@ -5,7 +5,7 @@ import { imfSdmxFetchIndicator } from '../scripts/_seed-utils.mjs';
 
 // Import only the pure compute function (no Redis, no fetch side-effects)
 import { computeEntries, fetchTreasury, weoYearWindow } from '../scripts/seed-national-debt.mjs';
-import weoFiscalPeriods from '../scripts/shared/weo-fiscal-periods.mjs';
+import weoFiscalPeriods from '../shared/weo-fiscal-periods.mjs';
 
 // WEO gross debt is an end-of-year stock, so 2024 data is anchored at the end of 2024.
 const BASELINE_TS = Date.UTC(2025, 0, 1);

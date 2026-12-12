@@ -1,4 +1,4 @@
-// Types for scripts/shared/comtrade-period.mjs so server/*.ts consumers stay
+// Types for shared/comtrade-period.mjs so server/*.ts consumers stay
 // covered by `npm run typecheck:api` (tsconfig.api.json includes server/).
 // Mirrors the scripts/_simulation-queue-constants.d.mts precedent.
 

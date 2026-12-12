@@ -10,7 +10,7 @@
 
 import { createRequire } from 'node:module';
 
-import { countPublisherFamilies } from '../shared/publisher-families.js';
+import { countPublisherFamilies } from '../../shared/publisher-families.js';
 
 const require = createRequire(import.meta.url);
 const { corroborationText, mergeCorroboration } = require('./corroboration-text.cjs');

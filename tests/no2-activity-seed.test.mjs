@@ -27,7 +27,7 @@ import {
   NO2_ACTIVITY_SERIES_KEY_PREFIX,
   NO2_REGIONS,
   validateNo2ActivityDataset,
-} from '../scripts/shared/no2-activity.mjs';
+} from '../shared/no2-activity.mjs';
 
 const DAY_MS = 86_400_000;
 const NOW = Date.parse('2026-10-26T06:20:00Z');

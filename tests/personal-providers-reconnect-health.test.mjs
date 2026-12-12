@@ -95,7 +95,7 @@ async function stopChild(child) {
 }
 
 // The relay exits at boot when a build-owned artifact is missing (for example the
-// gitignored scripts/shared/inventory-facts.generated.json that `npm install`
+// gitignored shared/inventory-facts.generated.json that `npm install`
 // generates). Fail on that exit with the relay's own output instead of polling a
 // dead process for the whole startup timeout.
 function waitForRelayStartup(child, readOutput, timeoutMs = 15_000) {

@@ -8,8 +8,8 @@ import { compactUcdpDashboardPayload, UCDP_BOOTSTRAP_KEY, UCDP_BOOTSTRAP_META_KE
 // GED Candidate discovery/fetch/merge is shared with scripts/personal-providers.cjs so the
 // two UCDP writers cannot drift (they already had, on discovery concurrency and
 // probe timeout). CJS module imported from ESM, as seed-market-quotes.mjs does
-// with scripts/shared/notification-dedup.cjs.
-import ucdpCandidate from './shared/ucdp-candidate.cjs';
+// with shared/notification-dedup.cjs.
+import ucdpCandidate from '../shared/ucdp-candidate.cjs';
 
 const {
   withUcdpFetchDeadline,
@@ -67,7 +67,7 @@ function buildVersionCandidates() {
 // more than a month's lag globally" per UCDP's docs — unlike the ANNUAL release
 // above, which is finalized once a year and lags ~7 months behind by the time
 // the next one lands. Window construction, discovery, paging and merge semantics
-// live in scripts/shared/ucdp-candidate.cjs (imported above) so this cron and
+// live in shared/ucdp-candidate.cjs (imported above) so this cron and
 // the relay seeder stay identical in behaviour; only the transport differs.
 
 // Page fetches keep the generous 90s budget (a 1000-row page of a 418k-row
@@ -266,7 +266,7 @@ async function main() {
   // annual base (ADD, never replace — annual is the finalized, authoritative
   // history). Each candidate release holds one month, so the newest alone
   // covers one month of the window; every month since the annual year is
-  // fetched (scripts/shared/ucdp-candidate.cjs).
+  // fetched (shared/ucdp-candidate.cjs).
   let candidateVersion = null;
   let candidateComplete = false;
   let windowReleases = [version];

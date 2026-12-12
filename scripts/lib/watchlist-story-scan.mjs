@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { buildDedupMaterial } from '../shared/notification-dedup.cjs';
+import { buildDedupMaterial } from '../../shared/notification-dedup.cjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);

@@ -4,7 +4,7 @@
 
 import { createRequire } from 'node:module';
 import { loadEnvFile, CHROME_UA, runSeed, sleep, writeExtraKey } from './_seed-utils.mjs';
-import { candidatePeriods, recentPeriod } from './shared/comtrade-period.mjs';
+import { candidatePeriods, recentPeriod } from '../shared/comtrade-period.mjs';
 
 loadEnvFile(import.meta.url);
 
@@ -57,7 +57,7 @@ const BEST_EFFORT_REPORTERS = REPORTERS.filter((reporter) => reporter.required =
 // uniform year instead: (y-2) is ~2 years old, so it is reliably final for all
 // strategic reporters. (Single-year data means yoyChange stays 0 here, same as
 // the pre-fix implicit-latest behavior — restoring true YoY needs a second call.)
-// Canonical implementation now lives in scripts/shared/comtrade-period.mjs so
+// Canonical implementation now lives in shared/comtrade-period.mjs so
 // the bilateral seeder and the server-side lazy fallback share this exact
 // year arithmetic instead of carrying their own copies. Re-exported here to
 // keep this module's public surface (and its tests) unchanged.
@@ -73,7 +73,7 @@ export { recentPeriod, candidatePeriods };
 // enough (annual trade data is inherently ~2yr lagged).
 
 const require = createRequire(import.meta.url);
-const STRATEGIC_PRODUCT_METADATA = require('./shared/comtrade-strategic-products.json');
+const STRATEGIC_PRODUCT_METADATA = require('../shared/comtrade-strategic-products.json');
 const COMMODITIES = STRATEGIC_PRODUCT_METADATA.products
   .filter((product) => product.tradeFlowCode)
   .map((product) => ({

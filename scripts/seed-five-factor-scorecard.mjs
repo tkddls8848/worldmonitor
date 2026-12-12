@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { register } from 'tsx/esm/api';
 import { getRedisCredentials, loadEnvFile, loadSharedConfig, runSeed, withRetry } from './_seed-utils.mjs';
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
-import { listRankableCountries } from './shared/rankable-universe.mjs';
-import SCORECARD_ATOMIC_PUBLISH_SCRIPT from './shared/scorecard-atomic-publish-script.cjs';
+import { listRankableCountries } from '../shared/rankable-universe.mjs';
+import SCORECARD_ATOMIC_PUBLISH_SCRIPT from '../shared/scorecard-atomic-publish-script.cjs';
 register();
 
 // The Railway closure audit intentionally models a plain Node process for

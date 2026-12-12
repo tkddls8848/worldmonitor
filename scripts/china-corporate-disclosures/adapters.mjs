@@ -13,7 +13,7 @@ import {
 import {
   CHINA_CORPORATE_DISCLOSURE_TYPES,
   CHINA_DISCLOSURE_DOCUMENT_HOSTS,
-} from '../shared/china-corporate-disclosure-policy.js';
+} from '../../shared/china-corporate-disclosure-policy.js';
 
 // Both names were part of this module's public surface before the transport was
 // extracted; keep re-exporting them so existing importers stay unchanged.

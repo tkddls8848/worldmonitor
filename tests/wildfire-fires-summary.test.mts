@@ -8,7 +8,7 @@ import {
   WILDFIRE_FIRES_SUMMARY_SCHEMA_VERSION,
   parseWildfireFiresSummary,
   summarizeWildfireDetections,
-} from '../scripts/shared/wildfire-fires-summary.mjs';
+} from '../shared/wildfire-fires-summary.mjs';
 
 const NOW = 1_792_500_000_000;
 const HOUR_MS = 60 * 60 * 1000;

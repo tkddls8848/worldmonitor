@@ -2,7 +2,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import alliancesData from '../shared/world-alliances.json' with { type: 'json' };
 import issuerData from '../shared/world-sanctions-issuers.json' with { type: 'json' };
-import portClusters from './shared/country-port-clusters.json' with { type: 'json' };
+import portClusters from '../shared/country-port-clusters.json' with { type: 'json' };
 import { combineSanctionSources, countOpenSanctionsPairs, countUkSanctionsPairs, countUnSanctionsPairs, SANCTION_SOURCE_URLS, ukCheckDue } from './_world-sanctions.mjs';
 import { bankClaimPairs, tradeDependencePairs } from './_world-economic-pairs.mjs';
 import { markActivated } from './_world-overview-io.mjs';

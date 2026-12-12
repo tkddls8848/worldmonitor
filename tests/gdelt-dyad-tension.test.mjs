@@ -351,7 +351,7 @@ test('a recent day without complete hours is rebuilt with them; an older day is 
 });
 
 test('each configured country pair is counted by its own pair', async () => {
-  const { default: config } = await import('../scripts/shared/gdelt-tension-pairs.json', { with: { type: 'json' } });
+  const { default: config } = await import('../shared/gdelt-tension-pairs.json', { with: { type: 'json' } });
   for (const pair of config) {
     const [left, right] = pair.actors.map(side => [side].flat());
     for (const a of left) for (const b of right) {

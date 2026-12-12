@@ -12,7 +12,7 @@ const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 const committedText = readFileSync(REFRESH_CHANNELS_FILE, 'utf8');
 const committed = JSON.parse(committedText) as { generatedFrom: string; channels: Array<{ channelId: string; slots: string[] }> };
 
-describe('scripts/shared/live-video-refresh-channels.generated.json', () => {
+describe('shared/live-video-refresh-channels.generated.json', () => {
   it('equals the catalog (run npm run sync:live-video-channels after editing a channel entry)', () => {
     assert.equal(committedText, renderRefreshChannels(DEFAULT_CATALOG));
     assert.deepEqual(committed.channels, refreshChannels(DEFAULT_CATALOG));

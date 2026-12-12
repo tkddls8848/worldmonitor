@@ -159,7 +159,7 @@ async function downloadCandidateCsvWindow(fetchImpl = fetch) {
 // already diverged on discovery concurrency and probe timeout. CommonJS so the
 // CJS relay can require() it and the ESM seeder can import it — the same
 // arrangement scripts/seed-market-quotes.mjs uses for
-// scripts/shared/notification-dedup.cjs.
+// shared/notification-dedup.cjs.
 
 // A candidate release is far thinner than the annual, so 3 pages of 1000 covers
 // a whole release with room to spare today (26.0.6 = 1795 events / 2 pages).

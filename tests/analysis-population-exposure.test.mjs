@@ -18,7 +18,7 @@ import { resolveCountryCode } from '../shared/country-code-resolve.ts';
 import { getPopulationExposure } from '../server/worldmonitor/displacement/v1/get-population-exposure.ts';
 import { enrichEventsWithExposure, exposureEventCountry } from '../src/services/population-exposure.ts';
 import { normalizeAcledProtestEvents } from '../scripts/seed-unrest-events.mjs';
-import ucdpCandidate from '../scripts/shared/ucdp-candidate.cjs';
+import ucdpCandidate from '../shared/ucdp-candidate.cjs';
 import {
   Z_THRESHOLD_LOW,
   Z_THRESHOLD_MEDIUM,

@@ -41,7 +41,7 @@ import {
   parseAdditionalRate,
   parseEffectiveWindow,
   usHtsCoverageKey as seedCoverageKey,
-} from '../scripts/shared/us-hts-chapter99.mjs';
+} from '../shared/us-hts-chapter99.mjs';
 import {
   US_HTS_CATALOG_KEY,
   US_HTS_COVERAGE_PREFIX,
@@ -65,8 +65,8 @@ import type {
 } from '../src/generated/server/worldmonitor/trade/v1/service_server';
 
 const require = createRequire(import.meta.url);
-const { countryNameToIso2 } = require('../scripts/shared/country-name-to-iso2.cjs');
-const UN_TO_ISO2 = require('../scripts/shared/un-to-iso2.json');
+const { countryNameToIso2 } = require('../shared/country-name-to-iso2.cjs');
+const UN_TO_ISO2 = require('../shared/un-to-iso2.json');
 
 const ROUTE = '/api/trade/v1/get-us-import-duty';
 const FIXTURES = resolve(import.meta.dirname, 'fixtures/us-hts');

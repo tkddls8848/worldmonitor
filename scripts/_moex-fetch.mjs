@@ -8,7 +8,7 @@
 // SELF_SIGNED_CERT_IN_CHAIN. Disabling verification or switching to http would
 // make the quote unauthenticated. This helper instead trusts exactly that one
 // root, and only for the one MOEX host: the PEM is committed beside this file
-// (scripts/shared/russian-trusted-root-ca.pem, valid until 2032-02-27) and its SHA-256
+// (shared/russian-trusted-root-ca.pem, valid until 2032-02-27) and its SHA-256
 // fingerprint is checked against MOEX_ROOT_CA_SHA256 before every use. No other
 // host is reachable through this function. It never alters process-wide TLS settings.
 
@@ -25,7 +25,7 @@ let rootPem;
 /** Load the committed root and refuse to use it if it is not the pinned certificate. */
 export function loadMoexRootCa() {
   if (rootPem) return rootPem;
-  const pem = readFileSync(new URL('./shared/russian-trusted-root-ca.pem', import.meta.url), 'utf8');
+  const pem = readFileSync(new URL('../shared/russian-trusted-root-ca.pem', import.meta.url), 'utf8');
   const fingerprint = new X509Certificate(pem).fingerprint256;
   if (fingerprint !== MOEX_ROOT_CA_SHA256) throw new Error(`Unexpected MOEX root CA ${fingerprint}`);
   rootPem = pem;

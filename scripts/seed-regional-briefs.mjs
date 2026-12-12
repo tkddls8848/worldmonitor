@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 
 import { loadEnvFile, getRedisCredentials, writeExtraKeyWithMeta } from './_seed-utils.mjs';
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
-import { REGIONS } from './shared/geography.js';
+import { REGIONS } from '../shared/geography.js';
 import { generateWeeklyBrief } from './regional-snapshot/weekly-brief.mjs';
 
 loadEnvFile(import.meta.url);

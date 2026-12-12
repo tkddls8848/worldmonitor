@@ -17,7 +17,7 @@ import {
 } from '../scripts/_orbital-change.mjs';
 import { acquisitionsFromStac, countryKey, evaluateSites, ORBITAL_SITES_KEY, siteKey, stacSearchBody } from '../scripts/_orbital-sites.mjs';
 import { makeArchiveSearch, makeFetchSites, publicationCommands } from '../scripts/seed-orbital-sites.mjs';
-import { advanceTrack, geometryKey, newTrack } from '../scripts/shared/orbital/flag-record.js';
+import { advanceTrack, geometryKey, newTrack } from '../shared/orbital/flag-record.js';
 
 const NOW = Date.parse('2026-11-13T12:00:00Z');
 const DAY_MS = 86_400_000;

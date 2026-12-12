@@ -51,7 +51,7 @@ const STATE_DEPT = {
 };
 
 const COUNTRY_CODES = [...new Set(Object.values(JSON.parse(readFileSync(
-  resolve(dirname(fileURLToPath(import.meta.url)), '../scripts/shared/country-names.json'),
+  resolve(dirname(fileURLToPath(import.meta.url)), '../shared/country-names.json'),
   'utf8',
 ))))];
 

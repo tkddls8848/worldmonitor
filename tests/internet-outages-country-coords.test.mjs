@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 
 import { COUNTRY_COORDS, mapTrafficAnomaly } from '../scripts/lib/radar-country-coords.mjs';
 
-const bboxes = JSON.parse(readFileSync(new URL('../scripts/shared/country-bboxes.json', import.meta.url), 'utf8'));
+const bboxes = JSON.parse(readFileSync(new URL('../shared/country-bboxes.json', import.meta.url), 'utf8'));
 
 describe('Cloudflare Radar country coordinates', () => {
   it('cover every country the shared bounding-box table knows', () => {

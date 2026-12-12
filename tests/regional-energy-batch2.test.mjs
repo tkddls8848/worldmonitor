@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fetchRegionalEnergyFeed, regionalEnergyContentMeta } from '../scripts/_regional-energy-source.mjs';
-import feeds from '../scripts/shared/regional-energy-feeds.json' with { type: 'json' };
+import feeds from '../shared/regional-energy-feeds.json' with { type: 'json' };
 import {
   discoverEvnPost, parseEvn,
   koremEnergySeriesUrl, koremLastDateUrl, koremCtUrls, parseKorem, KOREM_FIXED_URLS,

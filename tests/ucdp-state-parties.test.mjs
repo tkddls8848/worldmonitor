@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { actorName, statePartyIso2, parsePartyMonths } from '../scripts/shared/ucdp-state-parties.cjs';
-import { summarizeUcdpWindow } from '../scripts/shared/ucdp-candidate.cjs';
+import { actorName, statePartyIso2, parsePartyMonths } from '../shared/ucdp-state-parties.cjs';
+import { summarizeUcdpWindow } from '../shared/ucdp-candidate.cjs';
 
 it('resolves only named state governments, including UCDP historical names', () => {
   for (const [name, code] of [['Russia (Soviet Union)', 'RU'], ['Ukraine', 'UA'], ['Yemen (North Yemen)', 'YE'], ['Myanmar (Burma)', 'MM']]) {

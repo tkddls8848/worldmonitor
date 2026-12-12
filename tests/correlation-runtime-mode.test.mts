@@ -41,10 +41,7 @@ function redisResponse(result: unknown, status = 200): Response {
 }
 
 describe('#5983 correlation runtime mode contract', () => {
-  it('keeps the Railway mirror byte-identical and exposes only the three staged modes', () => {
-    const canonical = readFileSync(resolve(repoRoot, 'shared/correlation-runtime-mode.js'), 'utf8');
-    const mirror = readFileSync(resolve(repoRoot, 'scripts/shared/correlation-runtime-mode.js'), 'utf8');
-    assert.equal(mirror, canonical);
+  it('exposes only the three staged modes', () => {
     assert.deepEqual([...CORRELATION_RUNTIME_MODES], ['legacy', 'exact', 'fuzzy']);
     assert.equal(CORRELATION_RUNTIME_MODE_KEY, 'correlation:runtime-mode:v1');
     assert.equal(CORRELATION_RUNTIME_MODE_ENDPOINT, '/api/correlation-runtime-mode');
@@ -52,9 +49,8 @@ describe('#5983 correlation runtime mode contract', () => {
 
   // The edge function cannot import shared/ (each api/*.js is bundled as a
   // self-contained Vercel Edge Function), so it keeps its own copies of the key
-  // and the mode set. The byte-identical mirror guards cover shared/ <->
-  // scripts/shared/ only, so without these assertions a drifted edge copy would
-  // read the wrong control forever while every other test stayed green.
+  // and the mode set. Without these assertions a drifted edge copy would read
+  // the wrong control forever while every other test stayed green.
   it('pins the edge-local key and mode set to the canonical constants', () => {
     assert.equal(apiTesting.CORRELATION_RUNTIME_MODE_KEY, CORRELATION_RUNTIME_MODE_KEY);
     assert.deepEqual([...apiTesting.VALID_MODES].sort(), [...CORRELATION_RUNTIME_MODES].sort());

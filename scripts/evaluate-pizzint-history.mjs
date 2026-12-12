@@ -5,7 +5,7 @@ import { constants } from 'node:buffer';
 import { loadEnvFile, getRedisCredentials, redisCommand } from './_seed-utils.mjs';
 
 const require = createRequire(import.meta.url);
-const { PREFIX, PROVIDERS, RETENTION_DAYS, MAX_FIELDS, MAX_RECORD_BYTES, decodePizzintHistoryRecord, evaluatePizzintHistory } = require('./shared/pizzint-history.cjs');
+const { PREFIX, PROVIDERS, RETENTION_DAYS, MAX_FIELDS, MAX_RECORD_BYTES, decodePizzintHistoryRecord, evaluatePizzintHistory } = require('../shared/pizzint-history.cjs');
 // Derived from the writer's own bounds rather than re-typed, so raising a cap in
 // the shared module cannot silently desynchronise this reader's safety limit.
 const MAX_REPORT_RECORDS = MAX_FIELDS * (RETENTION_DAYS + 1) * PROVIDERS.length;

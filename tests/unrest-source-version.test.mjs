@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { hasAcledCredentials } from '../scripts/shared/acled-oauth.mjs';
+import { hasAcledCredentials } from '../shared/acled-oauth.mjs';
 import { unrestSourceVersion } from '../scripts/seed-unrest-events.mjs';
 
 // worldmonitor.app has no ACLED credentials, so the unrest feed is GDELT only.

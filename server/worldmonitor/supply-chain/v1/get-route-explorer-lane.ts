@@ -36,7 +36,7 @@ import { CHOKEPOINT_REGISTRY } from '../../../_shared/chokepoint-registry';
 import { BYPASS_CORRIDORS_BY_CHOKEPOINT, corridorServesOrigin } from '../../../_shared/bypass-corridors';
 import type { BypassCorridor, CargoType } from '../../../_shared/bypass-corridors';
 import { TIER_RANK } from './_insurance-tier';
-import COUNTRY_PORT_CLUSTERS from '../../../../scripts/shared/country-port-clusters.json';
+import COUNTRY_PORT_CLUSTERS from '../../../../shared/country-port-clusters.json';
 import { TRADE_ROUTES } from '../../../../src/config/trade-routes';
 import { buildLane } from '../../../../src/config/trade-route-lanes';
 import {

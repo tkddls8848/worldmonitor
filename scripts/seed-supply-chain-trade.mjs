@@ -9,7 +9,7 @@ import {
   US_HTS_ACTIVATION_KEY,
   US_HTS_CATALOG_KEY,
   usHtsCoverageKey,
-} from './shared/us-hts-chapter99.mjs';
+} from '../shared/us-hts-chapter99.mjs';
 
 loadEnvFile(import.meta.url);
 
@@ -54,7 +54,7 @@ import { readFileSync as _readFileSync } from 'node:fs';
 import { dirname as _dirname, join as _join } from 'node:path';
 import { fileURLToPath as _fileURLToPath } from 'node:url';
 const __dirname = _dirname(_fileURLToPath(import.meta.url));
-const _un2iso2 = JSON.parse(_readFileSync(_join(__dirname, 'shared', 'un-to-iso2.json'), 'utf8'));
+const _un2iso2 = JSON.parse(_readFileSync(_join(__dirname, '..', 'shared', 'un-to-iso2.json'), 'utf8'));
 
 // Populated by fetchWtoReporters() before any data fetches
 let ALL_REPORTERS = [];
@@ -1381,7 +1381,7 @@ export async function fetchUsHtsIndex() {
     htsFetch('getChapterNotes?doc=99', 90_000).then((r) => r.text()),
     htsFetch('exportList?from=9903.01.00&to=9903.99.99&format=JSON&styles=false', 90_000).then((r) => r.json()),
   ]);
-  const { countryNameToIso2 } = _require('./shared/country-name-to-iso2.cjs');
+  const { countryNameToIso2 } = _require('../shared/country-name-to-iso2.cjs');
   const index = buildUsDutyIndex({
     notesHtml,
     headingRows,

@@ -5,7 +5,7 @@
  */
 
 import { CHROME_UA, sleep, roundSparkline } from './_seed-utils.mjs';
-import { crudeOilQuoteProvenance } from './shared/oil-quote-provenance.cjs';
+import { crudeOilQuoteProvenance } from '../shared/oil-quote-provenance.cjs';
 
 export const AV_PHYSICAL_MAP = {
   'CL=F': 'WTI',

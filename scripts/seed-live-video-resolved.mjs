@@ -6,7 +6,7 @@
 // Each run reads every channel's public /live page through the Decodo proxy (scripts/lib/live-video-channel-live.mjs,
 // the resolver the daily audit also uses), validates the result (channel id matches, live, embeddable, 11-char id) and
 // publishes only `{ channelId -> { videoId, resolvedAt } }` plus counts. The channel list comes from
-// scripts/shared/live-video-refresh-channels.generated.json (npm run sync:live-video-channels), because this service
+// shared/live-video-refresh-channels.generated.json (npm run sync:live-video-channels), because this service
 // is packaged from scripts/ alone and cannot read src/.
 //
 // Merge rules against the last published map:
@@ -51,7 +51,7 @@ export const MAX_CHANNELS = 60;
 export const RESOLVE_BUDGET_MS = 3 * 60_000;
 export const RESOLVE_CONCURRENCY = 4;
 const TTL_SECONDS = 7 * 24 * 60 * 60;
-const CHANNELS_FILE = new URL('./shared/live-video-refresh-channels.generated.json', import.meta.url);
+const CHANNELS_FILE = new URL('../shared/live-video-refresh-channels.generated.json', import.meta.url);
 
 const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;

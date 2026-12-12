@@ -15,7 +15,7 @@ import {
   WILDFIRE_FIRES_SUMMARY_ACTIVATION_KEY,
   WILDFIRE_FIRES_SUMMARY_KEY,
   WILDFIRE_FIRES_SUMMARY_META_KEY,
-} from './shared/wildfire-fires-summary.mjs';
+} from '../shared/wildfire-fires-summary.mjs';
 import {
   fetchCwfisFires,
   CWFIS_SNAPSHOT_TTL_SECONDS,

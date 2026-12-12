@@ -2,11 +2,11 @@
 
 import { createRequire } from 'node:module';
 // #4919: story similarity is delegated to the shared story-identity
-// module (scripts/shared mirror — same rootDirectory=scripts reason as
+// module (shared mirror — same rootDirectory=scripts reason as
 // the JSON requires below). The local Jaccard-0.5 matcher this file
 // carried was one of three inconsistent "same story?" answers in the
 // codebase; all three now share ONE definition and threshold.
-import { clusterTexts } from './shared/story-identity.js';
+import { clusterTexts } from '../shared/story-identity.js';
 // #6428: corroboration is a claim about PUBLISHERS, and cluster.sources holds
 // feed labels. Nine BBC editions are one publisher; the resolver collapses
 // them, and fails closed (unmapped label = its own family) so a new feed can
@@ -16,16 +16,13 @@ import {
   countPublisherFamilies,
   publisherFamiliesFor,
   publisherFamilyFor,
-} from './shared/publisher-families.js';
+} from '../shared/publisher-families.js';
 // #9095: outlets outside the curated map that run the same copy count once.
-import { detectSyndication } from './shared/syndication.js';
+import { detectSyndication } from '../shared/syndication.js';
 
 const require = createRequire(import.meta.url);
-const SOURCE_TIERS = require('./shared/source-tiers.json');
-// scripts/shared/ mirror (NOT ../shared/): seed-insights.mjs deploys via
-// nixpacks with rootDirectory=scripts, so the repo-root shared/ folder
-// is not in the container. Matches the SOURCE_TIERS pattern above.
-const DIPLOMACY_KEYWORDS_DATA = require('./shared/diplomacy-keywords.json');
+const SOURCE_TIERS = require('../shared/source-tiers.json');
+const DIPLOMACY_KEYWORDS_DATA = require('../shared/diplomacy-keywords.json');
 
 const ENTITY_CORROBORATION_WINDOW_MS = 24 * 60 * 60 * 1000;
 

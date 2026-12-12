@@ -7,7 +7,7 @@ import { readRegionalEnergyBackoffs } from './_regional-energy-backoff.mjs';
 // Regional grid and fuel feeds (#9842, #9893, #10051). They run in their own service so the
 // daily energy-sources bundle keeps its cadence, and so a failing government
 // host retries only on this service's ticks. Each section keeps its own
-// interval gate; tests pin this array to scripts/shared/regional-energy-feeds.json.
+// interval gate; tests pin this array to shared/regional-energy-feeds.json.
 const SECTIONS = [
   { label: 'Regional-Energy-pgcb', script: 'seed-regional-energy-pgcb.mjs', seedMetaKey: 'energy:regional-pgcb', canonicalKey: 'energy:regional:pgcb:v1', completionMetaKey: 'seed-completion:energy:regional-pgcb', expectedSourceVersion: 'regional-energy-pgcb-v1', intervalMs: 3600000, timeoutMs: 120_000 },
   { label: 'Regional-Energy-petrobangla', script: 'seed-regional-energy-petrobangla.mjs', seedMetaKey: 'energy:regional-petrobangla', canonicalKey: 'energy:regional:petrobangla:v1', completionMetaKey: 'seed-completion:energy:regional-petrobangla', expectedSourceVersion: 'regional-energy-petrobangla-v1', intervalMs: 86400000, timeoutMs: 120_000 },

@@ -239,7 +239,7 @@ function compileCountrySearchMatcher(
 async function loadCountrySearchIndex(country: string, countryCode: string): Promise<CountrySearchIndex> {
   const [{ default: countryCodes }, { default: predictionCountryLanguage }] = await Promise.all([
     import('../../../scripts/data/country-codes.json'),
-    import('../../../scripts/shared/prediction-country-language.json'),
+    import('../../../shared/prediction-country-language.json'),
   ]);
   const countryMetadata = countryCodes as Record<string, CountryMetadata>;
   const languageFile = predictionCountryLanguage as PredictionCountryLanguageFile;

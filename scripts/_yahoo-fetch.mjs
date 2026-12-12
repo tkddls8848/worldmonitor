@@ -27,9 +27,9 @@
 // scripts/_open-meteo-archive.mjs cascade pattern.
 
 import { CHROME_UA, sleep, resolveProxy, curlFetch, parseYahooChart, roundSparkline } from './_seed-utils.mjs';
-import { PREVIOUS_SESSION_CHART_QUERY, awaitsSessionOpen, previousSessionClose } from './shared/yahoo-closed-session.cjs';
-import { crudeOilQuoteProvenance } from './shared/oil-quote-provenance.cjs';
-import { SPARKLINE_HISTORY_QUERY, SPARKLINE_HISTORY_RETRY_SECONDS, buildQuoteSparkline } from './shared/quote-sparkline.cjs';
+import { PREVIOUS_SESSION_CHART_QUERY, awaitsSessionOpen, previousSessionClose } from '../shared/yahoo-closed-session.cjs';
+import { crudeOilQuoteProvenance } from '../shared/oil-quote-provenance.cjs';
+import { SPARKLINE_HISTORY_QUERY, SPARKLINE_HISTORY_RETRY_SECONDS, buildQuoteSparkline } from '../shared/quote-sparkline.cjs';
 
 const RETRYABLE_STATUSES = new Set([429, 503]);
 const MAX_RETRY_AFTER_MS = 60_000;

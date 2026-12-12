@@ -26,7 +26,7 @@ import {
 } from './_actor-actions.mjs';
 
 const require = createRequire(import.meta.url);
-const { countryNameToIso2 } = require('./shared/country-name-to-iso2.cjs');
+const { countryNameToIso2 } = require('../shared/country-name-to-iso2.cjs');
 
 export const GLOBAL_POLICY_KEY = 'policy:global-actions:v1';
 export const DAY = 86_400_000;

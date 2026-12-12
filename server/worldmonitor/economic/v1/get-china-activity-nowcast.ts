@@ -24,7 +24,7 @@ import {
   NO2_ACTIVITY_KEY,
   composeRegions,
   validateNo2ActivityDataset,
-} from '../../../../scripts/shared/no2-activity.mjs';
+} from '../../../../shared/no2-activity.mjs';
 import { cachedFetchJsonWithMeta, getCachedJsonBatch } from '../../../_shared/redis';
 import { CHINA_ACTIVITY_NOWCAST_KEY } from '../../../_shared/cache-keys';
 import { resolveChinaCorridorSnapshot } from '../../supply-chain/v1/get-china-corridor-control-towers';

@@ -15,7 +15,7 @@ import {
 loadEnvFile(import.meta.url);
 
 const require = createRequire(import.meta.url);
-const SUPPLY_VULNERABILITY_COMMODITIES = require('./shared/supply-vulnerability-commodities.json');
+const SUPPLY_VULNERABILITY_COMMODITIES = require('../shared/supply-vulnerability-commodities.json');
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -70,7 +70,7 @@ const CHOKEPOINT_REGISTRY = [
 // ── Load country-port-clusters ────────────────────────────────────────────────
 
 /** @type {Record<string, {nearestRouteIds: string[], coastSide: string}>} */
-const COUNTRY_PORT_CLUSTERS = require('./shared/country-port-clusters.json');
+const COUNTRY_PORT_CLUSTERS = require('../shared/country-port-clusters.json');
 
 // The country universe this seeder writes for. Derived from static config, so it is
 // knowable even when a run fails — writeMeta() publishes it on every path so a failed

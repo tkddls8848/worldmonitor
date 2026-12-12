@@ -10,16 +10,14 @@ import {
   ENERGY_IMPORT_SOURCE_KEY,
   readAuditedImportObservation,
 } from './_energy-import-aggregate.mjs';
-// Use scripts/shared mirror (not repo-root shared/): Railway service has
-// rootDirectory=scripts so ../../shared/ escapes the deploy root. See #2954.
 import {
   getRegionCountries,
   getRegionCorridors,
   countryCriticality,
   REGIONS,
   isSignalInRegion,
-} from '../shared/geography.js';
-import iso3ToIso2Raw from '../shared/iso3-to-iso2.json' with { type: 'json' };
+} from '../../shared/geography.js';
+import iso3ToIso2Raw from '../../shared/iso3-to-iso2.json' with { type: 'json' };
 
 /** @type {Record<string, string>} */
 const ISO3_TO_ISO2 = iso3ToIso2Raw;

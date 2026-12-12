@@ -1,5 +1,5 @@
 // Types for tests/helpers/mcp-pro-deps.mjs so e2e/*.ts consumers stay covered
-// by `npm run typecheck:e2e`. Mirrors the scripts/shared/comtrade.d.mts
+// by `npm run typecheck:e2e`. Mirrors the shared/comtrade.d.mts
 // precedent.
 
 export declare const PRO_USER_ID: 'user_pro_xyz';

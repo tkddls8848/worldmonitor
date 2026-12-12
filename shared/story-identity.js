@@ -36,10 +36,6 @@ import { sha256 } from '@noble/hashes/sha256';
  * consumer. Known hard limit either way: two events differing by one
  * token ("12th sanctions package" vs "13th sanctions package") are not
  * separable by similarity alone; the 96h ingest window bounds the damage.
- *
- * Mirrored byte-for-byte to scripts/shared/story-identity.js (enforced by
- * tests/scripts-shared-mirror.test.mjs — Railway seed bundles deploy with
- * rootDirectory=scripts and cannot see repo-root shared/).
  */
 
 const DIM = 512;

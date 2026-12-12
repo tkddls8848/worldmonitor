@@ -1,7 +1,7 @@
 // Country rollups built by the real site seeder from flag records folded by the real change
 // lifecycle, so readers are tested against what the seeder publishes.
 import { buildCountryRollup, buildSiteRecord, evaluateSites, planPublication } from '../../scripts/_orbital-sites.mjs';
-import { advanceTrack, FLAG_SCHEMA, FLAG_WORDING, geometryKey, newTrack, siteFlagState } from '../../scripts/shared/orbital/flag-record.js';
+import { advanceTrack, FLAG_SCHEMA, FLAG_WORDING, geometryKey, newTrack, siteFlagState } from '../../shared/orbital/flag-record.js';
 
 const GEOMETRY = { constellation: 'sentinel-1', relativeOrbit: 28, orbitState: 'descending', mode: 'IW', polarizations: ['VH', 'VV'] };
 const DAY_MS = 86_400_000;

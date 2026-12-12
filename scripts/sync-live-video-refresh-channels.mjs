@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes scripts/shared/live-video-refresh-channels.generated.json: every YouTube channel a live video catalog slot
+// Writes shared/live-video-refresh-channels.generated.json: every YouTube channel a live video catalog slot
 // lists (canaries excluded), for the seed-live-video-resolved Railway cron. That service is packaged from scripts/
 // alone and runs plain Node, so it cannot read src/config/live-video-sources.ts; this file is its copy of the list.
 // Run with: npm run sync:live-video-channels (writes) or npm run sync:live-video-channels:check (CI gate).
@@ -12,7 +12,7 @@ import { refreshChannels } from './lib/live-video-refresh.mjs';
 import { isMainModule } from './lib/main-module.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const REFRESH_CHANNELS_FILE = resolve(root, 'scripts/shared/live-video-refresh-channels.generated.json');
+export const REFRESH_CHANNELS_FILE = resolve(root, 'shared/live-video-refresh-channels.generated.json');
 const GENERATED_FROM = 'src/config/live-video-sources.ts';
 
 /** The generated file's exact text for `catalog`. */

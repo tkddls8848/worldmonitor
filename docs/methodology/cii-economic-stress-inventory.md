@@ -95,7 +95,7 @@ The FX-history missing countries are: US, RU, IR, KP, DE, FR, SY, YE, MM, VE, CU
 
 ## Food-price source inventory
 
-The registry is `scripts/shared/food-price-sources.json`. Keys are `economic:food-prices:<id>:v1`. Maximum age is the registry's content-age budget, not a claim of publisher release lag. Latest observation is from the read above; country briefs can have a reference date without any numeric price observations. All rows carry the same licence caveat in the next section unless their provider's ledger entry says otherwise.
+The registry is `shared/food-price-sources.json`. Keys are `economic:food-prices:<id>:v1`. Maximum age is the registry's content-age budget, not a claim of publisher release lag. Latest observation is from the read above; country briefs can have a reference date without any numeric price observations. All rows carry the same licence caveat in the next section unless their provider's ledger entry says otherwise.
 
 `mergeFoodSnapshot` in `scripts/lib/food-prices-seed.mjs` calls `mergeHistory` in `scripts/lib/food-prices.mjs`. It drops observations older than 14 days before the newest incoming observation. A long cache TTL does not extend this history: monthly sources normally retain only one observation period, and these keys cannot supply a 90-day price change without a separately approved retention change.
 

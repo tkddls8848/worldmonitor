@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { loadEnvFile, runSeed, CHROME_UA, verifySeedKey, loadSharedConfig } from './_seed-utils.mjs';
-import { extractCountryCode } from './shared/geo-extract.mjs';
+import { extractCountryCode } from '../shared/geo-extract.mjs';
 import { projectNaturalEventsRetention } from './_natural-events-dashboard.mjs';
 import { countryCentroid } from './lib/country-centroid.mjs';
 import { readFileSync } from 'node:fs';

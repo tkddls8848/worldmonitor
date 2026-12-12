@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { aircraftRegistrationCountry } from '../scripts/shared/aircraft-registration-country.mjs';
+import { aircraftRegistrationCountry } from '../shared/aircraft-registration-country.mjs';
 
 describe('aircraftRegistrationCountry', () => {
   it('maps OFAC tail numbers to their state of registry', () => {

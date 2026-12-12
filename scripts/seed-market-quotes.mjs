@@ -5,14 +5,14 @@ import { fetchYahooJson, fetchYahooQuoteChart } from './_yahoo-fetch.mjs';
 import { buildCountryStockIndexSnapshot, countryStockIndexKey } from './_country-stock-index.mjs';
 import { loadCountryStockIndexes } from './_country-stock-index-registry.mjs';
 import { MOEX_SOURCE, fetchMoexCountryStockIndexSnapshot } from './_country-stock-index-moex.mjs';
-import { getUsEquitySession, isMultiMarketEquityTradingDay } from './shared/market-hours.cjs';
-import { mergeLastGoodQuotes, resolveMergedQuotesAsOf } from './shared/market-quote-refresh.cjs';
-import { countCatalogFreshQuotes, loadMarketSeedUniverse } from './shared/market-seed-universe.cjs';
+import { getUsEquitySession, isMultiMarketEquityTradingDay } from '../shared/market-hours.cjs';
+import { mergeLastGoodQuotes, resolveMergedQuotesAsOf } from '../shared/market-quote-refresh.cjs';
+import { countCatalogFreshQuotes, loadMarketSeedUniverse } from '../shared/market-seed-universe.cjs';
 import {
   authorizedProvidersMissingReason,
   fetchAuthorizedEquityQuotes,
   hasSufficientFreshQuoteCoverage,
-} from './shared/market-quote-provider.mjs';
+} from './lib/market-quote-provider.mjs';
 
 const stocksConfig = loadSharedConfig('stocks.json');
 

@@ -15,7 +15,7 @@
 // Daily collection requires EARTHDATA_TOKEN. Dry runs never publish or write series.
 
 import { isMainModule } from './lib/main-module.mjs';
-import { pointInRing } from './shared/point-in-ring.mjs';
+import { pointInRing } from '../shared/point-in-ring.mjs';
 import {
   allSettledWithConcurrency,
   getRedisCredentials,
@@ -44,7 +44,7 @@ import {
   isHolidayMasked,
   signalFor,
   validateNo2ActivityDataset,
-} from './shared/no2-activity.mjs';
+} from '../shared/no2-activity.mjs';
 
 const CMR_GRANULES_URL = 'https://cmr.earthdata.nasa.gov/search/granules.json';
 const OPENDAP_ORIGIN = 'https://opendap.earthdata.nasa.gov';

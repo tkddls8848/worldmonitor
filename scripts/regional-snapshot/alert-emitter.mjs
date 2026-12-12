@@ -39,7 +39,7 @@
 // touching the network.
 
 import { getRedisCredentials } from '../_seed-utils.mjs';
-import notificationDedup from '../shared/notification-dedup.cjs';
+import notificationDedup from '../../shared/notification-dedup.cjs';
 
 const {
   classifySetNxResult,

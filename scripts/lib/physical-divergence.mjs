@@ -2,12 +2,12 @@ import {
   isPhysicalDivergenceDate,
   isPhysicalDivergenceInstant,
   physicalDivergenceStaleReason,
-} from '../shared/physical-divergence-staleness.js';
+} from '../../shared/physical-divergence-staleness.js';
 import {
   PHYSICAL_DIVERGENCE_CONTRACT,
   buildPhysicalStressComposite,
   physicalDivergenceStateForFreshnessReason,
-} from '../shared/physical-divergence-contract.js';
+} from '../../shared/physical-divergence-contract.js';
 
 export const METHODOLOGY_VERSION = PHYSICAL_DIVERGENCE_CONTRACT.methodologyVersion;
 export const HISTORY_LIMIT = PHYSICAL_DIVERGENCE_CONTRACT.history.retainedPoints;

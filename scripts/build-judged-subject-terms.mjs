@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds scripts/shared/judged-subject-terms.json: the words a headline uses for
+// Builds shared/judged-subject-terms.json: the words a headline uses for
 // every subject a judged forecast can name (#8990). The judged resolver shows a
 // judge only items that match the forecast's subject, so this table decides
 // what evidence exists for a question.
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { countryMentionTerms } from '../shared/country-mention.js';
 import { normalizeSubjectText as normalize } from './_forecast-subject.mjs';
 
-const OUTPUT = fileURLToPath(new URL('./shared/judged-subject-terms.json', import.meta.url));
+const OUTPUT = fileURLToPath(new URL('../shared/judged-subject-terms.json', import.meta.url));
 const COUNTRY_NAMES = JSON.parse(readFileSync(new URL('../shared/country-names.json', import.meta.url), 'utf8'));
 const COUNTRY_CODES = JSON.parse(readFileSync(new URL('./data/country-codes.json', import.meta.url), 'utf8'));
 
@@ -168,7 +168,7 @@ async function main() {
   if (process.argv.includes('--check')) {
     const current = readFileSync(OUTPUT, 'utf8');
     if (current !== text) {
-      console.error('scripts/shared/judged-subject-terms.json is stale; run node scripts/build-judged-subject-terms.mjs');
+      console.error('shared/judged-subject-terms.json is stale; run node scripts/build-judged-subject-terms.mjs');
       process.exit(1);
     }
     console.log('judged-subject-terms.json is current');

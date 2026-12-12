@@ -50,15 +50,14 @@ import {
   monthDays,
   monthRange,
   shiftMonth,
-} from './shared/oil-trade-windows.js';
-// The scripts/shared mirror: Railway packages scripts/ only (#3811).
-import { PRE_CRISIS_WINDOW } from './shared/hormuz-crisis.js';
+} from '../shared/oil-trade-windows.js';
+import { PRE_CRISIS_WINDOW } from '../shared/hormuz-crisis.js';
 import { createRequire } from 'node:module';
 
 loadEnvFile(import.meta.url);
 
 /** @type {Record<string, string>} */
-const ISO3_TO_ISO2 = createRequire(import.meta.url)('./shared/iso3-to-iso2.json');
+const ISO3_TO_ISO2 = createRequire(import.meta.url)('../shared/iso3-to-iso2.json');
 
 export const OIL_TRADE_CANONICAL_KEY = 'energy:oil-trade-series:v1';
 export const OIL_TRADE_ACTIVATION_KEY = 'seed-activated:energy:oil-trade-series';

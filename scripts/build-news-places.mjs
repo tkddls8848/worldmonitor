@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Regenerates scripts/shared/news-places.json: place name -> ISO2, used to credit a
+// Regenerates shared/news-places.json: place name -> ISO2, used to credit a
 // headline to the country of a city or region it names ("Drone strike on Kharkiv",
 // "Missile hits Dammam airport") when the headline names no country.
 //
@@ -20,8 +20,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const SOURCE = new URL('./data/outbreak-places.json', import.meta.url);
-const COUNTRY_NAMES = new URL('./shared/country-names.json', import.meta.url);
-const TARGET = new URL('./shared/news-places.json', import.meta.url);
+const COUNTRY_NAMES = new URL('../shared/country-names.json', import.meta.url);
+const TARGET = new URL('../shared/news-places.json', import.meta.url);
 
 const EXCLUDED_NAMES = new Set([
   'duma', 'reading', 'warren', 'split', 'mobile', 'surprise', 'independence', 'nice',
@@ -72,7 +72,7 @@ function buildPlaces() {
 const next = `${JSON.stringify(buildPlaces(), null, 0)}\n`;
 if (check) {
   if (readFileSync(TARGET, 'utf8') !== next) {
-    console.error('scripts/shared/news-places.json is stale: run node scripts/build-news-places.mjs');
+    console.error('shared/news-places.json is stale: run node scripts/build-news-places.mjs');
     process.exit(1);
   }
 } else {

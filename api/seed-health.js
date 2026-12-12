@@ -169,7 +169,7 @@ const SEED_DOMAINS = {
   // 60d static-ref bundle (intervalMin*2 = 120d, matching api/health.js maxStaleMin).
   // minRecordCount tracks minStagedCommodities() in scripts/seed-mineral-production.mjs
   // (ceil(14 * 0.7)); api/ cannot import from scripts/, so bump both together when
-  // scripts/shared/mineral-commodities.json gains or loses a commodity.
+  // shared/mineral-commodities.json gains or loses a commodity.
   'supply-chain:mineral-production': { key: 'seed-meta:supply-chain:mineral-production', intervalMin: 86400, minRecordCount: 10 },
   'prediction:markets': {
     key: 'seed-meta:prediction:markets',

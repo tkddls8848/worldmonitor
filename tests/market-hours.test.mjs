@@ -1,5 +1,5 @@
 // #4922d: market-hours awareness — shared US-equity session helper
-// (scripts/shared/market-hours.cjs), its server-side TS twin, and the
+// (shared/market-hours.cjs), its server-side TS twin, and the
 // closed-market seeding gates in seed-market-quotes.mjs / personal-providers.cjs.
 //
 // Every session assertion passes an EXPLICIT Date — never wall-clock.
@@ -16,7 +16,7 @@ import {
   isUsEquityMarketOpen,
   isUsEquityTradingDay,
   isMultiMarketEquityTradingDay,
-} from '../scripts/shared/market-hours.cjs';
+} from '../shared/market-hours.cjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const readSrc = (rel) => readFileSync(resolve(root, rel), 'utf-8');
@@ -109,21 +109,21 @@ describe('server TS twin stays in lockstep with the .cjs helper', () => {
   });
 
   it('both files carry the same session-boundary markers', () => {
-    const cjs = readSrc('scripts/shared/market-hours.cjs');
+    const cjs = readSrc('shared/market-hours.cjs');
     const ts = readSrc('server/worldmonitor/market/v1/analyze-stock.ts');
     for (const marker of ["'09:30'", "'16:00'", "'04:00'", "'20:00'", "'13:00'", "'17:00'"]) {
       // markers live in a boundary comment adjacent to the constants
       assert.ok(cjs.includes(marker.slice(1, -1)), `cjs missing boundary marker ${marker}`);
       assert.ok(ts.includes(marker.slice(1, -1)), `ts missing boundary marker ${marker}`);
     }
-    assert.match(ts, /scripts\/shared\/market-hours\.cjs/, 'ts twin must cross-reference the cjs source of truth');
+    assert.match(ts, /shared\/market-hours\.cjs/, 'ts twin must cross-reference the cjs source of truth');
   });
 });
 
 describe('closed-market seeding gates (source-textual, #4922d)', () => {
   it('seed-market-quotes skips upstream fetch on non-trading days and reuses the exit-75 TTL machinery', () => {
     const src = readSrc('scripts/seed-market-quotes.mjs');
-    assert.match(src, /from '\.\/shared\/market-hours\.cjs'/);
+    assert.match(src, /from '\.\.\/shared\/market-hours\.cjs'/);
     assert.match(src, /isMultiMarketEquityTradingDay\(/);
     assert.match(src, /extendExistingTtl\(/, 'must reuse the runSeed phase-1 graceful helper');
     assert.match(src, /process\.exit\(0\)/, 'closed-market skip is exit 0, never 75');

@@ -1,5 +1,5 @@
 import { CHOKEPOINT_REGISTRY } from '../../../../src/config/chokepoint-registry';
-import COUNTRY_PORT_CLUSTERS from '../../../../scripts/shared/country-port-clusters.json';
+import COUNTRY_PORT_CLUSTERS from '../../../../shared/country-port-clusters.json';
 
 interface PortClusterEntry {
   nearestRouteIds: string[];

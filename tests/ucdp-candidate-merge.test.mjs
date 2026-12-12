@@ -15,7 +15,7 @@ const {
   fetchCandidatePages,
   capWithAnnualFloor,
   candidateContentMeta,
-} = require('../scripts/shared/ucdp-candidate.cjs');
+} = require('../shared/ucdp-candidate.cjs');
 
 const MAX_EVENTS = 2000;
 
@@ -269,7 +269,7 @@ describe('both UCDP writers share the candidate implementation', () => {
   });
 
   it('both writers load the shared module', () => {
-    assert.match(cron, /from '\.\/shared\/ucdp-candidate\.cjs'/);
+    assert.match(cron, /from '\.\.\/shared\/ucdp-candidate\.cjs'/);
   });
 
   it('the cron preserves last-good data BEFORE merging a candidate', () => {

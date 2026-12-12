@@ -23,7 +23,7 @@ import countryCentroids from './data/country-centroids.json' with { type: 'json'
 loadEnvFile(import.meta.url);
 
 const require = createRequire(import.meta.url);
-const { countryNameToIso2 } = require('./shared/country-name-to-iso2.cjs');
+const { countryNameToIso2 } = require('../shared/country-name-to-iso2.cjs');
 
 export const ARRIVALS_CANONICAL_KEY = 'displacement:cross-border:v1';
 export const ARRIVALS_ACTIVATION_KEY = 'seed-activated:displacement:cross-border';

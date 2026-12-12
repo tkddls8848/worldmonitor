@@ -129,7 +129,7 @@ describe('N2 subject matching: word boundaries, collisions and recall', () => {
   });
 
   it('commits the table the generator builds', () => {
-    const committed = readFileSync(new URL('../scripts/shared/judged-subject-terms.json', import.meta.url), 'utf8');
+    const committed = readFileSync(new URL('../shared/judged-subject-terms.json', import.meta.url), 'utf8');
     assert.equal(committed, `${JSON.stringify(buildJudgedSubjectTerms(), null, 1)}\n`);
   });
 });

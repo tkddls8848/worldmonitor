@@ -1,6 +1,6 @@
 import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 import majorConfig from '../shared/world-overview-config.json' with { type: 'json' };
-import legacyPairs from './shared/gdelt-tension-pairs.json' with { type: 'json' };
+import legacyPairs from '../shared/gdelt-tension-pairs.json' with { type: 'json' };
 import { addDays, pairKey } from '../shared/world-overview.js';
 import { GDELT_PUBLICATION_LEAD_MS, gdeltTimestampToMs } from './_conflict-gdelt-bulk.mjs';
 

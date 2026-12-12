@@ -1,4 +1,4 @@
-import { toSeedQuote } from '../../scripts/shared/market-quote-provider.mjs';
+import { toSeedQuote } from '../../scripts/lib/market-quote-provider.mjs';
 import { buildPhysicalPremiumPayload } from '../../scripts/seed-physical-premiums.mjs';
 import {
   METHODOLOGY_VERSION,

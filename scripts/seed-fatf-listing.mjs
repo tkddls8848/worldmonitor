@@ -19,7 +19,7 @@
 import { gunzipSync, inflateSync, brotliDecompressSync } from 'node:zlib';
 import { loadEnvFile, CHROME_UA, runSeed, resolveProxyForConnect, httpsProxyFetchRaw, describeErr } from './_seed-utils.mjs';
 import { decodeHtmlEntities } from './_html-entities.mjs';
-import countryNames from './shared/country-names.json' with { type: 'json' };
+import countryNames from '../shared/country-names.json' with { type: 'json' };
 
 loadEnvFile(import.meta.url);
 

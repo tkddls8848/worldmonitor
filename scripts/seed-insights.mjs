@@ -24,9 +24,9 @@ import {
   DIPLOMACY_KEYWORDS,
   ENTITY_BIGRAMS,
 } from './_clustering.mjs';
-import { MIN_CORROBORATING_PUBLISHERS } from './shared/publisher-families.js';
-import { isAcceptableDigest } from './shared/digest-acceptance.mjs';
-import { extractStoryCountries } from './shared/geo-extract.mjs';
+import { MIN_CORROBORATING_PUBLISHERS } from '../shared/publisher-families.js';
+import { isAcceptableDigest } from '../shared/digest-acceptance.mjs';
+import { extractStoryCountries } from '../shared/geo-extract.mjs';
 import { buildChinaNewsCoverage } from './_china-news-coverage.mjs';
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
 import {
@@ -61,14 +61,7 @@ import {
   OPENROUTER_FREE_PRIMARY_MODEL,
   OPENROUTER_PROVIDER_ROUTING,
 } from './_llm-model-timeouts.mjs';
-// Import from the scripts mirror (`scripts/shared/`) — NOT the repo-root
-// `shared/`. Railway services with nixpacks `rootDirectory=scripts` only
-// package files under scripts/; a `../shared/` import resolves to
-// `/shared/...` at runtime which is absent in the container and crashes
-// the seeder on startup. The local pattern is the `./shared/geo-extract.mjs`
-// line above. PR #3836 review caught this. See skill
-// railway-deploy-gotchas/reference/nixpacks-root-dir-scripts-cross-dir-import-escape.
-import { validateNoHallucinatedProperNouns, validateNoHallucinatedStatusQualifiers } from './shared/brief-llm-core.js';
+import { validateNoHallucinatedProperNouns, validateNoHallucinatedStatusQualifiers } from '../shared/brief-llm-core.js';
 
 // Hallucination validator rollout mode (PR-2 of brief-content-quality
 // regressions). `shadow` = log violations to Sentry but ship the LLM

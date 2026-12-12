@@ -7,7 +7,7 @@ import { spec } from 'node:test/reporters';
 import { parseArgs } from 'node:util';
 import { isMainModule } from './lib/main-module.mjs';
 
-const timingPath = new URL('./shared/data-test-durations.json', import.meta.url);
+const timingPath = new URL('../shared/data-test-durations.json', import.meta.url);
 
 // CI builds dist/ once, in the unit-built-output job, instead of in every unit
 // shard. A suite goes to that job when its source names the built trees or the

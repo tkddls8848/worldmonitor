@@ -1,5 +1,5 @@
 import { extractFirstJsonObject } from './_llm-json.mjs';
-import { extractStoryCountries } from './shared/geo-extract.mjs';
+import { extractStoryCountries } from '../shared/geo-extract.mjs';
 import iso2ToIso3 from '../shared/iso2-to-iso3.json' with { type: 'json' };
 import { addDays, AI_RELATION_KINDS, KIND_DEFAULT_FIELD, WORLD_FIELDS, kstDate, kstHour, pairKey, relationMatchKey } from '../shared/world-overview.js';
 

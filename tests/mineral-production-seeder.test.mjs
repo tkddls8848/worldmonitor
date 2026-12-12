@@ -9,7 +9,7 @@ import {
   pickUsgsMcsCsvFromCatalog,
   validateFn,
 } from '../scripts/seed-mineral-production.mjs';
-import { loadMineralVocab } from '../scripts/shared/mineral-production-parse.mjs';
+import { loadMineralVocab } from '../shared/mineral-production-parse.mjs';
 
 describe('seed-mineral-production wiring', () => {
   it('publishes the issue-specified Redis key', () => {

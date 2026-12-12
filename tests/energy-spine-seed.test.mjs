@@ -198,7 +198,7 @@ describe('buildSpineEntry — full data', () => {
 
   it('does not carry an inline IN/TW Comtrade reporter-code map', () => {
     assert.ok(
-      seedSrc.includes("require('./shared/comtrade-reporter-overrides.json')"),
+      seedSrc.includes("require('../shared/comtrade-reporter-overrides.json')"),
       'seed-energy-spine must read the shared reporter override file',
     );
     assert.doesNotMatch(

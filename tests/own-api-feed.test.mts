@@ -69,7 +69,7 @@ test('a path feed is never sent to the relay', async (t) => {
 });
 
 test('the MIIT catalog feed is served by the fork\'s own /api/miit-news', () => {
-  for (const file of ['shared/news-catalog.json', 'scripts/shared/news-catalog.json']) {
+  for (const file of ['shared/news-catalog.json']) {
     const catalog = JSON.parse(readFileSync(file, 'utf8'));
     const miit = catalog.feeds.find((feed: { name: string }) => feed.name === 'MIIT (China)');
     assert.equal(miit.url, '/api/miit-news', file);

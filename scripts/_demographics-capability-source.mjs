@@ -1,8 +1,8 @@
 import Papa from 'papaparse';
 
 import { CHROME_UA, sleep } from './_seed-utils.mjs';
-import iso3ToIso2 from './shared/iso3-to-iso2.json' with { type: 'json' };
-import unToIso2 from './shared/un-to-iso2.json' with { type: 'json' };
+import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
+import unToIso2 from '../shared/un-to-iso2.json' with { type: 'json' };
 
 export const DEMOGRAPHICS_CAPABILITY_KEY = 'demographics:capability:v1';
 export const DEMOGRAPHICS_CAPABILITY_TTL_SECONDS = 30 * 24 * 60 * 60;

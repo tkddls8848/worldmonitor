@@ -6,7 +6,7 @@
 //     .js/.mjs/.cjs/.json modules it imports in scripts/, shared/, server/ and
 //     api/ (TypeScript resolution is out of scope), and
 //   - scans the server-side config of fetch targets and the server runtime:
-//     every JSON file under shared/ and scripts/shared/ (the news catalog and
+//     every JSON file under shared/ (the news catalog and
 //     its mirror), the server/ TypeScript and JavaScript sources, the
 //     scripts/local/ personal-server modules, and the api/ handlers (tracked
 //     sources; tests and gitignored build outputs are skipped),
@@ -48,7 +48,7 @@ const HEADER_VALUES = [
 // Single lines this guard does not judge, each with its reason. An entry
 // covers that one line in that one file, so the rest of the file is still
 // scanned. Every entry must still be needed (see the unused-exception check).
-const ALLOWED = [['origin', 'api/_cors.js', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"], ['origin', 'api/_cors.js', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"], ['origin', 'api/youtube/embed.js', "return sanitizeAllowedOrigin(raw, 'https://worldmonitor.app', ALLOWED_ORIGINS);"], ['origin', 'server/cors.ts', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"], ['origin', 'server/cors.ts', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"], ['user-agent', 'shared/hapi-app-identifier.json', '"email": "monitor@worldmonitor.app"'], ['user-agent', 'scripts/shared/hapi-app-identifier.json', '"email": "monitor@worldmonitor.app"'], ['documentation', 'api/brief/[userId]/[issueDate].ts', `+ '<p><a href="https://worldmonitor.app">Return to WorldMonitor</a></p>'`], ['documentation', 'server/_shared/deprecation-policy.ts', "export const DEPRECATION_POLICY_URL = 'https://www.worldmonitor.app/api-versioning.md';"], ['documentation', 'server/worldmonitor/intelligence/v1/_country-brief-evidence.ts', "const SITE_ORIGIN = 'https://www.worldmonitor.app';"], ['documentation', 'shared/agent-request-policy.json', '"hint": "Use a descriptive User-Agent and an X-WorldMonitor-Key API key. See https://www.worldmonitor.app/auth.md."'], ['documentation', 'scripts/shared/agent-request-policy.json', '"hint": "Use a descriptive User-Agent and an X-WorldMonitor-Key API key. See https://www.worldmonitor.app/auth.md."'], ['documentation', 'server/_shared/brief-render.js', `'<span class="mono">worldmonitor.app</span>' +`]];
+const ALLOWED = [['origin', 'api/_cors.js', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"], ['origin', 'api/_cors.js', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"], ['origin', 'api/youtube/embed.js', "return sanitizeAllowedOrigin(raw, 'https://worldmonitor.app', ALLOWED_ORIGINS);"], ['origin', 'server/cors.ts', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"], ['origin', 'server/cors.ts', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"], ['user-agent', 'shared/hapi-app-identifier.json', '"email": "monitor@worldmonitor.app"'], ['documentation', 'api/brief/[userId]/[issueDate].ts', `+ '<p><a href="https://worldmonitor.app">Return to WorldMonitor</a></p>'`], ['documentation', 'server/_shared/deprecation-policy.ts', "export const DEPRECATION_POLICY_URL = 'https://www.worldmonitor.app/api-versioning.md';"], ['documentation', 'server/worldmonitor/intelligence/v1/_country-brief-evidence.ts', "const SITE_ORIGIN = 'https://www.worldmonitor.app';"], ['documentation', 'shared/agent-request-policy.json', '"hint": "Use a descriptive User-Agent and an X-WorldMonitor-Key API key. See https://www.worldmonitor.app/auth.md."'], ['documentation', 'server/_shared/brief-render.js', `'<span class="mono">worldmonitor.app</span>' +`]];
 const ALLOWED_KINDS = new Set(['user-agent', 'http-referer', 'origin', 'documentation']);
 const ALLOWED_LINES = new Map();
 for (const [, file, line] of ALLOWED) {
@@ -62,9 +62,7 @@ const ATTRIBUTION_LEDGERS = new Map([
   // Generated product facts (scripts/generate-derived.mjs): the upstream
   // site's page and pricing links as marketing copy. No code fetches them.
   ['shared/product-catalog.generated.json', 'product facts: page links, never fetched'],
-  ['scripts/shared/product-catalog.generated.json', 'product facts mirror: page links, never fetched'],
   ['shared/product-facts.generated.json', 'product facts: page links, never fetched'],
-  ['scripts/shared/product-facts.generated.json', 'product facts mirror: page links, never fetched'],
 ]);
 
 const IMPORT_PATTERNS = [
@@ -168,7 +166,6 @@ function personalServerModules() {
 function serverSideConfig() {
   return [
     ...walk(path.join(ROOT, 'shared'), (name) => name.endsWith('.json')),
-    ...walk(path.join(ROOT, 'scripts', 'shared'), (name) => name.endsWith('.json')),
     ...walk(path.join(ROOT, 'server'), (name) => /\.(?:ts|js)$/.test(name) && isSource(name)),
     ...personalServerModules(),
     ...apiHandlers(),
@@ -269,7 +266,7 @@ test('the AIS relay, and every module it requires, targets no upstream operator 
 test('no server-side module or fetch-target config names the upstream operator hosts', () => {
   const files = serverSideConfig().filter((file) => !ATTRIBUTION_LEDGERS.has(rel(file)));
   const names = files.map(rel);
-  assert.ok(names.includes('shared/news-catalog.json') && names.includes('scripts/shared/news-catalog.json'), 'the news catalog and its mirror are scanned');
+  assert.ok(names.includes('shared/news-catalog.json'), 'the news catalog is scanned');
   // The digest's feed fetcher (own-API path feeds, relay fallback) is scanned.
   assert.ok(names.includes('server/worldmonitor/news/v1/list-feed-digest.ts'), 'list-feed-digest.ts is scanned');
   // server/ JavaScript (the brief magazine renderer) and the personal server's

@@ -11,7 +11,7 @@ import {
   fetchFinnhubEquityQuote,
   hasSufficientFreshQuoteCoverage,
   toSeedQuote,
-} from '../scripts/shared/market-quote-provider.mjs';
+} from '../scripts/lib/market-quote-provider.mjs';
 
 const ORIGINAL_FETCH = globalThis.fetch;
 const ORIGINAL_ENV = {

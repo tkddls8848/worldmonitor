@@ -7,7 +7,7 @@ import {
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const CLUSTERS = require('../scripts/shared/country-port-clusters.json');
+const CLUSTERS = require('../shared/country-port-clusters.json');
 
 function getCluster(iso2) {
   const c = CLUSTERS[iso2];

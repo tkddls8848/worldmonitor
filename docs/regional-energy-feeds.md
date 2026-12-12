@@ -114,7 +114,7 @@ The API returns fetch and observation instants as Unix epoch milliseconds, or
 zero when unavailable. Reporting periods retain their source calendar format.
 Licences remain unconfirmed where no data licence was established. Public access
 does not establish reuse rights. The registry is
-`scripts/shared/regional-energy-feeds.json`.
+`shared/regional-energy-feeds.json`.
 
 Observations retain source dates and units. Zero is an observed value; missing
 data has no observation. Eskom zero demand and entirely zero renewable rows are

@@ -1,4 +1,4 @@
-import { exposureLocationKey } from '../../scripts/shared/exposure-location-key.mjs';
+import { exposureLocationKey } from '../../shared/exposure-location-key.mjs';
 import { resolveCountryCode } from '../../shared/country-code-resolve';
 import type { UcdpExposureEvent } from '@/services/conflict';
 import { ucdpExposureName } from '../../shared/ucdp-display';

@@ -13,13 +13,13 @@ import {
   createEngine,
   startEmbeddedStore,
 } from '../scripts/local/embedded-store.mjs';
-import SCORECARD_ATOMIC_PUBLISH_SCRIPT from '../scripts/shared/scorecard-atomic-publish-script.cjs';
-import COUNTRY_HISTORY_WRITE_SCRIPT from '../scripts/shared/country-history-write-script.cjs';
+import SCORECARD_ATOMIC_PUBLISH_SCRIPT from '../shared/scorecard-atomic-publish-script.cjs';
+import COUNTRY_HISTORY_WRITE_SCRIPT from '../shared/country-history-write-script.cjs';
 import { publishCountrySnapshots } from '../scripts/seed-country-history.mjs';
 import * as seedUtils from '../scripts/_seed-utils.mjs';
 import { DEFAULT_COLLECTORS, collectorScript } from '../scripts/personal-collect.mjs';
 import { APPEND_HISTORY_LUA, PUBLISH_PHYSICAL_PREMIUM_LUA } from '../scripts/seed-physical-premiums.mjs';
-import pizzintHistory from '../scripts/shared/pizzint-history.cjs';
+import pizzintHistory from '../shared/pizzint-history.cjs';
 
 const TOKEN = 'embedded-store-test-token';
 

@@ -10,8 +10,8 @@ const envelopeWriter = helpers.slice(helpers.indexOf('function buildEnvelope('),
 const envelopeReader = helpers.match(/async function envelopeRead\([\s\S]*?\n  \}/)?.[0];
 assert.ok(envelopeReader, 'missing shared envelope reader');
 const producer = relay.slice(relay.indexOf('const PIZZINT_SEED_INTERVAL_MS'), relay.indexOf('return {seedSectorSummary'));
-const history = await import('../scripts/shared/pizzint-history.cjs');
-const { pizzintVenuePoint } = await import('../scripts/shared/pizzint-location.cjs');
+const history = await import('../shared/pizzint-history.cjs');
+const { pizzintVenuePoint } = await import('../shared/pizzint-location.cjs');
 const emptyResponse = {
   success: true, data: [], events: [], overall_index: 0, defcon_level: 5,
   active_spikes: 0, has_active_spikes: false, timestamp: '2026-09-25T12:09:33.653Z',

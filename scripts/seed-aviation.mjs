@@ -34,8 +34,8 @@ import {
   releaseLock,
   getRedisCredentials,
 } from './_seed-utils.mjs';
-import notificationDedup from './shared/notification-dedup.cjs';
-import countryNameMap from './shared/country-name-to-iso2.cjs';
+import notificationDedup from '../shared/notification-dedup.cjs';
+import countryNameMap from '../shared/country-name-to-iso2.cjs';
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
 import { airportNotifyLocation } from './lib/airport-notify-location.mjs';
 import { NARROW_CLOSURE_TEXT, NMS_ACTIVATION_KEY, NMS_CLOSURES_KEY, isFreshNmsClosures, mergeClosureSources } from './lib/nms-notam.mjs';

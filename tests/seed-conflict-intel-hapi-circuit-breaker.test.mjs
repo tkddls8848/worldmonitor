@@ -310,11 +310,11 @@ test('every crisis-tracker registry country reaches the HAPI aggregation filter'
 });
 
 test('the Railway deploy copy of the crisis registry stays byte-identical', () => {
-  // loadSharedConfig resolves ../shared/ first and scripts/shared/ second, so the
+  // loadSharedConfig resolves ../shared/ first and shared/ second, so the
   // seeder reads a DIFFERENT file inside the Railway image than it does locally.
   // Divergence would make coverage depend on where the seeder happens to run.
   assert.equal(
-    readFileSync(new URL('../scripts/shared/crawlable-crises.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../shared/crawlable-crises.json', import.meta.url), 'utf8'),
     readFileSync(CRISIS_REGISTRY_PATH, 'utf8'),
   );
 });

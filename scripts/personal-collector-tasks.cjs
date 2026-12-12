@@ -14,11 +14,11 @@ const {
 
 const { CHROME_UA, createPersonalRedisClient, createThrottledLogger, fetchViaProxy } = require('./_personal-provider-helpers.cjs');
 
-const { recordPizzintHistory } = require('./shared/pizzint-history.cjs');
+const { recordPizzintHistory } = require('../shared/pizzint-history.cjs');
 
-const { pizzintVenuePoint } = require('./shared/pizzint-location.cjs');
+const { pizzintVenuePoint } = require('../shared/pizzint-location.cjs');
 
-const { PREVIOUS_SESSION_CHART_QUERY, awaitsSessionOpen, previousSessionClose } = require('./shared/yahoo-closed-session.cjs');
+const { PREVIOUS_SESSION_CHART_QUERY, awaitsSessionOpen, previousSessionClose } = require('../shared/yahoo-closed-session.cjs');
 
 const { CORRIDOR_RISK_NAME_MAP, deriveCorridorRiskLevel } = require('../shared/corridor-risk.js');
 

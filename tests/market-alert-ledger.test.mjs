@@ -18,7 +18,7 @@ import {
   resolveDueEntries,
   storyMatchesEntity,
 } from '../scripts/_market-alert-ledger.mjs';
-import { MARKET_ALERT_TYPES } from '../scripts/shared/market-alert-core.js';
+import { MARKET_ALERT_TYPES } from '../shared/market-alert-core.js';
 
 const NOW = Date.UTC(2026, 9, 6, 12, 0, 0);
 const MIN = 60 * 1000;

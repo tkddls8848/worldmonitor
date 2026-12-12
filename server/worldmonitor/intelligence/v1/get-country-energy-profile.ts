@@ -4,7 +4,7 @@ import type {
   GetCountryEnergyProfileResponse,
 } from '../../../../src/generated/server/worldmonitor/intelligence/v1/service_server';
 import { ApiError } from '../../../../src/generated/server/worldmonitor/intelligence/v1/service_server';
-import jodiMeasurementFields from '../../../../scripts/shared/jodi-measurement-fields.json';
+import jodiMeasurementFields from '../../../../shared/jodi-measurement-fields.json';
 
 import { getRawJson } from '../../../_shared/redis';
 import { markNoCacheResponse, setResponseHeader } from '../../../_shared/response-headers';

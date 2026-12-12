@@ -1,4 +1,4 @@
-import feeds from '../../../../scripts/shared/regional-energy-feeds.json';
+import feeds from '../../../../shared/regional-energy-feeds.json';
 import type { RegionalEnergyFeed, RegionalEnergyObservation } from '../../../../src/generated/server/worldmonitor/intelligence/v1/service_server';
 
 function observationTime(period: unknown): number {

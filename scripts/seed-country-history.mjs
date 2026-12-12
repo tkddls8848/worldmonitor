@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { getRedisCredentials, loadEnvFile, redisCommand, withRetry, SEED_REDIS_RETRY_ATTEMPTS } from './_seed-utils.mjs';
 import { unwrapEnvelope } from './_seed-envelope-source.mjs';
-import { listRankableCountries } from './shared/rankable-universe.mjs';
+import { listRankableCountries } from '../shared/rankable-universe.mjs';
 import { wmApiBase, wmApiFetch } from './lib/personal-api.mjs';
-import COUNTRY_HISTORY_WRITE_SCRIPT from './shared/country-history-write-script.cjs';
+import COUNTRY_HISTORY_WRITE_SCRIPT from '../shared/country-history-write-script.cjs';
 
 const DAY = 86400000;
-const COUNTRY_NAMES = JSON.parse(readFileSync(new URL('./shared/country-names.json', import.meta.url), 'utf8'));
+const COUNTRY_NAMES = JSON.parse(readFileSync(new URL('../shared/country-names.json', import.meta.url), 'utf8'));
 const AMBIGUOUS_HEADLINE_NAMES = new Set(['georgia', 'jordan', 'chad', 'turkey', 'guinea', 'congo', 'republic of the congo']);
 const QUALIFIED_HEADLINE_NAMES = {
   GE: ['country of georgia', 'republic of georgia'],

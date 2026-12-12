@@ -9,7 +9,7 @@ import { loadEnvFile, CHROME_UA, runSeed, withRetry } from './_seed-utils.mjs';
 import { DAY_MIN, tokensToContentMeta } from './_content-age-helpers.mjs';
 import { getOptionalUpstashCreds, upstashCommand } from './_upstash-rest.mjs';
 import admin1Points from './data/dtm-admin1-points.json' with { type: 'json' };
-import iso3ToIso2 from './shared/iso3-to-iso2.json' with { type: 'json' };
+import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 
 loadEnvFile(import.meta.url);
 

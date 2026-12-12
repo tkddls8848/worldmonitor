@@ -2,7 +2,7 @@
 
 import { loadEnvFile, CHROME_UA, runSeed, httpsProxyFetchRaw, resolveProxyForConnect, describeErr, readSeedSnapshot, writeExtraKeyWithMeta, sleep } from './_seed-utils.mjs';
 import { isMainModule } from './_entrypoint.mjs';
-import { getAcledToken, hasAcledCredentials } from './shared/acled-oauth.mjs';
+import { getAcledToken, hasAcledCredentials } from '../shared/acled-oauth.mjs';
 import { GDELT_BULK_UNREST_KEY } from './_gdelt-bulk-contract.mjs';
 
 loadEnvFile(import.meta.url);

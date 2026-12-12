@@ -19,7 +19,7 @@ import { getRedisCredentials, loadEnvFile } from './_seed-utils.mjs';
 import { CII_FIXTURE_DIR, CII_EXPANDED_CAPTURE_TARGETS, buildCiiFixture, ciiFiresInput, publishedCiiCaptureTargets, scoreCiiFixture } from './lib/cii-fixtures.mts';
 import { CROSS_BORDER_SOURCES } from '../server/worldmonitor/displacement/v1/cross-border-data.ts';
 import { unwrapEnvelope } from '../server/_shared/seed-envelope.ts';
-import { parsePartyMonths, statePartyIso2 } from './shared/ucdp-state-parties.cjs';
+import { parsePartyMonths, statePartyIso2 } from '../shared/ucdp-state-parties.cjs';
 import { CII_COUNTRY_CODES } from '../shared/cii-weights.ts';
 import { CII_FORMULA_VERSION } from '../server/worldmonitor/intelligence/v1/_risk-config.ts';
 

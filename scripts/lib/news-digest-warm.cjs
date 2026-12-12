@@ -5,7 +5,7 @@
 // (edition, language) pair. Without this cycle a feed in a language no reader
 // requests is never fetched, so whole-catalog readers (get_media_perspective,
 // country headlines) miss it. Each cycle requests every pair in
-// scripts/shared/news-digest-warm-cells.json through the normal digest path,
+// shared/news-digest-warm-cells.json through the normal digest path,
 // so it reuses that path's fetch, row keys, guards and last-good gate.
 //
 // Lives in scripts/lib so tests can run it without booting the relay.

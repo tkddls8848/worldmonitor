@@ -2,7 +2,7 @@ import filterParamContracts from '../../../../shared/openapi-filter-param-contra
 import {
   parseWildfireFiresSummary,
   WILDFIRE_FIRES_SUMMARY_KEY,
-} from '../../../../scripts/shared/wildfire-fires-summary.mjs';
+} from '../../../../shared/wildfire-fires-summary.mjs';
 
 // ========================================================================
 // Constants
@@ -192,7 +192,7 @@ function firesContentClock(
   data: unknown,
   skewLimit: number,
 ): TemporalAnomaliesContentAge | null | undefined {
-  // The summary (scripts/shared/wildfire-fires-summary.mjs) carries the FIRMS
+  // The summary (shared/wildfire-fires-summary.mjs) carries the FIRMS
   // clock the canonical rows used to be scanned for: rows, newest/oldest
   // observation (skew-filtered by the producer at seed time) and the merge's
   // coverage flags. A present-but-unparsable summary is undatable, not absent.

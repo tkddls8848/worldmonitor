@@ -7,7 +7,7 @@
  * - listTrendingRepos (python, javascript, typescript daily)
  */
 
-import ARXIV_CATEGORIES from './shared/research-arxiv-categories.json' with { type: 'json' };
+import ARXIV_CATEGORIES from '../shared/research-arxiv-categories.json' with { type: 'json' };
 
 import { loadEnvFile, CHROME_UA, runSeed, writeExtraKeyWithMeta, sleep } from './_seed-utils.mjs';
 

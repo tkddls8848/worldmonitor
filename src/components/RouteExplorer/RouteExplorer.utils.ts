@@ -6,7 +6,7 @@
  * `feedback_panel_utils_split_for_node_test.md`).
  */
 
-import COUNTRY_PORT_CLUSTERS from '../../../scripts/shared/country-port-clusters.json';
+import COUNTRY_PORT_CLUSTERS from '../../../shared/country-port-clusters.json';
 import { toFlagEmoji } from '../../utils/country-flag';
 
 // ─── Country list ───────────────────────────────────────────────────────────

@@ -4,7 +4,7 @@ import { runSeed, loadEnvFile, CHROME_UA } from './_seed-utils.mjs';
 
 loadEnvFile(import.meta.url);
 const require = createRequire(import.meta.url);
-const pointConfig = require('./shared/eu-gas-flow-points.json');
+const pointConfig = require('../shared/eu-gas-flow-points.json');
 export const EU_GAS_FLOWS_KEY = 'energy:eu-gas-flows:v1';
 export const EU_GAS_FLOWS_TTL_SECONDS = 64800;
 const ORIGINS = ['russia', 'norway', 'northAfrica', 'lng'];

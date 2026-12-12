@@ -1,6 +1,6 @@
 // Cloudflare Radar rows carry a country code, not a position; the map places
 // them at that country's centroid. tests/internet-outages-country-coords.test.mjs
-// keeps this table in step with scripts/shared/country-bboxes.json.
+// keeps this table in step with shared/country-bboxes.json.
 
 export const COUNTRY_COORDS = {
   AF:[33.94,67.71],AL:[41.15,20.17],DZ:[28.03,1.66],AO:[-11.20,17.87],

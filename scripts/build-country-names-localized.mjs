@@ -6,7 +6,6 @@ import ISO3_TO_ISO2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 
 const OUTPUTS = [
   new URL('../shared/country-names-localized.json', import.meta.url),
-  new URL('./shared/country-names-localized.json', import.meta.url),
 ];
 
 export function supportedCountryLocales() {

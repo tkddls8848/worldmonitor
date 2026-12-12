@@ -23,7 +23,7 @@ import {
   COUNTRY_KEY_PREFIX,
   JODI_TTL,
 } from '../scripts/seed-jodi-oil.mjs';
-import { monthPeriodEnd } from '../scripts/shared/jodi-demand-change.mjs';
+import { monthPeriodEnd } from '../shared/jodi-demand-change.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURE_DIR = resolve(__dirname, 'fixtures');

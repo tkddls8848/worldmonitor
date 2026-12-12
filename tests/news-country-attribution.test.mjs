@@ -10,7 +10,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { extractCountryCode, extractCountryCodes, extractStoryCountries } from '../scripts/shared/geo-extract.mjs';
+import { extractCountryCode, extractCountryCodes, extractStoryCountries } from '../shared/geo-extract.mjs';
 
 import relay from '../scripts/lib/news-threat-countries.cjs';
 

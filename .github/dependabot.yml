@@ -10,9 +10,7 @@ updates:
 
   # Security updates only: the limit of 0 switches off routine version bumps.
   - package-ecosystem: "npm"
-    directories:
-      - "/"
-      - "/scripts"
+    directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 0

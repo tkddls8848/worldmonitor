@@ -20,7 +20,7 @@ import {
   buildChinaRowDiagnostic,
   hasFiniteMeasurementAtPaths,
   jodiDatasetContentMeta,
-} from './shared/jodi-content-age.mjs';
+} from '../shared/jodi-content-age.mjs';
 import {
   DEMAND_CHANGE_BASIS,
   DEMAND_CHANGE_UNIT,
@@ -29,12 +29,12 @@ import {
   MIN_DEMAND_CHANGE_PRODUCTS,
   monthPeriodEnd,
   shiftMonth,
-} from './shared/jodi-demand-change.mjs';
-import { CURRENT_FLOWS_WINDOW, PRE_CRISIS_WINDOW } from './shared/hormuz-crisis.js';
+} from '../shared/jodi-demand-change.mjs';
+import { CURRENT_FLOWS_WINDOW, PRE_CRISIS_WINDOW } from '../shared/hormuz-crisis.js';
 
 loadEnvFile(import.meta.url);
 const require = createRequire(import.meta.url);
-const JODI_MEASUREMENT_FIELDS = require('./shared/jodi-measurement-fields.json');
+const JODI_MEASUREMENT_FIELDS = require('../shared/jodi-measurement-fields.json');
 
 export const CANONICAL_KEY = 'energy:jodi-oil:v1:_countries';
 export const COUNTRY_KEY_PREFIX = 'energy:jodi-oil:v1:';

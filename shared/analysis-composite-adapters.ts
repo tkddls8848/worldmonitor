@@ -20,7 +20,7 @@
  * Dependency-free apart from sibling shared modules.
  */
 
-import { exposureLocationKey } from '../scripts/shared/exposure-location-key.mjs';
+import { exposureLocationKey } from './exposure-location-key.mjs';
 import type {
   AlertDigestInputs,
   AlertSeverity,

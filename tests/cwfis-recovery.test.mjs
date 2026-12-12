@@ -573,7 +573,7 @@ test('empty-result snapshot write failures preserve worldwide data without repla
 // from the same detections, with its own seed-meta and the activation marker
 // that ends the health probe's pre-rollout softening.
 test('the real seeder publishes the fires summary from the canonical set with its seed-meta and activation marker', async () => {
-  const { summarizeWildfireDetections, WILDFIRE_FIRES_SUMMARY_KEY, WILDFIRE_FIRES_SUMMARY_META_KEY, WILDFIRE_FIRES_SUMMARY_ACTIVATION_KEY } = await import('../scripts/shared/wildfire-fires-summary.mjs');
+  const { summarizeWildfireDetections, WILDFIRE_FIRES_SUMMARY_KEY, WILDFIRE_FIRES_SUMMARY_META_KEY, WILDFIRE_FIRES_SUMMARY_ACTIVATION_KEY } = await import('../shared/wildfire-fires-summary.mjs');
   const captured = runSeedFixture([], NOW, 'bc-ok');
   assert.equal(captured.status, 0, captured.output);
   const store = new Map(captured.store);

@@ -1,5 +1,5 @@
 import countryCodes from './data/country-codes.json' with { type: 'json' };
-import predictionCountryLanguage from './shared/prediction-country-language.json' with { type: 'json' };
+import predictionCountryLanguage from '../shared/prediction-country-language.json' with { type: 'json' };
 import { isExpired, shouldInclude } from './_prediction-scoring.mjs';
 
 export const COUNTRY_MARKET_LIMIT = 5;

@@ -1,4 +1,4 @@
-// The UCDP writers' trailing-window fetch (scripts/shared/ucdp-candidate.cjs):
+// The UCDP writers' trailing-window fetch (shared/ucdp-candidate.cjs):
 // the annual GED release by date plus EVERY monthly GED Candidate release,
 // against a mock of the UCDP API shaped like the live one (2026-10-23: each
 // candidate release 26.0.N holds month N of 2026 plus a few late revisions; the
@@ -18,7 +18,7 @@ const {
   fetchCandidateWindow,
   summarizeUcdpWindow,
   ANNUAL_LOOKBACK_MS,
-} = require('../scripts/shared/ucdp-candidate.cjs');
+} = require('../shared/ucdp-candidate.cjs');
 
 const DAY_MS = 86_400_000;
 const NOW = Date.UTC(2026, 9, 23);

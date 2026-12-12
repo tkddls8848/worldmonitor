@@ -54,7 +54,7 @@
 
 import { loadEnvFile, CHROME_UA, runSeed, resolveProxyForConnect, httpsProxyFetchRaw } from './_seed-utils.mjs';
 import { tokensToContentMeta, DAY_MIN } from './_content-age-helpers.mjs';
-import iso3ToIso2 from './shared/iso3-to-iso2.json' with { type: 'json' };
+import iso3ToIso2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 
 loadEnvFile(import.meta.url);
 

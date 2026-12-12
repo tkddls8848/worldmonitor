@@ -13,7 +13,7 @@
  * startCommand: node seed-bundle-regional.mjs
  *   (Railway executes from rootDirectory, so NO scripts/ prefix)
  * watchPaths: scripts/seed-bundle-regional.mjs, scripts/seed-regional-*.mjs,
- *             scripts/regional-snapshot/**, scripts/shared/**
+ *             scripts/regional-snapshot/**, shared/**
  *
  * NOTE: both sub-seeders are imported in-process (not child_process.execFile)
  * because they were explicitly refactored to throw on failure instead of

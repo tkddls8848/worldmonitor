@@ -661,7 +661,7 @@ export const CHOKEPOINT_LNG_EXPOSURE: Record<string, number> = {
 };
 
 /**
- * Written by scripts/seed-comtrade-bilateral-hs4.mjs (scripts/shared/comtrade-lng-origin.mjs).
+ * Written by scripts/seed-comtrade-bilateral-hs4.mjs (shared/comtrade-lng-origin.mjs).
  * tests/energy-shock-lng-origin.test.mjs seeds it through the seeder's own
  * constant, so the two names cannot drift apart unnoticed.
  */

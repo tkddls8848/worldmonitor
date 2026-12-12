@@ -17,7 +17,7 @@ import {
   storyVector,
   cosineSimilarity,
   STORY_SIMILARITY_THRESHOLD,
-} from './shared/story-identity.js';
+} from '../shared/story-identity.js';
 
 /**
  * @param {Array<{ title: string; url?: string }>} externalItems

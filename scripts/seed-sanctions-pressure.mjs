@@ -6,9 +6,9 @@
 // 120MB XML download against Railway's 512MB container limit.
 import sax from 'sax';
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { projectCountrySanctions } from './shared/country-sanctions-signals.mjs';
-import { aircraftRegistrationCountry } from './shared/aircraft-registration-country.mjs';
-import { countryNameToIso2, COUNTRY_NAME_TO_ISO2, normalizeCountryToken } from './shared/country-name-to-iso2.cjs';
+import { projectCountrySanctions } from '../shared/country-sanctions-signals.mjs';
+import { aircraftRegistrationCountry } from '../shared/aircraft-registration-country.mjs';
+import { countryNameToIso2, COUNTRY_NAME_TO_ISO2, normalizeCountryToken } from '../shared/country-name-to-iso2.cjs';
 
 import { loadEnvFile, runSeed, verifySeedKey, readSeedSnapshot, writeExtraKeyWithMeta } from './_seed-utils.mjs';
 import { fetchOfacSourceResponse } from './_sanctions-source.mjs';

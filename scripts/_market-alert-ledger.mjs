@@ -9,9 +9,9 @@
  * Redis never appears here: the archive is injected, so tests run on fixtures.
  */
 
-import { MARKET_ALERT_TYPES, TOPIC_MAPPINGS, predictionMarketKey } from './shared/market-alert-core.js';
-import { findEntitiesInText, getEntityIndex, lookupEntityByAlias } from './shared/entity-extraction-core.js';
-import { SUPPRESSED_TRENDING_TERMS, TOPIC_KEYWORDS, containsTopicKeyword, escapeRegex } from './shared/text-analysis-core.js';
+import { MARKET_ALERT_TYPES, TOPIC_MAPPINGS, predictionMarketKey } from '../shared/market-alert-core.js';
+import { findEntitiesInText, getEntityIndex, lookupEntityByAlias } from '../shared/entity-extraction-core.js';
+import { SUPPRESSED_TRENDING_TERMS, TOPIC_KEYWORDS, containsTopicKeyword, escapeRegex } from '../shared/text-analysis-core.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;

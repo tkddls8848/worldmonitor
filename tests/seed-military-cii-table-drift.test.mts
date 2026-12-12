@@ -6,7 +6,7 @@
 // when the two copies diverge. Tests CAN cross the boundary, so this asserts parity.
 //
 // Covers the TIER1 country set. Coordinates are no longer re-embedded: since CII v11
-// both sides import the real-border module scripts/shared/cii-country-borders.mjs,
+// both sides import the real-border module shared/cii-country-borders.mjs,
 // which Railway packages with the seed (rootDirectory: scripts). The seed's
 // COUNTRY_KEYWORDS and MMSI MID tables are intentionally trimmed subsets and are
 // not asserted here — behavioural tests in seed-military-cii.test.mts cover those.
@@ -34,7 +34,7 @@ test('seed and server place coordinates with the same border function', () => {
   assert.equal(
     seedGeoToCountry,
     serverGeoToCountry,
-    'scripts/seed-military-cii.mjs must import geoToCountry from scripts/shared/cii-country-borders.mjs, '
+    'scripts/seed-military-cii.mjs must import geoToCountry from shared/cii-country-borders.mjs, '
       + 'not re-embed a copy that can drift from the CII scorer',
   );
 });

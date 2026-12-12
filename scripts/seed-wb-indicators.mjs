@@ -20,7 +20,7 @@ import {
   filterWorldBankRecords,
   worldBankRpcCacheCommands,
   worldBankRpcCacheKey,
-} from './shared/world-bank-rpc-cache.js';
+} from '../shared/world-bank-rpc-cache.js';
 
 
 const BOOTSTRAP_KEY = 'economic:worldbank-techreadiness:v1';

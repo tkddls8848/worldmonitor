@@ -1180,7 +1180,7 @@ describe('dyad health activation', () => {
 describe('dyad history repair', async () => {
   const { repairCountryEventsHistory, repairDyadHistory } = await import('../scripts/seed-gdelt-bulk-materializer.mjs');
   const { dyadDayExportTimestamps } = await import('../scripts/_gdelt-dyad-tension.mjs');
-  const { default: tensionPairs } = await import('../scripts/shared/gdelt-tension-pairs.json', { with: { type: 'json' } });
+  const { default: tensionPairs } = await import('../shared/gdelt-tension-pairs.json', { with: { type: 'json' } });
   const repairNow = Date.parse('2026-09-28T17:30:00Z');
   // A complete day holds all 96 cohorts, a bucket for every configured pair, and
   // (read only inside the hourly window) 24 complete hours.

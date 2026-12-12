@@ -1,5 +1,5 @@
-import COMTRADE_REPORTER_OVERRIDES from '../../../../scripts/shared/comtrade-reporter-overrides.json';
-import UN_TO_ISO2 from '../../../../scripts/shared/un-to-iso2.json';
+import COMTRADE_REPORTER_OVERRIDES from '../../../../shared/comtrade-reporter-overrides.json';
+import UN_TO_ISO2 from '../../../../shared/un-to-iso2.json';
 
 function buildIso2ToComtrade(): Readonly<Record<string, string>> {
   const iso2ToComtrade: Record<string, string> = {};

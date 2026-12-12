@@ -5,7 +5,7 @@ import type {
   ComtradeFlowRecord,
 } from '../../../../src/generated/server/worldmonitor/trade/v1/service_server';
 import filterParamContracts from '../../../../shared/openapi-filter-param-contracts.json';
-import strategicProductMetadata from '../../../../scripts/shared/comtrade-strategic-products.json';
+import strategicProductMetadata from '../../../../shared/comtrade-strategic-products.json';
 import { getCachedJsonBatch } from '../../../_shared/redis';
 
 const KEY_PREFIX = 'comtrade:flows';

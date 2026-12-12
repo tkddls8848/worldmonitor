@@ -2,7 +2,7 @@
 // confirmed image, next imaging windows and reconnaissance coverage. Composed from the
 // curated lists the map already shows, so a site is only watched because one of them
 // names it. `npm run generate` writes the composed list to
-// scripts/shared/orbital-watched-sites.generated.mjs, the copy the seeder reads.
+// shared/orbital-watched-sites.generated.mjs, the copy the seeder reads.
 import countryNamesToIso2 from './country-names.json';
 import { CHOKEPOINT_COUNTRY_CODES } from './chokepoint-countries.js';
 import { CONFLICT_ZONES, INTEL_HOTSPOTS, STRATEGIC_WATERWAYS } from './geo-data';

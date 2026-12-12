@@ -16,7 +16,7 @@ import {
   CII_BORDER_COUNTRIES,
   CII_COASTAL_WATERS_KM,
   ciiCountryAt,
-} from '../scripts/shared/cii-country-borders.mjs';
+} from '../shared/cii-country-borders.mjs';
 import { generateCiiCountryBorders } from '../scripts/generate-cii-country-borders.mjs';
 
 const require = createRequire(import.meta.url);

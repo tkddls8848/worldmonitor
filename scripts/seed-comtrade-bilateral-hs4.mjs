@@ -13,10 +13,10 @@ import {
   releaseLock,
   sleep,
 } from './_seed-utils.mjs';
-import { HS4_CODES, HS4_BATCHES, PREVIEW_MAX_RECORDS, parseRecords, groupByProduct, groupWorldExports, toCanonicalProduct, toPartnersProduct, comtradeFailureState, normalizeComtradePartner } from './shared/comtrade.mjs';
-import { LNG_CMD_CODE, LNG_HORMUZ_SHARE_KEY, MIN_LNG_PRE_CRISIS_COUNTRIES, buildLngOriginShares, lngOriginRequests, parseLngRows } from './shared/comtrade-lng-origin.mjs';
-export { HS4_CODES, MAX_HS4_CODES_PER_BATCH, groupByProduct } from './shared/comtrade.mjs';
-import { candidatePeriods, periodWindow, recentPeriod } from './shared/comtrade-period.mjs';
+import { HS4_CODES, HS4_BATCHES, PREVIEW_MAX_RECORDS, parseRecords, groupByProduct, groupWorldExports, toCanonicalProduct, toPartnersProduct, comtradeFailureState, normalizeComtradePartner } from '../shared/comtrade.mjs';
+import { LNG_CMD_CODE, LNG_HORMUZ_SHARE_KEY, MIN_LNG_PRE_CRISIS_COUNTRIES, buildLngOriginShares, lngOriginRequests, parseLngRows } from '../shared/comtrade-lng-origin.mjs';
+export { HS4_CODES, MAX_HS4_CODES_PER_BATCH, groupByProduct } from '../shared/comtrade.mjs';
+import { candidatePeriods, periodWindow, recentPeriod } from '../shared/comtrade-period.mjs';
 
 // Re-exported so existing importers (tests, sibling seeders) keep one source.
 export { recentPeriod, candidatePeriods };
@@ -172,11 +172,11 @@ const [BATCH_1, BATCH_2 = []] = HS4_BATCHES;
 
 
 /** @type {Record<string, {nearestRouteIds: string[], coastSide: string}>} */
-const COUNTRY_PORT_CLUSTERS = require('./shared/country-port-clusters.json');
+const COUNTRY_PORT_CLUSTERS = require('../shared/country-port-clusters.json');
 /** @type {Record<string, string>} */
-const UN_TO_ISO2 = require('./shared/un-to-iso2.json');
+const UN_TO_ISO2 = require('../shared/un-to-iso2.json');
 /** @type {Record<string, string>} */
-const COMTRADE_REPORTER_OVERRIDES = require('./shared/comtrade-reporter-overrides.json');
+const COMTRADE_REPORTER_OVERRIDES = require('../shared/comtrade-reporter-overrides.json');
 
 const ISO2_TO_UN = Object.fromEntries(
   Object.entries(UN_TO_ISO2).map(([un, iso2]) => [iso2, un]),

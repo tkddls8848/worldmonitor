@@ -27,8 +27,8 @@ import { GAS_TTL } from '../scripts/seed-jodi-gas.mjs';
 import {
   MAX_JODI_CONTENT_AGE_MIN,
   MAX_JODI_GAS_CONTENT_AGE_MIN,
-} from '../scripts/shared/jodi-content-age.mjs';
-import { monthPeriodEnd } from '../scripts/shared/jodi-demand-change.mjs';
+} from '../shared/jodi-content-age.mjs';
+import { monthPeriodEnd } from '../shared/jodi-demand-change.mjs';
 import { __testing__ } from '../api/health.js';
 import {
   extractBundleSections,

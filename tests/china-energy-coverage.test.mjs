@@ -8,8 +8,8 @@ import {
   MIN_JODI_CONTENT_AGE_COUNTRIES,
   buildChinaRowDiagnostic,
   jodiDatasetContentMeta,
-} from '../scripts/shared/jodi-content-age.mjs';
-import { monthPeriodEnd } from '../scripts/shared/jodi-demand-change.mjs';
+} from '../shared/jodi-content-age.mjs';
+import { monthPeriodEnd } from '../shared/jodi-demand-change.mjs';
 import { __testing__ as healthTesting } from '../api/health.js';
 import {
   buildResponseFromSpine,
@@ -22,7 +22,7 @@ import {
 const oilModule = await import('../scripts/seed-jodi-oil.mjs');
 const gasModule = await import('../scripts/seed-jodi-gas.mjs');
 const require = createRequire(import.meta.url);
-const measurementFields = require('../scripts/shared/jodi-measurement-fields.json');
+const measurementFields = require('../shared/jodi-measurement-fields.json');
 
 function recordWithMeasurement(path, value = 1) {
   const record = { dataMonth: '2026-05' };

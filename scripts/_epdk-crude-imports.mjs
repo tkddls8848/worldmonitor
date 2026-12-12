@@ -342,7 +342,7 @@ const normalizeName = (name) => lowerTr(name).replace(/[.()]/g, '').replace(/\s+
 let nameIndex = null;
 function countryNameIndex() {
   if (nameIndex) return nameIndex;
-  const iso3ToIso2 = createRequire(import.meta.url)('./shared/iso3-to-iso2.json');
+  const iso3ToIso2 = createRequire(import.meta.url)('../shared/iso3-to-iso2.json');
   const display = new Intl.DisplayNames(['tr'], { type: 'region' });
   nameIndex = new Map();
   for (const iso2 of new Set(Object.values(iso3ToIso2))) {

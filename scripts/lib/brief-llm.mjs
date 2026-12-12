@@ -144,7 +144,7 @@ const BRIEF_LLM_DIGEST_MODEL_OVERRIDES = { anthropic: BRIEF_LLM_ANTHROPIC_LARGE_
 // to `buildWhyMattersPrompt` for backcompat), `parseWhyMatters`, `hashBriefStory`)
 // live in `shared/brief-llm-core.js` so the Vercel-edge endpoint
 // (`api/internal/brief-why-matters.ts`) can import them without pulling in
-// `node:crypto`. See the `shared/` → `scripts/shared/` mirror convention.
+// `node:crypto`. See the `shared/` → `shared/` mirror convention.
 
 function normalizeAnalystWhyMatters(value) {
   if (typeof value !== 'string') return null;

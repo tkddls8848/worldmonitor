@@ -11,12 +11,12 @@ test('the bbox generator preserves dateline containment and all committed copies
   const root = new URL('../', import.meta.url);
   const dir = mkdtempSync(join(tmpdir(), 'country-bbox-generator-'));
   try {
-    for (const path of ['scripts/shared', 'shared', 'public/data']) mkdirSync(join(dir, path), { recursive: true });
+    for (const path of ['shared', 'shared', 'public/data']) mkdirSync(join(dir, path), { recursive: true });
     for (const path of ['scripts/generate-country-bboxes.cjs', 'public/data/countries.geojson']) {
       cpSync(new URL(path, root), join(dir, path));
     }
     execFileSync(process.execPath, [join(dir, 'scripts/generate-country-bboxes.cjs')]);
-    for (const path of ['shared/country-bboxes.js', 'shared/country-bboxes.json', 'shared/country-bboxes.d.ts', 'scripts/shared/country-bboxes.json']) {
+    for (const path of ['shared/country-bboxes.js', 'shared/country-bboxes.json', 'shared/country-bboxes.d.ts']) {
       assert.equal(readFileSync(join(dir, path), 'utf8'), readFileSync(new URL(path, root), 'utf8'), path);
     }
     const generated = JSON.parse(readFileSync(join(dir, 'shared/country-bboxes.json'), 'utf8'));

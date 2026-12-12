@@ -10,7 +10,7 @@ import { blendDurations, refreshDurations } from '../scripts/refresh-data-test-d
 
 const root = resolve(import.meta.dirname, '..');
 const runner = join(root, 'scripts/run-data-tests.mjs');
-const durations = JSON.parse(readFileSync(join(root, 'scripts/shared/data-test-durations.json'), 'utf8'));
+const durations = JSON.parse(readFileSync(join(root, 'shared/data-test-durations.json'), 'utf8'));
 // The shard count comes from the workflow, not a literal here: the proof below
 // is that the shards CI actually runs cover the inventory exactly once, and a
 // count pinned in this file would keep passing after the matrix changed.
