@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { it } from 'node:test';
-import YAML from 'yaml';
 import * as calendar from '../shared/oil-release-calendar.ts';
 import { diffEiaSchedule, parseEiaSchedule } from '../scripts/_eia-schedule.mts';
 
@@ -91,13 +89,6 @@ it('publisher schedule parser and diff agree with the rule and flag a departure'
   for (const [week, alternate] of [['May 99, 2026', 'May 28, 2026'], ['May 22, 2026', 'May 99, 2026'], ['February 31, 2026', 'March 5, 2026'], ['Smarch 3, 2026', 'March 5, 2026']]) {
     assert.throws(() => parseEiaSchedule(FIXTURE(week, alternate, '12:00 p.m.')), /Unreadable EIA schedule row/, `${week} / ${alternate}`);
   }
-});
-
-it('market documentation and tool description acknowledge modeled CME holidays', () => {
-  assert.ok(Object.keys(calendar.CME_ENERGY_CLOSES).length > 0);
-  const docs = readFileSync(new URL('../docs/mcp-tools/markets.mdx', import.meta.url), 'utf8');
-  assert.doesNotMatch(docs, /holidays[^.]*not model(?:l)?ed/i);
-  assert.match(docs, /CME energy holiday sessions for 2026–2027/);
 });
 
 // US clocks spring forward on the second Sunday of March, so 02:00 to 02:59 ET does not exist.

@@ -6,7 +6,6 @@ import { marketHandler } from '../server/worldmonitor/market/v1/handler.ts';
 import { validateGeneratedRequest } from '../server/request-validator.ts';
 import { getPriceHistory } from '../server/worldmonitor/market/v1/get-price-history.ts';
 import { drainResponseHeaders } from '../server/_shared/response-headers.ts';
-import { readFileSync } from 'node:fs';
 
 const REDIS = 'https://redis.test';
 const ORIGINAL_FETCH = globalThis.fetch;
@@ -198,26 +197,5 @@ describe('GetPriceHistory', () => {
     assert.deepEqual(body.series.map((s) => s.symbol), ['GC=F']);
     assert.deepEqual(body.unavailable, ['SI=F']);
     assert.equal(drainResponseHeaders(request)?.['X-No-Cache'], '1');
-  });
-});
-
-describe('GetPriceHistory OpenAPI contract', () => {
-  const spec = JSON.parse(readFileSync(new URL('../docs/api/MarketService.openapi.json', import.meta.url), 'utf8'));
-  const operation = spec.paths['/api/market/v1/get-price-history'].get;
-  const param = (name: string) => operation.parameters.find((p: { name: string }) => p.name === name);
-
-  it('documents an empty range as valid, as the proto allows', () => {
-    assert.match('', new RegExp(param('range').schema.pattern));
-    assert.match('6mo', new RegExp(param('range').schema.pattern));
-    assert.doesNotMatch('5y', new RegExp(param('range').schema.pattern));
-  });
-
-  it('shows a response example that answers its own request example', () => {
-    const symbols = String(param('symbols').example).split(',');
-    const example = operation.responses['200'].content['application/json'].example;
-    assert.equal(example.range, param('range').example);
-    assert.deepEqual(example.series.map((s: { symbol: string }) => s.symbol), symbols);
-    assert.deepEqual(example.unavailable, []);
-    for (const s of example.series) assert.equal(s.timestamps.length, s.closes.length);
   });
 });

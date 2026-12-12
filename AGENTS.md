@@ -28,8 +28,8 @@ Deployment requires explicit authorization in the current conversation. Do not s
 | Change | Code and guidance | Required verification |
 |---|---|---|
 | Browser behavior | `src/components/`, `src/app/`, `src/services/`, `src/config/`; [architecture](ARCHITECTURE.md) | Focused behavior check, `npm run typecheck`, `npm run lint:boundaries` |
-| API and handlers | `api/`, `server/`; [endpoint guide](docs/adding-endpoints.mdx) | Focused handler check, `npm run typecheck:api`; `npm run test:api` owns the `api/` node suites. Rebuild with `npm run build:personal` before a live check |
-| Data workers and cache | `scripts/`, `server/_shared/`, `scripts/local/embedded-store.mjs`; [health contracts](docs/health-endpoints.mdx) | Producer and reader checks with fixtures; separately record live freshness evidence (`npm run collect:personal`, then `/api/health`) when required |
+| API and handlers | `api/`, `server/`; [endpoint guide](docs/adding-endpoints.md) | Focused handler check, `npm run typecheck:api`; `npm run test:api` owns the `api/` node suites. Rebuild with `npm run build:personal` before a live check |
+| Data workers and cache | `scripts/`, `server/_shared/`, `scripts/local/embedded-store.mjs`; [health contracts](docs/health-endpoints.md) | Producer and reader checks with fixtures; separately record live freshness evidence (`npm run collect:personal`, then `/api/health`) when required |
 | Proto and generated clients | `proto/`, `src/generated/`; [code generation](CONTRIBUTING.md#working-with-sebuf-rpc-framework) | `make generate` requires buf + sebuf v0.11.1 plugins; verify generated diff |
 | CI workflows | `.github/workflows/`; [CI table](ARCHITECTURE.md#11-ci) | Keep the table in step with the workflow files and watch the run on the pushed commit |
 | Committed derived files (product facts, llms, AI search, catalogs) | `scripts/generate-derived.mjs`; [derived files](CONTRIBUTING.md#derived-files) | `npm run generate`, then commit what it rewrote |
@@ -80,7 +80,7 @@ The browser import direction is `types -> config -> services -> components -> ap
 - For a code review or a self-review before committing, load [review-worldmonitor-change](.agents/skills/review-worldmonitor-change/SKILL.md). A standalone review stays read-only.
 - Folder rules live in `src/components/AGENTS.md`, `scripts/AGENTS.md`, and `server/AGENTS.md`. Read the one for the folder you edit.
 - `.agents/skills/` contains the repository engineering skills. The upstream product recipes for API and MCP consumers (`skills/`) were deleted with the hosted API.
-- Read [documented solutions](docs/solutions/) when the affected area has a prior fix — organized by category directory (`security-issues/`, `logic-errors/`, `conventions/`, …) with YAML frontmatter (`module`, `component`, `problem_type`, `tags`) to grep. Use [CONCEPTS.md](CONCEPTS.md) for shared terms and [design philosophy](docs/architecture.mdx) for design decisions.
+- Read [documented solutions](docs/solutions/) when the affected area has a prior fix — organized by category directory (`security-issues/`, `logic-errors/`, `conventions/`, …) with YAML frontmatter (`module`, `component`, `problem_type`, `tags`) to grep. Use [CONCEPTS.md](CONCEPTS.md) for shared terms and [design philosophy](docs/architecture.md) for design decisions.
 
 Run the smallest meaningful proof first. Preserve useful regression coverage. Run heavy checks sequentially. Report failures honestly. Keep locally verified, pushed, CI green, observed on the running personal server, and acceptance complete as separate claims.
 

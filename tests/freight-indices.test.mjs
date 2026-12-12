@@ -688,19 +688,6 @@ describe('ShippingIndex public contract gate (#6078)', () => {
     }
   });
 
-  it('publishes the period-change basis as a closed, wire-compatible enum', () => {
-    const genSrc = readFileSync(resolve(root, GENERATED_SERVER_PATH), 'utf-8');
-    assert.match(genSrc, /periodChangeBasis\?: PeriodChangeBasis;/);
-    assert.match(genSrc, /export type PeriodChangeBasis = [^;]*"publisher_reported"/);
-    assert.match(genSrc, /export type PeriodChangeBasis = [^;]*"derived_from_prior_period_level"/);
-    const openapi = JSON.parse(readFileSync(resolve(root, 'docs/api/SupplyChainService.openapi.json'), 'utf-8'));
-    const schema = openapi.components?.schemas?.ShippingIndex?.properties?.periodChangeBasis;
-    assert.deepEqual(
-      schema?.enum?.filter((value) => value !== 'PERIOD_CHANGE_BASIS_UNSPECIFIED').sort(),
-      ['derived_from_prior_period_level', 'publisher_reported'],
-    );
-  });
-
   it('keeps the generated server interface in step with the proto', () => {
     const genSrc = readFileSync(resolve(root, GENERATED_SERVER_PATH), 'utf-8');
     const block = genSrc.match(/export interface ShippingIndex \{\n([\s\S]*?)\n\}/)?.[1];
@@ -919,7 +906,6 @@ describe('Panel section grouping (SupplyChainPanel.ts)', () => {
     assert.ok(panelSrc.includes('economicIndicators'));
   });
 });
-
 
 describe('SSE weekly history retention', () => {
   it('keeps 56 weekly points for SCFI and CCFI while other series stay at 24', () => {

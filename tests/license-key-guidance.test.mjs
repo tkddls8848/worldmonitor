@@ -9,31 +9,6 @@ import test from 'node:test';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('license-key help documents the real creation and recovery flow', () => {
-  const guide = read('docs/api-keys.mdx');
-
-  assert.match(guide, /Select \*\*Settings\*\*/);
-  assert.match(guide, /Open \*\*API keys\*\*\./);
-  assert.match(guide, /API Starter[^\n]+API Business/);
-  assert.match(guide, /Dashboard Pro and Pro Business do not include API keys/);
-  assert.match(guide, /select \*\*Create desktop key\*\*/);
-  assert.match(guide, /full key is shown only once/i);
-  assert.match(guide, /Revoke the key whose full value you lost/);
-  assert.match(guide, /never send a complete key/i);
-});
-
-test('license-key help is discoverable from docs navigation and support', () => {
-  const docsConfig = JSON.parse(read('docs/docs.json'));
-  const navigation = docsConfig.navigation;
-  const englishTabs = navigation.tabs ?? navigation.languages.find((lang) => lang.language === 'en').tabs;
-  const documentationTab = englishTabs.find((tab) => tab.tab === 'Documentation');
-  const usageGroup = documentationTab.groups.find((group) => group.group === 'Usage');
-
-  assert.ok(usageGroup.pages.includes('api-keys'));
-  assert.match(read('docs/support.mdx'), /\/api-keys/);
-  assert.match(read('public/support.md'), /\/docs\/api-keys/);
-});
-
 test('desktop settings give blocked users an exact help path', () => {
   const english = JSON.parse(read('src/locales/en.json'));
   const englishShell = JSON.parse(read('src/locales/en.shell.json'));

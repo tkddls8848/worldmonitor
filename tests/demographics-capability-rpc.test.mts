@@ -156,15 +156,4 @@ describe('demographics capability access and cache registration', () => {
   test('the RPC is slow-cache tiered', async () => {
     assert.match(read('server/gateway.ts'), /'\/api\/intelligence\/v1\/get-demographics-capability': 'slow'/);
   });
-
-
-  test('generated OpenAPI publishes the required country query and response contract', () => {
-    const openapi = JSON.parse(read('docs/api/IntelligenceService.openapi.json'));
-    const operation = openapi.paths?.['/api/intelligence/v1/get-demographics-capability']?.get;
-    assert.ok(operation);
-    const country = operation.parameters.find((parameter: { name?: string }) => parameter.name === 'countryCode');
-    assert.equal(country.required, true);
-    assert.ok(openapi.components?.schemas?.GetDemographicsCapabilityResponse);
-    assert.ok(openapi.components?.schemas?.CapabilityObservation);
-  });
 });

@@ -174,67 +174,6 @@ describe('published agent corpus names the serving host (#7660)', () => {
   // Fenced code is exempt on purpose — a fence quotes what the runtime actually
   // emits (an API response body's `upgradeUrl`, a CORS `Origin:` header), and
   // rewriting those would make the documentation wrong rather than better.
-  describe('published Mintlify pages', () => {
-    const config = JSON.parse(readFileSync(join(ROOT, 'docs/docs.json'), 'utf-8'));
-    const navLeaves = new Set();
-    (function walk(node) {
-      if (Array.isArray(node)) return node.forEach(walk);
-      if (node && typeof node === 'object') return Object.values(node).forEach(walk);
-      if (typeof node === 'string') navLeaves.add(node);
-    })(config.navigation ?? config);
-
-    // Nav strings include group labels, so only the ones that resolve to a file
-    // are pages. Deduped by resolved path: a case-insensitive filesystem makes
-    // the "Overview" group label resolve to docs/overview.mdx.
-    const pages = [
-      ...new Set(
-        [...navLeaves]
-          .map((leaf) => ['.mdx', '.md'].map((ext) => join(ROOT, 'docs', leaf + ext)).find(existsSync))
-          .filter(Boolean)
-      ),
-    ];
-
-    it('resolves a real page set from docs.json', () => {
-      assert.ok(pages.length > 100, `expected the docs nav to resolve many pages, got ${pages.length}`);
-      for (const required of ['docs/agent-discovery.mdx', 'docs/pricing.mdx', 'docs/zh/accounts.mdx']) {
-        assert.ok(pages.includes(join(ROOT, required)), `${required} must be in the published set`);
-      }
-    });
-
-    it('links to www outside fenced code', () => {
-      const offenders = [];
-      for (const page of pages) {
-        let inFence = false;
-        readFileSync(page, 'utf-8')
-          .split('\n')
-          .forEach((line, index) => {
-            if (/^\s*(?:```|~~~)/.test(line)) {
-              inFence = !inFence;
-              return;
-            }
-            if (inFence) return;
-            for (const match of line.matchAll(APEX_URL_RE)) {
-              const path = match[1] ?? '';
-              if (path && APEX_SERVED.some((re) => re.test(path))) continue;
-              offenders.push(`  ${relative(ROOT, page)}:${index + 1}  ${match[0]}`);
-            }
-          });
-      }
-      assert.deepEqual(offenders, [], `published docs pages linking to a redirecting apex URL:\n${offenders.join('\n')}`);
-    });
-
-    it('documents a discovery root that actually carries the Link header', () => {
-      // The apex root is not on the exemption list: it answers 301 with no
-      // `Link:` header at all, so an agent following the documented command
-      // verbatim gets nothing. Verified live 2026-09-04 (#7660).
-      for (const page of ['docs/agent-discovery.mdx', 'docs/zh/agent-discovery.mdx']) {
-        const body = readFileSync(join(ROOT, page), 'utf-8');
-        assert.match(body, /curl -sI https:\/\/www\.worldmonitor\.app\/ \| grep -i '\^link:'/, page);
-        assert.doesNotMatch(body, /curl -sI https:\/\/worldmonitor\.app\//, page);
-      }
-    });
-  });
-
   it('scans the files the issue named', () => {
     // Guards the scanner itself: a glob or extension change that silently
     // stopped covering the corpus would make this suite pass vacuously.
@@ -290,21 +229,8 @@ describe('every published MCP endpoint is the canonical one (#9722)', () => {
     return acc;
   }
 
-  function docsNavPages() {
-    const config = JSON.parse(readFileSync(join(ROOT, 'docs/docs.json'), 'utf-8'));
-    const leaves = new Set();
-    (function visit(node) {
-      if (Array.isArray(node)) return node.forEach(visit);
-      if (node && typeof node === 'object') return Object.values(node).forEach(visit);
-      if (typeof node === 'string') leaves.add(node);
-    })(config.navigation ?? config);
-    return [...leaves]
-      .map((leaf) => ['.mdx', '.md'].map((ext) => join(ROOT, 'docs', leaf + ext)).find(existsSync))
-      .filter(Boolean);
-  }
-
   const files = [
-    ...new Set([...PUBLISHED_ROOTS.flatMap((root) => walk(join(ROOT, root), [])), ...docsNavPages()]),
+    ...new Set([...PUBLISHED_ROOTS.flatMap((root) => walk(join(ROOT, root), []))]),
   ];
 
   // Any worldmonitor.app host, `/mcp` or `/api/mcp` as the whole first path
@@ -335,17 +261,6 @@ describe('every published MCP endpoint is the canonical one (#9722)', () => {
     return found;
   }
 
-  it('publishes no alias-host, /api/mcp, trailing-slash, http, or relative MCP endpoint', () => {
-    const found = offenders(files.map((file) => [relative(ROOT, file), readFileSync(file, 'utf-8')]));
-    assert.deepEqual(
-      found,
-      [],
-      `every published MCP endpoint must be exactly ${MCP_CANONICAL_ENDPOINT}; ` +
-        'production answers these with 410 canonical_endpoint_required, 301, or 404:\n' +
-        found.join('\n')
-    );
-  });
-
   it('rejects each non-canonical form and accepts the canonical one', () => {
     const planted = [
       'https://www.worldmonitor.app/mcp',
@@ -373,21 +288,6 @@ describe('every published MCP endpoint is the canonical one (#9722)', () => {
       'anchor="/docs/mcp"',
     ]) {
       assert.deepEqual(offenders([['planted', ok]]), [], ok);
-    }
-  });
-
-  it('covers the onboarding surfaces the issue named', () => {
-    const scanned = new Set(files.map((file) => relative(ROOT, file).split(sep).join('/')));
-    for (const required of [
-      'README.md',
-      'src/components/UnifiedSettings.ts',
-      'public/agent/index.html',
-      'public/.well-known/mcp/server-card.json',
-      'docs/mcp-quickstart.mdx',
-      'docs/zh/mcp-quickstart.mdx',
-      'docs/agent-discovery.mdx',
-    ]) {
-      assert.ok(scanned.has(required), `${required} must be covered by the MCP endpoint scan`);
     }
   });
 });

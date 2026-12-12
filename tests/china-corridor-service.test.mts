@@ -13,15 +13,9 @@ import {
 import { CircuitBreaker } from '../src/utils/circuit-breaker.ts';
 
 const GENERATED_AT = '2026-07-25T12:00:00.000Z';
-const OPENAPI_PATH = '/api/supply-chain/v1/get-china-corridor-control-towers';
 
 function openApiExample() {
-  const spec = JSON.parse(readFileSync(
-    new URL('../docs/api/SupplyChainService.openapi.json', import.meta.url),
-    'utf8',
-  ));
-  return spec.paths[OPENAPI_PATH].get.responses['200']
-    .content['application/json'].example;
+  return JSON.parse(readFileSync(new URL('./fixtures/china-corridor-response.json', import.meta.url), 'utf8'));
 }
 
 describe('China corridor client service', () => {
@@ -311,7 +305,7 @@ describe('China corridor client service', () => {
     );
   });
 
-  it('keeps the documented OpenAPI example valid at the production parser boundary', () => {
+  it('keeps the canonical example response valid at the production parser boundary', () => {
     const parsed = parseChinaCorridorResponse(openApiExample());
     assert.equal(parsed.corridors.length, 4);
     assert.equal(

@@ -15,13 +15,6 @@ describe('forecast projections deprecated in the public contract (#8967)', () =>
     assert.match(proto, /^\s*Projections projections = 17 \[deprecated = true\];$/m);
   });
 
-  it('the OpenAPI Forecast schema marks projections deprecated', () => {
-    const spec = JSON.parse(read('docs/api/ForecastService.openapi.json'));
-    const projections = spec.components.schemas.Forecast?.properties?.projections;
-    assert.ok(projections, 'Forecast.projections present for v1 compatibility');
-    assert.equal(projections.deprecated, true);
-  });
-
   it('the generated Forecast types mark projections deprecated', () => {
     for (const path of [
       'src/generated/server/worldmonitor/forecast/v1/service_server.ts',

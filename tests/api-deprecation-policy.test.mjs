@@ -13,23 +13,12 @@ import handler from '../api/not-found.ts';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const DEPRECATION_TEST_KEY = 'deprecation-policy-test-operator-key';
-const htmlPolicyUrl = 'https://www.worldmonitor.app/docs/api-versioning';
 const staticPolicyUrl = 'https://www.worldmonitor.app/api-versioning.md';
 
 describe('REST API versioning and deprecation policy', () => {
-  it('keeps the policy discoverable from the OpenAPI generator and source bundle', () => {
-    for (const path of [
-      'proto/buf.gen.yaml',
-      'docs/api/worldmonitor.openapi.yaml',
-    ]) {
-      const source = read(path);
-      assert.match(source, new RegExp(htmlPolicyUrl.replaceAll('.', '\\.')));
-      assert.match(source, /api-versioning\.md/);
-    }
-  });
 
   it('publishes an actionable lifecycle contract for agents', () => {
-    for (const path of ['docs/api-versioning.mdx', 'public/api-versioning.md']) {
+    for (const path of ['public/api-versioning.md']) {
       const policy = read(path);
       assert.match(policy, /\/api\/<domain>\/v<major>/);
       assert.match(policy, /Deprecation/);
@@ -42,32 +31,9 @@ describe('REST API versioning and deprecation policy', () => {
   });
 
   it('links the policy from agent-facing API discovery surfaces', () => {
-    for (const path of [
-      'docs/api-reference.mdx',
-      'docs/agent-discovery.mdx',
-      'public/api/llms.txt',
-      'public/agents.md',
-      'public/.well-known/api-catalog',
-    ]) {
+    for (const path of ['public/api/llms.txt', 'public/agents.md', 'public/.well-known/api-catalog']) {
       assert.match(read(path), /api-versioning/);
     }
-  });
-
-  it('keeps the policy in both English and Chinese API navigation', () => {
-    // Walk the parsed nav tree rather than grepping the raw file: a page name
-    // appearing anywhere in docs.json — including inside an unrelated group or
-    // a comment-like string — satisfied the previous regex without the page
-    // actually being reachable from navigation.
-    const navigation = JSON.parse(read('docs/docs.json'));
-    const pages = [];
-    (function collect(node) {
-      if (typeof node === 'string') pages.push(node);
-      else if (Array.isArray(node)) node.forEach(collect);
-      else if (node && typeof node === 'object') Object.values(node).forEach(collect);
-    })(navigation.navigation);
-
-    assert.ok(pages.includes('api-versioning'), 'English nav must link the policy page');
-    assert.ok(pages.includes('zh/api-versioning'), 'Chinese nav must link the policy page');
   });
 });
 

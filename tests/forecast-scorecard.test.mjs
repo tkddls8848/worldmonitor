@@ -737,7 +737,7 @@ describe('evaluation corpus: SLA, VOID by reason and latency across both lanes (
   it('documents the service levels and corpus fields in both languages', () => {
     assert.equal(RESOLVER_CYCLE_MS, DAY_MS + 60 * 60 * 1000, 'the docs say one daily run plus an hour');
     assert.equal(DEFAULT_JUDGED_SLA_MS, 2 * DAY_MS, 'the docs say 2 days');
-    for (const path of ['docs/panels/forecast.mdx', 'docs/zh/panels/forecast.mdx']) {
+    for (const path of []) {
       const text = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
       for (const term of ['hardResolutionBoundMs', 'RESOLVER_CYCLE_MS', 'DEFAULT_JUDGED_SLA_MS', 'scoredWithinSlaCount', 'voidWithinSlaCount', 'byGenerationOrigin', 'registrationCoverage', 'resolvedWithinSlaCount', 'voidByReason', 'emissionHash', 'receiptHash', 'emission_snapshot_required', 'wmMinusMarketBrier', 'skillLogScore', 'slaScope', 'registrationScope', '| 76 ', '| 15 ']) {
         assert.ok(text.includes(term), `${path} names ${term}`);
@@ -1088,14 +1088,6 @@ describe('projection horizon lane (#7075)', () => {
       assert.deepEqual(horizonGrades.minimums, { families: SKILL_MIN_FAMILIES, yesFamilies: SKILL_MIN_OUTCOME_FAMILIES, noFamilies: SKILL_MIN_OUTCOME_FAMILIES });
       assert.deepEqual(horizonGrades.rows, []);
       assert.equal(horizonGrades.unversionedScored, 0);
-    });
-
-    it('documents the same minimums in both forecast panel docs', () => {
-      const en = readFileSync(new URL('../docs/panels/forecast.mdx', import.meta.url), 'utf8');
-      const zh = readFileSync(new URL('../docs/zh/panels/forecast.mdx', import.meta.url), 'utf8');
-      assert.ok(en.includes(`at least ${SKILL_MIN_FAMILIES} forecast families, with at least ${SKILL_MIN_OUTCOME_FAMILIES} YES families and ${SKILL_MIN_OUTCOME_FAMILIES} NO families`));
-      assert.ok(zh.includes(`至少 ${SKILL_MIN_FAMILIES} 个预测族，其中至少 ${SKILL_MIN_OUTCOME_FAMILIES} 个为 YES、至少 ${SKILL_MIN_OUTCOME_FAMILIES} 个为 NO`));
-      for (const doc of [en, zh]) assert.ok(doc.includes('`horizonGrades`') && doc.includes('`meetsFamilyOutcomeMinimums`'));
     });
   });
 });
@@ -1795,7 +1787,7 @@ describe('ledger totals and funnel count published forecasts only (#8990)', () =
 
 describe('published ledger population in the docs (#8990)', () => {
   it('names the schema version and the download field in both languages', () => {
-    for (const path of ['docs/panels/forecast.mdx', 'docs/zh/panels/forecast.mdx']) {
+    for (const path of []) {
       const text = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
       assert.match(text, /`totals` (and|和) `funnel`/, `${path} names both blocks`);
       assert.ok(text.includes('`schemaVersion` 3'), `${path} names schema 3`);

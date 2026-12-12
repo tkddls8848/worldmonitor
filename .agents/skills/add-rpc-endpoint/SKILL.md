@@ -7,12 +7,12 @@ metadata:
 
 # Add an RPC endpoint
 
-Full walkthrough with examples: [docs/adding-endpoints.mdx](../../../docs/adding-endpoints.mdx). Framework notes: [CONTRIBUTING.md#working-with-sebuf-rpc-framework](../../../CONTRIBUTING.md#working-with-sebuf-rpc-framework).
+Full walkthrough with examples: [docs/adding-endpoints.md](../../../docs/adding-endpoints.md). Framework notes: [CONTRIBUTING.md#working-with-sebuf-rpc-framework](../../../CONTRIBUTING.md#working-with-sebuf-rpc-framework).
 
 ## Rules
 
 - Every JSON data API uses sebuf. Do not add standalone `api/*.js` or `api/*.ts` data endpoints. `npm run lint:api-contract` rejects any `api/` file that is neither a sebuf gateway nor listed in `api/api-route-exceptions.json`; that manifest is only for OAuth callbacks, binary responses, upstream proxies, and operator plumbing, and is CODEOWNERS-pinned.
-- Never hand-edit `src/generated/` or `docs/api/`. Edit the proto and regenerate.
+- Never hand-edit `src/generated/`. Edit the proto and regenerate.
 - Time fields are `int64` Unix epoch milliseconds with `[(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER]`, not `google.protobuf.Timestamp`.
 - Every RPC needs `option (sebuf.http.config) = { path: "...", method: HTTP_METHOD_POST }` (or `HTTP_METHOD_GET`, matching the neighbouring RPCs).
 

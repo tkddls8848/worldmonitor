@@ -86,13 +86,3 @@ test('every declared agency field is actually populated by a seeder', () => {
     );
   }
 });
-
-test('the OpenAPI artifact carries the agency fields', () => {
-  const spec = read('docs/api/WildfireService.openapi.json');
-  for (const { proto: field } of AGENCY_FIELDS) {
-    assert.ok(
-      spec.includes(`"${field}"`) || spec.includes(`"${camel(field)}"`),
-      `${field} missing from the published OpenAPI spec`,
-    );
-  }
-});

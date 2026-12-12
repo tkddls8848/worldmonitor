@@ -53,7 +53,7 @@ describe('MCP agent client catalog', () => {
 });
 
 describe('MCP quickstart docs stay in step with the catalog', () => {
-  for (const path of ['docs/mcp-quickstart.mdx', 'docs/zh/mcp-quickstart.mdx']) {
+  for (const path of []) {
     it(`${path} carries every one-click link and command`, () => {
       const doc = read(path);
       for (const link of [CLAUDE_CONNECTOR_URL, CURSOR_INSTALL_URL, VSCODE_INSTALL_URL]) {

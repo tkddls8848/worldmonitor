@@ -17,11 +17,9 @@ This fork is a single-owner personal setup on one machine. It has four parts:
 
 Seeded datasets keep the existing store contracts; personal startup accepts only a loopback store endpoint. A dataset with no collected data is unavailable, not an empty observation.
 
-> **Inventory ownership**: map layers, services, protos, locales, CI workflows, and freshness sources are defined by their registries. `npm run docs:check` verifies registry and fixed-contract documentation; generated snapshots are refreshed with `npm run docs:stats`.
->
 > **Ownership rule**: When the runtime topology, API surface, or bootstrap keys change, this document must be updated in the same commit.
 
-> **Design philosophy**: For the "why" behind architectural decisions, intelligence tradecraft, and algorithmic choices, see [Design Philosophy](docs/architecture.mdx).
+> **Design philosophy**: For the "why" behind architectural decisions, intelligence tradecraft, and algorithmic choices, see [Design Philosophy](docs/architecture.md).
 
 World Monitor is a real-time global intelligence dashboard built as a TypeScript single-page application. It aggregates data from dozens of external sources covering geopolitics, military activity, financial markets, cyber threats, climate events, maritime tracking, and aviation into a unified operational picture rendered through an interactive map and a grid of specialized panels.
 
@@ -197,7 +195,6 @@ proto/ definitions
     ↓ buf generate
 src/generated/client/   (TypeScript RPC client stubs)
 src/generated/server/   (TypeScript server message types)
-docs/api/               (OpenAPI v3 specs)
 ```
 
 Service definitions use `(sebuf.http.config)` annotations to map RPCs to HTTP verbs and paths. GET fields require `(sebuf.http.query)` annotation. `repeated string` fields need `parseStringArray()` in the handler. `int64` maps to `string` in TypeScript.
@@ -331,16 +328,7 @@ Playwright specs in `e2e/*.spec.ts` test theme toggling, circuit breaker persist
 
 ### Pre-Push Hook
 
-Runs before every `git push`:
-
-1. TypeScript check (`tsc --noEmit` for src and API)
-2. CJS syntax validation
-3. Edge function esbuild bundle check
-4. Edge function import guardrail test
-5. Markdown lint
-6. MDX lint (Mintlify compatibility)
-7. Version sync check
-8. Documentation contracts (`npm run docs:check`) when workflows, the CI/CD table, the docs checker, or the hook change
+Runs before every `git push`: the secret guards, the type checks, the boundary and safe-HTML lints, the derived-file check and, when `proto/` or the generated code changed, the proto freshness check.
 
 **Source files**: `tests/`, `e2e/`, `playwright.config.ts`, `.husky/pre-push`
 
@@ -369,7 +357,7 @@ The local pre-push hook (`.husky/pre-push`) runs the secret guards, the type che
 │   ├── _*.js               Shared helpers (CORS, relay, store reads)
 │   └── <domain>/           Domain endpoints (aviation/, climate/, conflict/, ...)
 ├── data/                   Static data (telegram channels, X accounts, OREF threat translations, forecast cohorts)
-├── docs/                   Documentation sources; docs/internal/ holds internal notes
+├── docs/                   Internal working notes, plans and documented solutions
 ├── e2e/                    Playwright E2E specs
 ├── proto/                  Protobuf service definitions (sebuf framework)
 ├── public/                 Static assets served as-is

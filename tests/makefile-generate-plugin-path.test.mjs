@@ -5,7 +5,7 @@
 //   1. `buf` is resolved via the CALLER's PATH. Overriding buf's own
 //      location can silently downgrade the build tool on machines with a
 //      stale binary in GOBIN.
-//   2. Proto plugins (protoc-gen-ts-*, protoc-gen-openapiv3) resolve
+//   2. Proto plugins (protoc-gen-ts-*) resolve
 //      from the Go install dir FIRST — GOBIN when set, otherwise the
 //      first entry of GOPATH + "/bin". This mirrors `go install`'s own
 //      resolution order.
@@ -96,7 +96,7 @@ describe('Makefile generate target — plugin path resolution', () => {
     // fall through to a stale copy of the OTHERS on the normal PATH
     // and recreate the mixed-version bug this PR is meant to prevent.
     // The list here must stay in sync with proto/buf.gen.yaml.
-    const required = ['protoc-gen-ts-client', 'protoc-gen-ts-server', 'protoc-gen-openapiv3'];
+    const required = ['protoc-gen-ts-client', 'protoc-gen-ts-server'];
     for (const bin of required) {
       // The guard iterates a shell `for` loop, so the literal plugin
       // name must appear in the recipe's plugin list AND the

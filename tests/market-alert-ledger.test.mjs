@@ -1,5 +1,4 @@
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import {
@@ -899,12 +898,6 @@ describe('buildScorecard', () => {
       MARKET_ALERT_BASE_RATE_RULE,
       'The base rate applies the same rule to a control window of the same length for the same entity that starts 24 hours before each scored emission, counted only when the archive covers the control window, no alert for that entity was open during it, and the emission and the control fall on the same side of a weekend in UTC.',
     );
-  });
-
-  it('docs/signal-intelligence.mdx quotes both rules verbatim', () => {
-    const lines = readFileSync(new URL('../docs/signal-intelligence.mdx', import.meta.url), 'utf8').split(/\r?\n/);
-    const quote = lines.find((line) => line.startsWith('> An emission resolves HIT'));
-    assert.equal(quote, `> ${MARKET_ALERT_RESOLUTION_RULE} ${MARKET_ALERT_BASE_RATE_RULE}`);
   });
 
   it('reports the paired hit rate over the rows whose control scored, beside the base rate', async () => {

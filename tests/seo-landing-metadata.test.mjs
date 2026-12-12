@@ -25,16 +25,6 @@ function assertTitle(label, title) {
 }
 
 describe('reported landing-page SEO metadata', () => {
-  it('keeps the documentation sandbox descriptions bounded', () => {
-    const englishSandbox = source('docs/sandbox.mdx');
-    const sandbox = source('docs/zh/sandbox.mdx');
-
-    const englishSandboxDescription = englishSandbox.match(/^description:\s*"([^"]+)"$/m)?.[1];
-    const sandboxDescription = sandbox.match(/^description:\s*"([^"]+)"$/m)?.[1];
-
-    assertDescription('English sandbox', englishSandboxDescription);
-    assertDescription('Chinese sandbox', sandboxDescription);
-  });
 
   it('keeps full and variant dashboard descriptions bounded and synchronized', () => {
     const indexHtml = source('index.html');

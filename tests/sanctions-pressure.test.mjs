@@ -16,9 +16,6 @@ const protoSrc = readFileSync('proto/worldmonitor/sanctions/v1/list_sanctions_pr
 const clientGenSrc = readFileSync('src/generated/client/worldmonitor/sanctions/v1/service_client.ts', 'utf8');
 const serverGenSrc = readFileSync('src/generated/server/worldmonitor/sanctions/v1/service_server.ts', 'utf8');
 const serviceSrc = readFileSync('src/services/sanctions-pressure.ts', 'utf8');
-const serviceOpenApiJson = JSON.parse(readFileSync('docs/api/SanctionsService.openapi.json', 'utf8'));
-const serviceOpenApiYaml = readFileSync('docs/api/SanctionsService.openapi.yaml', 'utf8');
-const unifiedOpenApiYaml = readFileSync('docs/api/worldmonitor.openapi.yaml', 'utf8');
 
 describe('sanctions pressure SEMA contract', () => {
   it('uses the previously-unassigned protobuf tags 12 and 13', () => {
@@ -33,19 +30,6 @@ describe('sanctions pressure SEMA contract', () => {
       assert.match(response, /semaCount:\s*number;/);
       assert.match(response, /semaError\?:\s*string;/);
     }
-  });
-
-  it('exposes SEMA fields in service JSON/YAML and unified OpenAPI', () => {
-    const schemas = serviceOpenApiJson.components?.schemas ?? {};
-    const response = Object.entries(schemas)
-      .find(([name]) => name.endsWith('ListSanctionsPressureResponse'))?.[1];
-    assert.ok(response, 'service OpenAPI response schema must exist');
-    assert.equal(response.properties?.semaCount?.type, 'integer');
-    assert.equal(response.properties?.semaError?.type, 'string');
-    assert.match(serviceOpenApiYaml, /semaCount:\s*\n\s*type:\s*integer/);
-    assert.match(serviceOpenApiYaml, /semaError:\s*\n\s*type:\s*string/);
-    assert.match(unifiedOpenApiYaml, /semaCount:\s*\n\s*type:\s*integer/);
-    assert.match(unifiedOpenApiYaml, /semaError:\s*\n\s*type:\s*string/);
   });
 
   it('uses generated fields directly instead of response-extension casts', () => {

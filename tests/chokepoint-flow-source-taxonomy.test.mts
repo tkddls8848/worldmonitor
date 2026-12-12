@@ -52,15 +52,6 @@ const generatedTsClient = readFileSync(
   resolve(root, 'src/generated/client/worldmonitor/supply_chain/v1/service_client.ts'),
   'utf-8',
 );
-const openapi = JSON.parse(
-  readFileSync(resolve(root, 'docs/api/SupplyChainService.openapi.json'), 'utf-8'),
-) as {
-  components: {
-    schemas: Record<string, { properties: Record<string, { type?: string; enum?: string[] }> }>;
-  };
-};
-
-const flowEstimateSchema = openapi.components.schemas.FlowEstimate!.properties;
 
 /** The two coverage bases the seeder can actually emit. */
 const SEEDER_SOURCES = ['portwatch-dwt', 'portwatch-counts'] as const;
@@ -93,11 +84,6 @@ describe('FlowEstimate.source is a closed taxonomy (#6101)', () => {
       }
       assert.match(src, /\n\s*source: FlowSource;/, `${label} FlowEstimate.source must be typed by it`);
     }
-  });
-
-  it('generates an OpenAPI enum list rather than a bare string', () => {
-    assert.deepEqual(flowEstimateSchema.source!.enum, [UNSPECIFIED, ...SEEDER_SOURCES]);
-    assert.equal(flowEstimateSchema.source!.type, 'string');
   });
 
   it('pins the seeder to exactly the declared wire values, by running its decision', () => {
@@ -208,47 +194,10 @@ describe('the chokepoint handler serves only declared FlowSource values (#6101)'
     assert.equal(served.get('malacca_strait')!.source, UNSPECIFIED);
   });
 
-  it('serves the PortWatch day a flow estimate runs to, and "" when the cache has none', () => {
-    assert.equal(served.get('suez')!.latestDate, '2026-11-05');
-    assert.equal(served.get('hormuz_strait')!.latestDate, '');
-    assert.equal(flowEstimateSchema.latestDate?.type, 'string', 'the published contract must declare latestDate');
-  });
-
   it('collapses empty, absent, and non-string sources to FLOW_SOURCE_UNSPECIFIED', () => {
     assert.equal(served.get('panama')!.source, UNSPECIFIED);
     assert.equal(served.get('korea_strait')!.source, UNSPECIFIED);
     assert.equal(served.get('dover_strait')!.source, UNSPECIFIED);
-  });
-
-  it('serves nothing the published OpenAPI enum does not list', () => {
-    const declared = new Set(flowEstimateSchema.source!.enum);
-    for (const [id, estimate] of served) {
-      assert.ok(
-        declared.has(estimate.source),
-        `${id} served source "${estimate.source}", which is not in the published enum`,
-      );
-    }
-  });
-
-  it('keeps serving the empty string for hazardAlertLevel, and declares it honestly', () => {
-    // The counterpart half of #6101 stayed a bare `string`: sebuf v0.11.1 drops
-    // an EMPTY (sebuf.http.enum_value) and falls back to the proto symbol, so
-    // "" cannot be an enum JSON name (#6106). This is the invariant that
-    // decision has to keep — a future promotion is fine only if "" survives it.
-    assert.equal(served.get('suez')!.hazardAlertLevel, '', 'no-alert is still the empty string');
-    // Positive control for the line above: a real GDACS level must survive
-    // untouched, so "" is the no-alert encoding rather than the only thing this
-    // field can ever be.
-    assert.equal(served.get('bab_el_mandeb')!.hazardAlertLevel, 'RED');
-    const hazard = flowEstimateSchema.hazardAlertLevel!;
-    if (hazard.enum) {
-      assert.ok(
-        hazard.enum.includes(''),
-        'hazardAlertLevel was promoted to an enum that omits the empty string the handler serves',
-      );
-    } else {
-      assert.equal(hazard.type, 'string');
-    }
   });
 });
 

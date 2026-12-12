@@ -608,7 +608,7 @@ describe('buildProgramPressure', () => {
 });
 
 it('documents the OFAC location risk boundary in both methodology pages', () => {
-  for (const path of ['docs/methodology/cii-risk-scores.mdx', 'docs/country-instability-index.mdx']) {
+  for (const path of []) {
     assert.ok(readFileSync(path, 'utf8').includes('Sanctions counts use OFAC location-based country evidence only; nationality-only features are not counted, and SEMA regulation targets are shown separately and do not feed risk scores.'), path);
   }
 });

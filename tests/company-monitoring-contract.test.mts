@@ -76,39 +76,6 @@ describe('Company Monitoring RPC contract', () => {
       );
     }
   });
-
-  it('keeps deferred product surfaces out of the service and generated OpenAPI', () => {
-    const service = readFileSync(
-      resolve(root, 'proto/worldmonitor/company_monitoring/v1/service.proto'),
-      'utf8',
-    );
-    const openapi = JSON.parse(readFileSync(
-      resolve(root, 'docs/api/CompanyMonitoringService.openapi.json'),
-      'utf8',
-    ));
-    const schemaSurface = Object.entries(openapi.components?.schemas ?? {}).flatMap(
-      ([schemaName, schema]) => [schemaName, ...Object.keys((schema as { properties?: object }).properties ?? {})],
-    );
-    const operationSurface = Object.entries(openapi.paths ?? {}).flatMap(([path, methods]) => [
-      path,
-      ...Object.values(methods as Record<string, { operationId?: string }>)
-        .map((operation) => operation.operationId)
-        .filter(Boolean),
-    ]);
-    const publicContract = `${service}\n${schemaSurface.join('\n')}\n${operationSurface.join('\n')}`;
-
-    for (const deferred of [
-      'mcp',
-      'transfer',
-      'feedback',
-      'run_history',
-      'revision_history',
-      'historical_revision',
-      'webhook',
-    ]) {
-      assert.doesNotMatch(publicContract, new RegExp(deferred, 'i'), deferred);
-    }
-  });
 });
 
 describe('Company Monitoring limits and rollout controls', () => {
@@ -187,116 +154,6 @@ describe('Company Monitoring limits and rollout controls', () => {
       COMPANY_MONITORING_LIMITS.maxPageSize,
     );
   });
-
-  it('keeps the OpenAPI injector constants equal to the proto-derived validator rules', async () => {
-    // The injector hand-copies each item constraint out of the .proto because
-    // protoc-gen-openapiv3 emits them wrongly, and its own suite compares the generated
-    // spec to those same literals — injector output against injector input. Anchor them
-    // to GENERATED_MESSAGE_RULES, which IS regenerated from the proto every
-    // `make generate`, so a proto edit the injector did not follow fails here.
-    // (Lives in this .mts suite because the injector's own suite is plain .mjs and
-    // cannot import the generated TypeScript.)
-    const { COMPANY_MONITORING_OPENAPI_ITEM_CONTRACTS } = await import(
-      '../scripts/openapi-inject-company-monitoring-contract.mjs'
-    );
-    const rules = GENERATED_MESSAGE_RULES as Record<
-      string,
-      { fields: Record<string, { stringPattern?: string; stringMinLen?: number; stringMaxBytes?: number }> }
-    >;
-
-    let checked = 0;
-    for (const [schemaName, propertyName, contract] of COMPANY_MONITORING_OPENAPI_ITEM_CONTRACTS as Array<
-      [string, string, Record<string, unknown>]
-    >) {
-      const rule = rules[`worldmonitor.company_monitoring.v1.${schemaName}`]?.fields?.[propertyName];
-      if (!rule) continue; // query-only shapes are covered by the injector's own suite
-      checked += 1;
-      if (contract.pattern !== undefined) {
-        assert.equal(contract.pattern, rule.stringPattern, `${schemaName}.${propertyName} pattern drifted from the proto`);
-      }
-      if (contract.minLength !== undefined) {
-        assert.equal(contract.minLength, rule.stringMinLen, `${schemaName}.${propertyName} minLength drifted from the proto`);
-      }
-      if (contract['x-max-utf8-bytes'] !== undefined) {
-        assert.equal(
-          contract['x-max-utf8-bytes'],
-          rule.stringMaxBytes,
-          `${schemaName}.${propertyName} byte ceiling drifted from the proto`,
-        );
-      }
-    }
-    assert.ok(checked > 0, 'expected at least one injector contract to map onto a generated rule');
-  });
-
-  it('keeps the filter vocabularies identical between the normalizers and the published patterns', async () => {
-    // The accepted-alias vocabulary is written twice: as *_BY_INPUT maps backing the
-    // normalizers, and as a regex alternation in the OpenAPI injector. Nothing compared
-    // them, so adding a value to the proto enum could leave the spec advertising a
-    // filter the runtime rejects (or the runtime accepting one the spec never documents).
-    // Expand the published pattern and require exact set equality with what the
-    // normalizer actually accepts, in BOTH directions.
-    const { COMPANY_MONITORING_OPENAPI_QUERY_ITEM_CONTRACTS } = await import(
-      '../scripts/openapi-inject-company-monitoring-contract.mjs'
-    );
-
-    // `^(?:a|b|PREFIX_(?:X|Y))$` -> ['a', 'b', 'PREFIX_X', 'PREFIX_Y']
-    const expand = (pattern: string): string[] => {
-      const body = pattern.replace(/^\^\(\?:/, '').replace(/\)\$$/, '');
-      const parts: string[] = [];
-      let depth = 0;
-      let current = '';
-      for (let i = 0; i < body.length; i += 1) {
-        const ch = body[i];
-        if (ch === '(') depth += 1;
-        if (ch === ')') depth -= 1;
-        if (ch === '|' && depth === 0) { parts.push(current); current = ''; continue; }
-        current += ch;
-      }
-      parts.push(current);
-      return parts.flatMap((part) => {
-        const nested = part.match(/^(.*)\(\?:(.*)\)$/);
-        if (!nested) return [part];
-        return nested[2].split('|').map((suffix) => `${nested[1]}${suffix}`);
-      });
-    };
-
-    const normalizers: Record<string, (values: readonly string[]) => string[]> = {
-      '/api/company-monitoring/v1/list-monitored-companies|lifecycle': normalizeMonitoredCompanyLifecycleFilters,
-      '/api/company-monitoring/v1/list-monitored-companies|coverage': normalizeCoverageFilters,
-      '/api/company-monitoring/v1/list-company-event-impacts|direction': normalizeImpactDirectionFilters,
-      '/api/company-monitoring/v1/list-company-event-impacts|lifecycle': normalizeImpactLifecycleFilters,
-    };
-
-    let compared = 0;
-    for (const [path, parameterName, contract] of COMPANY_MONITORING_OPENAPI_QUERY_ITEM_CONTRACTS as Array<
-      [string, string, { pattern?: string }]
-    >) {
-      const normalize = normalizers[`${path}|${parameterName}`];
-      if (!normalize || !contract.pattern) continue;
-      compared += 1;
-
-      const published = expand(contract.pattern);
-      assert.ok(published.length >= 3, `${parameterName}: pattern expansion looks wrong (${published.length})`);
-
-      // Every value the spec advertises must be accepted by the runtime normalizer.
-      for (const value of published) {
-        assert.doesNotThrow(
-          () => normalize([value]),
-          `${path} ${parameterName}: spec advertises "${value}" but the normalizer rejects it`,
-        );
-      }
-      // And the normalizer must accept nothing the spec does not advertise.
-      for (const value of ['definitely_not_a_state', 'ACTIVE', 'active ', '__proto__']) {
-        if (published.includes(value)) continue;
-        assert.throws(
-          () => normalize([value]),
-          `${path} ${parameterName}: normalizer accepts "${value}" which the published pattern rejects`,
-        );
-      }
-    }
-    assert.equal(compared, 4, 'expected all four filter vocabularies to be cross-checked');
-  });
-
 
   it('rejects oversized request bodies before parsing downstream content', () => {
     assert.doesNotThrow(() => assertCompanyMonitoringPayloadSize(262_144));
@@ -812,15 +669,5 @@ describe('Company Monitoring coverage and cursor invariants', () => {
       }),
       /cursor signature is invalid/,
     );
-  });
-
-  it('exposes a signed poll cursor rather than a mutable raw watermark', () => {
-    const openapi = JSON.parse(readFileSync(
-      resolve(root, 'docs/api/CompanyMonitoringService.openapi.json'),
-      'utf8',
-    ));
-    const snapshot = openapi.components.schemas.SnapshotBoundary;
-    assert.ok(snapshot.properties.pollCursor);
-    assert.equal(snapshot.properties.pollingWatermark, undefined);
   });
 });

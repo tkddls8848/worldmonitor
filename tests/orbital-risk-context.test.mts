@@ -163,7 +163,5 @@ describe('published exclusion', () => {
     const row = register.split('\n').find((line) => line.includes('`orbital:country:v1:<code>`'));
     assert.ok(row, 'imagery change row present');
     assert.match(row, /\| \*\*context\*\* \|$/);
-    const methodology = readFileSync(new URL('../docs/methodology/cii-risk-scores.mdx', import.meta.url), 'utf8');
-    assert.ok(methodology.includes(IMAGERY_CONTEXT_EXCLUSION), 'published page carries the displayed exclusion');
   });
 });

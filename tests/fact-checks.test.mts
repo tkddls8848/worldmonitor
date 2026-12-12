@@ -287,13 +287,6 @@ describe('SearchFactChecks handler', () => {
     assert.deepEqual(compactApiClaims({}), []);
   });
 
-  it('documents the real caveat and a real state in the OpenAPI 200 example', () => {
-    const spec = JSON.parse(readFileSync(new URL('../docs/api/NewsService.openapi.json', import.meta.url), 'utf8'));
-    const example = spec.paths['/api/news/v1/search-fact-checks'].get.responses['200'].content['application/json'].example;
-    assert.equal(example.caveat, FACT_CHECK_CAVEAT);
-    assert.ok(['ok', 'unavailable', 'not-configured'].includes(example.state));
-  });
-
   it('builds the documented request', () => {
     const url = new URL(factCheckSearchUrl('a b c', 'k'));
     assert.deepEqual(Object.fromEntries(url.searchParams), { query: 'a b c', languageCode: 'en', pageSize: '20', key: 'k' });

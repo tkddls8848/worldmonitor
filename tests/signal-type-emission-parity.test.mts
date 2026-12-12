@@ -228,38 +228,6 @@ const DECLARED_WITHOUT_EMITTER: Record<string, UnemittedEntry> = {
 
 const UNEMITTED_MARKERS = { en: '**Not emitted**', zh: '**未发射**' } as const;
 
-const DOC_SURFACES = [
-  {
-    path: 'docs/algorithms.mdx',
-    sectionStart: '### Cross-Stream Correlation Engine',
-    sectionEnd: '### PizzINT Activity Monitor',
-    marker: UNEMITTED_MARKERS.en,
-    emitted: /emits (\d+) signal types/,
-    declared: /`SignalType` union declares (\d+)/,
-    forbidden: (declaredCount: number) =>
-      new RegExp(String.raw`${declaredCount}\s+signal types are continuously evaluated`),
-  },
-  {
-    path: 'docs/zh/algorithms.mdx',
-    sectionStart: '### 跨流关联引擎',
-    sectionEnd: '### PizzINT',
-    marker: UNEMITTED_MARKERS.zh,
-    emitted: /当前发射 (\d+) 种信号类型/,
-    declared: /`SignalType` 联合类型声明了 (\d+) 种/,
-    forbidden: (declaredCount: number) =>
-      new RegExp(String.raw`${declaredCount}\s*种信号类型持续评估`),
-  },
-] as const;
-
-function readDocSection(surface: (typeof DOC_SURFACES)[number]): string {
-  const doc = readRepo(surface.path);
-  const start = doc.indexOf(surface.sectionStart);
-  assert.notEqual(start, -1, `${surface.path} must contain "${surface.sectionStart}"`);
-  const end = doc.indexOf(surface.sectionEnd, start);
-  assert.notEqual(end, -1, `${surface.path} must contain "${surface.sectionEnd}" after the section`);
-  return doc.slice(start, end);
-}
-
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -359,62 +327,4 @@ describe('SignalType declarations, emitters and public docs (#6422)', () => {
       );
     }
   });
-
-  for (const surface of DOC_SURFACES) {
-    describe(surface.path, () => {
-      it('publishes the emitted and declared counts that the code actually has', () => {
-        const section = readDocSection(surface);
-        const emitted = section.match(surface.emitted);
-        assert.ok(emitted, `${surface.path} must publish how many signal types are emitted`);
-        assert.equal(
-          Number(emitted[1]),
-          emitSites.size,
-          `${surface.path} claims ${emitted[1]} emitted signal types; ${emitSites.size} have ` +
-            `an emitter (${[...emitSites.keys()].sort().join(', ')}).`,
-        );
-
-        const declared = section.match(surface.declared);
-        assert.ok(declared, `${surface.path} must publish how many signal types are declared`);
-        assert.equal(
-          Number(declared[1]),
-          declaredTypes.length,
-          `${surface.path} claims ${declared[1]} declared signal types; the union declares ` +
-            `${declaredTypes.length}.`,
-        );
-      });
-
-      it('does not present every declared type as continuously evaluated', () => {
-        const section = readDocSection(surface);
-        assert.doesNotMatch(
-          section,
-          surface.forbidden(declaredTypes.length),
-          `${surface.path} describes all ${declaredTypes.length} declared signal types as ` +
-            `continuously evaluated, but only ${emitSites.size} have an emitter. This is the ` +
-            'claim #6422 was filed about.',
-        );
-      });
-
-      it('marks exactly the unemitted types in its signal table', () => {
-        const section = readDocSection(surface);
-        const rows = section.split('\n');
-        for (const type of declaredTypes) {
-          const row = rows.find((line) => line.startsWith(`| \`${type}\``));
-          assert.ok(row, `${surface.path} must keep a signal table row for \`${type}\``);
-          if (emitSites.has(type)) {
-            assert.ok(
-              !row.includes(surface.marker),
-              `${surface.path}: \`${type}\` is emitted at ${emitSites.get(type)?.join(', ')} ` +
-                `but its row carries the "${surface.marker}" marker.`,
-            );
-          } else {
-            assert.ok(
-              row.includes(surface.marker),
-              `${surface.path}: \`${type}\` has no emitter but its row does not carry the ` +
-                `"${surface.marker}" marker, so the table reads as if it were live.`,
-            );
-          }
-        }
-      });
-    });
-  }
 });

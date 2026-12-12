@@ -782,9 +782,6 @@ const timelineProtoSrc = read('proto/worldmonitor/intelligence/v1/get_intel_time
 const similarProtoSrc = read('proto/worldmonitor/intelligence/v1/get_similar_events.proto');
 const handlerIndexSrc = read('server/worldmonitor/intelligence/v1/handler.ts');
 const gatewaySrc = read('server/gateway.ts');
-const openApiJson = JSON.parse(read('docs/api/IntelligenceService.openapi.json')) as {
-  paths: Record<string, Record<string, unknown>>;
-};
 
 const RPCS = [
   {
@@ -873,16 +870,6 @@ describe('gateway wiring', () => {
     }
   });
 
-});
-
-describe('generated OpenAPI', () => {
-  for (const { path } of RPCS) {
-  it(`publishes the expected method for ${path}`, () => {
-      assert.ok(openApiJson.paths[path], `${path} missing from IntelligenceService.openapi.json`);
-      const method = path.includes('search-intel-history') || path.includes('get-similar-events') ? 'post' : 'get';
-      assert.ok(openApiJson.paths[path]?.[method], `${path} must be a ${method.toUpperCase()} operation`);
-    });
-  }
 });
 
 // captureSilentError is a no-op under NODE_TEST_CONTEXT, so pin the Sentry

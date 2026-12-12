@@ -1,11 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
 import { after, before, beforeEach, describe, it, mock } from 'node:test';
-import { fileURLToPath } from 'node:url';
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const readSource = (path: string) => readFileSync(resolve(root, path), 'utf8');
 
 const cacheStore = new Map<string, unknown>();
 const requestedKeys: string[] = [];
@@ -100,19 +94,7 @@ describe('consumer-prices unsupported range fallback', () => {
   });
 });
 
-
 describe('consumer price seeded selection boundary', () => {
-  it('accepts the published basket-series request example', async () => {
-    const spec = JSON.parse(readSource('docs/api/ConsumerPricesService.openapi.json'));
-    const parameters = spec.paths['/api/consumer-prices/v1/get-consumer-price-basket-series'].get.parameters;
-    const examples = Object.fromEntries(parameters.map((parameter: { name: string; example: string }) => [parameter.name, parameter.example]));
-    const response = await getConsumerPriceBasketSeries({}, {
-      marketCode: examples.market_code, basketSlug: examples.basket_slug, range: examples.range,
-    });
-    assert.equal(response.marketCode, examples.market_code.toLowerCase());
-    assert.equal(response.basketSlug, examples.basket_slug);
-    assert.deepEqual(requestedKeys, [`consumer-prices:basket-series:${response.marketCode}:${response.basketSlug}:${examples.range}`]);
-  });
 
   it('accepts every configured basket, normalizes market case and defaults its basket', async () => {
     for (const market of ['ae', 'sa', 'ch', 'sg', 'us', 'gb', 'br', 'in', 'au', 'ke']) {

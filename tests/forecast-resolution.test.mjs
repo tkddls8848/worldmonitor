@@ -4,36 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  CHOKEPOINT_DISRUPTED_MIN_SCORE,
-  HORIZON_MS,
-  CONFLICT_COUNT_SOURCE_FEED,
-  UNREST_COUNT_SOURCE_FEED,
-  RESOLUTION_FEED_KEYS,
-  SIGNAL_TO_HARD_FAMILY,
-  JUDGED_DOMAINS,
-  DOMAIN_TO_HARD_FAMILIES,
-  COMMODITY_LABEL_TO_SYMBOL,
-  MARKET_PRICE_MOVE_RATIO,
-  CONFLICT_ESCALATION_RATIO,
-  deriveDeadline,
-  buildResolutionSpec,
-  FROZEN_JUDGED_QUESTION_DOMAINS,
-  attachResolutionSpecs,
-  evaluateExtractionShadow,
-  extractionShadowFeedKeys,
-  summarizeExtractionShadow,
-  applyExtractionGate,
-  decideExtractionGateMode,
-  EXTRACTION_GATE_ENFORCED,
-  EXTRACTION_GATE_MAX_PENDING_JUDGE,
-  EXTRACTION_GATE_MIN_SCORED_WITHIN_SLA_RATE,
-  EXTRACTION_GATE_SCORECARD_MAX_AGE_MS,
-  HORIZON_SAMPLE_TOLERANCE_MS,
-  PROJECTION_HORIZONS,
-  buildHorizonResolutionSpecs,
-  horizonSampleToleranceMs,
-} from '../scripts/_forecast-resolution.mjs';
+import { HORIZON_MS, CONFLICT_COUNT_SOURCE_FEED, UNREST_COUNT_SOURCE_FEED, RESOLUTION_FEED_KEYS, SIGNAL_TO_HARD_FAMILY, JUDGED_DOMAINS, DOMAIN_TO_HARD_FAMILIES, COMMODITY_LABEL_TO_SYMBOL, MARKET_PRICE_MOVE_RATIO, CONFLICT_ESCALATION_RATIO, deriveDeadline, buildResolutionSpec, FROZEN_JUDGED_QUESTION_DOMAINS, attachResolutionSpecs, evaluateExtractionShadow, extractionShadowFeedKeys, summarizeExtractionShadow, applyExtractionGate, decideExtractionGateMode, EXTRACTION_GATE_ENFORCED, EXTRACTION_GATE_MAX_PENDING_JUDGE, EXTRACTION_GATE_MIN_SCORED_WITHIN_SLA_RATE, EXTRACTION_GATE_SCORECARD_MAX_AGE_MS, HORIZON_SAMPLE_TOLERANCE_MS, PROJECTION_HORIZONS, buildHorizonResolutionSpecs, horizonSampleToleranceMs } from '../scripts/_forecast-resolution.mjs';
 
 // Emission-time commodities feed shape (inputs.commodityQuotes) — mirrors the
 // LIVE market:commodities-bootstrap:v1 snapshot: quotes keyed by future ticker.
@@ -1461,20 +1432,6 @@ describe('extraction gate enforcement (#7067)', () => {
     assert.equal(byId['fc-conflict'].resolution.kind, 'judged');
     assert.equal(byId['fc-conflict'].resolution.specOrigin, 'judged');
     assert.equal(counts.withheld.military, 1);
-  });
-
-  it('the forecast docs state the switch, its default and the pending-judge bar in both languages', () => {
-    const en = readFileSync(resolve(here, '../docs/panels/forecast.mdx'), 'utf8');
-    const zh = readFileSync(resolve(here, '../docs/zh/panels/forecast.mdx'), 'utf8');
-    assert.match(en, /Enforcement is off\. The switch is the constant `EXTRACTION_GATE_ENFORCED`/);
-    assert.ok(en.includes(`fewer than ${EXTRACTION_GATE_MAX_PENDING_JUDGE} pending entries (\`EXTRACTION_GATE_MAX_PENDING_JUDGE\`)`));
-    assert.match(zh, /强制执行处于关闭状态。开关是 `scripts\/_forecast-resolution\.mjs` 中的常量 `EXTRACTION_GATE_ENFORCED`/);
-    assert.ok(zh.includes(`少于 ${EXTRACTION_GATE_MAX_PENDING_JUDGE} 条（\`EXTRACTION_GATE_MAX_PENDING_JUDGE\`）`));
-    assert.ok(en.includes(`(\`EXTRACTION_GATE_MIN_SCORED_WITHIN_SLA_RATE\`, ${EXTRACTION_GATE_MIN_SCORED_WITHIN_SLA_RATE})`));
-    assert.ok(zh.includes(`（\`EXTRACTION_GATE_MIN_SCORED_WITHIN_SLA_RATE\`，${EXTRACTION_GATE_MIN_SCORED_WITHIN_SLA_RATE}）`));
-    const hours = EXTRACTION_GATE_SCORECARD_MAX_AGE_MS / (60 * 60 * 1000);
-    assert.ok(en.includes(`at most ${hours} hours old (\`EXTRACTION_GATE_SCORECARD_MAX_AGE_MS\``));
-    assert.ok(zh.includes(`不超过 ${hours} 小时（\`EXTRACTION_GATE_SCORECARD_MAX_AGE_MS\``));
   });
 
   it('withholds generic questions even while downgrades wait on the lane', () => {

@@ -128,7 +128,7 @@ const candidateFiles = filterIgnored(allApiFiles);
 if (!existsSync(MANIFEST_PATH)) {
   console.error(`✖ ${relative(ROOT, MANIFEST_PATH)} is missing.`);
   console.error(
-    '  Remedy: restore api-route-exceptions.json (see docs/adding-endpoints.mdx). It is the single source of truth for non-proto endpoints.',
+    '  Remedy: restore api-route-exceptions.json (see docs/adding-endpoints.md). It is the single source of truth for non-proto endpoints.',
   );
   process.exit(1);
 }
@@ -282,7 +282,7 @@ for (const absolute of candidateFiles) {
   violation(
     rel,
     'file under api/ is neither a sebuf gateway nor a listed exception',
-    'New JSON data APIs must be sebuf RPCs (proto → buf generate → handler). See docs/adding-endpoints.mdx. If this endpoint genuinely cannot be proto (external protocol, binary response, upstream proxy, ops plumbing), add an entry to api/api-route-exceptions.json — expect reviewer pushback.',
+    'New JSON data APIs must be sebuf RPCs (proto → buf generate → handler). See docs/adding-endpoints.md. If this endpoint genuinely cannot be proto (external protocol, binary response, upstream proxy, ops plumbing), add an entry to api/api-route-exceptions.json — expect reviewer pushback.',
   );
 }
 

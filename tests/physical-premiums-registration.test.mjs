@@ -7,7 +7,6 @@ import { __testing__ as health } from '../api/health.js';
 import {
   orderMacroSections,
 } from '../scripts/_macro-bundle-order.mjs';
-import { PHYSICAL_DIVERGENCE_PAPER_MAX_AGE_MS } from '../shared/physical-divergence-staleness.js';
 
 const root = resolve(import.meta.dirname, '..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -32,31 +31,6 @@ describe('physical premium production registration', () => {
   it('protects the physical publisher in ordinary and rotated runs', () => {
     assert.deepEqual(orderMacroSections('Physical', ['BIS', 'China']), ['Physical', 'BIS', 'China']);
     assert.deepEqual(orderMacroSections('Physical', ['BIS', 'China'], 1), ['China', 'Physical', 'BIS']);
-  });
-
-  it('aligns paper freshness with the daily publisher and health alarm', () => {
-    const bundle = read('scripts/seed-bundle-macro.mjs');
-    const runbook = read('docs/railway-seed-consolidation-runbook.md');
-    const healthSrc = read('api/health.js');
-
-    assert.match(
-      bundle,
-      /label: 'Physical-Premiums'.*intervalMs: DAY/s,
-      'the derived snapshot is recomputed at the daily physical-print cadence',
-    );
-    assert.match(
-      runbook,
-      /seed-bundle-macro[\s\S]*?`0 8,9,10 \* \* \*` \(daily 08:00, 09:00 and 10:00 UTC\)/,
-      'the documented Railway invocation cadence must include one bounded retry',
-    );
-    assert.equal(PHYSICAL_DIVERGENCE_PAPER_MAX_AGE_MS, 36 * 60 * 60 * 1000);
-    assert.match(
-      healthSrc,
-      /physicalDivergence:\s+\{[\s\S]*?maxStaleMin: 4320/,
-      'the 72-hour operator alarm must remain wider than request freshness',
-    );
-    assert.ok(PHYSICAL_DIVERGENCE_PAPER_MAX_AGE_MS >= 24 * 60 * 60 * 1000);
-    assert.ok(PHYSICAL_DIVERGENCE_PAPER_MAX_AGE_MS < 4320 * 60 * 1000);
   });
 
   it('registers canonical-key, freshness, and two-record health checks', () => {

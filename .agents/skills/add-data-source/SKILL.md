@@ -7,7 +7,7 @@ metadata:
 
 # Add a data source
 
-Source: [CONTRIBUTING.md#adding-data-sources](../../../CONTRIBUTING.md#adding-data-sources). Health contracts: [docs/health-endpoints.mdx](../../../docs/health-endpoints.mdx).
+Source: [CONTRIBUTING.md#adding-data-sources](../../../CONTRIBUTING.md#adding-data-sources). Health contracts: [docs/health-endpoints.md](../../../docs/health-endpoints.md).
 
 ## Requirements
 
@@ -22,7 +22,6 @@ Source: [CONTRIBUTING.md#adding-data-sources](../../../CONTRIBUTING.md#adding-da
 5. Service module in `src/services/{domain}/` wrapping the generated client.
 6. Layer config and renderer following existing layer patterns; make it toggleable in the layer UI. Panels register in `src/config/panels.ts` and `src/app/panel-layout.ts`.
 7. Read the provider's terms of use for every new outbound host and record licence, limits and required credit in [docs/source-terms.md](../../../docs/source-terms.md). Add the credit line to `src/config/data-credits.ts` when the terms ask a client to show one.
-8. Document the source in the data sources docs (`docs/data-sources.mdx`).
 
 ## Verify
 

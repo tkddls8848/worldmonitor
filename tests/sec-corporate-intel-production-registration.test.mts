@@ -56,11 +56,6 @@ describe('SEC corporate-intelligence production registration (#5695)', () => {
     );
   });
 
-  it('documents the registry in the consolidation runbook', () => {
-    const runbook = read('docs/railway-seed-consolidation-runbook.md');
-    assert.match(runbook, /SEC CIK Map \(daily\)/);
-  });
-
   it('keeps seeders inside scripts/ (nixpacks bundle constraint)', () => {
     for (const script of ['scripts/seed-sec-cik-map.mjs']) {
       const source = read(script);

@@ -3,17 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 
 import { getGovernmentYieldCurve } from '../server/worldmonitor/economic/v1/get-government-yield-curve.ts';
-import {
-  COVERED_MARKETS,
-  OECD_LT_KEY,
-  findCoveredMarket,
-  oecdLtSourceForCountry,
-  govYieldCanonicalKey,
-  govYieldCurveFromLatest,
-  govYieldCurvesFromShards,
-  govYieldLatestKey,
-  govYieldYearKey,
-} from '../server/worldmonitor/economic/v1/government-yield-curves.ts';
+import { COVERED_MARKETS, findCoveredMarket, oecdLtSourceForCountry, govYieldCanonicalKey, govYieldCurveFromLatest, govYieldCurvesFromShards, govYieldLatestKey, govYieldYearKey } from '../server/worldmonitor/economic/v1/government-yield-curves.ts';
 import {
   collapseCurves,
   mergeCurveHistory,
@@ -274,11 +264,6 @@ describe('per-source parsers (captured fixtures)', () => {
 });
 
 describe('seeder wiring', () => {
-  it('requires country in the generated query contract', () => {
-    const spec = JSON.parse(readFileSync(new URL('../docs/api/EconomicService.openapi.json', import.meta.url), 'utf8'));
-    const operation = spec.paths['/api/economic/v1/get-government-yield-curve'].get;
-    assert.equal(operation.parameters.find((param: { name: string }) => param.name === 'country').required, true);
-  });
 
   it('counts each country in the OECD latest payload', () => {
     const history = buildOecdLtPayload({ fred: Object.fromEntries(

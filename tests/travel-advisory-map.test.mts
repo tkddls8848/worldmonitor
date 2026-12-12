@@ -399,15 +399,6 @@ describe('travel advisory map page', () => {
     assert.ok(crisisLiveLinks({ touchesOilChokepoint: true }).some((link) => link.href === '/tools/travel-advisory-map/'));
   });
 
-  it('documents a register row the normalizer accepts, naming its issuing government', () => {
-    const spec = JSON.parse(readFileSync(new URL('../docs/api/IntelligenceService.openapi.json', import.meta.url), 'utf8'));
-    const example = spec.paths['/api/intelligence/v1/list-security-advisories'].get.responses['200'].content['application/json'].example;
-    assert.ok(example.registerLevels.length > 0);
-    assert.deepEqual(normalizeAdvisoryRegisterLevels(example), example.registerLevels, 'every documented row is valid');
-    assert.ok(example.registerLevels.every((row: { sourceCountry: string }) => row.sourceCountry === 'US' || row.sourceCountry === 'AU'));
-    assert.equal(typeof example.fetchedAt, 'number');
-  });
-
   it('opens only the bare public shape of the advisories read', () => {
     assert.equal(liveTopicPageForPath('/tools/travel-advisory-map/'), travelAdvisoriesPage);
     assert.ok(isPublicSharedRpcRequest('https://www.worldmonitor.app/api/intelligence/v1/list-security-advisories?public=1'));

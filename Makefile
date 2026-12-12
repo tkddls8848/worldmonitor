@@ -5,7 +5,6 @@
 PROTO_DIR := proto
 GEN_CLIENT_DIR := src/generated/client
 GEN_SERVER_DIR := src/generated/server
-DOCS_API_DIR := docs/api
 
 # Go install settings
 # Use the public module proxy for public dependencies, with direct fallback.
@@ -39,7 +38,6 @@ install-plugins: ## Install sebuf protoc plugins (requires Go)
 	@echo "Installing sebuf protoc plugins $(SEBUF_VERSION)..."
 	@$(GO_INSTALL) github.com/SebastienMelki/sebuf/cmd/protoc-gen-ts-client@$(SEBUF_VERSION)
 	@$(GO_INSTALL) github.com/SebastienMelki/sebuf/cmd/protoc-gen-ts-server@$(SEBUF_VERSION)
-	@$(GO_INSTALL) github.com/SebastienMelki/sebuf/cmd/protoc-gen-openapiv3@$(SEBUF_VERSION)
 	@echo "Plugins installed!"
 
 install-npm: ## Install npm dependencies
@@ -55,13 +53,12 @@ lint: ## Lint protobuf files
 	cd $(PROTO_DIR) && buf lint
 
 generate: clean ## Generate code from proto definitions
-	@mkdir -p $(GEN_CLIENT_DIR) $(GEN_SERVER_DIR) $(DOCS_API_DIR)
+	@mkdir -p $(GEN_CLIENT_DIR) $(GEN_SERVER_DIR)
 	@# Ensure the Makefile-declared sebuf protoc plugins ($(SEBUF_VERSION))
 	@# installed by `install-plugins` win over any stale sebuf binary that
 	@# a package manager (Homebrew, etc.) may have placed earlier on PATH.
 	@# Without this, `buf generate` spawns an older sebuf v0.7.x plugin
-	@# that ignores `bundle_only=true` / `format=json` and fails with
-	@# duplicate-output errors.
+	@# that produces different output.
 	@#
 	@# Two-stage resolution:
 	@#
@@ -74,8 +71,7 @@ generate: clean ## Generate code from proto definitions
 	@#
 	@#  2. Invoke the resolved `buf` via absolute path, but give it a
 	@#     PATH whose FIRST entry is the Go install dir. This affects
-	@#     only plugin lookup inside `buf generate` (protoc-gen-ts-*,
-	@#     protoc-gen-openapiv3) — not `buf` itself, which is already
+	@#     only plugin lookup inside `buf generate` (protoc-gen-ts-*) — not `buf` itself, which is already
 	@#     resolved. Plugins find the Makefile-pinned version first.
 	@#
 	@# Go install dir resolution mirrors `go install`'s own logic:
@@ -100,9 +96,9 @@ generate: clean ## Generate code from proto definitions
 	@# would silently become "/bin" when unset, failing to override PATH
 	@# and letting a stale sebuf on the normal PATH win — the exact
 	@# failure mode this PR is trying to prevent (Codex high-severity on
-	@# 9c0058a). The plugin-executable check covers ALL three sebuf
+	@# 9c0058a). The plugin-executable check covers both sebuf
 	@# binaries invoked by proto/buf.gen.yaml (protoc-gen-ts-client,
-	@# protoc-gen-ts-server, protoc-gen-openapiv3) — guarding only one
+	@# protoc-gen-ts-server) — guarding only one
 	@# would let `buf generate` fall through to a stale copy of the
 	@# others on PATH, recreating the mixed-version failure mode. Keep
 	@# this list in sync with proto/buf.gen.yaml.
@@ -112,31 +108,14 @@ generate: clean ## Generate code from proto definitions
 	cd $(PROTO_DIR) && \
 		PLUGIN_DIR=$$(gobin=$$(go env GOBIN); if [ -n "$$gobin" ]; then printf '%s' "$$gobin"; else printf '%s/bin' "$$(go env GOPATH | cut -d: -f1)"; fi) && \
 		[ -n "$$PLUGIN_DIR" ] || { echo 'Could not resolve Go install dir from GOBIN/GOPATH — refusing to run buf generate without a pinned plugin location.' >&2; exit 1; } && \
-		for p in protoc-gen-ts-client protoc-gen-ts-server protoc-gen-openapiv3; do \
+		for p in protoc-gen-ts-client protoc-gen-ts-server; do \
 			[ -x "$$PLUGIN_DIR/$$p" ] || { echo "$$p not found at $$PLUGIN_DIR/. Run: make install-plugins" >&2; exit 1; }; \
 		done && \
 		BUF_BIN=$$(command -v buf) && \
 		PATH="$$PLUGIN_DIR:$$PATH" "$$BUF_BIN" generate
 	@node scripts/harden-generated-server-errors.mjs
+	@node scripts/mark-deprecated-fields.mjs
 	@node scripts/generate-request-validation.mjs
-	@# protoc-gen-openapiv3 still misses WorldMonitor-specific contract details:
-	@# auth/security (#4599 root cause #1), filter parameter schemas,
-	@# query parameter requiredness (#4599 root cause #3 / #4604), and
-	@# examples. Apply byte-/format-preserving injectors before deriving
-	@# examples so examples reflect the final schemas.
-	@node scripts/openapi-inject-company-monitoring-contract.mjs
-	@node scripts/apply-openapi-filter-param-schemas.mjs
-	@node scripts/openapi-inject-jmespath.mjs
-	@node scripts/openapi-inject-required.mjs
-	@node scripts/openapi-inject-examples.mjs
-	@node scripts/openapi-inject-servers.mjs
-	@node scripts/openapi-inject-deprecated.mjs
-	@node scripts/openapi-inject-async-jobs.mjs
-	@node scripts/openapi-inject-china-corridors.mjs
-	@node scripts/openapi-inject-china-decision-signals.mjs
-	@# Product-only provider values must be removed after every schema/example
-	@# injector so a later generator step cannot reintroduce them.
-	@node scripts/openapi-restrict-provider-redistribution.mjs
 	@node scripts/generate-scorecard-edge-mirrors.mjs
 	@echo "Code generation complete!"
 
@@ -151,5 +130,4 @@ check: lint generate ## Run all checks (lint + generate)
 clean: ## Clean generated files
 	@rm -rf $(GEN_CLIENT_DIR)
 	@rm -rf $(GEN_SERVER_DIR)
-	@rm -rf $(DOCS_API_DIR)
 	@echo "Clean complete!"

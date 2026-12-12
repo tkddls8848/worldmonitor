@@ -12,11 +12,8 @@
 // are already current. Generators read each other's outputs, so passes repeat
 // until every check is green.
 //
-// Not covered: `make generate` (proto + OpenAPI; the pre-push hook runs it),
-// app translations (scripts/translate-locales.mjs needs ANTHROPIC_API_KEY),
-// scripts/internal-links.mjs (needs TYPESAFE_API_KEY), and the docs page
-// dates, which follow main's commit dates and are refreshed at build time
-// rather than per branch.
+// Not covered: `make generate` (proto; the pre-push hook runs it) and app
+// translations (scripts/translate-locales.mjs needs ANTHROPIC_API_KEY).
 //
 // The personal build removed the public-exposure generators (product facts,
 // country corpus slugs, llms.txt, AI search, agent skills index, welcome
@@ -46,12 +43,9 @@ export const STEPS = [
   ['zh-TW locales', ['python3', 'scripts/convert-zh-tw.py']],
   ['bootstrap tier keys', [NODE, 'scripts/sync-bootstrap-tier-keys.mjs']],
   ['live video channels', [...TSX, 'scripts/sync-live-video-refresh-channels.mjs']],
-  ['sandbox fixtures', [NODE, 'scripts/generate-sandbox-fixtures.mjs']],
   ['orbital watched sites', [...TSX, 'scripts/generate-orbital-watched-sites.mjs']],
   ['population density boundaries', [...TSX, 'scripts/generate-population-density-boundaries.mjs']],
   ['scorecard edge mirrors', [NODE, 'scripts/generate-scorecard-edge-mirrors.mjs']],
-  ['legal digests', [NODE, 'scripts/legal-digests.mjs']],
-  ['legal PDFs', [NODE, 'scripts/build-legal-pdfs.mjs']],
   ['story phase fading study', [NODE, 'scripts/study-story-phase-fading.mjs']],
 ];
 

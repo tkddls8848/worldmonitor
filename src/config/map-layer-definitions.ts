@@ -118,20 +118,20 @@ export const V1_LAYER_EXPLANATION_KEYS = [
 ] as const satisfies readonly (keyof MapLayers)[];
 
 export const LAYER_EXPLANATIONS: Partial<Record<keyof MapLayers, LayerExplanation>> = {
-  conflicts: { key: 'conflicts', coverage: 'curated', evidence: ['docs/data-sources.mdx', 'docs/architecture.mdx', 'src/config/geo.ts'] },
-  ucdpEvents: { key: 'ucdpEvents', coverage: 'curated', evidence: ['docs/architecture.mdx', 'src/services/conflict/index.ts', 'scripts/seed-ucdp-events.mjs'] },
-  ciiChoropleth: { key: 'ciiChoropleth', coverage: 'curated', evidence: ['docs/strategic-risk.mdx', 'docs/architecture.mdx', 'src/services/cached-risk-scores.ts'] },
-  natural: { key: 'natural', coverage: 'curated', evidence: ['docs/data-sources.mdx', 'docs/architecture.mdx', 'server/worldmonitor/natural/v1/list-natural-events.ts'] },
+  conflicts: { key: 'conflicts', coverage: 'curated', evidence: ['src/config/geo.ts'] },
+  ucdpEvents: { key: 'ucdpEvents', coverage: 'curated', evidence: ['src/services/conflict/index.ts', 'scripts/seed-ucdp-events.mjs'] },
+  ciiChoropleth: { key: 'ciiChoropleth', coverage: 'curated', evidence: ['src/services/cached-risk-scores.ts'] },
+  natural: { key: 'natural', coverage: 'curated', evidence: ['server/worldmonitor/natural/v1/list-natural-events.ts'] },
   weather: { key: 'weather', coverage: 'curated', evidence: ['scripts/personal-providers.cjs', 'scripts/_weather-alert-select.mjs', 'api/health.js', 'src/services/weather.ts'] },
-  flights: { key: 'flights', coverage: 'curated', evidence: ['docs/data-sources.mdx', 'docs/architecture.mdx', 'src/services/aviation/index.ts', 'scripts/seed-aviation.mjs', 'scripts/seed-notam-nms.mjs', 'src/services/notam-airspace.ts'] },
-  aircraftEmergencies: { key: 'aircraftEmergencies', coverage: 'curated', evidence: ['docs/aircraft-emergencies-evidence.md'] },
-  ais: { key: 'ais', coverage: 'curated', evidence: ['docs/features.mdx', 'docs/architecture.mdx', 'src/services/maritime/index.ts', 'scripts/personal-providers.cjs'] },
-  waterways: { key: 'waterways', coverage: 'curated', evidence: ['docs/architecture.mdx', 'docs/data-sources.mdx', 'src/config/geo.ts', 'server/worldmonitor/supply-chain/v1/get-chokepoint-status.ts'] },
-  tradeRoutes: { key: 'tradeRoutes', coverage: 'curated', evidence: ['docs/data-sources.mdx', 'docs/architecture.mdx', 'src/config/trade-routes.ts', 'src/services/supply-chain/index.ts'] },
-  cyberThreats: { key: 'cyberThreats', coverage: 'curated', evidence: ['docs/data-sources.mdx', 'docs/architecture.mdx', 'scripts/seed-cyber-threats.mjs', 'server/worldmonitor/cyber/v1/list-cyber-threats.ts'] },
-  hotspots: { key: 'hotspots', coverage: 'curated', evidence: ['docs/data-sources.mdx', 'docs/architecture.mdx', 'src/config/geo.ts', 'src/services/hotspot-escalation.ts'] },
+  flights: { key: 'flights', coverage: 'curated', evidence: ['src/services/aviation/index.ts', 'scripts/seed-aviation.mjs', 'scripts/seed-notam-nms.mjs', 'src/services/notam-airspace.ts'] },
+  aircraftEmergencies: { key: 'aircraftEmergencies', coverage: 'curated', evidence: ['server/worldmonitor/aviation/v1/aircraft-emergency-source.ts', 'src/components/AircraftEmergencyLayer.ts'] },
+  ais: { key: 'ais', coverage: 'curated', evidence: ['src/services/maritime/index.ts', 'scripts/personal-providers.cjs'] },
+  waterways: { key: 'waterways', coverage: 'curated', evidence: ['src/config/geo.ts', 'server/worldmonitor/supply-chain/v1/get-chokepoint-status.ts'] },
+  tradeRoutes: { key: 'tradeRoutes', coverage: 'curated', evidence: ['src/config/trade-routes.ts', 'src/services/supply-chain/index.ts'] },
+  cyberThreats: { key: 'cyberThreats', coverage: 'curated', evidence: ['scripts/seed-cyber-threats.mjs', 'server/worldmonitor/cyber/v1/list-cyber-threats.ts'] },
+  hotspots: { key: 'hotspots', coverage: 'curated', evidence: ['src/config/geo.ts', 'src/services/hotspot-escalation.ts'] },
   no2Activity: { key: 'no2Activity', coverage: 'curated', evidence: ['scripts/seed-no2-activity.mjs', 'scripts/shared/no2-activity.mjs', 'api/health.js', 'server/worldmonitor/economic/v1/get-no2-activity.ts'] },
-  reservoirLevels: { key: 'reservoirLevels', coverage: 'curated', evidence: ['docs/data-sources.mdx', 'scripts/_reservoir-levels.mjs', 'scripts/seed-reservoir-levels.mjs', 'tests/reservoir-levels-validation.test.mjs', 'server/worldmonitor/climate/v1/list-reservoir-levels.ts'] },
+  reservoirLevels: { key: 'reservoirLevels', coverage: 'curated', evidence: ['scripts/_reservoir-levels.mjs', 'scripts/seed-reservoir-levels.mjs', 'tests/reservoir-levels-validation.test.mjs', 'server/worldmonitor/climate/v1/list-reservoir-levels.ts'] },
 };
 
 const VARIANT_LAYER_ORDER: Record<MapVariant, Array<keyof MapLayers>> = {

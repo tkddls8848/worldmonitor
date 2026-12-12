@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,16 +36,6 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 // audit has lifted; that suite pins the audited state.
 const LIFTED = null;
 const read = (relativePath) => readFileSync(join(repoRoot, relativePath), 'utf8');
-
-// The newest committed live-pulse capture. The weekly freeze and the corpus
-// build that refreshed and age-checked it left the personal build, so this is
-// the last capture as published.
-function resolveLatestLivePulseSnapshotPath(rootDir) {
-  const dir = 'docs/snapshots';
-  const names = readdirSync(join(rootDir, dir)).filter((name) => /^crawlable-live-pulse-\d{4}-\d{2}-\d{2}\.json$/.test(name)).sort();
-  assert.ok(names.length > 0, 'a committed live-pulse capture exists');
-  return join(dir, names.at(-1));
-}
 
 // Issue #7072: the scorecard now carries a bootstrap interval on each mean
 // Brier and the matured-to-scored funnel. Bounds on a mean score cannot be
@@ -1833,23 +1823,6 @@ describe('accuracy page publishing contract', () => {
     assert.ok(html.includes(SNAPSHOT_PATH), 'the page must name the committed snapshot it rendered');
   });
 
-  // The issue behind this page is that the record was unreachable, not that it
-  // was unwritten. A page nothing links to reproduces the reported bug, so the
-  // inbound links are part of the contract rather than a follow-up.
-  it('is linked from every surface that carries a score', () => {
-    // The corpus nav (scripts/build-crawlable-corpus.mjs) left the personal build.
-    assert.match(
-      read('src/config/dashboard-reference-links.ts'),
-      /\{ label: 'Accuracy', path: '\/accuracy\/' \}/,
-      'DASHBOARD_REFERENCE_LINKS feeds Settings and the mobile More menu',
-    );
-    assert.match(
-      read('docs/methodology/cii-risk-scores.mdx'),
-      /\]\(https:\/\/www\.worldmonitor\.app\/accuracy\/\)/,
-      'the CII methodology doc says the score is not a forecast; it must point at the graded record',
-    );
-  });
-
   it('writes both artifacts under public/accuracy and nothing else', () => {
     const outDir = mkdtempSync(join(tmpdir(), 'wm-accuracy-'));
     try {
@@ -1904,20 +1877,6 @@ describe('go-forward VOID share on the page (#4930)', () => {
 
 describe('accuracy page after the #5233 correction', () => {
   const CORRECTION = 'could not read';
-
-  it('prints the correction note only when the captured methodology carries it', () => {
-    // The renderer must not supply the note itself: the pre-correction
-    // methodology, captured the day the page shipped, renders without it.
-    const before = renderState(sectionWith({ methodology: LIVE_SCORECARD.methodology }));
-    assert.doesNotMatch(stripTags(before.html), new RegExp(CORRECTION));
-    // The committed capture rolls forward every week, so resolve the newest
-    // one and read the expectation from its own methodology. Naming the
-    // 2026-10-05 file broke the first refresh that deleted it (#9115).
-    const capture = JSON.parse(read(resolveLatestLivePulseSnapshotPath(repoRoot))).forecastScorecard;
-    const captured = new RegExp(CORRECTION).test(capture.scorecard?.methodology ?? '');
-    const { html } = renderState(capture);
-    assert.equal(new RegExp(CORRECTION).test(stripTags(html)), captured, 'the page follows the captured methodology');
-  });
 
   it('shows the note when the captured scorecard reports the voids', () => {
     const methodology = `${LIVE_SCORECARD.methodology} 215 forecasts scored against a data feed we could not read correctly are voided and left out of every score (issue #5233).`;
@@ -2137,15 +2096,7 @@ describe('accuracy record under audit (#8990)', () => {
   // Public surfaces that describe the record. Each must be true in both states, so none may state a score
   // as a verdict or promise that the record page carries scores. llms-full is generated from the switch, so
   // it is held to this only while the audit is on.
-  const STATIC_SURFACES = [
-    'README.md',
-    'public/.well-known/mcp/server-card.json',
-    'public/.well-known/agent-skills/check-forecast-signals/SKILL.md',
-    'docs/methodology/cii-risk-scores.mdx',
-    'docs/zh/methodology/cii-risk-scores.mdx',
-    'docs/agent-skills.mdx',
-    'docs/mcp-overview.mdx',
-  ];
+  const STATIC_SURFACES = ['README.md', 'public/.well-known/mcp/server-card.json', 'public/.well-known/agent-skills/check-forecast-signals/SKILL.md'];
   const CLAIM_PHRASES = [
     /carries\s+the\s+Brier/i,
     /with its Brier scores/i,

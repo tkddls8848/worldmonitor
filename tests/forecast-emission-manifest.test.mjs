@@ -26,19 +26,7 @@ import { archiveCalibrationPublication } from '../scripts/_forecast-calibration.
 import { buildBetsInputSnapshot, buildBetsSnapshot, writeBetsInputSnapshot } from '../scripts/seed-forecast-bets.mjs';
 import { receiptPrefixInsideTracePrefix } from '../scripts/seed-forecast-resolutions.mjs';
 import { buildBetsInputSnapshotKey, buildBetsRunId } from '../scripts/_forecast-bets-keys.mjs';
-import {
-  assertAllowlistedEnv,
-  assertRevisionOnMain,
-  compareEntry,
-  compareReplay,
-  LEGACY_RUN_MATCH_WINDOW_MS,
-  legacyRunCandidates,
-  passSucceeded,
-  publicationFromArchive,
-  replayDetectorStage,
-  runReplayPass,
-  snapshotDigest,
-} from '../scripts/replay-forecast-detectors.mjs';
+import { assertAllowlistedEnv, assertRevisionOnMain, compareEntry, compareReplay, legacyRunCandidates, passSucceeded, publicationFromArchive, replayDetectorStage, runReplayPass, snapshotDigest } from '../scripts/replay-forecast-detectors.mjs';
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/forecast-replay/${name}`, import.meta.url), 'utf8'));
@@ -273,12 +261,6 @@ describe('replay comparison (#9058)', () => {
     assert.deepEqual([horizon.field, horizon.match], ['projections.h24', true]);
     assert.equal(compareEntry({ key: 'fc-b@9', id: 'fc-b', firstSeenProbability: 0.3 }, replayed, 'detector').match, false, 'not replayed is not a match');
     assert.equal(compareEntry({ key: 'b@9', id: 'b', baselineProbability: 0.6 }, [{ id: 'b', baselineProbability: 0.6 }], 'bets').match, true);
-  });
-
-  it('documents the legacy match window in both languages', () => {
-    const minutes = LEGACY_RUN_MATCH_WINDOW_MS / 60_000;
-    assert.ok(readFileSync(new URL('../docs/panels/forecast.mdx', import.meta.url), 'utf8').includes(`minted up to ${minutes} minutes before`));
-    assert.ok(readFileSync(new URL('../docs/zh/panels/forecast.mdx', import.meta.url), 'utf8').includes(`不超过 ${minutes} 分钟`));
   });
 
   it('runs only revisions on origin/main, and never fetches the revision itself', () => {

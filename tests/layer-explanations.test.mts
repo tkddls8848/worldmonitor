@@ -102,22 +102,6 @@ function refreshIntervalMinutes(name: string): number {
 // the old cadence until Phase 2 revisits layer freshness text.
 const REMOVED_WARM_PING_MINUTES = { cii: 8, chokepoints: 6 } as const;
 
-function relayConstMinutes(name: string): number {
-  const match = relaySource.match(new RegExp(`const\\s+${name}\\s*=\\s*([^;\\n]+);`));
-  assert.ok(match, `scripts/personal-providers.cjs must define ${name}`);
-  return evalNumberExpression(match[1]) / 60_000;
-}
-
-function relayFunctionConstNumber(functionName: string, name: string): number {
-  const start = relaySource.indexOf(`async function ${functionName}(`);
-  assert.notEqual(start, -1, `scripts/personal-providers.cjs must define ${functionName}()`);
-  const nextFunction = relaySource.indexOf('\nasync function ', start + 1);
-  const body = relaySource.slice(start, nextFunction === -1 ? undefined : nextFunction);
-  const match = body.match(new RegExp(`const\\s+${name}\\s*=\\s*([^;\\n]+);`));
-  assert.ok(match, `scripts/personal-providers.cjs ${functionName}() must define ${name}`);
-  return evalNumberExpression(match[1]);
-}
-
 function cyberRollingWindowMinutes(): number {
   return constNumber('scripts/seed-cyber-threats.mjs', 'DEFAULT_DAYS') * 24 * 60;
 }

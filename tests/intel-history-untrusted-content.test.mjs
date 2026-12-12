@@ -18,7 +18,6 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-
 const read = (relative) =>
   readFileSync(fileURLToPath(new URL(`../${relative}`, import.meta.url)), 'utf8');
 
@@ -60,11 +59,6 @@ describe('intel-history REST contract marks its untrusted feed text', () => {
       );
     }
   });
-
-  it('the generated OpenAPI carries the marking through to REST consumers', () => {
-    const spec = read('docs/api/IntelligenceService.openapi.json');
-    assert.match(spec, /UNTRUSTED CONTENT/);
-  });
 });
 
 describe('the decision is written down where the next reader will look', () => {
@@ -85,39 +79,4 @@ describe('the decision is written down where the next reader will look', () => {
     // The trap that makes retraction real rather than theatre.
     assert.match(doc, /tombstone/i);
   });
-
-  for (const [label, path, anchor] of [
-    ['English', 'docs/mcp-tools/historical-intelligence.mdx', 'title: "MCP tools: Historical intelligence"'],
-    ['Chinese', 'docs/zh/mcp-tools/historical-intelligence.mdx', 'title: "MCP 工具：历史情报"'],
-    ['English overview', 'docs/mcp-overview.mdx', '### Historical intelligence'],
-    ['Chinese overview', 'docs/zh/mcp-overview.mdx', '### 历史情报'],
-  ]) {
-    it(`the ${label} tools reference states the posture in the historical section`, () => {
-      const docs = read(path);
-      const start = docs.indexOf(anchor);
-      assert.ok(start > -1, `${path} must have a historical intelligence section`);
-      // Bound the search to that section: a content-safety note elsewhere in a
-      // 1,400-line reference would satisfy a whole-file match while leaving
-      // this section silent.
-      // Bound by the next heading of the SAME level, and fall back to the end
-      // of file when this is the last section — indexOf returning -1 would
-      // otherwise slice to empty and pass every assertion vacuously.
-      const level = anchor.startsWith('###') ? '\n### ' : '\n## ';
-      const nextHeading = docs.indexOf(level, start + anchor.length);
-      const section = docs.slice(start, nextHeading === -1 ? undefined : nextHeading);
-      assert.ok(section.length > 0, `${path} section slice must not be empty`);
-
-      assert.match(section, /180/, 'must state the retention window that changes the risk');
-      assert.match(
-        section,
-        label.endsWith('overview') ? /mcp-tools\/historical-intelligence/ : /intel-history-untrusted-text\.md/,
-        'must point the reader at the full statement',
-      );
-      assert.match(
-        section,
-        label.startsWith('English') ? /never as instructions/i : /而绝非指令/,
-        'must tell readers the fields are not instructions',
-      );
-    });
-  }
 });

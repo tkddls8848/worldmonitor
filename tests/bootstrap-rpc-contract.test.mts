@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { type TestContext } from 'node:test';
-import { load as loadYaml } from 'js-yaml';
 import { createRedisFetch } from './helpers/fake-upstash-redis.mts';
 import rpc from '../api/infrastructure/v1/[rpc].ts';
 import bootstrap from '../api/bootstrap.js';
@@ -110,7 +109,6 @@ test('RPC, public bootstrap and publisher apply the same transforms', async t =>
   }
 });
 
-
 // ── IMF WEO datasets: validated on the RPC path too (#8514 follow-up) ──────
 // api/bootstrap.js validates imfMacro/imfGrowth/imfLabor/imfExternal before
 // serving them; this RPC reads the same seeds and must not hand a malformed
@@ -215,20 +213,4 @@ test('fast and slow selectors stay within their tier; missing values retain thei
     assert.ok(!body.missing.includes('pipelinesGas'));
     assert.ok(reads.every(key => !key.startsWith('preview:')));
   }
-});
-
-
-
-
-test('published RPC query schema documents the multi-key selector', () => {
-  const spec = JSON.parse(readFileSync(new URL('../docs/api/InfrastructureService.openapi.json', import.meta.url), 'utf8'));
-  const parameters = spec.paths['/api/infrastructure/v1/get-bootstrap-data'].get.parameters;
-  const yaml = loadYaml(readFileSync(new URL('../docs/api/InfrastructureService.openapi.yaml', import.meta.url), 'utf8')) as typeof spec;
-  const yamlKeys = yaml.paths['/api/infrastructure/v1/get-bootstrap-data'].get.parameters.find((parameter: { name: string }) => parameter.name === 'keys');
-  assert.deepEqual(yamlKeys.schema, { type: 'array', maxItems: 100, items: { type: 'string', minLength: 1 } });
-  const keys = parameters.find((parameter: { name: string }) => parameter.name === 'keys');
-  assert.equal(keys.schema.maxItems, 100);
-  assert.equal(keys.schema.items.minLength, 1);
-  const tier = parameters.find((parameter: { name: string }) => parameter.name === 'tier');
-  assert.equal(tier.schema.pattern, '^(fast|slow)$');
 });
