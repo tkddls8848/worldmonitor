@@ -61,8 +61,6 @@ for (const [, file, line] of ALLOWED) {
 const ATTRIBUTION_LEDGERS = new Map([
   // Generated product facts (scripts/generate-derived.mjs): the upstream
   // site's page and pricing links as marketing copy. No code fetches them.
-  ['shared/product-catalog.generated.json', 'product facts: page links, never fetched'],
-  ['shared/product-facts.generated.json', 'product facts: page links, never fetched'],
 ]);
 
 const IMPORT_PATTERNS = [

@@ -27,7 +27,6 @@ import { fileURLToPath } from 'node:url';
 import { normalizeCountryToken, resolveCountryCode } from '../shared/country-code-resolve.ts';
 import COUNTRY_NAMES from '../shared/country-names.json' with { type: 'json' };
 import ISO3_TO_ISO2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
-import { HMAC_SECRET, callBody, makePipelineMock } from './helpers/mcp-pro-deps.mjs';
 
 const require = createRequire(import.meta.url);
 const ENV_KEY = 'operator_test_key_country_code_resolve';

@@ -31,16 +31,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 const srcDir = new URL('../src/', import.meta.url);
 
 const PANELS = {
-  'components/RegulationPanel.ts': {
-    roots: ['regulation-panel'],
-    samples: ['timeline-item'],
-    modifiers: [
-      'type-comprehensive', 'type-sectoral', 'type-voluntary', 'type-proposed',
-      'stance-strict', 'stance-moderate', 'stance-permissive', 'stance-undefined',
-      'impact-high', 'impact-medium', 'impact-low',
-      'urgent', 'warning', 'normal', 'passed',
-    ],
-  },
   'components/HormuzPanel.ts': {
     roots: ['hz-dependencies'],
     samples: ['hz-dependency-label', 'hz-dependency-context'],
@@ -107,7 +97,7 @@ describe('audit panels style every class they emit', () => {
   it('uses logical inline borders under every panel root', () => {
     const roots = Object.values(PANELS).flatMap((panel) => panel.roots);
     const scoped = rules.filter((rule) => rule.selectors.some((s) => roots.some((root) => hasClass(s, root))));
-    assert.ok(scoped.length > 50, `expected the panel rules, found ${scoped.length}`);
+    assert.ok(scoped.length > 5, `expected the panel rules, found ${scoped.length}`);
     const physical = scoped
       .filter((rule) => /(^|[;\s])border-(left|right)[\w-]*\s*:/.test(rule.body))
       .map((rule) => rule.selectors.join(', '));

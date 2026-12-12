@@ -9,12 +9,6 @@ import {
   getClientIp as getServerClientIp,
   resetEdgeProofMismatchWarnedForTest as resetServer,
 } from '../server/_shared/client-ip.ts';
-import {
-  hasUnprovenCloudflareClientIp as apiUnproven,
-  hasCloudflareTransitProof as apiProof,
-  getClientIp as getApiClientIp,
-  resetEdgeProofMismatchWarnedForTest as resetApi,
-} from '../api/_client-ip.js';
 
 afterEach(() => {
   globalThis.fetch = originalFetch;
@@ -22,7 +16,6 @@ afterEach(() => {
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.UPSTASH_REDIS_REST_TOKEN;
   resetServer();
-  resetApi();
 });
 
 function requestWith(headers) {
@@ -36,7 +29,6 @@ describe('unproven Cloudflare client IP (#8402)', () => {
       'x-real-ip': '192.0.2.5',
     });
     assert.equal(serverUnproven(req), false);
-    assert.equal(apiUnproven(req), false);
   });
 
   it('is false for a true direct-origin request with no cf-connecting-ip', () => {
@@ -54,11 +46,9 @@ describe('unproven Cloudflare client IP (#8402)', () => {
       'x-wm-edge-proof': 'wrong',
     });
     assert.equal(serverUnproven(req), true);
-    assert.equal(apiUnproven(req), true);
     assert.equal(serverProof(req), false);
-    assert.equal(apiProof(req), false);
     // getClientIp still refuses the forged CF IP…
-    assert.equal(getApiClientIp(req), '198.51.100.9');
+    assert.equal(getServerClientIp(req), '198.51.100.9');
   });
 
   it('is false when the Transform Rule proof matches', () => {

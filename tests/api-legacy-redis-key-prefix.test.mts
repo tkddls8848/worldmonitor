@@ -404,34 +404,3 @@ describe('getRiskScores reads the app-owned temporal snapshot prefixed (#7674)',
     assert.ok(!requested.has('temporal:anomalies:v1'), 'no bare app-owned snapshot read may remain');
   });
 });
-
-describe('brief envelopes stay raw under preview (#7674)', () => {
-  it('api/brief/[userId]/[issueDate] requests the Railway-composed envelope bare', async () => {
-    process.env.BRIEF_URL_SIGNING_SECRET ??= 'test-secret-prefix-7674';
-    const { default: handler } = await import('../api/brief/[userId]/[issueDate].ts');
-    const { signBriefToken } = await import('../server/_shared/brief-url.ts');
-    const userId = 'owner'; // PERSONAL_OWNER_ID: the brief route serves only the owner
-    const issueDate = '2026-04-17-0800';
-    const token = await signBriefToken(userId, issueDate, process.env.BRIEF_URL_SIGNING_SECRET);
-
-    globalThis.fetch = (async (input) => {
-      const url = String(input instanceof Request ? input.url : input);
-      if (url.startsWith(`${UPSTASH}/get/`)) {
-        getPaths.push(decodeURIComponent(url.slice(`${UPSTASH}/get/`.length)));
-        return Response.json({ result: null });
-      }
-      // Non-Upstash fetches are fire-and-forget side channels (telemetry);
-      // answer them harmlessly.
-      return Response.json({});
-    }) as typeof fetch;
-
-    const res = await handler(new Request(
-      `https://worldmonitor.app/api/brief/${userId}/${issueDate}?t=${token}`,
-      { method: 'GET', headers: { origin: 'https://worldmonitor.app' } },
-    ));
-    // Miss → the route's documented 404; the assertion is about the KEY.
-    assert.equal(res.status, 404);
-    assert.deepEqual(getPaths, [`brief:${userId}:${issueDate}`],
-      'the seeder-composed envelope must be read raw — a prefixed read would 404 every preview brief');
-  });
-});

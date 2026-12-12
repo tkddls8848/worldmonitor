@@ -5,9 +5,7 @@ import { createRedisFetch } from './helpers/fake-upstash-redis.mts';
 import rpc from '../api/infrastructure/v1/[rpc].ts';
 import bootstrap from '../api/bootstrap.js';
 import { BOOTSTRAP_CACHE_KEYS } from '../shared/bootstrap-tier-keys.js';
-import { assembleBootstrapTierPayload } from '../scripts/publish-bootstrap-tiers.mjs';
 import { sanitizeBootstrapValue as edgeSanitize } from '../api/_bootstrap-public-payload.js';
-import { sanitizeBootstrapValue as workerSanitize } from '../scripts/_bootstrap-public-payload.mjs';
 
 const PATH = 'https://api.worldmonitor.app/api/infrastructure/v1/get-bootstrap-data';
 
@@ -82,58 +80,12 @@ test('several fast/slow keys are served together; on-demand keys still go one at
   assert.equal((await request('?keys=marketCorrelationSeries')).status, 200);
 });
 
-test('RPC, public bootstrap and publisher apply the same transforms', async t => {
-  const { request, values } = await setup(t);
-  const fixtures = {
-    forecasts: { forecasts: [], enrichmentMeta: { internal: 'fixture' } },
-    wildfires: { fireDetections: Array.from({ length: 501 }, (_, i) => ({ id: String(i) })) },
-    naturalEvents: { events: [{ id: 'storm', conePolygon: [{ points: Array.from({ length: 401 }, (_, i) => ({ lon: Math.cos(i * Math.PI / 200), lat: Math.sin(i * Math.PI / 200) })) }] }] },
-    chokepoints: { chokepoints: [{ transitSummary: { riskSummary: 'internal', riskReportAction: 'internal', count: 2 } }] },
-  };
-  for (const [name, value] of Object.entries(fixtures)) {
-    values.set(BOOTSTRAP_CACHE_KEYS[name], value);
-  }
-  for (const name of Object.keys(fixtures)) {
-    const response = await request('?keys=' + name);
-    assert.equal(response.status, 200);
-    const actual = JSON.parse((await response.json()).data[name]);
-    const publicResponse = await bootstrap(new Request('https://api.worldmonitor.app/api/bootstrap?tier=slow&public=1'));
-    const publicData = (await publicResponse.json()).data;
-    const published = await assembleBootstrapTierPayload({ [name]: BOOTSTRAP_CACHE_KEYS[name] });
-    assert.deepEqual(actual, JSON.parse(JSON.stringify(published.data[name])));
-    if (name in publicData) assert.deepEqual(actual, publicData[name]);
-    if (name === 'naturalEvents') assert.ok(actual.events[0].conePolygon[0].points.length <= 96);
-    if (name === 'forecasts') assert.equal('enrichmentMeta' in actual, false);
-    if (name === 'wildfires') assert.equal(actual.fireDetections.length, 500);
-    if (name === 'chokepoints') assert.equal(actual.chokepoints[0].transitSummary.riskSummary, '');
-  }
-});
-
 // ── IMF WEO datasets: validated on the RPC path too (#8514 follow-up) ──────
 // api/bootstrap.js validates imfMacro/imfGrowth/imfLabor/imfExternal before
 // serving them; this RPC reads the same seeds and must not hand a malformed
 // snapshot to MCP/session callers. The RPC is gateway no-store, so a
 // malformed dataset is reported `missing`, exactly as bootstrap does.
 const IMF_FIELDS = { imfMacro: 'inflationPct', imfGrowth: 'realGdpGrowthPct', imfLabor: 'unemploymentPct', imfExternal: 'exportsUsd' } as const;
-
-test('public IMF transports retain explicit metric periods and strip the private envelope', async t => {
-  const { request, values } = await setup(t);
-  for (const [key, field] of Object.entries(IMF_FIELDS).filter(([key]) => key !== 'imfExternal')) {
-    for (const dropInvalid of [false, true]) {
-      const row = { [field]: 0, year: 2026, periods: { [field]: 2025 } };
-      const payload = { countries: { UA: row, ...(dropInvalid ? { XX: { [field]: 'invalid' } } : {}) }, seededAt: '2026-10-16T00:00:00Z' };
-      values.set(BOOTSTRAP_CACHE_KEYS[key], { _seed: { fetchedAt: 1792108800000, recordCount: 1, sourceVersion: 'not-a-release', schemaVersion: 1, state: 'OK' }, data: payload });
-      const rpcBody = await (await request('?keys=' + key)).json();
-      const publicBody = await (await bootstrap(new Request(`https://api.worldmonitor.app/api/bootstrap?keys=${key}&public=1`))).json();
-      const expected = { ...payload, countries: { UA: row } };
-      assert.deepEqual(JSON.parse(rpcBody.data[key]), expected);
-      assert.deepEqual(publicBody.data[key], expected);
-      assert.deepEqual(edgeSanitize(key, expected), expected);
-      assert.deepEqual(workerSanitize(key, expected), expected);
-      assert.ok(!JSON.stringify(publicBody).includes('_seed'));
-    }
-  }
-});
 
 test('RPC sends a structurally malformed IMF dataset to missing', async t => {
   const { request, values } = await setup(t);
@@ -193,12 +145,6 @@ test('RPC serves a well-formed IMF dataset exactly as seeded, matching public bo
     const publicBody = await (await bootstrap(new Request(`https://api.worldmonitor.app/api/bootstrap?keys=${key}&public=1`))).json();
     assert.deepEqual(JSON.parse(body.data[key]), publicBody.data[key], key);
   }
-});
-
-test('public payload helpers stay equivalent across Edge and worker packaging', () => {
-  const edge = readFileSync(new URL('../api/_bootstrap-public-payload.js', import.meta.url), 'utf8');
-  const worker = readFileSync(new URL('../scripts/_bootstrap-public-payload.mjs', import.meta.url), 'utf8');
-  assert.equal(worker.replaceAll('-dashboard.mjs', '-dashboard.js'), edge);
 });
 
 test('fast and slow selectors stay within their tier; missing values retain their names', async t => {

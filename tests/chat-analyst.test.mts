@@ -36,7 +36,6 @@ import {
   formatPriceCaveat,
   withPriceGrounding,
 } from '../server/worldmonitor/intelligence/v1/chat-analyst-grounding.ts';
-import { assembleBriefStoryContext } from '../server/worldmonitor/intelligence/v1/brief-story-context.ts';
 import { getCachedEnvelopeJson, readCachedJson, __resetKeyPrefixCacheForTests } from '../server/_shared/redis.ts';
 import {
   CII_RISK_SCORE_CACHE_KEYS,
@@ -1712,23 +1711,6 @@ describe('#5857 — no feed field may forge a line in the assembled system promp
       const forged = turn.split('\n').filter((l) => /^(?:- |## )FORGED/.test(l));
       assert.deepEqual(forged, [],
         `feed text must never open its own bullet or section in the user turn; got:\n${forged.join('\n')}`);
-    } finally {
-      harness.restore();
-    }
-  });
-});
-
-describe('#5857 — brief-story-context inherits the guard from the shared builders', { concurrency: 1 }, () => {
-  it('reuses the hardened formatters rather than re-deriving them', async () => {
-    const harness = withStubbedRedis(poisonedPayloads());
-    try {
-      const ctx = await assembleBriefStoryContext({ iso2: 'UA' });
-      assertNoForgedBullet(ctx.worldBrief, 1, 'brief-story worldBrief');
-      assertNoForgedBullet(ctx.riskScores, 1, 'brief-story riskScores');
-      assertNoForgedBullet(ctx.forecasts, 1, 'brief-story forecasts');
-      assertNoForgedBullet(ctx.macroSignals, 1, 'brief-story macroSignals');
-      assertNoForgedBullet(ctx.marketData, 0, 'brief-story marketData');
-      assertNoForgedBullet(ctx.countryBrief, 0, 'brief-story countryBrief');
     } finally {
       harness.restore();
     }

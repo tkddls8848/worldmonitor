@@ -4,7 +4,6 @@ import { createRedisFetch } from './helpers/fake-upstash-redis.mts';
 import rpc from '../api/infrastructure/v1/[rpc].ts';
 import intelligence from '../api/intelligence/v1/[rpc].ts';
 import bootstrap from '../api/bootstrap.js';
-import { publishBootstrapTier } from '../scripts/publish-bootstrap-tiers.mjs';
 import { listMarketImplications } from '../server/worldmonitor/intelligence/v1/list-market-implications.ts';
 const PATH = 'https://api.worldmonitor.app/api/infrastructure/v1/get-bootstrap-data';
 const SEED = 'intelligence:market-implications:v1';
@@ -68,18 +67,6 @@ test('public tiers and session bootstrap selectors never read premium market car
   assert.ok(!reads.includes(SEED));
   const insights = await request('?keys=insights');
   assert.deepEqual(JSON.parse((await insights.json()).data.insights), { headlines: ['public fixture'] });
-});
-
-test('canonical publisher excludes premium cards from both public tier envelopes', async t => {
-  const { values, reads } = await setup(t);
-  values.set(SEED, fixture);
-  for (const tier of ['fast', 'slow']) {
-    let written: unknown;
-    await publishBootstrapTier(tier, { resolveStorage: () => ({}), putObject: async (_storage: unknown, _key: string, envelope: unknown) => { written = envelope; return { ok: true }; } });
-    assert.ok(written);
-    assert.doesNotMatch(JSON.stringify(written), /marketImplications|premium-fixture-only/);
-  }
-  assert.ok(!reads.includes(SEED));
 });
 
 test('the RPC handler preserves canonical seed mapping', async t => {

@@ -25,7 +25,6 @@ import LOCALIZED_NAMES from '../shared/country-names-localized.json' with { type
 import { buildArabicCountryNames } from '../scripts/build-country-names-ar.mjs';
 import { normalizeCountryDirectRead } from '../shared/country-brief-host.ts';
 import { buildArticlePrompts } from '../server/worldmonitor/news/v1/_shared.ts';
-import { HMAC_SECRET, callBody, makePipelineMock } from './helpers/mcp-pro-deps.mjs';
 import { installRedis } from './helpers/fake-upstash-redis.mts';
 
 const AR = new Intl.DisplayNames(['ar'], { type: 'region' });

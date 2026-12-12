@@ -7,12 +7,6 @@ import {
   rateLimitKeyForIp as serverRateLimitKeyForIp,
   resetEdgeProofMismatchWarnedForTest as resetServer,
 } from '../server/_shared/client-ip.ts';
-import {
-  getClientIp as getApiClientIp,
-  getClientRateLimitKey as getApiClientRateLimitKey,
-  rateLimitKeyForIp as apiRateLimitKeyForIp,
-  resetEdgeProofMismatchWarnedForTest as resetApi,
-} from '../api/_client-ip.js';
 
 let originalWarn: typeof console.warn | null = null;
 
@@ -59,14 +53,14 @@ function compareWithCharCodeCount(
 }
 
 describe('client-IP edge-proof comparison (#5239)', () => {
-  it('uses the secret length for short and long invalid proofs in both sync mirrors', () => {
+  it('uses the secret length for short and long invalid proofs', () => {
     const secret = 'edge-secret-xyz';
     const proofs = ['short', 'edge-secret-xyz-with-extra'];
     const originalSecret = process.env.CF_EDGE_PROOF_SECRET;
     process.env.CF_EDGE_PROOF_SECRET = secret;
 
     try {
-      for (const getClientIp of [getServerClientIp, getApiClientIp]) {
+      for (const getClientIp of [getServerClientIp]) {
         for (const proof of proofs) {
           const comparison = compareWithCharCodeCount(getClientIp, proof, secret);
           assert.equal(comparison.ip, '192.0.2.5');
@@ -85,7 +79,7 @@ describe('client-IP edge-proof comparison (#5239)', () => {
     process.env.CF_EDGE_PROOF_SECRET = 'edge-secret-xyz';
 
     try {
-      for (const getClientIp of [getServerClientIp, getApiClientIp]) {
+      for (const getClientIp of [getServerClientIp]) {
         assert.equal(getClientIp(makeRequest('edge-secret-xyz')), '203.0.113.7');
         assert.equal(getClientIp(makeRequest('short')), '192.0.2.5');
         assert.equal(getClientIp(makeRequest('edge-secret-xyz-with-extra')), '192.0.2.5');
@@ -107,20 +101,20 @@ describe('client-IP proof-mismatch canary (#6431)', () => {
     process.env.CF_EDGE_PROOF_SECRET = 'edge-secret-xyz';
 
     assert.equal(getServerClientIp(makeRequest('wrong')), '192.0.2.5');
-    assert.equal(getApiClientIp(makeRequest('', '203.0.113.10')), '203.0.113.10');
+    assert.equal(getServerClientIp(makeRequest('', '203.0.113.10')), '203.0.113.10');
     assert.equal(warnings, 0, 'a non-Cloudflare peer must not warn');
 
-    assert.equal(getApiClientIp(makeRequest('wrong', '173.245.48.1')), '173.245.48.1');
+    assert.equal(getServerClientIp(makeRequest('wrong', '173.245.48.1')), '173.245.48.1');
     assert.equal(warnings, 1, 'a later Cloudflare peer mismatch must still warn');
   });
 
-  it('recognizes official Cloudflare IPv4 and IPv6 peers in both mirrors', () => {
+  it('recognizes official Cloudflare IPv4 and IPv6 peers', () => {
     let warnings = 0;
     originalWarn = console.warn;
     console.warn = () => { warnings += 1; };
     process.env.CF_EDGE_PROOF_SECRET = 'edge-secret-xyz';
 
-    for (const getClientIp of [getServerClientIp, getApiClientIp]) {
+    for (const getClientIp of [getServerClientIp]) {
       for (const peerIp of ['173.245.48.1', '2606:4700::1111']) {
         resetServer();
         assert.equal(getClientIp(makeRequest('wrong', peerIp)), peerIp);
@@ -137,34 +131,13 @@ describe('client-IP proof-mismatch canary (#6431)', () => {
     resetServer();
     delete process.env.CF_EDGE_PROOF_SECRET;
 
-    assert.equal(getApiClientIp(makeRequest('', '173.245.48.1')), '173.245.48.1');
+    assert.equal(getServerClientIp(makeRequest('', '173.245.48.1')), '173.245.48.1');
     assert.equal(warnings, 1, 'an unset deployment secret must trigger the canary');
-  });
-
-  it('shares one warning latch and reset seam across both mirrors', () => {
-    let warnings = 0;
-    originalWarn = console.warn;
-    console.warn = () => { warnings += 1; };
-    process.env.CF_EDGE_PROOF_SECRET = 'edge-secret-xyz';
-
-    resetServer();
-    getServerClientIp(makeRequest('', '173.245.48.1'));
-    getApiClientIp(makeRequest('wrong', '173.245.48.2'));
-    assert.equal(warnings, 1, 'both mirrors must share one isolate-wide warning');
-
-    resetApi();
-    getServerClientIp(makeRequest('wrong', '173.245.48.3'));
-    assert.equal(warnings, 2, 'the API reset seam must reset the shared latch');
-
-    resetServer();
-    getApiClientIp(makeRequest('wrong', '173.245.48.4'));
-    assert.equal(warnings, 3, 'the server reset seam must reset the shared latch');
   });
 
   it('does not warn when the proof matches (normal transit)', () => {
     for (const { getClientIp, reset } of [
       { getClientIp: getServerClientIp, reset: resetServer },
-      { getClientIp: getApiClientIp, reset: resetApi },
     ]) {
       let warnings = 0;
       originalWarn = console.warn;
@@ -184,7 +157,7 @@ describe('client-IP proof-mismatch canary (#6431)', () => {
 });
 
 describe('rateLimitKeyForIp groups IPv6 clients by /64', () => {
-  for (const [name, fn] of [['server', serverRateLimitKeyForIp], ['api', apiRateLimitKeyForIp]] as const) {
+  for (const [name, fn] of [['server', serverRateLimitKeyForIp]] as const) {
     it(`${name}: same /64 shares a bucket, IPv4 and junk are unchanged`, () => {
       assert.equal(fn('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2::/64');
       assert.equal(fn('2001:DB8:1:2::1'), '2001:db8:1:2::/64');
@@ -207,6 +180,5 @@ describe('rateLimitKeyForIp groups IPv6 clients by /64', () => {
   it('getClientRateLimitKey applies the grouping to the resolved client IP', () => {
     const req = new Request('https://worldmonitor.app/api/test', { headers: { 'x-real-ip': '2001:db8:1:2::99' } });
     assert.equal(getServerClientRateLimitKey(req), '2001:db8:1:2::/64');
-    assert.equal(getApiClientRateLimitKey(req), '2001:db8:1:2::/64');
   });
 });

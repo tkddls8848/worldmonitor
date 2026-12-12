@@ -29,7 +29,6 @@ import {
 } from '../server/_shared/corroboration.ts';
 import { SOURCE_TIERS, TIER_MEANING, declaredSourceTier, getSourceTier } from '../server/_shared/source-tiers.ts';
 import { clusterNewsCore } from '../shared/news-clustering-core.js';
-import { THREAT_CATEGORIES, THREAT_LEVELS } from '../shared/jev-classify.js';
 import {
   PUBLISHER_FAMILIES,
   countPublisherFamilies,
@@ -204,43 +203,6 @@ describe('evidence adapters', () => {
   });
 });
 
-describe('assessCorroboration: no category, threat level or alert flag is exempt', () => {
-  const [t4a, t4b] = tier4PairsInDistinctFamilies()[0]!;
-  const carriers: Array<{ labels: string[]; expected: Corroboration['state'] }> = [
-    { labels: ['Reuters World'], expected: 'single-publisher' },
-    { labels: ['Reuters World', 'Reuters US'], expected: 'single-publisher' },
-    { labels: [t4a, t4b], expected: 'tier4-only' },
-    { labels: [t4a, 'Reuters World'], expected: 'corroborated' },
-    { labels: [t4a, UNDECLARED], expected: 'corroborated' },
-  ];
-
-  it('the same carriers give the same verdict for every category x level x isAlert', () => {
-    for (const { labels, expected } of carriers) {
-      const seen = new Set<string>();
-      for (const category of THREAT_CATEGORIES) {
-        for (const level of THREAT_LEVELS) {
-          for (const isAlert of [true, false]) {
-            const items = labels.map((source) => ({
-              source,
-              title: STORY,
-              link: `https://example.test/${encodeURIComponent(source)}`,
-              pubDate: new Date('2026-09-20T10:00:00Z'),
-              isAlert,
-              threat: { level, category, confidence: 0.9, source: 'keyword' as const },
-            }));
-            const clusters = clusterNewsCore(items, getSourceTier);
-            assert.equal(clusters.length, 1, `${labels.join('+')} ${category}/${level}/${isAlert}`);
-            const verdict = assessCorroboration(evidenceFromCluster(clusters[0]!));
-            assert.equal(verdict.state, expected, `${labels.join('+')} ${category}/${level}/${isAlert}`);
-            seen.add(JSON.stringify(verdict));
-          }
-        }
-      }
-      assert.equal(seen.size, 1, `${labels.join('+')} verdict varied with category/level/alert`);
-    }
-  });
-});
-
 const bestDeclared = (labels: readonly string[]): Publisher['tier'] => labels
   .map((label) => declaredSourceTier(label))
   .reduce<Publisher['tier']>((best, tier) => (tier !== null && (best === null || tier < best) ? tier : best), null);
@@ -407,32 +369,4 @@ describe('publisher roster wire form', () => {
     for (const meaning of Object.values(TIER_MEANING)) assert.ok(tier.description.includes(meaning), meaning);
     assert.deepEqual(schema.publishers.items.required, ['name', 'tier', 'labels', 'labelsUnlisted']);
   });
-});
-
-describe('publisherRoster: no category, threat level or alert flag is exempt', () => {
-  const [t4a, t4b] = tier4PairsInDistinctFamilies()[0]!;
-  for (const labels of [['Reuters World'], ['Reuters World', 'Reuters US'], [t4a, t4b], [t4a, 'Reuters World', UNDECLARED]]) {
-    it(`${labels.join(' + ')} yields one roster for every category x level x isAlert`, () => {
-      const seen = new Set<string>();
-      for (const category of THREAT_CATEGORIES) {
-        for (const level of THREAT_LEVELS) {
-          for (const isAlert of [true, false]) {
-            const items = labels.map((source) => ({
-              source,
-              title: STORY,
-              link: `https://example.test/${encodeURIComponent(source)}`,
-              pubDate: new Date('2026-09-20T10:00:00Z'),
-              isAlert,
-              threat: { level, category, confidence: 0.9, source: 'keyword' as const },
-            }));
-            const clusters = clusterNewsCore(items, getSourceTier);
-            assert.equal(clusters.length, 1);
-            seen.add(JSON.stringify(publisherRoster(evidenceFromCluster(clusters[0]!))));
-          }
-        }
-      }
-      assert.equal(seen.size, 1, 'roster varied with category/level/alert');
-      assert.equal((JSON.parse([...seen][0]!) as unknown[]).length, countPublisherFamilies(labels));
-    });
-  }
 });

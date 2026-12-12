@@ -342,16 +342,6 @@ const RPC_CACHE_TIER: Record<string, CacheTier> = {
   // GET /webhooks is retired (410) with the webhook subsystem; the generated
   // route still exists until Phase 2 prunes proto/ and src/generated/.
   '/api/v2/shipping/webhooks': 'slow-browser',
-
-  // Company Monitoring is account-private and remains unrouted until #6003.
-  // Keep every generated read no-store so future activation cannot inherit a
-  // shared CDN tier before its account isolation is proven end to end.
-  '/api/company-monitoring/v1/get-company-coverage': 'no-store',
-  '/api/company-monitoring/v1/get-company-material-event': 'no-store',
-  '/api/company-monitoring/v1/get-company-monitoring-status': 'no-store',
-  '/api/company-monitoring/v1/list-company-event-changes': 'no-store',
-  '/api/company-monitoring/v1/list-company-event-impacts': 'no-store',
-  '/api/company-monitoring/v1/list-monitored-companies': 'no-store',
 };
 
 // Routes the published OpenAPI document marks as needing no credentials

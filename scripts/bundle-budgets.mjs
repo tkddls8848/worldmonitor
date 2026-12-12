@@ -66,7 +66,7 @@
  *     the gate, not silently widen it.
  *
  * Exit codes (every non-pass is nonzero — a gate that soft-fails when it
- * cannot measure is green-while-dead, see check-style-layout-budget.mjs):
+ * cannot measure is green-while-dead):
  *   0  pass (or snapshot written, in write mode)
  *   1  budget violated / snapshot stale
  *   2  could not measure: dist/ or the committed snapshot is missing,

@@ -102,7 +102,6 @@
     "test:e2e:visual:update": "npm run test:e2e:visual:update:full",
     "test:dom": "vitest run --config vitest.dom.config.mts",
     "typecheck:dom-tests": "tsc --noEmit -p tsconfig.dom-tests.json",
-    "typecheck:contract-tests": "tsc --noEmit -p tsconfig.contract-tests.json",
     "typecheck:e2e": "tsc --noEmit -p e2e/tsconfig.json",
     "test:api": "node --test api/_cors.test.mjs api/bootstrap-auth.test.mjs api/bootstrap-cors.test.mjs api/health-cors.test.mjs api/youtube/embed.test.mjs api/miit-news.test.mjs api/rss-proxy.test.mjs api/rss-proxy-body.test.mjs scripts/personal-providers-rss.test.cjs scripts/personal-providers-ingestion.test.cjs scripts/personal-providers-ais-gaps.test.cjs scripts/personal-providers-opensky-shared-cooldown.test.cjs api/loaders-xml-wms-regression.test.mjs"
   },

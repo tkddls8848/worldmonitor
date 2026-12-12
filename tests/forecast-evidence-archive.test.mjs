@@ -10,7 +10,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 let mod;
 let seederMod;
-let backfillMod;
 
 before(async () => {
   const result = await build({
@@ -31,7 +30,6 @@ before(async () => {
   assert.ok(source, 'esbuild must emit the evidence archive harness');
   mod = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
   seederMod = await import(new URL('../scripts/seed-forecast-resolutions.mjs', import.meta.url));
-  backfillMod = await import(new URL('../scripts/backfill-forecast-evidence-archive.mjs', import.meta.url));
 });
 
 const response = body => ({ ok: true, status: 200, json: async () => body });
@@ -715,154 +713,6 @@ describe('reader migration (#7082)', () => {
     assert.equal(result.incompleteReason, 'archive_read_failed');
     assert.equal(calls.length, 2);
     assert.equal(calls[1].command[0], 'ZREVRANGEBYSCORE');
-  });
-});
-
-describe('bounded backfill and cutover (#7082)', () => {
-  const now = 1_750_000_000_000;
-  const hash = 'e'.repeat(64);
-  const track = [4, ['Backfilled event', 'https://example.test/e', 'body', String(now - 1_000)]];
-
-  it('is a dry-run by default and never writes a cutover marker', async () => {
-    const calls = [];
-    const report = await backfillMod.backfillForecastEvidenceArchive({
-      nowMs: now,
-      redisUrl: 'https://redis.example',
-      redisToken: 'token',
-      fetchFn: sequenceFetch([
-        { result: [hash, String(now - 500)] },
-        { result: ['f'.repeat(64), String(now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS - 1)] },
-        [{ result: null }, { result: track }],
-      ], calls),
-    });
-    assert.equal(report.mode, 'dry-run');
-    assert.deepEqual(calls[2].command, [
-      ['GET', mod.forecastEvidenceRecordKey(hash)],
-      ['EVAL', HASH_FIELDS_WITH_LENGTH_SCRIPT, '1', `story:track:v1:${hash}`, 'title', 'link', 'description', 'publishedAt'],
-    ]);
-    assert.equal(report.cutoverVerified, false);
-    assert.equal(calls.some(call => call.command[0] === 'SET'), false);
-  });
-
-  it('reports an incomplete dry-run instead of certifying or throwing it away', async () => {
-    const report = await backfillMod.backfillForecastEvidenceArchive({
-      nowMs: now,
-      redisUrl: 'https://redis.example',
-      redisToken: 'token',
-      fetchFn: sequenceFetch([
-        { result: [hash, String(now - 500)] },
-        { result: ['f'.repeat(64), String(now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS - 1)] },
-        [{ result: null }, { result: [0, [null, null, null, null]] }],
-      ]),
-    });
-    assert.equal(report.cutoverVerified, false);
-    assert.equal(report.missingRows, 1);
-    assert.equal(report.writableRecords, 0);
-  });
-
-  it('keeps hashes with only unrelated fields classified as tombstones', async () => {
-    const report = await backfillMod.backfillForecastEvidenceArchive({
-      nowMs: now, redisUrl: 'https://redis.example', redisToken: 'token',
-      fetchFn: sequenceFetch([
-        { result: [hash, String(now - 500)] },
-        { result: ['f'.repeat(64), String(now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS - 1)] },
-        [{ result: null }, { result: [1, [null, null, null, null]] }],
-      ]),
-    });
-    assert.equal(report.missingRows, 0);
-    assert.equal(report.tombstones, 1);
-  });
-
-  it('keeps cutover unverified when the oldest legacy member is newer than the window', async () => {
-    const report = await backfillMod.backfillForecastEvidenceArchive({
-      nowMs: now,
-      redisUrl: 'https://redis.example',
-      redisToken: 'token',
-      fetchFn: sequenceFetch([
-        { result: [hash, String(now - 500)] },
-        { result: ['f'.repeat(64), String(now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS + 1)] },
-        [{ result: null }, { result: track }],
-      ]),
-    });
-    assert.equal(report.legacyCoverageObserved, false);
-    assert.equal(report.cutoverVerified, false);
-  });
-
-  it('does not certify an empty 14-day range from an old sentinel alone', async () => {
-    const calls = [];
-    const report = await backfillMod.backfillForecastEvidenceArchive({
-      apply: true,
-      nowMs: now,
-      redisUrl: 'https://redis.example',
-      redisToken: 'token',
-      fetchFn: sequenceFetch([
-        { result: [] },
-        { result: ['f'.repeat(64), String(now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS - 1)] },
-      ], calls),
-    });
-    assert.equal(report.sourceRecords, 0);
-    assert.equal(report.legacyCoverageObserved, true);
-    assert.equal(report.cutoverVerified, false);
-    assert.equal(calls.some(call => call.command[0] === 'SET' && call.command[1] === mod.FORECAST_EVIDENCE_COVERAGE_KEY), false);
-  });
-
-  it('writes the marker only after bounded writes and read-back verification', async () => {
-    const calls = [];
-    const member = mod.buildForecastEvidenceMember({ hash, title: 'Backfilled event', link: 'https://example.test/e', description: 'body', publishedAt: now - 1_000 }, now - 500);
-    const marker = JSON.stringify({
-      v: 1,
-      coverageStartMs: now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS,
-      coverageEndMs: now,
-      cutoverVerifiedAtMs: now,
-      sourceDigestAtMs: now,
-      maxLookbackMs: mod.FORECAST_EVIDENCE_MAX_LOOKBACK_MS,
-      retentionSeconds: mod.FORECAST_EVIDENCE_TTL_S,
-      sourceKey: backfillMod.FORECAST_EVIDENCE_BACKFILL_SOURCE_KEY,
-      legacyOldestHash: 'f'.repeat(64),
-      legacyOldestScoreMs: now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS - 1,
-    });
-    const report = await backfillMod.backfillForecastEvidenceArchive({
-      apply: true,
-      nowMs: now,
-      redisUrl: 'https://redis.example',
-      redisToken: 'token',
-      fetchFn: sequenceFetch([
-        { result: [hash, String(now - 500)] },
-        { result: ['f'.repeat(64), String(now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS - 1)] },
-        [{ result: null }, { result: track }],
-        [{ result: 'OK' }, { result: 1 }],
-        [{ result: member }, { result: String(now - 500) }],
-        { result: 'OK' },
-        { result: marker },
-      ], calls),
-    });
-    assert.equal(report.cutoverVerified, true);
-    assert.equal(report.legacyCoverageObserved, true);
-    const zadd = calls.find(call => Array.isArray(call.command[0]) && call.command.some(command => command[0] === 'ZADD'));
-    assert.ok(zadd);
-    assert.ok(zadd.url.endsWith('/multi-exec'), 'backfill record/index pairs must publish atomically');
-    assert.deepEqual(zadd.command.find(command => command[0] === 'ZADD').slice(-1), [hash]);
-    assert.equal(calls.at(-2).command[1], mod.FORECAST_EVIDENCE_COVERAGE_KEY);
-  });
-
-  it('does not write a cutover marker after an unconfirmed archive write', async () => {
-    const calls = [];
-    await assert.rejects(
-      backfillMod.backfillForecastEvidenceArchive({
-        apply: true,
-        nowMs: now,
-        redisUrl: 'https://redis.example',
-        redisToken: 'token',
-        fetchFn: sequenceFetch([
-          { result: [hash, String(now - 500)] },
-          { result: ['f'.repeat(64), String(now - backfillMod.FORECAST_EVIDENCE_BACKFILL_WINDOW_MS - 1)] },
-          [{ result: null }, { result: track }],
-          [],
-        ], calls),
-      }),
-      /write was not confirmed/,
-    );
-    assert.equal(calls.some(call => call.command[0] === 'SET' && call.command[1] === mod.FORECAST_EVIDENCE_COVERAGE_KEY), false);
   });
 });
 

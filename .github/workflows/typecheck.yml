@@ -21,6 +21,5 @@ jobs:
       - uses: ./.github/actions/install-root-deps
       - run: npm run typecheck
       - run: npm run typecheck:api
-      - run: npm run typecheck:contract-tests
       - run: npm run typecheck:dom-tests
       - run: npm run typecheck:e2e

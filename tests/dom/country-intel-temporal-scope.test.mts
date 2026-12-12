@@ -75,26 +75,6 @@ describe('Country Brief temporal observation scope', () => {
   });
 });
 
-it('renders unavailable temporal evidence in both country views without counting global context', async () => {
-  const { CountryBriefPage } = await import('@/components/CountryBriefPage');
-  const { CountryDeepDivePanel } = await import('@/components/CountryDeepDivePanel');
-  snapshot.read.mockReturnValue([]);
-  const signals = { ...await manager().getCountrySignals('FR', 'France'), temporalAnomalies: null, globalTemporalAnomalies: 9 };
-  const page = new CountryBriefPage();
-  const html = Reflect.get(page, 'signalChips').call(page, signals);
-  const content = document.createElement('div');
-  content.innerHTML = html;
-  expect(content.textContent).toContain('Temporal observations unavailable');
-  expect(content.textContent).not.toContain('9');
-  const panel = new CountryDeepDivePanel();
-  const body = document.createElement('div');
-  Reflect.set(panel, 'signalsBody', body);
-  Reflect.get(panel, 'renderInitialSignals').call(panel, signals);
-  expect(body.textContent).toContain('Temporal observations unavailable');
-  expect(body.querySelector('.cdp-signal-chips')?.textContent).not.toContain('9');
-  document.body.replaceChildren();
-});
-
 it('refreshes deep-dive signal chips and breakdown when updateScore receives new signals', async () => {
   const { CountryDeepDivePanel } = await import('@/components/CountryDeepDivePanel');
   const panel = new CountryDeepDivePanel();

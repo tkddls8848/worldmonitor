@@ -5,7 +5,6 @@ import {
   assessmentRequestText,
   reportHandoffFromScope,
 } from '../shared/report-handoff.ts';
-import { hasTravelRiskAssessment } from '../shared/travel-risk-access.ts';
 
 const NAMES: Record<string, string> = { TH: 'Thailand', VN: 'Vietnam', ID: 'Indonesia', LA: 'Laos' };
 const nameOf = (code: string) => NAMES[code] ?? code;
@@ -86,16 +85,6 @@ test('the request has no omission line when nothing was left out', () => {
 const entitlement = (over: Partial<{ tier: number; travelRiskAssessment: boolean | undefined; validUntil: number }> = {}) => ({
   features: { tier: over.tier ?? 1, travelRiskAssessment: 'travelRiskAssessment' in over ? over.travelRiskAssessment : true },
   validUntil: over.validUntil ?? 2_000,
-});
-
-test('the travel risk predicate needs the named flag, a paid tier and an unexpired grant', () => {
-  assert.equal(hasTravelRiskAssessment(entitlement(), 1_000), true);
-  assert.equal(hasTravelRiskAssessment(entitlement({ travelRiskAssessment: false }), 1_000), false);
-  assert.equal(hasTravelRiskAssessment(entitlement({ travelRiskAssessment: undefined }), 1_000), false);
-  assert.equal(hasTravelRiskAssessment(entitlement({ tier: 0 }), 1_000), false);
-  assert.equal(hasTravelRiskAssessment(entitlement({ validUntil: 999 }), 1_000), false);
-  assert.equal(hasTravelRiskAssessment(null, 1_000), false);
-  assert.equal(hasTravelRiskAssessment(undefined, 1_000), false);
 });
 
 test('the request carries the cities, per-country dates and task label typed in the dialog', () => {

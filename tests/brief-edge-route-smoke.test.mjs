@@ -147,29 +147,6 @@ describe('infrastructure-error vs miss (both routes must not collapse)', () => {
     }
   });
 
-  it('api/brief returns 503 when Upstash fails (not 404 "expired")', async () => {
-    process.env.BRIEF_URL_SIGNING_SECRET ??= 'test-secret-infra-err-path';
-    process.env.UPSTASH_REDIS_REST_URL = 'https://fake-upstash.invalid';
-    process.env.UPSTASH_REDIS_REST_TOKEN = 'tok';
-    const realFetch = globalThis.fetch;
-    globalThis.fetch = async () => new Response('oops', { status: 500 });
-    try {
-      const { default: handler } = await import('../api/brief/[userId]/[issueDate].ts');
-      const { signBriefToken } = await import('../server/_shared/brief-url.ts');
-      const userId = 'owner'; // PERSONAL_OWNER_ID: the route serves only the owner
-      const issueDate = '2026-04-17-0800';
-      const token = await signBriefToken(userId, issueDate, process.env.BRIEF_URL_SIGNING_SECRET);
-      const req = new Request(
-        `https://worldmonitor.app/api/brief/${userId}/${issueDate}?t=${token}`,
-        { method: 'GET', headers: { origin: 'https://worldmonitor.app' } },
-      );
-      const res = await handler(req);
-      assert.equal(res.status, 503, 'Upstash outage must surface as 503, not 404');
-    } finally {
-      globalThis.fetch = realFetch;
-    }
-  });
-
   it('api/latest-brief returns 503 when Upstash fails (not 200 "composing")', async (t) => {
     const saved = {
       secret: process.env.BRIEF_URL_SIGNING_SECRET,

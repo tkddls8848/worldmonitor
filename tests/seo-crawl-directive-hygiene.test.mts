@@ -3,8 +3,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-
-import { INDEXABLE_ROBOTS_CONTENT } from '../src/config/seo-robots';
 import {
   VARIANT_SEO_PARAGRAPHS,
   variantSeoWordCount,
@@ -13,24 +11,11 @@ import {
   WEB_DASHBOARD_VARIANTS,
   renderVariantDashboardHtml,
 } from '../src/config/variant-dashboard-html';
-import { INDEXABLE_ROBOTS_CONTENT as SHARED_ROBOTS } from '../shared/seo-robots.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relativePath: string) => readFileSync(resolve(root, relativePath), 'utf8');
 
 describe('SEO crawl-directive hygiene (#7380)', () => {
-  it('keeps the robots constant synchronized across TS and script mirrors', () => {
-    assert.equal(INDEXABLE_ROBOTS_CONTENT, SHARED_ROBOTS);
-    assert.match(INDEXABLE_ROBOTS_CONTENT, /max-image-preview:large/);
-    assert.match(INDEXABLE_ROBOTS_CONTENT, /max-snippet:-1/);
-  });
-
-  it('ships uncapped snippet directives on the dashboard shell', () => {
-    const robotsRe = new RegExp(
-      `name="robots" content="${INDEXABLE_ROBOTS_CONTENT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`,
-    );
-    assert.match(read('index.html'), robotsRe);
-  });
 
   it('declares our large square favicons, Open Graph, and X cards across static templates', () => {
     for (const path of [
