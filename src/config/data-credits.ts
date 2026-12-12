@@ -1,6 +1,5 @@
-// Credit lines the upstream terms ask a client to show (see
-// docs/source-attribution.mdx for the licence behind each). Listed for the
-// providers whose rows in shared/source-attribution-manifest.json name wording.
+// Credit lines the upstream terms ask a client to show; docs/source-terms.md
+// records the licence behind each.
 export const DATA_CREDITS: readonly string[] = [
   'GDELT Project (https://www.gdeltproject.org/)',
   'This product uses the FRED(R) API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.',

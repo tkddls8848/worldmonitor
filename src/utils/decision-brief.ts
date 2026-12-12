@@ -132,7 +132,7 @@ export const COMMODITY_BRIEF_OPTIONS = commodityRegistry.commodities;
 const TRANSIT_HUBS = new Map(transitHubRegistry.hubs.map(hub => [hub.iso2, hub.label] as const));
 const hubName = (iso2: string) => `${TRANSIT_HUBS.get(iso2) ?? iso2} (${iso2})`;
 
-// `shared/source-attribution-manifest.json` records BGS world mineral statistics
+// `docs/source-terms.md` records BGS world mineral statistics
 // as "attribution required; redistribution restricted", so a BGS-sourced share is
 // named but its number is not reprinted in the brief body.
 const RESTRICTED_PRODUCTION_SOURCES = new Set(['bgs']);

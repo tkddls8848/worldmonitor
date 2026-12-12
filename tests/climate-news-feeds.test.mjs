@@ -18,11 +18,6 @@ import { readFileSync } from 'node:fs';
 import { CLIMATE_NEWS_FEEDS } from '../scripts/seed-climate-news.mjs';
 
 const SEEDER_SOURCE = readFileSync(new URL('../scripts/seed-climate-news.mjs', import.meta.url), 'utf8');
-const VARIANT_DOCS = readFileSync(new URL('../docs/climate-variant-full.md', import.meta.url), 'utf8');
-const ATTRIBUTION_DOCS = readFileSync(new URL('../docs/source-attribution.mdx', import.meta.url), 'utf8');
-const ATTRIBUTION_MANIFEST = JSON.parse(
-  readFileSync(new URL('../shared/source-attribution-manifest.json', import.meta.url), 'utf8'),
-);
 
 const EXPECTED_SOURCE_NAMES = [
   'Carbon Brief',
@@ -66,14 +61,4 @@ describe('seed-climate-news feed list (#4714)', () => {
     }
   });
 
-  it('retires the ICN host in the source-attribution ledger instead of leaving a stale observed row', () => {
-    const entry = ATTRIBUTION_MANIFEST.entries.find((row) => row.host === 'insideclimatenews.org');
-    assert.ok(entry, 'historical credit for the retired host must remain in the ledger');
-    assert.equal(entry.observed, false);
-    assert.equal(entry.status, 'excluded');
-    assert.equal(entry.references, undefined);
-    assert.match(ATTRIBUTION_DOCS, /insideclimatenews\.org \(insideclimatenews\.org\) \| Excluded \/ candidate — No current fetch observed/);
-    assert.doesNotMatch(VARIANT_DOCS, /insideclimatenews\.org/);
-    assert.doesNotMatch(VARIANT_DOCS, /Inside Climate News/);
-  });
 });

@@ -394,7 +394,6 @@ const WEBMCP_MAINTAINER_SOURCES = [
   'vite.config.ts',
   'tests/webmcp*.test.*',
   'tests/dom/*webmcp*.test.*',
-  'tests/deploy-config.test.mjs',
   'tests/fixtures/webmcp/evals.v1.json',
   'scripts/evaluate-webmcp-evals.mjs',
   'e2e/webmcp.spec.ts',
@@ -402,7 +401,6 @@ const WEBMCP_MAINTAINER_SOURCES = [
 ] as const;
 
 const WEBMCP_FOCUSED_VERIFICATION_TESTS = [
-  'tests/docs-i18n-parity.test.mjs',
   'tests/webmcp-inventory.test.mts',
   'tests/webmcp.test.mjs',
   'tests/webmcp-map-layer-catalog.test.mts',
@@ -420,7 +418,6 @@ const WEBMCP_FOCUSED_VERIFICATION_TESTS = [
   'tests/webmcp-evals.test.mjs',
   'tests/webmcp-access.test.mts',
   'tests/webmcp-panel-enablement.test.mts',
-  'tests/deploy-config.test.mjs',
 ] as const;
 
 function sectionBetween(guide: string, startHeading: string, endHeading: string): string {

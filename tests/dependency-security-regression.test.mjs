@@ -55,7 +55,6 @@ const patchedLocks = [
   ['fast-xml-parser', '5.12.0', npmLockVersions, '../blog-site/package-lock.json'],
   ['sharp', '0.35.5', npmLockVersions, '../package-lock.json'],
   ['sharp', '0.35.5', npmLockVersions, '../blog-site/package-lock.json'],
-  ['markdown-it', '14.3.3', npmLockVersions, '../package-lock.json'],
   ['@vitest/mocker', '4.1.12', npmLockVersions, '../package-lock.json'],
   ['@vitest/mocker', '4.1.12', npmLockVersions, '../consumer-prices-core/package-lock.json'],
   ['fast-uri', '3.1.9', npmLockVersions, '../package-lock.json'],

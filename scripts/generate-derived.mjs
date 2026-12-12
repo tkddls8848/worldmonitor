@@ -42,7 +42,6 @@ const CHECK_CONCURRENCY = Math.max(1, Math.min(4, availableParallelism()));
 export const STEPS = [
   ['CII coverage baseline', [NODE, 'scripts/generate-cii-coverage-baseline.mjs']],
   ['browser news catalog', [...TSX, 'scripts/generate-browser-news-catalog.mjs']],
-  ['source attribution', [NODE, 'scripts/source-attribution.mjs'], '--write'],
   ['locale keys', [NODE, 'scripts/sync-locale-keys.mjs']],
   ['zh-TW locales', ['python3', 'scripts/convert-zh-tw.py']],
   ['bootstrap tier keys', [NODE, 'scripts/sync-bootstrap-tier-keys.mjs']],
@@ -103,13 +102,6 @@ async function main() {
 
   const regenerated = new Set();
   for (let pass = 0; ; pass++) {
-    // Inventory facts are gitignored, read by later steps, and derived from the
-    // committed product facts, so every pass refreshes them before checking.
-    const inventory = run([NODE, 'scripts/generate-inventory-facts.mjs']);
-    if (!inventory.ok) {
-      console.error(`generate: inventory facts failed:\n${inventory.output}`);
-      return 1;
-    }
     const stale = await checkSteps(steps);
     if (stale.length === 0) {
       console.log(regenerated.size ? `generate: regenerated ${[...regenerated].join(', ')}` : 'generate: all derived files are current');

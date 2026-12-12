@@ -21,7 +21,7 @@ Source: [CONTRIBUTING.md#adding-data-sources](../../../CONTRIBUTING.md#adding-da
 4. RPC: follow the `add-rpc-endpoint` skill (proto, `make generate`, handler in `server/worldmonitor/{domain}/v1/`, gateway, `vite.config.ts`). Non-JSON payloads (XML, binary, HTML embeds) may use a standalone Edge function listed in `api/api-route-exceptions.json`.
 5. Service module in `src/services/{domain}/` wrapping the generated client.
 6. Layer config and renderer following existing layer patterns; make it toggleable in the layer UI. Panels register in `src/config/panels.ts` and `src/app/panel-layout.ts`.
-7. Every new outbound host in `scripts/`, `server/`, `api/`, or `src/` needs a row in `shared/source-attribution-manifest.json`: `npm run sources:check`, then `npm run sources:generate`. Add a manifest row only together with the code that introduces its host; after a rebase that touches attribution, re-run `sources:generate` instead of hand-merging.
+7. Read the provider's terms of use for every new outbound host and record licence, limits and required credit in [docs/source-terms.md](../../../docs/source-terms.md). Add the credit line to `src/config/data-credits.ts` when the terms ask a client to show one.
 8. Document the source in the data sources docs (`docs/data-sources.mdx`).
 
 ## Verify

@@ -71,36 +71,6 @@ describe('Times of India licensed India feed', () => {
     assert.equal(client.SOURCE_PROPAGANDA_RISK[SOURCE]?.risk, 'low');
   });
 
-  it('records the licensed rights basis without confidential agreement details', () => {
-    const manifest = JSON.parse(
-      readFileSync(join(repoRoot, 'shared/source-attribution-manifest.json'), 'utf8'),
-    ) as {
-      entries: Array<{
-        host: string;
-        provider: string;
-        license: string;
-        attribution: string;
-        status: string;
-        references: Array<{ path: string }>;
-      }>;
-    };
-    const entry = manifest.entries.find((candidate) => candidate.host === HOST);
-
-    assert.ok(entry, `attribution manifest missing ${HOST}`);
-    assert.equal(entry.provider, SOURCE);
-    assert.equal(entry.status, 'reviewed');
-    assert.match(entry.license, /World Monitor agreement/);
-    assert.equal(entry.attribution, `Credit ${SOURCE} and link to the original item.`);
-    assert.deepEqual(
-      entry.references.map((reference) => reference.path).sort(),
-      ['shared/news-catalog.json'],
-    );
-    assert.doesNotMatch(
-      `${entry.license} ${entry.attribution}`,
-      /(?:agreement|contract)\s*(?:id|number)|commercial term|fee|price/i,
-    );
-  });
-
   it('is opt-in and appended so adding it cannot evict an existing free-tier source', () => {
     // Appended: only feeds from later packs may follow it.
     const asia = client.FULL_FEEDS.asia.map((feed) => feed.name);

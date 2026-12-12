@@ -1,5 +1,5 @@
 name: Install root dependencies
-description: Restore the exact Node 24 dependency tree or install it, then prepare repository inventory.
+description: Restore the exact Node 24 dependency tree or install it.
 inputs:
   npm-cache:
     description: Restore and save the npm download cache on a node_modules miss. Pass 'false' when setup-node already restores it for another npm install in the job.
@@ -69,7 +69,3 @@ runs:
       with:
         path: ~/.npm
         key: ${{ steps.npm-cache.outputs.cache-primary-key }}
-    - name: Regenerate inventory on cache hit
-      if: steps.node-modules.outputs.cache-hit == 'true'
-      shell: bash
-      run: npm run inventory:facts

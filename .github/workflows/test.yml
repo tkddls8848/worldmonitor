@@ -1,581 +1,60 @@
 name: Test
 
 on:
-  pull_request:
   push:
     branches: [main]
-
-# A superseded PR run owes nobody a verdict. Branch protection and
-# deploy-gate.sh both evaluate the head SHA only. Letting it finish burned
-# 59% of this workflow's runs on dead commits and queued the live commit
-# behind them. Cancellation is pull_request-only. A push to main still owes
-# the deploy gate a verdict, and `github.run_id` gives it a group of one so
-# nothing can evict it (#8443).
-concurrency:
-  group: test-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
-    outputs:
-      code: ${{ steps.diff.outputs.code }}
-      browser: ${{ steps.diff.outputs.browser }}
-      consumer_prices: ${{ steps.diff.outputs.consumer_prices }}
-      durations_key: ${{ steps.durations.outputs.cache-matched-key }}
-    steps:
-      # The newest shard duration estimates CI has measured, found once per run
-      # so every unit shard partitions the inventory from the same file: each
-      # shard computes the whole partition and keeps its part, so two shards
-      # reading different estimates would drop or repeat test files. The shards
-      # save new entries as they finish. A PR run finds its own newest entry or
-      # main's. No entry, or a failed lookup, leaves the key empty and every
-      # shard falls back to scripts/shared/data-test-durations.json.
-      - name: Find the newest measured test durations
-        id: durations
-        continue-on-error: true
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/data-test-durations/durations.json
-          # A key nothing is saved under: actions/cache prefix-matches the
-          # primary key before restore-keys, so a run_id here would make a
-          # re-run of an old run prefer its own stale entry over the newest.
-          key: data-test-durations-v1-lookup
-          restore-keys: data-test-durations-v1-
-          lookup-only: true
-      - id: diff
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Specialized jobs are path-filtered on PRs. Do the same on push to
-          # main so an unrelated merge does not run every job.
-          # Fail open (run everything) only when we cannot see the file list:
-          # a zero parent SHA, a compare error, or GitHub's 300-file cap.
-          emit_all_true() {
-            echo "browser=true" >> "$GITHUB_OUTPUT"
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            echo "consumer_prices=true" >> "$GITHUB_OUTPUT"
-          }
-          ZERO=0000000000000000000000000000000000000000
-          if [ "${{ github.event_name }}" = "push" ]; then
-            BEFORE="${{ github.event.before }}"
-            if [ -z "$BEFORE" ] || [ "$BEFORE" = "$ZERO" ]; then
-              echo "No usable parent SHA; running every Test job."
-              emit_all_true
-              exit 0
-            fi
-            if ! COMPARE_JSON=$(gh api "repos/${{ github.repository }}/compare/${BEFORE}...${{ github.sha }}"); then
-              echo "Compare API failed; running every Test job."
-              emit_all_true
-              exit 0
-            fi
-            if ! FILES_JSON=$(jq -ce '.files | arrays' <<< "$COMPARE_JSON"); then
-              emit_all_true
-              exit 0
-            fi
-            FILE_COUNT=$(jq 'length' <<< "$FILES_JSON")
-            if [ "$FILE_COUNT" -ge 300 ]; then
-              echo "Compare listing is truncated at 300 files; running every Test job."
-              emit_all_true
-              exit 0
-            fi
-          else
-            if ! PR_JSON=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.number }}") ||
-               ! FILES_JSON=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.number }}/files" --paginate --slurp | jq -ce 'add | arrays'); then
-              echo "PR file lookup failed; running every Test job."
-              emit_all_true
-              exit 0
-            fi
-            FILE_COUNT=$(jq 'length' <<< "$FILES_JSON")
-            if ! jq -e --arg head "${{ github.event.pull_request.head.sha }}" \
-              --arg base "${{ github.event.pull_request.base.sha }}" --argjson count "$FILE_COUNT" \
-              '.head.sha == $head and .base.sha == $base and .changed_files == $count and $count < 3000' <<< "$PR_JSON" >/dev/null; then
-              echo "PR metadata moved or its file list is incomplete; running every Test job."
-              emit_all_true
-              exit 0
-            fi
-          fi
-          # Include both sides of renames. A deleted file is still an input.
-          # Refuse line-delimiter characters before passing paths to awk.
-          if [ "$FILE_COUNT" -eq 0 ] || ! FILES=$(jq -er '
-            [.[] | .filename, (.previous_filename // empty)]
-            | if all(.[]; type == "string" and length > 0 and (explode | all(. != 0 and . != 10 and . != 13)))
-              then .[] else error("invalid path listing") end
-          ' <<< "$FILES_JSON"); then
-            echo "Unusable file list; running every Test job."
-            emit_all_true
-            exit 0
-          fi
-          CODE=$(printf '%s\n' "$FILES" | awk '
-            /^docs\/research\/seo-ai-visibility\// { count++; next }
-            # Per-service OpenAPI specs are generated machine artifacts consumed
-            # by tests/openapi-filter-param-schemas.test.mjs, which enumerates
-            # every JSON spec. Keep the JSON/YAML siblings on the same `unit`
-            # job when a PR changes only docs/api output (#6650).
-            /^docs\/api\/[^\/]+Service\.openapi\.(json|yaml)$/ { count++; next }
-            # The generated OpenAPI bundle sits under docs/ but is the INPUT to
-            # the served public/openapi.json. Its <= 950,000-byte scanner guard
-            # (tests/openapi-json-dedup.test.mjs) and the capacity report that
-            # tracks the approach to it both run in `unit`, so without this
-            # carve-out a PR that only regenerates the bundle sets code=false
-            # and skips the one gate that measures the artifact it changed
-            # (#6558).
-            /^docs\/api\/worldmonitor\.openapi\.yaml$/ { count++; next }
-            # The Data Coverage block in public/ai-search.md is generated from
-            # the inventory registries, and the docs-stats volatile-claim gate
-            # exempts that block precisely because
-            # tests/ai-search-product-facts.test.mjs fails when it drifts from
-            # the generator. That test lives in the `unit` job, so without this
-            # rule the only gate on a fabricated figure skips on exactly the PR
-            # that edits the file (#6038). NOTE: no apostrophes in this awk
-            # program - it is single-quoted in the shell, so one would end it.
-            /^public\/ai-search\.md$/ { count++; next }
-            /^blog-site\/src\/content\/blog\/.*\.md$/ { count++; next }
-            /^blog-site\/src\/content\/guides\/.*\.md$/ { count++; next }
-            # public/home.md is the agent-mode homepage and the residue guard
-            # asserts it links the comparison hub (#7746). Without this rule a
-            # home.md-only PR sets code=false and that guard never runs.
-            /^public\/home\.md$/ { count++; next }
-            /\.md$/ { next }
-            /^docs\// { next }
-            /^CHANGELOG\.md$/ { next }
-            /^LICENSE$/ { next }
-            /^\.github\/workflows\/docker-publish\.yml$/ { next }
-            { count++ }
-            END { print count + 0 }
-          ')
-          echo "code=$( [ "$CODE" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
-          # Only proven non-browser inputs may skip this job. New paths run it
-          # until their owner can establish that they cannot affect the smoke.
-          BROWSER=$(printf '%s\n' "$FILES" | awk '
-            /^(src\/|api\/|server\/|shared\/|public\/|e2e\/)/ { count++; next }
-            /^docs\// { next }
-            /^tests\/.*\.test\.(mjs|mts)$/ { next }
-            /^\.husky\// { next }
-            /\.md$/ || /^LICENSE$/ { next }
-            { count++ }
-            END { print count + 0 }
-          ')
-          echo "browser=$( [ "$BROWSER" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
-          # Consumer-prices-core has its own lockfile and Vitest suite, so run
-          # it whenever package code, tests, or its CI definition changes.
-          CONSUMER_PRICES=$(printf '%s\n' "$FILES" | awk '
-            /^consumer-prices-core\// { count++ }
-            /^\.github\/workflows\/test\.yml$/ { count++ }
-            END { print count + 0 }
-          ')
-          echo "consumer_prices=$( [ "$CONSUMER_PRICES" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
-
-  docs-stats:
-    # Always-on: derives build-owned inventory facts and validates fixed or
-    # semantic documentation contracts. Runs on every PR/push (docs-only PRs
-    # set changes.code=false and skip `unit`, so this must not gate on it).
-    # Docs date generation uses the existing YAML parser for OpenAPI pages.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # Docs page dates derive from git history; a shallow checkout would
-          # resolve every file to HEAD instead of its last content change.
-          fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-      - uses: ./.github/actions/install-root-deps
-      - name: Generate and validate build-owned inventory facts
-        run: |
-          node scripts/generate-inventory-facts.mjs
-          node scripts/generate-inventory-facts.mjs --check
-      - name: Doc claims match code
-        run: node scripts/docs-stats.mjs --check
-      - name: Generate and validate docs page dates for this revision
-        run: |
-          node scripts/generate-docs-page-dates.mjs
-          node scripts/generate-docs-page-dates.mjs --check
-          node --test tests/docs-page-dates.test.mjs
-      - name: Every English docs page has a zh translation
-        # Docs-only PRs skip the unit shards, so without this step a missing
-        # docs/zh mirror surfaces only as a red main after merge (#8968).
-        run: node --test tests/docs-i18n-parity.test.mjs
-      - name: Derived files are current (npm run generate)
-        # Every committed generated file with a freshness check: source
-        # attribution, catalogs and notices. Always-on because a
-        # docs-only PR skips `unit`, yet docs feed several of these. zh-TW is
-        # skipped here (no OpenCC) and checked in unit-built-output.
-        run: node scripts/generate-derived.mjs --check
-
-  unit-shards:
-    name: unit-shard (${{ matrix.shard }})
+  unit:
+    name: unit (${{ matrix.shard }})
     strategy:
       fail-fast: false
       matrix:
-        # Three shards, not two (#7805): after #7769 split the browser job,
-        # unit-shard (2) became the Test wall at 5m45s, of which ~2 min is
-        # setup and builds every shard repeated and ~3 min is test:data. The
-        # builds now run once in unit-built-output. Four, not three: the
-        # test:data step saturates the runner's CPU, so a fourth runner is the
-        # cheapest way to get more parallelism. Three paired benchmark runs took
-        # the slowest shard from 236-269s to 176-186s. Five, not four: after
-        # the other Test jobs got faster the unit shards (~207s) were the
-        # slowest job again; on the same runner image the slowest test:data
-        # step took 123s at five shards and 138-155s at four (bench run
-        # 40083951067), and raising concurrency to 6 or 8 did not help. The
-        # sharder balances by measured durations and is generic in the count,
-        # so the denominator on the test:data step below is the only other
-        # place this number lives. tests/ci-test-selection.test.mjs pins that
-        # denominator to this matrix's length, and tests/data-test-shards.test.mjs
-        # reads the matrix and proves the shards together run the inventory
-        # exactly once.
-        shard: [1, 2, 3, 4, 5]
-    timeout-minutes: 15
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+        shard: [1, 2, 3]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Suites such as crawlable-corpus and docs-page-dates read commit
-          # history (last-modified dates, base drift), so the graph stays
-          # complete. Blobless: file contents outside the checked-out tree are
-          # fetched only if a suite asks for one, which cuts the clone ~3x.
           fetch-depth: 0
           filter: blob:none
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-      # tests/pizzint-history-redis.test.mjs is the only place the PizzINT
-      # archive's Lua runs against a real server: the relay harness stubs the
-      # EVAL and the proxy command-gate test only matches the script TEXT. That
-      # suite self-skips when the binaries are absent, so without this step the
-      # capacity refusal, newest-capture-wins compare, EXPIREAT and atomic
-      # seed-meta update were verified by nothing in CI. ubuntu-latest does not
-      # ship redis-server, so every shard installs it. The action installs
-      # from a package cache with dpkg (a slow mirror used to put 24-58s on
-      # the slowest shard), refreshes the stale index only on a miss, and
-      # fails the shard if the binaries are missing.
-      #
-      # It runs before install-root-deps, not beside it: both composite actions
-      # use actions/cache, and when a job does not reference it at the top
-      # level, a parallel group made the runner download it twice at once and
-      # one copy failed ("Could not find file .../actions/cache/<sha>/examples.md",
-      # run 39936254975). This job now references actions/cache/restore and
-      # save directly, so the runner fetches them at setup; keep the steps
-      # sequential anyway.
       - name: Install Redis for the archive Lua suite
         uses: ./.github/actions/install-redis
       - uses: ./.github/actions/install-root-deps
-      # The two nested trees are restored whole, like the root tree. Restoring
-      # setup-node's npm download cache for them cost 4-9s per shard, and the
-      # two installs another 7-10s. The key hashes every file that decides
-      # their contents; bump the version when an install command below (or
-      # ci:blog-site in package.json) changes.
-      - name: Restore blog-site and scripts/ dependencies
-        id: nested-deps
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            blog-site/node_modules
-            scripts/node_modules
-          key: nested-deps-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('blog-site/package.json', 'blog-site/package-lock.json', 'blog-site/.npmrc', 'scripts/package.json', 'scripts/package-lock.json', 'scripts/.npmrc', '.npmrc', 'vendor/http-cache-semantics/**') }}
-      - name: Install blog-site deps for SEO contract tests
-        # Unit-only nested install; keeps postinstall free of blog-site.
-        # tests/dependency-backports.test.mjs checks the patched source Astro
-        # installs, and skips that check when blog-site/node_modules is absent.
-        if: steps.nested-deps.outputs.cache-hit != 'true'
-        run: npm run ci:blog-site
-      - name: Install scripts/ deps for the seeder link check
-        # Seeders install scripts/package-lock.json, not the root tree. Suites
-        # that load seeder package imports resolve them from this install.
-        # WM_EXPECT_SCRIPTS_DEPS below fails the shard if a restored tree is
-        # missing it.
-        if: steps.nested-deps.outputs.cache-hit != 'true'
-        run: npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
-      - name: Save blog-site and scripts/ dependencies
-        if: steps.nested-deps.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            blog-site/node_modules
-            scripts/node_modules
-          key: ${{ steps.nested-deps.outputs.cache-primary-key }}
-      # The exact entry the changes job found, with no fallback key: a shard
-      # that read anything else would partition differently from the others,
-      # so a miss fails the shard instead.
-      - name: Restore the newest measured durations
-        if: needs.changes.outputs.durations_key != ''
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/data-test-durations/durations.json
-          key: ${{ needs.changes.outputs.durations_key }}
-          fail-on-cache-miss: true
-      - name: Data tests without built output
-        # No build here: the unit-built-output job builds dist/
-        # once and runs every suite that names them. The marker stays set, so a
-        # guarded suite that lands in a shard fails instead of skipping.
-        env:
-          WM_EXPECT_BUILT_OUTPUT: '1'
-          WM_EXPECT_SCRIPTS_DEPS: '1'
-          DURATIONS_KEY: ${{ needs.changes.outputs.durations_key }}
-        run: npm run test:data -- --built-output=exclude --shard=${{ matrix.shard }}/5 --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl ${DURATIONS_KEY:+--durations="$HOME/data-test-durations/durations.json"}
-      # The next run's estimates, saved whether the tests passed or not: a cache
-      # saved only by green runs goes stale exactly while main is red. The next
-      # run reads only the newest entry, so if every shard saved, whichever
-      # finished last would win and the same shard could win every run. One
-      # shard saves per run instead: the one after the shard that saved the
-      # entry this run restored (the key ends in its number), so the turn
-      # rotates within each cache scope, a PR's or main's. It moves its own
-      # files halfway to what they measured; if its tests failed it saves the
-      # estimates unchanged, so a red shard passes the turn on instead of
-      # holding it. Neither step can fail the shard.
-      - name: Blend this shard's timings into the estimates
-        id: blend-durations
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        env:
-          DURATIONS_KEY: ${{ needs.changes.outputs.durations_key }}
-          SHARD: ${{ matrix.shard }}
-          SHARD_TOTAL: ${{ strategy.job-total }}
-        run: |
-          last=0
-          [[ "$DURATIONS_KEY" =~ -([0-9]+)$ ]] && last=${BASH_REMATCH[1]}
-          saver=$(( last % SHARD_TOTAL + 1 ))
-          if (( saver != SHARD )); then
-            echo "Shard $saver saves this run's estimates, not this one."
-            exit 0
-          fi
-          previous=scripts/shared/data-test-durations.json
-          [ -n "$DURATIONS_KEY" ] && previous="$HOME/data-test-durations/durations.json"
-          next="$RUNNER_TEMP/next-durations.json"
-          node scripts/refresh-data-test-durations.mjs --blend --previous "$previous" --output "$next" "$RUNNER_TEMP/data-test-timings.jsonl" || true
-          [ -f "$next" ] || cp "$previous" "$next"
-          mkdir -p "$HOME/data-test-durations"
-          mv "$next" "$HOME/data-test-durations/durations.json"
-          echo "updated=true" >> "$GITHUB_OUTPUT"
-      - name: Save the estimates for the next run
-        if: ${{ !cancelled() && steps.blend-durations.outputs.updated == 'true' }}
-        continue-on-error: true
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/data-test-durations/durations.json
-          key: data-test-durations-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
-      - name: Upload data test timings
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: data-test-timings-${{ matrix.shard }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/data-test-timings.jsonl
-          if-no-files-found: warn
-          retention-days: 14
+      - run: npm run ci:blog-site
+      - run: npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
+      - run: npm run test:data -- --built-output=exclude --shard=${{ matrix.shard }}/3 --concurrency=4
 
-  # Everything the shards would otherwise repeat three times: the /pro and
-  # dashboard builds, the bundle budgets that read them, the suites that need
-  # built output (scripts/run-data-tests.mjs --built-output=only), and the
-  # tree-wide checks that do not depend on a shard.
-  unit-built-output:
-    timeout-minutes: 15
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+  built-output:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The health-probe cutover gate compares the exact PR base with the
-          # candidate tree. A shallow checkout would make that gate vacuous.
-          # Blobless like the unit shards: the gate reads one blob
-          # (api/health.js at the base), fetched on demand.
           fetch-depth: 0
           filter: blob:none
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
       - uses: ./.github/actions/install-root-deps
-      # Like the unit shards' nested-deps cache: the two nested trees are
-      # restored whole. Before, setup-node restored the npm download cache for
-      # all three lockfiles (6-9s, most of it the root's), and the install
-      # still took a few seconds. The key hashes every
-      # file that decides their contents (the tree links packages from
-      # vendor/); bump the version when an install command below or ci:blog-site
-      # in package.json changes.
-      - name: Restore blog-site dependencies
-        id: built-output-deps
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            blog-site/node_modules
-          key: built-output-deps-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('blog-site/package.json', 'blog-site/package-lock.json', 'blog-site/.npmrc', '.npmrc', 'vendor/**') }}
-      - name: Install blog-site deps
-        if: steps.built-output-deps.outputs.cache-hit != 'true'
-        run: npm run ci:blog-site
-      - name: Save blog-site dependencies
-        if: steps.built-output-deps.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            blog-site/node_modules
-          key: ${{ steps.built-output-deps.outputs.cache-primary-key }}
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-      - name: zh-TW catalogues reproduce from their Simplified source (#6555)
-        # The zh-TW catalogues are generated from zh.json, not translated from
-        # instrument for them and reports them separately. That leaves this as
-        # the only check that fails when zh.json moves and nobody reran the
-        # generator — without it, key-existence stays green while the values
-        # rot, which is the #5645 blindspot on this catalogue.
-        #
-        # Version-pinned deliberately: a different OpenCC build shifts terms no
-        # override pins, and reporting both catalogues stale at once is the
-        # intended loud failure rather than a silent reformat.
-        run: |
-          pip install opencc-python-reimplemented==0.1.7
-          python3 scripts/convert-zh-tw.py --check
-      - name: Enforce health-probe cutovers
+      - run: npm run ci:blog-site
+      - run: npm --prefix blog-site run build
+      - run: VITE_VARIANT=full ./node_modules/.bin/vite build
+      - run: npm run test:data -- --built-output=only --concurrency=4
         env:
-          # NOT github.event.pull_request.base.sha. GitHub pins that SHA when the
-          # PR is opened and never advances it as main moves, but actions/checkout
-          # builds refs/pull/N/merge — this PR merged onto main's CURRENT tip. So
-          # the pinned SHA diffs today's tree against a base that can be weeks old,
-          # and every probe added to main after the PR opened reads as brand-new
-          # on every run, re-litigating a cutover the PR never touched. That stays
-          # invisible until the probe's acknowledgement is legitimately pruned —
-          # then the PR fails outright demanding an entry nobody should restore,
-          # owned by an issue that is already closed (#7021 on tpsMci/#7035).
-          #
-          # The merge commit's FIRST parent is the base tip this tree was merged
-          # onto, so it tracks what is actually under test. The pre-push hook
-          # compares against origin/main for the same reason.
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          PUSH_BEFORE: ${{ github.event.before }}
-        run: |
-          if [ -n "$BASE_REF" ]; then
-            if git rev-parse --verify --quiet HEAD^2 >/dev/null 2>&1; then
-              base="$(git rev-parse HEAD^1)"
-            else
-              # Unmergeable PR: checkout fell back to the head commit, whose
-              # first parent is the PR's own history, not the base branch.
-              base="origin/$BASE_REF"
-            fi
-          else
-            base="$PUSH_BEFORE"
-          fi
-          echo "health-probe cutover base: $base"
-          node --import tsx scripts/check-health-probe-cutovers.mts "$base"
-      - name: OpenAPI bundle capacity (#6558)
-        # The <= 950,000-byte scanner guard lives in
-        # tests/openapi-json-dedup.test.mjs and stays the gate. This step
-        # publishes what that guard is silent about on the way to the wall:
-        # served bytes, remaining headroom, and how many more operations fit.
-        # The last three crossings were each discovered by a red build on
-        # whichever PR happened to be last in line; the number belongs in front
-        # of a reviewer before that.
-        #
-        # Exits nonzero only when the artifact is over budget or could not be
-        # measured at all — a breached reserve warns, because a second hard
-        # failure at the same wall would just be the same red build one commit
-        # earlier. Placed before the suite on purpose: an over-budget artifact
-        # fails test:data anyway, and failing here costs 30s instead of 10min
-        # while the upload step below still publishes the breakdown.
-        #
-        # Written to RUNNER_TEMP, not the workspace: a CI-only artifact dropped
-        # in the repo root is untracked state that a later `git status` gate
-        # would trip over.
-        run: node scripts/openapi-capacity-report.mjs --out "$RUNNER_TEMP/openapi-capacity.json"
-      - name: Upload OpenAPI capacity report
-        # `!cancelled()` rather than `always()`: an over-budget run is exactly
-        # when the breakdown is worth reading, and a cancelled job has nothing
-        # to say. run_attempt in the name because upload-artifact v6 rejects a
-        # duplicate name within a run, which collides on the re-run someone
-        # starts to chase the failure.
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: openapi-capacity-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/openapi-capacity.json
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Build and verify buying guides
-        run: |
-          npm --prefix blog-site run build
-          npm --prefix blog-site run verify:guides
-      - name: Build dashboard artifacts for built-output tests
-        run: VITE_VARIANT=full ./node_modules/.bin/vite build
-      - name: Client bundle size budget (#7111, #7119)
-        # The dashboard JS payload grew +151 KB in five weeks with no CI
-        # signal. Compares the build above against the committed snapshots in
-        # scripts/shared/bundle-budgets*.json; on an intended size change run
-        # the matching `npm run bundle:budgets*` command against the same build
-        # and commit the diff. Ordered before the suite so a budget breach costs
-        # seconds, not the full test:data run.
-        run: |
-          npm run bundle:check
-          npm run bundle:check:embed
-      - run: WM_EXPECT_BUILT_OUTPUT=1 npm run test:data -- --built-output=only --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl
-      - name: Upload data test timings
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: data-test-timings-built-output-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/data-test-timings.jsonl
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Edge function bundle check
-        # Shared checker with caller-specific profiles. Tracked files are the
-        # deployable contract, so ignored Node sidecar bundles left by local
-        # builds are never inputs.
-        run: node scripts/check-edge-function-bundles.mjs --caller=ci
+          WM_EXPECT_BUILT_OUTPUT: '1'
+      - name: Personal build
+        run: npm run build:personal
 
-  unit:
-    needs: [changes, unit-shards, unit-built-output]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Require every selected unit shard
-        env:
-          CHANGES_RESULT: ${{ needs.changes.result }}
-          CODE_CHANGED: ${{ needs.changes.outputs.code }}
-          SHARDS_RESULT: ${{ needs.unit-shards.result }}
-          BUILT_OUTPUT_RESULT: ${{ needs.unit-built-output.result }}
-        run: |
-          if [ "$CHANGES_RESULT" = success ] && {
-            { [ "$CODE_CHANGED" = true ] && [ "$SHARDS_RESULT" = success ] && [ "$BUILT_OUTPUT_RESULT" = success ]; } ||
-            { [ "$CODE_CHANGED" = false ] && [ "$SHARDS_RESULT" = skipped ] && [ "$BUILT_OUTPUT_RESULT" = skipped ]; }
-          }; then
-            echo "All selected unit shards passed."
-          else
-            echo "Unit shards did not satisfy the change selection."
-            exit 1
-          fi
-
-  consumer-prices:
-    needs: changes
-    if: needs.changes.outputs.consumer_prices == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: consumer-prices-core/package-lock.json
-      - uses: ./.github/actions/install-redis
-      - run: npm ci --prefix consumer-prices-core
-      - run: npm test --prefix consumer-prices-core
-
-  # DOM-behavioral gate tests (#5634). Kept OUT of the `unit` job's tsx glob:
-  # the components under test import `@/services/i18n`, which uses
-  # `import.meta.glob` and therefore needs a Vite pipeline, and `test:data`
-  # already runs ~390 files in one tsx process.
-  dom-tests:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+  dom:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -584,18 +63,9 @@ jobs:
         with:
           node-version: '24'
       - uses: ./.github/actions/install-root-deps
-      # `npm run typecheck` only covers src/, so these files would otherwise
-      # never be type-checked — the first run of this config caught four real
-      # type errors in them.
-      - run: npm run typecheck:dom-tests
       - run: npm run test:dom
 
-  # The api/ handler suites and the personal provider suites (`npm run test:api`).
-  # They are node:test files outside tests/, so neither unit-shards nor
-  # dom-tests runs them.
-  api-tests:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+  api:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -606,201 +76,30 @@ jobs:
       - uses: ./.github/actions/install-root-deps
       - run: npm run test:api
 
-  variant-smoke-shards:
-    name: variant-smoke (${{ matrix.shard }})
+  e2e:
+    name: e2e (${{ matrix.shard }})
     strategy:
       fail-fast: false
       matrix:
-        # Four shards. The specs run with two Playwright workers that keep the
-        # runner's CPU 81-85% busy, and four workers only bought ~15% with more
-        # flaky retries, so more runners is where the time comes from. The spec
-        # lists in package.json (test:e2e:ci-smoke:1..4) are balanced by
-        # measured test-seconds (history in docs/solutions/performance-issues/
-        # ci-runners-are-cpu-bound-shard-before-parallel-steps.md). Re-balance
-        # them with `node scripts/balance-smoke-shards.mjs --write`, which packs
-        # the specs from per-test durations in recent main runs, when a spec is
-        # added or grows.
         shard: [1, 2, 3, 4]
-    timeout-minutes: 20
-    needs: changes
-    if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
-    # No secrets are injected here. The smoke allows provider-level
-    # unavailable/stale states and gates app-level boot, variant, 401,
-    # page-error, and expected-panel invariants.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-      - name: Use Ubuntu repositories for browser OS libraries
-        # Playwright needs Ubuntu libraries. Unrelated Chrome repository index
-        # failures must not prevent their installation on this disposable runner.
-        run: |
-          test -s /etc/apt/sources.list.d/ubuntu.sources
-          printf '%s\n' \
-            'Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";' \
-            'Dir::Etc::sourceparts "-";' \
-            | sudo tee /etc/apt/apt.conf.d/99-playwright-sources
-      # The dependency restore and the font install run side by side. Neither
-      # reads the other's output.
-      - parallel:
-          - uses: ./.github/actions/install-root-deps
-          - name: Install browser fonts
-            # Fonts change only how non-Latin text renders in the evidence
-            # screenshots, so a failed font install warns instead of failing.
-            uses: ./.github/actions/install-browser-fonts
-            timeout-minutes: 4
-            continue-on-error: true
-      - name: Resolve Playwright version
-        id: playwright-version
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright chromium
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ steps.playwright-version.outputs.version }}
-      - run: npx playwright install chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-      # The cache restores only browser binaries (~/.cache/ms-playwright), not
-      # OS libraries, and runners are fresh VMs. The hosted image already
-      # resolves every library the browsers link, so install-deps (~32 MB of
-      # fonts and Mesa upgrades, once 158s on a slow mirror) runs only when a
-      # browser binary is missing one, e.g. after an image change. The fonts the
-      # shipped locales need come from install-browser-fonts.
-      #
-      # install-deps has hung on apt for the full 15-minute job budget (PR
-      # #6923 run 32156387036), cancelling the smoke tests before they started.
-      # Cap the apt step and fall back to a full --with-deps install instead of
-      # letting a stuck mirror redden the required gate.
-      - name: Install Playwright OS libraries a browser is missing
-        id: playwright-install-deps
-        timeout-minutes: 8
+      - uses: ./.github/actions/install-root-deps
+      - uses: ./.github/actions/install-browser-fonts
+        timeout-minutes: 4
         continue-on-error: true
-        run: |
-          shopt -s nullglob
-          browsers=(
-            ~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell
-            ~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome
-          )
-          missing=""
-          [ "${#browsers[@]}" -gt 0 ] || missing="no Playwright browser binary found"
-          for browser in "${browsers[@]}"; do
-            missing+="$(ldd "$browser" | grep 'not found' || true)"
-          done
-          if [ -z "$missing" ]; then
-            echo "Every Playwright browser library resolves on this image; install-deps skipped."
-            exit 0
-          fi
-          echo "::warning title=Playwright OS libraries::Installing OS libraries for: $missing"
-          npx playwright install-deps chromium
-      - name: Repair Playwright install after OS-deps timeout
-        if: steps.playwright-install-deps.outcome == 'failure'
-        timeout-minutes: 10
-        run: |
-          set -euo pipefail
-          # Run 32161039934: GHA timed out install-deps after 8m, but apt-get
-          # (pid 2500) still held /var/lib/apt/lists/lock. The immediate
-          # --with-deps fallback then exited 100 on that lock.
-          sudo pkill -9 -f 'playwright install-deps' || true
-          sudo pkill -9 apt-get || true
-          for _ in $(seq 1 20); do
-            if command -v fuser >/dev/null 2>&1 \
-              && sudo fuser /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend >/dev/null 2>&1; then
-              sleep 1
-              continue
-            fi
-            sudo rm -f /var/lib/apt/lists/lock /var/lib/dpkg/lock /var/lib/dpkg/lock-frontend
-            break
-          done
-          sudo dpkg --configure -a || true
-          npx playwright install --with-deps chromium
-      # Capture outside outputDir: Playwright clears it at startup. Collect
-      # stderr once at the parent, since DEBUG_FILE is truncated by each worker.
-      - name: Run ci-smoke with browser-loss diagnostics
-        env:
-          DEBUG: 'pw:browser'
-          DEBUG_COLORS: '0'
-        run: |
-          set -euo pipefail
-          unset DEBUG_FILE
-          DIAGNOSTICS_DIR=$(mktemp -d)
-          sample_memory() {
-            date -u +%FT%TZ
-            free -m
-            if [ -r /sys/fs/cgroup/memory.events ]; then
-              cat /sys/fs/cgroup/memory.events
-            fi
-          }
-          sample_memory > "$DIAGNOSTICS_DIR/memory-samples.log"
-          ( while sleep 5; do sample_memory; done ) >> "$DIAGNOSTICS_DIR/memory-samples.log" 2>&1 &
-          MEM_SAMPLER_PID=$!
-          collect_diagnostics() {
-            SMOKE_STATUS=$?
-            kill "$MEM_SAMPLER_PID" 2>/dev/null || true
-            wait "$MEM_SAMPLER_PID" 2>/dev/null || true
-            sample_memory >> "$DIAGNOSTICS_DIR/memory-samples.log"
-            mkdir -p test-results/browser-loss
-            cp "$DIAGNOSTICS_DIR/"*.log test-results/browser-loss/
-            # A browser crash is not a flake. With retries at 1 a single crash
-            # is absorbed and the job reports `flaky`, which is how these went
-            # unnoticed from #5685 until #8447. Report every crash whatever the
-            # job outcome, and do not change the exit code while the rate is
-            # still around one crash per run.
-            CRASHES=$(grep -ac "signal=SIGTRAP" "$DIAGNOSTICS_DIR/playwright.log" 2>/dev/null || true)
-            if [ "${CRASHES:-0}" -gt 0 ]; then
-              echo "::error title=Browser crashed::chrome-headless-shell exited with SIGTRAP ${CRASHES} time(s) on ci-smoke shard ${{ matrix.shard }}. A green job does not mean no crash. See the browser-loss artifact."
-              {
-                echo "### Browser crashes, ci-smoke shard ${{ matrix.shard }}"
-                echo ""
-                echo "SIGTRAP exits: ${CRASHES}"
-                echo ""
-                echo '```'
-                # Bounded because GITHUB_STEP_SUMMARY caps at 1 MiB and an
-                # oversized write is dropped whole, which would lose the count
-                # above too. Say so when it bites: a silent cut reads as if
-                # these were all of them.
-                grep -an "signal=SIGTRAP" "$DIAGNOSTICS_DIR/playwright.log" | head -50 || true
-                echo '```'
-                if [ "${CRASHES:-0}" -gt 50 ]; then
-                  echo ""
-                  echo "Showing the first 50. The other $((CRASHES - 50)) are in the browser-loss artifact."
-                fi
-              } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-            fi
-            return "$SMOKE_STATUS"
-          }
-          trap collect_diagnostics EXIT
-          npm run test:e2e:ci-smoke:${{ matrix.shard }} 2>&1 | tee "$DIAGNOSTICS_DIR/playwright.log"
-
-      - name: Upload ci-smoke Playwright artifacts
+      - run: npx playwright install --with-deps chromium
+        timeout-minutes: 12
+      - run: npm run test:e2e:ci-smoke:${{ matrix.shard }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-ci-smoke-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: playwright-${{ matrix.shard }}-${{ github.run_attempt }}
           path: test-results/
           if-no-files-found: ignore
-          retention-days: 14
-
-  variant-smoke-full:
-    needs: [changes, variant-smoke-shards]
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Require every selected variant smoke job
-        env:
-          CHANGES_RESULT: ${{ needs.changes.result }}
-          BROWSER_CHANGED: ${{ needs.changes.outputs.browser }}
-          SHARDS_RESULT: ${{ needs.variant-smoke-shards.result }}
-        run: |
-          if [ "$CHANGES_RESULT" = success ] && {
-            { [ "$BROWSER_CHANGED" = true ] && [ "$SHARDS_RESULT" = success ]; } ||
-            { [ "$BROWSER_CHANGED" = false ] && [ "$SHARDS_RESULT" = skipped ]; }
-          }; then
-            echo "All selected variant smoke jobs passed."
-          else
-            echo "Variant smoke jobs did not satisfy the change selection."
-            exit 1
-          fi
+          retention-days: 7

@@ -89,7 +89,6 @@ for (const [, file, line] of ALLOWED) {
 // Server-side JSON that names hosts without fetching them, skipped whole.
 // Documentation-only: each must still exist (checked below).
 const ATTRIBUTION_LEDGERS = new Map([
-  ['shared/source-attribution-manifest.json', 'source-attribution ledger: lists every host the tree references, by design'],
   // Generated product facts (scripts/generate-derived.mjs): the upstream
   // site's page and pricing links as marketing copy. No code fetches them.
   ['shared/product-catalog.generated.json', 'product facts: page links, never fetched'],

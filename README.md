@@ -72,7 +72,7 @@ Flight data provided graciously by [Wingbits](https://wingbits.com?utm_source=wo
 
 ## Data Sources
 
-The collectors fetch public feeds and APIs across geopolitics, finance, energy, climate, aviation, cyber, military, infrastructure and news. `shared/source-attribution-manifest.json` lists every upstream host with its provider, license posture and required credit; `docs/source-attribution.mdx` is the readable credit list.
+The collectors fetch public feeds and APIs across geopolitics, finance, energy, climate, aviation, cyber, military, infrastructure and news. [docs/source-terms.md](docs/source-terms.md) records what the upstream terms allow and which credit they ask for.
 
 ## License
 

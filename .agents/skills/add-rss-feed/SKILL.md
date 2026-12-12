@@ -7,7 +7,7 @@ metadata:
 
 # Add an RSS feed
 
-Source: [CONTRIBUTING.md#adding-rss-feeds](../../../CONTRIBUTING.md#adding-rss-feeds) and [#source-attribution-ledger](../../../CONTRIBUTING.md#source-attribution-ledger).
+Source: [CONTRIBUTING.md#adding-rss-feeds](../../../CONTRIBUTING.md#adding-rss-feeds).
 
 ## Editorial checks first
 
@@ -24,7 +24,7 @@ Source: [CONTRIBUTING.md#adding-rss-feeds](../../../CONTRIBUTING.md#adding-rss-f
    - `scripts/shared/rss-allowed-domains.json`
    - `api/_rss-allowed-domains.js` (literal array; Edge cannot import JSON)
    - `shared/rss-allowed-domains.cjs` and `scripts/shared/rss-allowed-domains.cjs` re-export the JSON and normally need no edit.
-3. A new outbound host needs a `shared/source-attribution-manifest.json` row: `npm run sources:check`, then `npm run sources:generate`.
+3. A new publisher host needs no ledger row; note any term that limits its use in [docs/source-terms.md](../../../docs/source-terms.md).
 4. If the publisher links articles on a different host than the feed host (delivery hosts such as feedburner), check `tests/news-publisher-delivery-hosts.test.mts` for the publisher-family requirement.
 
 ## Verify

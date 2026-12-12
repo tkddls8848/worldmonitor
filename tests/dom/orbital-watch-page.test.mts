@@ -21,7 +21,6 @@ import type { PointPass } from '@/services/orbital/pass-job';
 import type { EvidenceProgress, MatchedAcquisition, OrbitalEvidence } from '@/services/orbital/match';
 import { OrbitalWatchPage, subSolarPoint, TIER_GLYPH_CHAR, type OrbitalWatchState } from '@/components/OrbitalWatchPage';
 import { IMAGE_CREDIT, ORBITAL_WATCH_DOCS_URL } from '@/services/orbital/credits';
-import manifest from '../../shared/source-attribution-manifest.json';
 import { openOrbitalWatch } from '@/app/orbital-watch';
 import { formatOrbitalRoute, parseOrbitalRoute } from '@/app/orbital-route';
 
@@ -562,13 +561,6 @@ describe('satellite pass lookup sheet', () => {
       expect(text()).toContain('Dieser Punkt bleibt in Ihrem Browser.');
     } finally {
       await i18next.changeLanguage('en');
-    }
-  });
-
-  it('words its credits as the source attribution manifest does', () => {
-    const attributions = (manifest as { entries: Array<{ attribution?: string }> }).entries.map((e) => e.attribution ?? '').join('\n');
-    for (const credit of [IMAGE_CREDIT.copernicus(2026).replace(' 2026', ''), IMAGE_CREDIT.usgs, IMAGE_CREDIT.eumetsat, IMAGE_CREDIT.celestrak]) {
-      expect(attributions).toContain(credit);
     }
   });
 

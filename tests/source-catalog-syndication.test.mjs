@@ -17,12 +17,6 @@ import {
   scanNamedFeedDeclarations,
   validateFeedBurnerPublisherIdentity,
 } from '../scripts/source-catalog-identity.mjs';
-import {
-  loadManifest,
-  scanUpstreamHosts,
-  sourceAttributionLedgerStats,
-} from '../scripts/source-attribution.mjs';
-import { rawCatalogProviderNames } from './helpers/raw-catalog-providers.mjs';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -165,31 +159,6 @@ test('logical FeedBurner publishers are counted once and carry India coverage fo
   assert.deepEqual(fastCompany.coveredCountries, []);
   assert.ok(!providers.some((entry) => entry.provider === 'India News Network'));
   assert.ok(!providers.some((entry) => /feedburner/i.test(entry.provider)));
-});
-
-test('the committed inventory keeps transport hosts in the ledger but not the provider count', () => {
-  const inventory = scanUpstreamHosts(rootDir);
-  const manifest = loadManifest(rootDir);
-  const byHost = new Map(inventory.map((entry) => [entry.host, entry]));
-  assert.ok(byHost.get('feeds.feedburner.com'), 'FeedBurner remains an observed transport host');
-  assert.ok(byHost.get('news.google.com'), 'Google News remains an observed transport host');
-
-  const feedburner = manifest.entries.find((entry) => entry.host === 'feeds.feedburner.com');
-  const googleNews = manifest.entries.find((entry) => entry.host === 'news.google.com');
-  assert.equal(feedburner?.role, 'transport');
-  assert.equal(googleNews?.role, 'transport');
-  assert.equal(isCatalogProviderEntry(feedburner), false);
-  assert.equal(isCatalogProviderEntry(googleNews), false);
-
-  const stats = sourceAttributionLedgerStats(manifest, { observedHosts: inventory.length });
-  const identities = catalogProviderIdentities(manifest);
-  const oracle = rawCatalogProviderNames(manifest);
-  assert.deepEqual([...identities].sort(), [...oracle].sort());
-  assert.equal(stats.providerCount, identities.size);
-  assert.ok(!identities.has('feeds.feedburner.com'));
-  assert.ok(!identities.has('news.google.com'));
-  assert.ok(identities.has('NDTV'));
-  assert.ok(identities.has('reuters.com') || identities.has('Reuters'));
 });
 
 test('www catalog hosts inherit geography from stripped editorial hosts', () => {

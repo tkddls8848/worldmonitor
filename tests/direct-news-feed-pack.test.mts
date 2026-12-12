@@ -151,19 +151,4 @@ describe('direct licensed news feed pack', () => {
     assert.equal(publisherFamilyFor('Interfax EN'), publisherFamilyFor('Interfax RU'));
   });
 
-  it('records acquired publisher rights for direct and site-scoped publisher hosts', () => {
-    const manifest = JSON.parse(
-      readFileSync(join(repoRoot, 'shared/source-attribution-manifest.json'), 'utf8'),
-    ) as {
-      entries: Array<{ host: string; status: string; observed: boolean }>;
-    };
-    const entries = new Map(manifest.entries.map((entry) => [entry.host, entry]));
-    for (const host of LICENSED_DIRECT_HOSTS) {
-      assert.equal(entries.get(host)?.status, 'reviewed', `${host} publisher rights must be reviewed`);
-    }
-    for (const host of SITE_SCOPED_PUBLISHER_HOSTS) {
-      assert.equal(entries.get(host)?.status, 'reviewed', `${host} publisher rights must be reviewed`);
-      assert.equal(entries.get(host)?.observed, true, `${host} must be an active source host`);
-    }
-  });
 });

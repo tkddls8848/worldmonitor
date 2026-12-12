@@ -1,67 +1,26 @@
 name: Typecheck
 
 on:
-  pull_request:
   push:
     branches: [main]
-
-# See test.yml. Cancellation is pull_request-only so a main push keeps its
-# deploy-gate verdict (#8443).
-concurrency:
-  group: typecheck-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  changes:
-    # Distinct check-run name: test.yml and lint-code.yml each define a job with
-    # the same `changes` id, and the deploy gate matches check runs by name only
-    # — same-named runs collapse to whichever finished last, hiding the others'
-    # failures behind it (#5822). The job id stays `changes` so `needs: changes`
-    # below keeps resolving; only the published check-run name changes.
-    name: typecheck-changes
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
-    outputs:
-      code: ${{ steps.diff.outputs.code }}
-    steps:
-      - id: diff
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          FILES=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.number }}/files" \
-            --paginate --jq '.[].filename')
-          CODE=$(echo "$FILES" | grep -vcE '\.md$|^docs/|^CHANGELOG\.md$|^LICENSE$|\.github/workflows/docker-publish\.yml$' || echo 0)
-          echo "code=$( [ "$CODE" -gt 0 ] && echo true || echo false )" >> "$GITHUB_OUTPUT"
-
   typecheck:
-    # No secrets needed — run for all PRs including forks
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-          cache: 'npm'
       - uses: ./.github/actions/install-root-deps
-        with:
-          # setup-node restores the npm cache for this job's other install.
-          npm-cache: 'false'
       - run: npm run typecheck
       - run: npm run typecheck:api
-      # `npm run typecheck` covers src/ only, so tests/ and shared modules reached only from tests
-      # were never type-checked by any job. Runs inside the existing required `typecheck` context
-      # rather than as a new job, so no branch-protection context list has to change.
       - run: npm run typecheck:contract-tests
-      # Playwright strips types without checking them, so e2e/ had drifted to
-      # 616 errors before the TypeScript 7 move. Same required context.
+      - run: npm run typecheck:dom-tests
       - run: npm run typecheck:e2e

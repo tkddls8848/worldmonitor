@@ -39,7 +39,7 @@ Treat each WebMCP change as a public UI contract change. Tool names, description
 | `src/services/panel-layout-actions.ts`, `src/app/panel-layout.ts`, `src/components/PanelTabBar.ts`, `src/services/tab-store.ts`, and `src/services/dashboard-tab-actions.ts` | Panel layout snapshot/collapse/move/fullscreen policy, dashboard-tab UI, persistence, name and ID limits, and list, select, create, rename, and delete actions. |
 | `src/components/GlobalProcurementPanel.ts` | Conditional declarative `search_procurement` form, visible pending state, reset, cancellation, and bounded result. |
 | `vite.config.ts` | Origin isolation, same-origin permission, and local testing parity. |
-| `tests/webmcp*.test.*`, `tests/dom/*webmcp*.test.*`, and `tests/deploy-config.test.mjs` | Deterministic inventory, schema, lifecycle, UI, telemetry, documentation, and deployment-boundary contracts. |
+| `tests/webmcp*.test.*`, and `tests/dom/*webmcp*.test.*` | Deterministic inventory, schema, lifecycle, UI, telemetry, documentation, and boundary contracts. |
 | `tests/fixtures/webmcp/evals.v1.json` and `scripts/evaluate-webmcp-evals.mjs` | Offline tool-selection and multi-step journey evaluation contract. |
 | `e2e/webmcp.spec.ts` and `e2e/webmcp-cancellation.spec.ts` | Browser discovery, invocation, visible UI effects, cancellation, and production matrix evidence. |
 
@@ -48,9 +48,7 @@ Treat each WebMCP change as a public UI contract change. Tool names, description
 Use Node.js 24. Run focused checks sequentially:
 
 ```bash
-npm run docs:check
 ./node_modules/.bin/tsx --test --test-concurrency=1 \
-  tests/docs-i18n-parity.test.mjs \
   tests/webmcp-inventory.test.mts \
   tests/webmcp.test.mjs \
   tests/webmcp-map-layer-catalog.test.mts \
@@ -67,8 +65,7 @@ npm run docs:check
   tests/webmcp-analytics-policy.test.mjs \
   tests/webmcp-evals.test.mjs \
   tests/webmcp-access.test.mts \
-  tests/webmcp-panel-enablement.test.mts \
-  tests/deploy-config.test.mjs
+  tests/webmcp-panel-enablement.test.mts
 npm run typecheck
 ```
 

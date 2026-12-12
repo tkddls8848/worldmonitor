@@ -58,7 +58,7 @@ World Monitor is a real-time global intelligence dashboard built as a TypeScript
         │ OpenSky │         │  GDELT  │         │ UCDP    │
         │   ...   │         │   ...   │         │   ...   │
         └─────────┘         └─────────┘         └─────────┘
-        upstream hosts: shared/source-attribution-manifest.json
+        upstream hosts: docs/source-terms.md
 ```
 
 **Source files**: `package.json`, `scripts/personal-server.mjs`, `scripts/local/`
@@ -346,18 +346,18 @@ Runs before every `git push`:
 
 ---
 
-## 11. CI/CD
+## 11. CI
 
-| Workflow | Trigger | Checks |
-|----------|---------|--------|
-| `typecheck.yml` | PR, push to main | `tsc --noEmit` (TypeScript 7) for src, API, contract-test and e2e tsconfigs |
-| `lint-code.yml` | PR, push to main | `biome` job: unicode safety, Biome lint, import boundaries, sebuf API-contract enforcement, bootstrap/live-video/TUI catalog sync checks, `lint:outbound-deadlines` (fails any `fetch()` call with no signal), safe-local-storage and overlay-reload policies, and the VITE secret guard. `markdown` job: markdownlint-cli2 on every push to main and, on PRs, only when markdown, its config, or package.json changes |
-| `test.yml` | PR, push to main | Always-on `docs-stats` guardrails (including docs-only changes; it runs `npm run generate:check`, which fails when any committed derived file in `scripts/generate-derived.mjs` is stale). `test:data` runs on five `unit-shards` balanced by measured per-file durations: the `changes` job looks up the newest `data-test-durations-v1-*` cache entry once, every shard restores that exact entry (falling back together to the committed `scripts/shared/data-test-durations.json`), and one shard per run blends its own timings into a new entry. `unit-built-output` runs the suites that read built output. Shards check out full history blobless and restore the `scripts/` and `blog-site/` installed trees from one cache entry. `dom-tests` typechecks and runs `tests/dom/`. `api-tests` runs `npm run test:api` (the `api/` handler and personal provider suites). `variant-smoke` shards and `variant-smoke-full` run the Playwright ci-smoke specs; `consumer-prices` is a conditional gate |
-| `proto-check.yml` | PR (proto changes), push to main | Generated code matches committed output at the exact head (`internal-generate`; on internal branches `internal-auto-generate` commits any drift) and at the merge result (`internal-merge-freshness`). The aggregate `proto-freshness` ignores a superseded head's merge verdict. `CODEGEN_INPUT_PATHS` must stay aligned with `PROTO_INPUTS` in `.husky/pre-push` and track the inputs consumed by the remaining RPC services |
+Every workflow runs on each push to `main`. CI deploys nothing.
 
-The personal fork builds no container images and deploys nothing from CI.
+| Workflow | Checks |
+|----------|--------|
+| `typecheck.yml` | `tsc --noEmit` for the dashboard, API, contract-test, DOM-test and e2e projects |
+| `lint-code.yml` | Unicode safety, Biome, import boundaries, the sebuf API contract, outbound deadlines, safe local storage, overlay reload and panel content-write policies, the VITE secret guard, committed derived files |
+| `test.yml` | `test:data` in three shards, the suites that read build output, `build:personal`, DOM tests, `test:api`, Playwright smoke specs in four shards |
+| `proto-check.yml` | `make generate` leaves no difference |
 
-**Source files**: `.github/workflows/`, `.husky/pre-push`. The workflow list is CI-checked against `.github/workflows/*.yml` by `npm run docs:check` — a new workflow file must be added to this table.
+The local pre-push hook (`.husky/pre-push`) runs the secret guards, the type checks, the boundary lint and the derived-file check.
 
 ---
 
