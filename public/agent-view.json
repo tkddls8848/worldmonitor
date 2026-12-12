@@ -132,7 +132,6 @@
     "agentSkills": "https://worldmonitor.app/.well-known/agent-skills/index.json",
     "apiCatalog": "https://worldmonitor.app/.well-known/api-catalog",
     "aiCatalog": "https://worldmonitor.app/.well-known/ai-catalog.json",
-    "productFacts": "https://www.worldmonitor.app/product-facts.json",
     "docs": "https://www.worldmonitor.app/docs/documentation"
   },
   "instances": {

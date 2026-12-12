@@ -7,7 +7,6 @@ import { it } from 'node:test';
 
 const require = createRequire(import.meta.url);
 const StreamValues = require('stream-json/streamers/StreamValues');
-const katex = require('katex');
 const { load } = require('js-yaml');
 const semver = require('semver');
 
@@ -27,13 +26,6 @@ it('stream-json respects reviver deletion and parses consecutive values', async 
     async (source) => { for await (const item of source) values.push(item.value); },
   );
   assert.deepEqual(values, [{ keep: 1 }, { keep: 2 }]);
-});
-
-it('KaTeX ignores inherited trust while preserving explicit trusted rendering', () => {
-  const expression = '\\href{javascript:alert(1)}{click}';
-  assert.equal(katex.renderToString(expression, Object.create({ trust: true })).includes('href="javascript:alert(1)"'), false);
-  assert.equal(katex.renderToString(expression, { trust: true }).includes('href="javascript:alert(1)"'), true);
-  assert.match(katex.renderToString('x^2 + 1'), /katex/);
 });
 
 

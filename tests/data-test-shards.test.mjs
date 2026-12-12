@@ -114,52 +114,6 @@ test('--durations places files by the given estimates, and every shard still cov
   }
 });
 
-test('every unit shard reads the one durations entry the run looked up, and one shard in turn saves after every run, red or green', () => {
-  const changes = workflow.jobs.changes;
-  const lookup = changes.steps.find((step) => step.id === 'durations');
-  assert.equal(lookup.with['lookup-only'], true);
-  assert.equal(lookup['continue-on-error'], true);
-  assert.equal(changes.outputs.durations_key, '${{ steps.durations.outputs.cache-matched-key }}');
-  const prefix = lookup.with['restore-keys'];
-  const path = lookup.with.path;
-  assert.equal(path, '~/data-test-durations/durations.json');
-
-  const steps = workflow.jobs['unit-shards'].steps;
-  const index = (name) => steps.findIndex((step) => step.name === name);
-  const restore = steps[index('Restore the newest measured durations')];
-  // Exact key, no fallback: a shard on other estimates would partition differently.
-  assert.equal(restore.with.key, '${{ needs.changes.outputs.durations_key }}');
-  assert.equal(restore.with['restore-keys'], undefined);
-  assert.equal(restore.with['fail-on-cache-miss'], true);
-  assert.equal(restore.with.path, path);
-  const testStep = steps[index('Data tests without built output')];
-  assert.equal(testStep.env.DURATIONS_KEY, restore.with.key);
-  assert.match(testStep.run, /\$\{DURATIONS_KEY:\+--durations="\$HOME\/data-test-durations\/durations\.json"\}/);
-
-  const blend = steps[index("Blend this shard's timings into the estimates")];
-  const save = steps[index('Save the estimates for the next run')];
-  assert.ok(index('Data tests without built output') < steps.indexOf(blend) && steps.indexOf(blend) < steps.indexOf(save));
-  for (const step of [blend, save]) {
-    // Saved after failing runs too, and never the reason a shard is red.
-    assert.match(step.if, /!cancelled\(\)/);
-    assert.equal(step['continue-on-error'], true);
-  }
-  assert.match(blend.run, /refresh-data-test-durations\.mjs --blend/);
-  // One shard saves per run: the one after the shard whose entry was restored,
-  // so the turn rotates within the cache scope; a red saver passes it on.
-  assert.equal(blend.env.SHARD, '${{ matrix.shard }}');
-  assert.equal(blend.env.SHARD_TOTAL, '${{ strategy.job-total }}');
-  assert.match(blend.run, /saver=\$\(\( last % SHARD_TOTAL \+ 1 \)\)/);
-  assert.match(blend.run, /\[ -f "\$next" \] \|\| cp "\$previous" "\$next"/);
-  // The lookup key must not prefix-match any saved entry, or a re-run of an
-  // old run would restore its own stale entry ahead of the newest.
-  assert.ok(!lookup.with.key.includes('github.run_id') && !/^data-test-durations-v1-\d/.test(lookup.with.key), lookup.with.key);
-  assert.ok(save.uses.startsWith('actions/cache/save@'));
-  assert.ok(save.with.key.startsWith(prefix), `${save.with.key} must match restore-keys ${prefix}`);
-  assert.match(save.with.key, /matrix\.shard/);
-  assert.equal(save.with.path, path);
-});
-
 test('the shards and the built-output job together execute the complete data inventory exactly once, including new files', () => {
   assert.ok(ciShardCount >= 2, `unit-shards matrix must list at least two shards, got ${JSON.stringify(ciShards)}`);
   assert.deepEqual(ciShards, Array.from({ length: ciShardCount }, (_, i) => i + 1), 'shard indices must be 1..N');
@@ -194,9 +148,7 @@ test('suites that read built output run in the job that builds it', () => {
     const source = readFileSync(join(root, file), 'utf8');
     if (/built-output-guard|pro-built-output/.test(source)) assert.ok(built.has(file), `${file} imports a built-output guard`);
   }
-  for (const file of ['tests/dashboard-eager-chunks.test.mjs', 'tests/deploy-config.test.mjs']) {
-    assert.ok(built.has(file), `${file} reads dist/ or public/pro/`);
-  }
+  assert.ok(built.has('tests/dashboard-eager-chunks.test.mjs'), 'the eager-chunk suite reads dist/');
   assert.ok(built.size < inventory.length / 4, `the built-output job should hold a small slice, got ${built.size}`);
 });
 

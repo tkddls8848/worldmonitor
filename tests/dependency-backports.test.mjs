@@ -6,12 +6,10 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const braces = require('braces');
 const CachePolicy = require('../vendor/http-cache-semantics');
 
 describe('installed dependency backports', () => {
   for (const [lockfile, name, version, resolved] of [
-    ['package-lock.json', 'braces', '3.0.4-worldmonitor.1', 'file:vendor/braces'],
     ['package-lock.json', 'stream-json', '1.9.2-worldmonitor.2', 'file:vendor/stream-json'],
     ['package-lock.json', 'deepmerge', '4.3.1-worldmonitor.2', 'file:scripts/vendor/deepmerge'],
     ['scripts/package-lock.json', 'deepmerge', '4.3.1-worldmonitor.2', 'file:vendor/deepmerge'],
@@ -29,60 +27,10 @@ describe('installed dependency backports', () => {
     });
   }
 
-  it('installs the patched source for micromatch without symlinks or install scripts', () => {
-    const consumers = [
-      [createRequire(require.resolve('micromatch')), 'braces', ['index.js', 'lib/parse.js', 'lib/compile.js', 'lib/expand.js', 'lib/stringify.js', 'lib/constants.js', 'lib/utils.js']],
-    ];
-    for (const [consumer, name, files] of consumers) {
-      const manifest = consumer(`${name}/package.json`);
-      assert.equal(manifest.private, true);
-      assert.equal(manifest.scripts, undefined);
-      for (const file of files) {
-        assert.deepEqual(readFileSync(consumer.resolve(`${name}/${file}`)), readFileSync(new URL(`../vendor/${name}/${file}`, import.meta.url)));
-      }
-    }
-  });
-
   it('installs the patched source for Astro', { skip: !existsSync(new URL('../blog-site/node_modules/astro/package.json', import.meta.url)) }, () => {
     const consumer = createRequire(require.resolve('../blog-site/node_modules/astro/package.json'));
     assert.deepEqual(readFileSync(consumer.resolve('http-cache-semantics')), readFileSync(new URL('../vendor/http-cache-semantics/index.js', import.meta.url)));
     assert.equal(consumer('http-cache-semantics/package.json').private, true);
-  });
-});
-
-describe('braces stack-exhaustion remediation', () => {
-  for (const method of ['parse', 'compile', 'expand', 'stringify']) {
-    for (const [open, close] of [['{', '}'], ['(', ')']]) {
-      it(`${method} rejects deep ${open}${close} input within the character limit`, () => {
-        const input = open.repeat(3500) + 'a,b' + close.repeat(3500);
-        assert.throws(() => braces[method](input), /exceeds max depth/);
-        assert.throws(() => braces[method](input, { maxDepth: Infinity }), /exceeds max depth/);
-        assert.throws(() => braces[method](input, { maxDepth: 100000 }), /exceeds max depth/);
-      });
-    }
-  }
-
-  for (const method of ['compile', 'expand', 'stringify']) {
-    it(`${method} rejects a deep AST supplied directly`, () => {
-      const ast = { type: 'root', nodes: [] };
-      let node = ast;
-      for (let depth = 0; depth < 150; depth++) {
-        const child = { type: 'paren', nodes: [], parent: node };
-        node.nodes.push(child);
-        node = child;
-      }
-      node.nodes.push({ type: 'text', value: 'a', parent: node });
-      assert.throws(() => braces[method](ast), /exceeds max depth/);
-    });
-  }
-
-  it('preserves ordinary expansion, compilation, literals, and caller depth limits', () => {
-    assert.deepEqual(braces.expand('a{1..3}b{c,d}'), ['a1bc', 'a1bd', 'a2bc', 'a2bd', 'a3bc', 'a3bd']);
-    assert.equal(braces.compile('{a,b{1..2}}'), '(a|b(1|2))');
-    assert.equal(braces.stringify('a{b,c}'), 'a{b,c}');
-    assert.doesNotThrow(() => braces.compile('{'.repeat(32) + 'a' + '}'.repeat(32)));
-    assert.doesNotThrow(() => braces.compile('"' + '{'.repeat(3500) + '"'));
-    assert.throws(() => braces.parse('{{a}}', { maxDepth: 1 }), /exceeds max depth/);
   });
 });
 

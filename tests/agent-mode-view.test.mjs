@@ -14,7 +14,6 @@ const serverCard = JSON.parse(
 const agentCard = JSON.parse(
   readFileSync(join(ROOT, 'public/.well-known/agent-card.json'), 'utf-8'),
 );
-const productFacts = JSON.parse(readFileSync(join(ROOT, 'public/product-facts.json'), 'utf-8'));
 
 // Guards for the ?mode=agent machine-readable homepage view (orank Identity
 // `agent-mode-view` bonus): the static JSON must stay in parity with the real
@@ -108,17 +107,6 @@ describe('agent-mode view (/?mode=agent)', () => {
     assert.equal(view.endpoints.nlweb.url, 'https://www.worldmonitor.app/ask');
   });
 
-  it('points agents at derived tool and locale inventories instead of orphaned totals', () => {
-    assert.equal(view.endpoints.mcp.tools, undefined);
-    assert.match(view.endpoints.mcp.note, /tools\/list.*live tool inventory/i);
-    assert.ok(productFacts.capabilities.localeCodes.length > 0);
-    assert.equal(
-      productFacts.capabilities.localeCodes.length,
-      productFacts.capabilities.locales,
-      'the agent-readable locale list must match the derived locale count',
-    );
-  });
-
   it('every discovery URL it advertises resolves to a tracked file or a live rewrite', () => {
     // Static, repo-tracked surfaces — a typo here ships a dead link to agents.
     // Host split is the Cloudflare apex-exemption list (ARCHITECTURE.md §2):
@@ -130,7 +118,6 @@ describe('agent-mode view (/?mode=agent)', () => {
         'public/.well-known/agent-skills/index.json',
       'https://worldmonitor.app/.well-known/api-catalog': 'public/.well-known/api-catalog',
       'https://worldmonitor.app/.well-known/ai-catalog.json': 'public/.well-known/ai-catalog.json',
-      'https://www.worldmonitor.app/product-facts.json': 'public/product-facts.json',
     };
     for (const [url, path] of Object.entries(trackedPaths)) {
       assert.equal(

@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  unit:
+  unit-shards:
     name: unit (${{ matrix.shard }})
     strategy:
       fail-fast: false
@@ -54,7 +54,7 @@ jobs:
       - name: Personal build
         run: npm run build:personal
 
-  dom:
+  dom-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -65,7 +65,7 @@ jobs:
       - uses: ./.github/actions/install-root-deps
       - run: npm run test:dom
 
-  api:
+  api-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
