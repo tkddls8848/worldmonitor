@@ -15,6 +15,10 @@ import { getAllCountriesInflation, type CountryInflationRow } from '@/services/i
 
 type TabId = 'cpi' | 'food' | 'movers' | 'world';
 
+// A CPI print this old is shown, but never ranked against current ones. Wide
+// enough for a quarterly series published a quarter late.
+const CPI_STALE_MS = 400 * 86_400_000;
+
 const SETTINGS_KEY = 'wm-consumer-prices-v1';
 // Dispatched by CMD+K (search-manager) to deep-link straight to a tab, e.g.
 // the `panel:consumer-prices@world` command landing on the annual inflation tab.
@@ -72,6 +76,7 @@ interface CpiRow {
   yoy: number | null;
   previous: number | null;
   source: string;
+  stale: boolean;
 }
 
 function cpiRow(country: WorldCpiCountry): CpiRow | null {
@@ -88,6 +93,7 @@ function cpiRow(country: WorldCpiCountry): CpiRow | null {
     yoy: latest.reading.yearOverYear?.percent ?? null,
     previous: latest.reading.periodOverPeriod?.percent ?? null,
     source: CPI_SOURCES[country.source] ?? country.source,
+    stale: Date.now() - latest.period > CPI_STALE_MS,
   };
 }
 
@@ -165,7 +171,7 @@ export class ConsumerPricesPanel extends Panel {
       this.cpiRows = cpi.value
         .map(cpiRow)
         .filter((row): row is CpiRow => row !== null)
-        .sort((a, b) => (b.yoy ?? -Infinity) - (a.yoy ?? -Infinity));
+        .sort((a, b) => Number(a.stale) - Number(b.stale) || (b.yoy ?? -Infinity) - (a.yoy ?? -Infinity));
     } else this.cpiRows ??= [];
     if (food.status === 'fulfilled') this.foodSources = food.value;
     else this.foodSources ??= [];
@@ -256,7 +262,7 @@ export class ConsumerPricesPanel extends Panel {
         <td class="cp-global-flag">${escapeHtml(r.name)}</td>
         <td class="cp-infl-yoy ${inflationSeverityClass(r.yoy)}">${fmtPercent(r.yoy)}</td>
         <td class="cp-infl-eop">${fmtPercent(r.previous)}</td>
-        <td class="cp-infl-year">${escapeHtml(r.period)}</td>
+        <td class="cp-infl-year">${escapeHtml(r.stale ? `${r.period} · ${t('components.foodPrices.stale')}` : r.period)}</td>
         <td class="cp-infl-year">${escapeHtml(r.source)}</td>
       </tr>`).join('');
   }

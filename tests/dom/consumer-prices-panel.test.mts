@@ -78,7 +78,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   localStorage.clear();
-  vi.useFakeTimers();
+  vi.useFakeTimers({ now: Date.UTC(2026, 11, 12) });
   mockFetchMonthlyCpi.mockReset().mockResolvedValue(cpi);
   mockFetchFoodPrices.mockReset().mockResolvedValue([source()]);
 });
@@ -112,6 +112,19 @@ describe('ConsumerPricesPanel', () => {
     expect(rows[0]).toContain('2026 Q3');
     expect(rows[1]).toContain('2026-10');
     expect(rows[1]).toContain('IMF CPI');
+    panel.destroy();
+  });
+
+  it('ranks an old print below current ones and labels it', async () => {
+    mockFetchMonthlyCpi.mockResolvedValue([...cpi, {
+      country: 'YE', source: 'imf-cpi', frequency: 'M', indexBase: '2010=100',
+      periods: [{ period: Date.UTC(2015, 11, 1), reading: { index: 130, yearOverYear: { percent: 23.9 } } }],
+    }]);
+    const { panel, root } = await mountPanel();
+    const rows = [...root.querySelectorAll('.cp-world-table tbody tr')];
+    expect(rows[2]!.textContent).toContain('Yemen');
+    expect(rows[2]!.textContent).toContain('Older data');
+    expect(rows[0]!.textContent).not.toContain('Older data');
     panel.destroy();
   });
 
