@@ -32,7 +32,7 @@ fi
 if [ -z "${UPSTASH_REDIS_REST_TOKEN:-}" ]; then
   echo "ERROR: REDIS_TOKEN (or UPSTASH_REDIS_REST_TOKEN) is required." >&2
   echo "       Generate with: openssl rand -hex 32, then add to .env" >&2
-  echo "       See SELF_HOSTING.md → Required Environment Variables." >&2
+  echo "       See docs/SELF_HOSTING.md → Required Environment Variables." >&2
   exit 1
 fi
 export UPSTASH_REDIS_REST_URL UPSTASH_REDIS_REST_TOKEN
@@ -45,7 +45,7 @@ if [ -f "$OVERRIDE" ]; then
   _env_tmp=$(mktemp)
   # POSIX character classes: BSD sed (macOS) has no \s. A quoted value is
   # taken verbatim from between its quotes, so a "#" or " #" inside it is kept;
-  # an unquoted value loses a trailing "  # comment" (the SELF_HOSTING.md
+  # an unquoted value loses a trailing "  # comment" (the docs/SELF_HOSTING.md
   # template once wrote one on every key). Empty values are skipped so a blank
   # override line never clobbers a key already set in .env. Every value is
   # single-quoted on export, so "$", "#" and spaces reach the seeder unchanged.

@@ -1937,7 +1937,7 @@ export async function createLocalApiServer(options = {}) {
         // passes the SSRF check, so this path is docker-only.
         addConfiguredPrivateOrigin('UPSTASH_REDIS_REST_URL', 'Redis calls will be SSRF-blocked');
 
-        // SELF_HOSTING.md documents LLM_API_URL for compose-network or LAN
+        // docs/SELF_HOSTING.md documents LLM_API_URL for compose-network or LAN
         // endpoints; OLLAMA_API_URL is the supported desktop runtime setting.
         // Without trusting their exact configured origins, the global SSRF
         // guard blocks every private LLM probe and silently skips the provider.

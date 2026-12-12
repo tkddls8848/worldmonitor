@@ -16,9 +16,9 @@ Run everything from the repo root of the worktree under test.
 ## Choose the proof
 
 1. Name the user action and expected result. Load the matching [feature recipe](features/README.md), including its data path and proof limits.
-2. Follow [worktree preparation](../../../CONTRIBUTING.md#worktrees-and-preflight). Run an existing strict test first when it covers the outcome. Country Brief uses `npm run test:e2e:country-brief`. Playwright owns that test's server; do not also run `launch` for it.
+2. Follow [worktree preparation](../../../docs/CONTRIBUTING.md#worktrees-and-preflight). Run an existing strict test first when it covers the outcome. Country Brief uses `npm run test:e2e:country-brief`. Playwright owns that test's server; do not also run `launch` for it.
 3. For an interaction the test does not cover, use the manual steps below. Extend an existing test when a lasting regression check is needed.
-4. Report the exercised path, controlled responses, evidence, and unmet criteria. Apply the [local API proof limits](../../../CONTRIBUTING.md#verify-the-changed-path). A successful drive proves only its assertions.
+4. Report the exercised path, controlled responses, evidence, and unmet criteria. Apply the [local API proof limits](../../../docs/CONTRIBUTING.md#verify-the-changed-path). A successful drive proves only its assertions.
 
 ## Launch
 
@@ -99,7 +99,7 @@ Proof standards for this app:
 - Capture the action and its result, not just the final screen: a screenshot before the change and one after.
 - Check the side effect next to the pixel: the persisted `localStorage` key, the `?layers=` / `?country=` URL, the re-read DOM state. A panel that appears but is not persisted is a bug the screenshot cannot see.
 - Wait on the app's own readiness markers. A fixed sleep either flakes or hides a regression.
-- Use the [local API proof limits](../../../CONTRIBUTING.md#verify-the-changed-path). Inspect the response and the handler path before classifying an API failure. Do not dismiss an error merely because the run is local.
+- Use the [local API proof limits](../../../docs/CONTRIBUTING.md#verify-the-changed-path). Inspect the response and the handler path before classifying an API failure. Do not dismiss an error merely because the run is local.
 
 ## Cleanup
 

@@ -771,7 +771,7 @@ const MAX_BODY_BYTES = resolveMaxBodyBytes();
 // The floor matters: derived purely from the cap, lowering SRH_MAX_BODY_BYTES would
 // shrink the window in which a 413 is still deliverable, so a 2 MB cap would answer
 // a normal 5.98 MB atomicPublish body with a destroyed socket — the exact #7099
-// symptom, re-created by the very knob SELF_HOSTING.md offers as the safe way to
+// symptom, re-created by the very knob docs/SELF_HOSTING.md offers as the safe way to
 // tune this. Draining buffers nothing, so holding the floor at the default costs
 // bandwidth only.
 const OVERSIZE_DRAIN_BYTES = Math.max(MAX_BODY_BYTES * 2, DEFAULT_MAX_BODY_BYTES);

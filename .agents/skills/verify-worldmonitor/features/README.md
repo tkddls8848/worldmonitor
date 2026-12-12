@@ -23,7 +23,7 @@ feature and use its strict test when available. Read the
 
 ## Local API reality
 
-The [contributor verification guide](../../../../CONTRIBUTING.md#verify-the-changed-path)
+The [contributor verification guide](../../../../docs/CONTRIBUTING.md#verify-the-changed-path)
 owns the local API contract and proof limits. Vite executes registered versioned
 RPC handlers. Inspect whether a test stubs the response before claiming backend
 coverage. Classify errors from the actual response and handler path.

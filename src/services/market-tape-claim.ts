@@ -9,7 +9,7 @@
 export const TAPE_CLAIMS = [
   'unconfigured',
   'delayed_unverified',
-  // Vocabulary term (see CONCEPTS.md). No first-party source publishes a
+  // Vocabulary term (see docs/CONCEPTS.md). No first-party source publishes a
   // settled end-of-day bar yet, so the resolver never returns it; it exists so
   // a future EOD feed has a name that is not 'delayed'.
   'end_of_day',

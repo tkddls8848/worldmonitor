@@ -18,11 +18,11 @@ On Windows, `test:related` cannot spawn its test runs; run the changed files dir
 4. Verify the same action and result. Classify failures as product defects, baseline failures, missing prerequisites or execution restrictions.
 5. Commit to `main` and push. State what was exercised and what remains unverified.
 
-A deterministic browser test may stub HTTP responses while exercising the real application; say which responses are controlled. An empty response does not prove a provider or cache works. For browser work, use the [verification skill](.agents/skills/verify-worldmonitor/SKILL.md).
+A deterministic browser test may stub HTTP responses while exercising the real application; say which responses are controlled. An empty response does not prove a provider or cache works. For browser work, use the [verification skill](../.agents/skills/verify-worldmonitor/SKILL.md).
 
 ## Delivery
 
-1. Run the required checks for the affected code (see [the code and check map](AGENTS.md#find-the-code-and-its-checks)).
+1. Run the required checks for the affected code (see [the code and check map](../AGENTS.md#find-the-code-and-its-checks)).
 2. Commit to `main` with a message that states the outcome.
 3. Fetch `origin/main` and reconcile before pushing. Push to `origin` (`tkddls8848/worldmonitor`). Never push to `upstream`, and never bypass the pre-push hook with `--no-verify`.
 4. Watch CI on the pushed commit and repair relevant failures with a follow-up commit.
@@ -44,4 +44,4 @@ A deterministic browser test may stub HTTP responses while exercising the real a
 
 ## Adding data sources and feeds
 
-Load the [add-data-source](.agents/skills/add-data-source/SKILL.md) or [add-rss-feed](.agents/skills/add-rss-feed/SKILL.md) skill.
+Load the [add-data-source](../.agents/skills/add-data-source/SKILL.md) or [add-rss-feed](../.agents/skills/add-rss-feed/SKILL.md) skill.

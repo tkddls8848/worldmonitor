@@ -531,7 +531,7 @@ describe('redis-rest proxy body limit (#7099)', () => {
     });
 
     it('lowering the cap does not shrink the window where a 413 is still deliverable', () => {
-      // SELF_HOSTING.md tells operators they may lower SRH_MAX_BODY_BYTES and
+      // docs/SELF_HOSTING.md tells operators they may lower SRH_MAX_BODY_BYTES and
       // promises a clear 413 rather than a connection error. A drain budget
       // derived purely from the cap breaks that promise: at a 2MB cap a normal
       // 5.98MB atomicPublish body lands past 2x and gets a destroyed socket —

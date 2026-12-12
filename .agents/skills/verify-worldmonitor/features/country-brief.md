@@ -37,7 +37,7 @@ Preconditions:
 
 ## Strict deterministic prediction-market flow
 
-Use the [contributor setup](../../../../CONTRIBUTING.md#development-setup) to prepare
+Use the [contributor setup](../../../../docs/CONTRIBUTING.md#development-setup) to prepare
 Node 24, dependencies, and Chromium. No credentials or env-file links are needed.
 
 ```bash

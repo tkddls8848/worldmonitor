@@ -7,7 +7,7 @@ metadata:
 
 # Add an RPC endpoint
 
-Full walkthrough with examples: [docs/adding-endpoints.md](../../../docs/adding-endpoints.md). Framework notes: [CONTRIBUTING.md#working-with-sebuf-rpc-framework](../../../CONTRIBUTING.md#working-with-sebuf-rpc-framework).
+Full walkthrough with examples: [docs/adding-endpoints.md](../../../docs/adding-endpoints.md). Framework notes: [docs/CONTRIBUTING.md#working-with-sebuf-rpc-framework](../../../docs/CONTRIBUTING.md#working-with-sebuf-rpc-framework).
 
 ## Rules
 

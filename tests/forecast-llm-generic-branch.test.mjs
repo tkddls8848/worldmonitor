@@ -4,7 +4,7 @@
 // (the OpenRouter rungs — ollama belongs to seed-insights, never to this table)
 // have a key. When a named provider's key IS set, the existing chain wins
 // bit-for-bit and generic never fires. The URL is used verbatim as the chat/
-// completions endpoint (SELF_HOSTING.md) and the model field is populated
+// completions endpoint (docs/SELF_HOSTING.md) and the model field is populated
 // verbatim from LLM_MODEL — the strict all-three gate means there is no
 // default model. The env names only are referenced in debug output, never
 // their values. Default tables stay unchanged, so the existing array-shape
@@ -243,7 +243,7 @@ async function captureGenericFetch({ providerEnv = {}, response = jsonResponse({
 test('generic branch POSTs to LLM_API_URL verbatim with the chat/completions body shape', async () => {
   const { captured, result } = await captureGenericFetch();
   assert.ok(captured, 'generic branch must issue exactly one outbound fetch');
-  assert.equal(captured.url, GENERIC_URL, 'URL must be the verbatim LLM_API_URL (SELF_HOSTING.md)');
+  assert.equal(captured.url, GENERIC_URL, 'URL must be the verbatim LLM_API_URL (docs/SELF_HOSTING.md)');
   assert.equal(captured.init.method, 'POST', 'OpenAI-compatible branch always POSTs');
   const headers = captured.init.headers;
   assert.equal(

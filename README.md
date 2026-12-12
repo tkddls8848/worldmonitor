@@ -1,10 +1,8 @@
 # World Monitor (personal fork)
 
-[简体中文](README.zh-CN.md) | [日本語](README.ja-JP.md) | [Русский](README.ru.md)
-
 A single-owner fork of [World Monitor](https://github.com/koala73/worldmonitor), the real-time global intelligence dashboard. It runs on one machine as a personal dashboard, a local API, an embedded data store and the data collectors. Live AIS and siren adapters run inside the personal server; no separate relay is required. It has no accounts, payments, analytics or hosted deployment.
 
-The World Monitor name and wordmark identify the official site at [www.worldmonitor.app](https://www.worldmonitor.app). This fork is not that site. The translated READMEs above still describe the upstream project. The upstream MCP server (`https://worldmonitor.app/mcp`), public API, desktop app and SDKs belong to the official service; this fork runs none of them.
+The World Monitor name and wordmark identify the official site at [www.worldmonitor.app](https://www.worldmonitor.app). This fork is not that site. The upstream MCP server (`https://worldmonitor.app/mcp`), public API, desktop app and SDKs belong to the official service; this fork runs none of them.
 
 ## What it does
 
@@ -20,7 +18,7 @@ The World Monitor name and wordmark identify the official site at [www.worldmoni
 
 ## Run it
 
-Requires Node.js 24 (`.nvmrc`). Full instructions, in Korean, are in [SELF_HOSTING.md](./SELF_HOSTING.md).
+Requires Node.js 24 (`.nvmrc`). Full instructions, in Korean, are in [docs/SELF_HOSTING.md](./docs/SELF_HOSTING.md).
 
 ```bash
 npm ci
@@ -53,7 +51,7 @@ npm run test:dom            # DOM suites (tests/dom/, vitest + happy-dom)
 npm run test:api            # api/ handler and relay suites
 ```
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) and [ARCHITECTURE.md](./ARCHITECTURE.md).
+See [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) and [docs/system-reference.md](./docs/system-reference.md).
 
 ## Tech stack
 
@@ -93,4 +91,3 @@ Copyright (C) 2026 Elie Habib. All rights reserved.
 
 **Elie Habib** ([GitHub](https://github.com/koala73)) wrote World Monitor. This fork is maintained by its owner for personal use.
 
-See the [Security Policy](./SECURITY.md) for responsible disclosure guidelines.

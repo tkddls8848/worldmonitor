@@ -254,12 +254,12 @@ const SIREN_ALERTS_ENABLED = true;
 
 // Hebrew→English translation dictionaries for siren alerts
 const OREF_THREAT_TRANSLATIONS = (() => {
-  try { return JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'oref-threat-translations-he-en.json'), 'utf8')); }
+  try { return JSON.parse(require('fs').readFileSync(path.join(__dirname, 'data', 'oref-threat-translations-he-en.json'), 'utf8')); }
   catch { return {}; }
 })();
 
 const OREF_CITY_TRANSLATIONS = (() => {
-  try { return JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'israeli-localities-he-en.json'), 'utf8')); }
+  try { return JSON.parse(require('fs').readFileSync(path.join(__dirname, 'data', 'israeli-localities-he-en.json'), 'utf8')); }
   catch { return {}; }
 })();
 

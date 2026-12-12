@@ -1,6 +1,6 @@
 // run-seeders.sh exports seeder API keys from docker-compose.override.yml.
 // Override files usually carry a trailing `# comment` on key lines (earlier
-// SELF_HOSTING.md templates put one on every key), so the parser must keep
+// docs/SELF_HOSTING.md templates put one on every key), so the parser must keep
 // those lines and strip the comment, and it must run under BSD sed (macOS),
 // which has no `\s`.
 import { test } from 'node:test';

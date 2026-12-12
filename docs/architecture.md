@@ -1,6 +1,6 @@
 # Architecture and design philosophy
 
-> **Looking for the system reference?** See [`ARCHITECTURE.md`](../ARCHITECTURE.md) for the runtime, directory layout, caching layers and CI.
+> **Looking for the system reference?** See [`docs/system-reference.md`](system-reference.md) for the runtime, directory layout, caching layers and CI.
 
 ## Design Principles
 

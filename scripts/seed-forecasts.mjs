@@ -15134,7 +15134,7 @@ const FORECAST_LLM_PROVIDERS = [
 // openrouter-free, openrouter-free-backup) have a key. Resolved-time
 // append keeps the existing FORECAST_LLM_PROVIDERS table (and its
 // array-shape tests) intact. LLM_API_URL is the FULL chat/completions
-// endpoint verbatim (see SELF_HOSTING.md) and LLM_MODEL is required — the
+// endpoint verbatim (see docs/SELF_HOSTING.md) and LLM_MODEL is required — the
 // strict all-three gate means there is no default model. Names only — never
 // echo the env values.
 const FORECAST_GENERIC_LLM_PROVIDER_SPEC = Object.freeze({

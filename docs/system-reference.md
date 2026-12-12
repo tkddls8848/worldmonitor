@@ -19,7 +19,7 @@ Seeded datasets keep the existing store contracts; personal startup accepts only
 
 > **Ownership rule**: When the runtime topology, API surface, or bootstrap keys change, this document must be updated in the same commit.
 
-> **Design philosophy**: For the "why" behind architectural decisions, intelligence tradecraft, and algorithmic choices, see [Design Philosophy](docs/architecture.md).
+> **Design philosophy**: For the "why" behind architectural decisions, intelligence tradecraft, and algorithmic choices, see [Design Philosophy](architecture.md).
 
 World Monitor is a real-time global intelligence dashboard built as a TypeScript single-page application. It aggregates data from dozens of external sources covering geopolitics, military activity, financial markets, cyber threats, climate events, maritime tracking, and aviation into a unified operational picture rendered through an interactive map and a grid of specialized panels.
 
@@ -172,7 +172,7 @@ The personal ingress authenticates the owner before any request reaches the gate
 
 `server/worldmonitor/<domain>/v1/handler.ts` exports handler objects with per-RPC functions. Each RPC function uses `cachedFetchJson()` from `server/_shared/redis.ts` for cache-miss coalescing: concurrent requests for the same key share a single upstream fetch and Redis write.
 
-The `scorecard/v1` domain is an exception to request-time upstream fetching. Its generated `ScorecardService` country, list, and bloc RPCs read one frozen cohort from `scorecard:five-factor:v1:read-model`, then use `scorecard:five-factor:v1` only as a bounded last-good fallback. The canonical pure adapters and country scorer live under `scripts/scorecard/v1/` for the scripts-root publisher; a checked generator emits Edge-safe copies under the server domain, which owns Redis reads, bloc scoring, and public response conversion. See [Five-factor scorecard v1 architecture](docs/architecture/five-factor-scorecard-v1.md).
+The `scorecard/v1` domain is an exception to request-time upstream fetching. Its generated `ScorecardService` country, list, and bloc RPCs read one frozen cohort from `scorecard:five-factor:v1:read-model`, then use `scorecard:five-factor:v1` only as a bounded last-good fallback. The canonical pure adapters and country scorer live under `scripts/scorecard/v1/` for the scripts-root publisher; a checked generator emits Edge-safe copies under the server domain, which owns Redis reads, bloc scoring, and public response conversion.
 
 The `supply-chain/v1` country-vulnerability, ranking, and chokepoint-dependency RPCs also read a collector-published cohort instead of fetching upstream data at request time. `seed-supply-vulnerability.mjs` scores each country and builds the chokepoint inverse index in one pass, writes country and chokepoint shards into the inactive Redis slot, and switches the shared cohort pointer only after every shard is valid. The manifest and every shard carry an explicit redistribution-policy version; readers reject an older unmarked cohort until the matching publisher activates a current one. Every direct RPC or MCP response fails closed on provider inputs whose programmatic redistribution is restricted, The canonical cohort retains the full attribution-bound evidence for internal audit, but the restricted values do not leave through these routes. The three routes are also `no-store`.
 
@@ -180,7 +180,7 @@ The `supply-chain/v1` country-vulnerability, ranking, and chokepoint-dependency 
 
 Its coverage half fetches Google News at request time through `news/v1`'s shared fetcher rather than standing up a second RSS transport; its structured half composes five existing first-party RPCs. Because several of those upstream handlers catch their own failures and return an empty array, this route cannot learn about an outage from a thrown error — it reads the backing seed key's own hit/miss/error status instead, and reports `failed` rather than `empty` when the cache is unreadable. Producers that genuinely cannot prove they were reached report `unknown`. `degraded` covers only `stale` and `failed`, the states that mean something changed; the per-producer `sources` block, always populated, is where the guarantee lives that an empty event list is never silently healthy.
 
-`MarketService.GetPhysicalDivergenceIndex` is also a read-model RPC. The daily macro seed bundle normalizes SGE SHAU/SHAG benchmarks against the independently timestamped COMEX and FX snapshots, appends bounded per-metal history, and atomically publishes `market:physical-divergence:v1`, its health metadata, activation marker, and transition cooldowns. The handler revalidates the stored contract and re-ages every input clock before it serves the response; the route is `no-store` so independently aging cohorts are never joined through a stale shared cache. MCP reads the same normalized snapshot, and the commodities panel renders the same explicit `ok`, `insufficient_history`, `stale_input`, or `missing_input` states. See [Physical divergence index methodology](docs/methodology/physical-divergence-index.mdx).
+`MarketService.GetPhysicalDivergenceIndex` is also a read-model RPC. The daily macro seed bundle normalizes SGE SHAU/SHAG benchmarks against the independently timestamped COMEX and FX snapshots, appends bounded per-metal history, and atomically publishes `market:physical-divergence:v1`, its health metadata, activation marker, and transition cooldowns. The handler revalidates the stored contract and re-ages every input clock before it serves the response; the route is `no-store` so independently aging cohorts are never joined through a stale shared cache. MCP reads the same normalized snapshot, and the commodities panel renders the same explicit `ok`, `insufficient_history`, `stale_input`, or `missing_input` states.
 
 **Source files**: `api/`, `server/gateway.ts`, `server/router.ts`, `server/_shared/redis.ts`, `server/worldmonitor/`
 
@@ -356,12 +356,12 @@ The local pre-push hook (`.husky/pre-push`) runs the secret guards, the type che
 ├── api/                    API entries run by the local API server
 │   ├── _*.js               Shared helpers (CORS, relay, store reads)
 │   └── <domain>/           Domain endpoints (aviation/, climate/, conflict/, ...)
-├── data/                   Static data (telegram channels, X accounts, OREF threat translations, forecast cohorts)
 ├── docs/                   Internal working notes, plans and documented solutions
 ├── e2e/                    Playwright E2E specs
 ├── proto/                  Protobuf service definitions (sebuf framework)
 ├── public/                 Static assets served as-is
 ├── scripts/                Collectors, personal server, build and check scripts
+│   ├── data/               Static data the collectors and providers read
 │   └── local/              Local API server, embedded store, baseline tooling
 ├── server/                 Server-side code (bundled into the API entries)
 │   ├── _shared/            Store, LLM, caching utilities
@@ -374,7 +374,7 @@ The local pre-push hook (`.husky/pre-push`) runs the secret guards, the type che
 │   ├── bootstrap/          Startup/recovery (chunk reload, boot failure, theme)
 │   ├── components/         Panel subclasses + map components
 │   ├── config/             Variant, panel, layer, market configurations
-│   ├── data/               Static JSON datasets (conservation, renewable, happiness)
+│   ├── data/               Static JSON datasets (renewable installations)
 │   ├── e2e/                Map test harnesses (consumed by Playwright specs)
 │   ├── generated/          Proto-generated client/server stubs (DO NOT EDIT)
 │   ├── locales/            i18n translation files
@@ -384,7 +384,8 @@ The local pre-push hook (`.husky/pre-push`) runs the secret guards, the type che
 │   ├── types/              TypeScript type definitions
 │   ├── utils/              Shared utilities (circuit-breaker, theme, URL state)
 │   └── workers/            Web Workers (analysis, ML, vector DB)
-└── tests/                  Unit/integration tests (node:test) and tests/dom (vitest)
+├── tests/                  Unit/integration tests (node:test) and tests/dom (vitest)
+└── vendor/                 Vendored packages installed through file: dependencies
 ```
 
 The personal server starts `scripts/personal-providers.cjs` in-process for AIS, OREF and on-demand provider requests. It opens no relay listener. The private adapter route is blocked at ingress and accepts only the server-generated transport token. Batch tasks run only under `personal-collect.mjs`; `personal-collector-tasks.cjs` contains the remaining one-shot producers. Hosted cloud fallback, Telegram/X account feeds, the relay widget generator and downstream WebSocket fanout are removed.

@@ -7,7 +7,7 @@ metadata:
 
 # Add an RSS feed
 
-Source: [CONTRIBUTING.md#adding-rss-feeds](../../../CONTRIBUTING.md#adding-rss-feeds).
+Source: [docs/CONTRIBUTING.md#adding-rss-feeds](../../../docs/CONTRIBUTING.md#adding-rss-feeds).
 
 ## Editorial checks first
 
