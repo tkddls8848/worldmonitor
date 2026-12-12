@@ -9,7 +9,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { initTestI18n, restoreEnglish, useCatalogue } from './helpers/i18n.mts';
-import fr from '@/locales/fr.json';
+import ko from '@/locales/ko.json';
 
 const { UnifiedSettings } = await import('@/components/UnifiedSettings');
 
@@ -386,28 +386,28 @@ describe('Settings two-pane modal', () => {
   });
 });
 
-describe('Settings sidebar search in French', () => {
+describe('Settings sidebar search in Korean', () => {
   beforeEach(async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
-    await useCatalogue('fr', fr);
+    await useCatalogue('ko', ko);
   });
 
   afterEach(async () => {
     await restoreEnglish();
   });
 
-  it('finds a section by its French keyword and by the English original', () => {
-    expect(Object.values(fr.settings.keywords.sync)).toContain('sauvegarde');
+  it('finds a section by its Korean keyword and by the English original', () => {
+    expect(Object.values(ko.settings.keywords.sync)).toContain('백업');
     settings.open();
 
-    typeSearch('sauvegarde');
+    typeSearch('백업');
     expect(visibleRows()).toEqual(['sync']);
-    expect([...document.querySelectorAll('.us-group-label')].map((h) => h.textContent)).toEqual([fr.settings.groups.app]);
+    expect([...document.querySelectorAll('.us-group-label')].map((h) => h.textContent)).toEqual([ko.settings.groups.app]);
 
     typeSearch('backup');
     expect(visibleRows()).toEqual(['sync']);
 
     typeSearch('zzz');
-    expect($('[data-settings-empty]')!.textContent).toBe(fr.settings.search.empty);
+    expect($('[data-settings-empty]')!.textContent).toBe(ko.settings.search.empty);
   });
 });

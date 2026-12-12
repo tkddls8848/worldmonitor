@@ -73,14 +73,6 @@ describe('summarize-article output language', () => {
 });
 
 describe('summary output language set', () => {
-  it('is exactly the dashboard UI language list', () => {
-    const source = readFileSync(resolve(import.meta.dirname, '..', 'src/services/i18n.ts'), 'utf8');
-    const match = source.match(/const SUPPORTED_LANGUAGES = \[([^\]]+)\]/);
-    assert.ok(match, 'SUPPORTED_LANGUAGES declaration not found in src/services/i18n.ts');
-    const ui = [...match[1]!.matchAll(/'([^']+)'/g)].map((m) => m[1]!).sort();
-    assert.deepEqual([...SUMMARY_OUTPUT_LANGUAGES].sort(), ui);
-  });
-
   it('is the same set translate accepts', () => {
     assert.equal(TRANSLATE_TARGET_LANGUAGES, SUMMARY_OUTPUT_LANGUAGES);
   });

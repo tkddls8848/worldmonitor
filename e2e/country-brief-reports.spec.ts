@@ -589,10 +589,10 @@ test('English panel picker names financial and regional topics in plain language
 });
 
 for (const mobile of [false, true]) {
-  test(`the Swahili Gulf investment label renders on ${mobile ? 'mobile' : 'desktop'}`, async ({ page, countryBrief }, testInfo) => {
+  test(`the Korean Gulf investment label renders on ${mobile ? 'mobile' : 'desktop'}`, async ({ page, countryBrief }, testInfo) => {
     void countryBrief;
     if (mobile) await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/dashboard?lang=sw');
+    await page.goto('/dashboard?lang=ko');
     await expect(page.locator('html')).toHaveAttribute('data-wm-event-handlers-ready', 'true');
     if (mobile) {
       await page.locator('[data-mobile-tab="more"]').click();
@@ -602,11 +602,11 @@ for (const mobile of [false, true]) {
     }
     await page.locator('[data-settings-nav="panels"]').click();
     const panels = page.locator('#usPanelToggles');
-    const gulf = panels.getByText('Uwekezaji wa Baraza la Ushirikiano la Ghuba', { exact: true });
+    const gulf = panels.getByText('걸프협력회의 투자', { exact: true });
     await gulf.scrollIntoViewIfNeeded();
     await expect(gulf).toBeVisible();
-    const path = testInfo.outputPath(`swahili-panel-labels-${mobile ? 'mobile' : 'desktop'}.png`);
+    const path = testInfo.outputPath(`korean-panel-labels-${mobile ? 'mobile' : 'desktop'}.png`);
     await page.screenshot({ path });
-    await testInfo.attach('Reviewed Swahili investment labels', { path, contentType: 'image/png' });
+    await testInfo.attach('Korean investment labels', { path, contentType: 'image/png' });
   });
 }

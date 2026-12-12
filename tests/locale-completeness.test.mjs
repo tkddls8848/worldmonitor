@@ -4,45 +4,19 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { flattenKeys } from '../scripts/_locale-keys.mjs';
 import {
   expectedKeysForLocale,
   findPluralBases,
   flatten,
+  flattenKeys,
   getPluralCategories,
-} from '../scripts/translate-locales.mjs';
+} from '../scripts/_locale-keys.mjs';
 import { syncFromTemplate } from '../scripts/sync-locale-keys.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const LOCALES_DIR = join(__dirname, '..', 'src', 'locales');
 const STALE_WEATHER_SCOPE_BY_LOCALE = Object.freeze({
-  'ar.json': /الولايات المتحدة وكندا/,
-  'bg.json': /САЩ и Канада/,
-  'cs.json': /USA a Kanad/,
-  'de.json': /(?:US- und Kanada|USA und Kanada)/,
-  'el.json': /ΗΠΑ και (?:τον )?Καναδά/,
-  'es.json': /EE\. UU\. y Canadá/,
-  'fa.json': /ایالات متحده و کانادا/,
-  'fr.json': /États-Unis et au Canada/,
-  'hi.json': /अमेरिका और कनाडा/,
-  'hr.json': /SAD(?:-u)? i Kanad/,
-  'hu.json': /(?:Egyesült államokbeli és kanadai|Egyesült Államokban és Kanadában)/i,
-  'it.json': /Stati Uniti e(?: in)? Canada/,
-  'ja.json': /米国とカナダ/,
   'ko.json': /미국(?:·|과 )캐나다/,
-  'nl.json': /VS en Canada/,
-  'pl.json': /USA i Kanad/,
-  'pt.json': /EUA e no Canadá/,
-  'ro.json': /SUA și Canada/,
-  'ru.json': /США и Канад/,
-  'sv.json': /USA och Kanada/,
-  'sw.json': /Marekani na Kanada/,
-  'th.json': /สหรัฐฯ และแคนาดา/,
-  'tr.json': /ABD ve Kanada/,
-  'uk.json': /США та Канад/,
-  'vi.json': /Hoa Kỳ và Canada/,
-  'zh-TW.json': /美國與加拿大/,
-  'zh.json': /美国与加拿大/,
 });
 
 // Weather alerts merge NWS, ECCC, and WMO SWIC into one official-warning
@@ -176,54 +150,6 @@ describe('locale completeness', () => {
       const locale = JSON.parse(readFileSync(join(LOCALES_DIR, file), 'utf8'));
       for (const placeholder of ['{{count}}', '{{max}}', '{{omitted}}']) {
         assert.ok(locale.focus.draftCopiedPartial.includes(placeholder), `${file} is missing ${placeholder}`);
-      }
-    });
-  }
-
-  // Confirmed in the #10561 review. These are the sentences whose machine
-  // translation changed the meaning or did not parse. #10580 already renamed
-  // the button to "Trip assessment"; that label is not pinned here.
-  const CONFIRMED_FOCUS_COPY = {
-    'sw.json': {
-      datesHint: 'Kwa safari au kazi. Dirisha linapoisha, lengo linabaki na upau unasema hivyo.',
-      neighboursHint: 'Hatari huvuka mipaka. Jirani huwekwa alama hivyo, na hawahesabiwi kwenye kikomo cha {{max}}.',
-      draftAssessmentAria: 'Fungua tathmini ya safari, iliyojazwa mapema kwa lengo hili',
-      'filter.emptyHint': 'Mengine yote yamehesabiwa hapo juu.',
-      'filter.emptyAdvisories': 'Hakuna maonyo ya kusafiri kwa nchi hizi',
-      'filter.emptyConflictPartial': 'Hakuna matukio ya mgogoro kwa nchi hizi kati ya matukio ya hivi karibuni. Orodha kamili haijapakiwa.',
-      'filter.emptyAirports': 'Hakuna hata kimoja kati ya viwanja vya ndege unavyofuatilia kilicho katika nchi hizi',
-      'filter.emptyFlights': 'Hakuna ndege zinazoingia au zinazotoka nchi hizi kwenye bodi hii',
-      'filter.emptyAviationNews': 'Hakuna habari za usafiri wa anga kwa nchi hizi katika saa 24 zilizopita',
-      'filter.emptyDisplacement': 'Hakuna data ya uhamishaji kwa nchi hizi',
-      'filter.emptyCorrelation': 'Hakuna ishara kwa nchi hizi',
-    },
-    'nl.json': {
-      gateSignedOutDesc: 'Meld u aan om een dashboardtabblad te richten op de landen waar u verslag van doet.',
-      neighboursHint: 'Risico\'s stoppen niet bij grenzen. Buren zijn als zodanig gemarkeerd en tellen niet mee voor het maximum van {{max}}.',
-      draftAssessmentAria: 'Open de reisbeoordeling, vooraf ingevuld met deze focus',
-      'filter.emptyHint': 'Al het overige is hierboven meegeteld.',
-      'filter.emptyAviationNews': 'Geen luchtvaartnieuws voor deze landen in de afgelopen 24 uur',
-      'filter.emptyRadiation': 'Geen stralingsmetingen voor deze landen',
-      'filter.emptyDisplacement': 'Geen gegevens over ontheemding voor deze landen',
-    },
-    'zh.json': {
-      datesHint: '用于行程或任务。时间窗口结束后，聚焦保持不变，聚焦栏会注明窗口已结束。',
-      draftAssessmentAria: '打开行程评估，并以此聚焦预先填好',
-      'filter.tabNotFiltered': '此标签页未按国家筛选',
-    },
-    'zh-TW.json': {
-      datesHint: '用於行程或任務。時間視窗結束後，聚焦保持不變，聚焦欄會註明視窗已結束。',
-      draftAssessmentAria: '開啟行程評估，並以此聚焦預先填好',
-      'filter.tabNotFiltered': '此標籤頁未按國家篩選',
-    },
-  };
-
-  for (const [file, expected] of Object.entries(CONFIRMED_FOCUS_COPY)) {
-    it(`${file} keeps the confirmed focus copy`, () => {
-      const focus = JSON.parse(readFileSync(join(LOCALES_DIR, file), 'utf8')).focus;
-      const flat = flatten(focus);
-      for (const [key, value] of Object.entries(expected)) {
-        assert.equal(flat[key], value, `${file} focus.${key}`);
       }
     });
   }

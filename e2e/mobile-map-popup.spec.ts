@@ -52,7 +52,7 @@ const MOBILE_DEVICE_MATRIX = [
 for (const width of [320, 1280]) {
   test.describe(`Datacenter details (${width}px)`, () => {
     test.use({ viewport: { width, height: 900 } });
-    for (const lang of ['en', 'de']) {
+    for (const lang of ['en', 'ko']) {
       test(`opens and closes ${lang} details with the keyboard`, async ({ page }, testInfo) => {
         await page.goto(`/tests/mobile-map-harness.html?datacenter=1&lang=${lang}`);
         await page.waitForFunction(() => (window as HarnessWindow).__mobileMapHarness?.ready);
@@ -60,16 +60,16 @@ for (const width of [320, 1280]) {
         const popup = page.locator('.map-popup');
         const details = popup.locator('.datacenter-details');
         const summary = details.locator('summary');
-        await expect(summary).toHaveText(lang === 'de' ? 'Weitere Informationen' : 'More details');
+        await expect(summary).toHaveText(lang === 'ko' ? '자세한 정보' : 'More details');
         await expect(details).not.toHaveAttribute('open');
         await popup.screenshot({ path: testInfo.outputPath(`datacenter-compact-${lang}-${width}.png`) });
         await summary.focus();
         await page.keyboard.press('Enter');
         await expect(details).toHaveAttribute('open');
         await expect(details.locator('h3')).toHaveText('NexGen Cloud Hyperstack AQ Compute Supercomputer');
-        await expect(details).toContainText(lang === 'de' ? '16.384' : '16,384');
-        await expect(details).toContainText(lang === 'de' ? '23,4 MW' : '23.4 MW');
-        await expect(details).toContainText(lang === 'de' ? 'Geschätzt' : 'Estimated');
+        await expect(details).toContainText('16,384');
+        await expect(details).toContainText('23.4 MW');
+        await expect(details).toContainText(lang === 'ko' ? '추정값' : 'Estimated');
         await expect(details.locator('a')).toHaveCount(2);
         await expect(details.locator('img')).toHaveCount(0);
         const geometry = await popup.evaluate(element => {
@@ -115,19 +115,19 @@ for (const width of [320, 1280]) {
   test.describe(`Hotspot breakdown labels (${width}px)`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    for (const language of ['de', 'en', 'ar']) {
+    for (const language of ['ko', 'en']) {
       test(`keeps ${language} text clear of bars and values at 1.5x scale`, async ({ page }, testInfo) => {
         await page.goto(`/tests/mobile-map-harness.html?breakdown=1&lang=${language}`);
         await page.waitForFunction(() => (window as HarnessWindow).__mobileMapHarness?.ready);
         await expect(page.locator('html')).toHaveAttribute('lang', language);
-        await expect(page.locator('html')).toHaveCSS('direction', language === 'ar' ? 'rtl' : 'ltr');
+        await expect(page.locator('html')).toHaveCSS('direction', 'ltr');
         await page.locator('#mapOverlays .hotspot').click();
         const popup = page.locator('.map-popup');
         await expect(popup).toBeVisible();
         await popup.evaluate((element) => element.style.setProperty('--wm-panel-effective-scale', '1.5'));
         const rows = popup.locator('.breakdown-row');
         await expect(rows).toHaveCount(4);
-        if (language === 'de') await expect(rows).toContainText(['Nachrichten', 'Länderinstabilitätsindex']);
+        if (language === 'ko') await expect(rows).toContainText(['뉴스', '국가 불안정성 지수']);
         for (const row of await rows.all()) {
           const geometry = await row.evaluate((element) => {
             const label = element.querySelector<HTMLElement>('.component-label')!;

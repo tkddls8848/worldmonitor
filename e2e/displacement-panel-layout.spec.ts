@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { seedAnonymousDashboard } from './bootstrap-request-budget-fixtures';
 
-test('German displacement fits individual narrow panels and keeps tab scrolling independent', async ({ page }, testInfo) => {
+test('Korean displacement fits individual narrow panels and keeps tab scrolling independent', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await seedAnonymousDashboard(page, 'full', { localStorage: {
@@ -25,13 +25,13 @@ test('German displacement fits individual narrow panels and keeps tab scrolling 
   await page.route(/get-internal-displacement/, route => route.fulfill({ json: { dataAvailable: true, operations: [{ countryCode: 'SDN', countryName: 'Sudan', operation: 'Test overview', reportingDate: '2026-11-01', totalIdps: 2000000, regions: [], flows: [], reasons: [] }], fetchedAt: Date.now() } }));
   await page.route(/get-cross-border-movements/, route => route.fulfill({ json: { dataAvailable: true, movements: [{ id: 'test-border', name: 'Sudan border movement', countryCode: 'SD', originCode: 'SD', count: 12345, kind: 'outflow', measure: 'stock', asOf: '2026-11-01', source: 'Fixture', sourceUrl: 'https://example.com' }], sources: [] } }));
 
-  await page.goto('/dashboard?lang=de');
+  await page.goto('/dashboard?lang=ko');
   const panel = page.locator('#panelsGrid .panel[data-panel="displacement"]');
   await expect.poll(async () => {
     await panel.scrollIntoViewIfNeeded().catch(() => {});
     return panel.locator('.disp-row').count();
   }).toBeGreaterThan(0);
-  await expect(panel.locator('.disp-stat-label').first()).toHaveText('Flüchtlinge');
+  await expect(panel.locator('.disp-stat-label').first()).toHaveText('난민');
   const content = panel.locator('.panel-content');
   const grid = panel.locator('.disp-stats-grid');
   const tabs = panel.locator('.panel-tabs');

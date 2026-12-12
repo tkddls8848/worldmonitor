@@ -16,7 +16,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { Forecast, GetForecastScorecardResponse } from '@/services/forecast';
 import { ForecastPanel } from '@/components/ForecastPanel';
 import { SKILL_MIN_FAMILIES, SKILL_MIN_OUTCOME_FAMILIES, reliabilityHref } from '@/components/forecast-record';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 // @ts-expect-error -- untyped seeder module; this test reads two numeric constants from it.
 import * as producer from '../../scripts/_forecast-scorecard.mjs';
 
@@ -198,20 +198,9 @@ describe('ForecastPanel reliability badge', () => {
     expect(measured!.textContent).toBe('Market n=45 · skill -0.35 vs actual rate');
   });
 
-  it('uses corrected hu, el and de wording', () => {
-    const locale = (code: string) => JSON.parse(readFileSync(`src/locales/${code}.json`, 'utf8')).components.forecast.reliability;
-    const hu = locale('hu');
-    expect(hu.measured).toContain('tényleges arány');
-    expect(JSON.stringify(hu)).not.toContain('alapsáv');
-    const el = locale('el');
-    expect(JSON.stringify(el).replace(/\{\{\w+\}\}/g, '')).not.toMatch(/base rate|domain/i);
-    expect(locale('de').unmeasuredHint).not.toContain('Domain');
-    expect(locale('de').unmeasuredHint).toContain('Bereich');
-    expect(locale('cs').measured).toContain('skutečná četnost');
-    expect(JSON.stringify(locale('de'))).not.toContain('Domain');
-    for (const file of readdirSync('src/locales').filter((f) => /^[a-z]{2}(-[A-Z]{2})?\.json$/.test(f) && f !== 'en.json')) {
-      expect(locale(file.replace('.json', '')).measured, file).not.toMatch(/base rate|actual rate|actual rate/i);
-    }
+  it('never words the measured rate as a base rate in a translated catalogue', () => {
+    const locale = JSON.parse(readFileSync('src/locales/ko.json', 'utf8')).components.forecast.reliability;
+    expect(locale.measured).not.toMatch(/base rate|actual rate/i);
   });
 
   it('never reads the pooled all-origin byDomain row', async () => {

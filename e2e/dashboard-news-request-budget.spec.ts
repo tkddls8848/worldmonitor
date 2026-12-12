@@ -709,7 +709,7 @@ test.describe('dashboard news request budget (#5376)', () => {
     await seedFreshAnonymousFullVariant(page);
     const log = await installNewsRequestAccounting(page, {
       healthyPoliticsHeadline: HEALTHY_POLITICS_HEADLINE,
-      failDigestLanguages: ['fr'],
+      failDigestLanguages: ['ko'],
     });
 
     await page.goto('/?lang=en');
@@ -720,22 +720,22 @@ test.describe('dashboard news request budget (#5376)', () => {
       )
       .toContain(HEALTHY_POLITICS_HEADLINE);
 
-    await page.goto('/?lang=fr');
+    await page.goto('/?lang=ko');
     await page.waitForFunction(
       () => document.documentElement.dataset.wmEventHandlersReady === 'true',
     );
     await settleAfterInitialFanout(page);
 
     expect(
-      log.digestUrls.some((url) => new URL(url).searchParams.get('lang') === 'fr'),
-      'the French scope must actually request its own digest before fallback isolation is asserted',
+      log.digestUrls.some((url) => new URL(url).searchParams.get('lang') === 'ko'),
+      'the Korean scope must actually request its own digest before fallback isolation is asserted',
     ).toBe(true);
     const politicsPanel = await mountDeferredPanel(page, 'politics');
     await expect(
       politicsPanel,
-      'French digest failure must not render the English last-good entry',
+      'Korean digest failure must not render the English last-good entry',
     ).not.toContainText(HEALTHY_POLITICS_HEADLINE);
-    expect(await readPersistedDigest(page, 'digest:last-good:full:fr')).toBeNull();
+    expect(await readPersistedDigest(page, 'digest:last-good:full:ko')).toBeNull();
     expect(
       (await readPersistedDigest(page, 'digest:last-good:full:en'))?.headlines,
       'the English entry remains isolated under its own exact key',

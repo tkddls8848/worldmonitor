@@ -19,7 +19,7 @@ const root = resolve(import.meta.dirname, '..');
 const relaySource = readFileSync(resolve(root, 'scripts/personal-providers.cjs'), 'utf8');
 const healthSource = readFileSync(resolve(root, 'api/health.js'), 'utf8');
 const enLocale = JSON.parse(readFileSync(resolve(root, 'src/locales/en.json'), 'utf8')) as LocaleTree;
-const deLocale = JSON.parse(readFileSync(resolve(root, 'src/locales/de.json'), 'utf8')) as LocaleTree;
+const koLocale = JSON.parse(readFileSync(resolve(root, 'src/locales/ko.json'), 'utf8')) as LocaleTree;
 
 type LocaleTree = Record<string, unknown>;
 
@@ -439,29 +439,28 @@ describe('layer explanation localization', () => {
     assert.ok(missing.includes('layerExplanation.labels.source'));
   });
 
-  test('German locale renders translated card labels and hotspot prose', () => {
+  test('Korean locale renders translated card labels and hotspot prose', () => {
     const html = renderLayerExplanationCard(
       'Intel-Hotspots',
       getLayerExplanation('hotspots'),
-      dictionaryLookup(deLocale, enLocale),
+      dictionaryLookup(koLocale, enLocale),
     );
-    for (const label of ['Quelle', 'Aktualität', 'Konfidenz', 'Einschränkungen', 'Verwandt', 'Belegt in', 'Kuratiert v1']) {
-      assert.match(html, new RegExp(`>${label}<`), `German card missing ${label}`);
+    for (const label of ['출처', '최신성', '신뢰도', '제한', '관련', '근거', '선별 v1']) {
+      assert.ok(html.includes(`>${escapeHtml(label)}<`), `Korean card missing ${label}`);
     }
-    assert.match(html, /Hebt überwachte geopolitische Hotspots hervor/);
+    assert.ok(html.includes(escapeHtml(lookupLocale(koLocale, 'layerExplanation.layers.hotspots.purpose') as string)));
     assert.equal(html.includes('>Source<'), false);
     assert.equal(html.includes('Highlights monitored geopolitical hotspots'), false);
-    assert.match(html, /aria-label="Schließen"/);
   });
 
   test('a missing locale value falls back to the English description', async () => {
     const englishPurpose = copyBlock('hotspots').purpose;
     const instance = i18next.createInstance();
     await instance.init({
-      lng: 'de',
+      lng: 'ko',
       fallbackLng: 'en',
       resources: {
-        de: { translation: { layerExplanation: { labels: { source: 'Quelle' } } } },
+        ko: { translation: { layerExplanation: { labels: { source: '출처' } } } },
         en: { translation: { layerExplanation: enLocale.layerExplanation } },
       },
       interpolation: { escapeValue: false },
@@ -472,18 +471,18 @@ describe('layer explanation localization', () => {
       getLayerExplanation('hotspots'),
       layerExplanationLookup((key, options) => instance.t(key, options)),
     );
-    assert.match(html, />Quelle</);
+    assert.match(html, />출처</);
     assert.match(html, new RegExp(englishPurpose.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   });
 
-  test('German fallback layers use the shared fallback description', () => {
+  test('Korean fallback layers use the shared fallback description', () => {
     const html = renderLayerExplanationCard(
-      'Tag/Nacht',
+      'Day/Night',
       getLayerExplanation('dayNight'),
-      dictionaryLookup(deLocale, enLocale),
+      dictionaryLookup(koLocale, enLocale),
     );
-    assert.match(html, />Nicht kuratiert</);
-    assert.match(html, /kuratierte Quellen- und Konfidenzkarte/);
+    assert.ok(html.includes(`>${escapeHtml(lookupLocale(koLocale, 'layerExplanation.labels.fallback') as string)}<`));
+    assert.ok(html.includes(escapeHtml(lookupLocale(koLocale, 'layerExplanation.fallback.purpose') as string)));
     assert.equal(html.includes('>Fallback<'), false);
     assert.equal(html.includes('a curated source and confidence card has not been added yet'), false);
   });

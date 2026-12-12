@@ -167,8 +167,6 @@ function sectionHeading(label: string): string {
 
 const displaySection: PreferenceSectionSpec = {
   html() {
-    // Compared against LANGUAGES[].code below, which carries full tags (`zh-TW`).
-    // The region-stripped accessor would mark 简体中文 selected for a Traditional reader.
     const currentLang = getCurrentLanguageTag();
     // The description says what Auto follows, so its segment needs only the short label.
     let html = segmentedHtml('us-theme', t('preferences.theme'), t('preferences.themeDesc'), [

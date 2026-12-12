@@ -5,18 +5,18 @@ test('UKMTO Settings search uses the translated panel label', async ({ page }, t
   await seedAnonymousDashboard(page, 'full', {
     initializeOnce: {
       sessionKey: '__ukmto_locale_test__', clearStorage: true,
-      localStorage: { 'wm-locale-explicit': 'fr' },
+      localStorage: { 'wm-locale-explicit': 'ko' },
     },
   });
   await page.route('**/api/**', route => route.fulfill({ json: {} }));
   await page.goto('/');
   await page.locator('#unifiedSettingsBtn').click();
   await page.locator('[data-settings-nav="panels"]').click();
-  await page.locator('.panels-search input').fill('Incidents UKMTO');
+  await page.locator('.panels-search input').fill('UKMTO 사건');
   const toggle = page.locator('#usPanelToggles [data-panel="ukmto-incidents"]');
   await expect(toggle).toBeVisible();
-  await expect(toggle).toContainText('Incidents UKMTO');
-  await page.locator('#us-page-panels').screenshot({ path: testInfo.outputPath('ukmto-french-settings.png') });
+  await expect(toggle).toContainText('UKMTO 사건');
+  await page.locator('#us-page-panels').screenshot({ path: testInfo.outputPath('ukmto-korean-settings.png') });
 });
 
 for (const state of ['fresh', 'stale', 'empty', 'unavailable'] as const) {

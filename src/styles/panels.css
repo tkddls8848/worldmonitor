@@ -174,12 +174,6 @@
   }
 }
 
-@keyframes table-scroll-fade-mask-rtl {
-  from, to {
-    mask-image: linear-gradient(to left, transparent, #000 var(--table-scroll-fade-start), #000 calc(100% - var(--table-scroll-fade-end)), transparent);
-  }
-}
-
 @supports (animation-timeline: scroll()) {
   /* Only the table's own wrapper fades. A mask on .panel-content would
      also fade the summary, filters and footer around the table. */
@@ -195,14 +189,6 @@
     animation: table-scroll-fade-end linear both, table-scroll-fade-mask linear both;
     animation-timeline: scroll(self inline), scroll(self inline);
     animation-range: calc(100% - 24px) 100%, normal;
-  }
-
-  [dir="rtl"] .table-scroll {
-    animation-name: table-scroll-fade-start, table-scroll-fade-end, table-scroll-fade-mask-rtl;
-  }
-
-  [dir="rtl"] .table-scroll-pinned-start {
-    animation-name: table-scroll-fade-end, table-scroll-fade-mask-rtl;
   }
 }
 

@@ -113,13 +113,13 @@ test('scale reflects latitude and resized light and dark panels', async ({ page 
   }
 });
 
-test('German ruler supports cancelling a partial selection', async ({ page }) => {
-  await ready(page, 'de');
-  await page.getByRole('button', { name: 'Entfernung messen', exact: true }).click();
+test('Korean ruler supports cancelling a partial selection', async ({ page }) => {
+  await ready(page, 'ko');
+  await page.getByRole('button', { name: '거리 측정', exact: true }).click();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.map-distance-status')).toContainText('Punkt B');
-  await page.getByRole('button', { name: 'Auswahl abbrechen' }).click();
-  await expect(page.locator('.map-distance-status')).toContainText('Punkt A');
+  await expect(page.locator('.map-distance-status')).toContainText('지점 B');
+  await page.getByRole('button', { name: '선택 취소' }).click();
+  await expect(page.locator('.map-distance-status')).toContainText('지점 A');
   await page.keyboard.press('Escape');
   await expect(page.locator('.map-distance-panel')).toBeHidden();
 });

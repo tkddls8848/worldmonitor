@@ -18,7 +18,7 @@ const HEADLINES = [
 test.use({ viewport: { width: 1600, height: 900 } });
 
 test('panel resize strips never cover the headline translate button (#9729)', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('wm-locale-explicit', 'de'));
+  await page.addInitScript(() => localStorage.setItem('wm-locale-explicit', 'ko'));
   await page.goto('/tests/runtime-harness.html');
 
   const result = await page.evaluate(async (headlines) => {
@@ -103,7 +103,7 @@ test('panel resize strips never cover the headline translate button (#9729)', as
     return { lang: getCurrentLanguage(), clustered: await measure(true), flat: await measure(false) };
   }, HEADLINES);
 
-  expect(result.lang).toBe('de');
+  expect(result.lang).toBe('ko');
   expect(result.clustered.clusterRows, 'clustered sweep measures clustered rows').toBeGreaterThan(2);
   expect(result.flat.clusterRows, 'flat sweep measures flat rows').toBe(0);
   for (const layout of [result.clustered, result.flat]) {
@@ -118,7 +118,7 @@ test('panel resize strips never cover the headline translate button (#9729)', as
 });
 
 test('the right part of the translate button clicks, and the strip still resizes (#9729)', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('wm-locale-explicit', 'de'));
+  await page.addInitScript(() => localStorage.setItem('wm-locale-explicit', 'ko'));
   await page.goto('/tests/runtime-harness.html');
 
   await page.evaluate(async (headlines) => {

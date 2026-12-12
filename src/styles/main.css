@@ -1,4 +1,3 @@
-@import './rtl-overrides.css';
 @import './panels.css';
 @import './route-explorer.css';
 
@@ -76,15 +75,6 @@
 
 :lang(ko):not([data-font="mono"]) {
   --font-body: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-
-[dir="rtl"] {
-  --font-body: 'Tajawal', 'Geeza Pro', 'SF Arabic', 'Tahoma', var(--font-body-base);
-}
-
-:lang(zh-CN),
-:lang(zh) {
-  --font-body: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', var(--font-body-base);
 }
 
 /* ============================================================

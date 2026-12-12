@@ -7,7 +7,7 @@ import type { CountrySignalOutcome } from '../shared/country-signal-observations
 
 const recording = process.env.CI ? 'on-first-retry' : 'retain-on-failure';
 
-for (const [language, width] of [['fr', 1280], ['ar', 390]] as const) {
+for (const [language, width] of [['en', 1280], ['ko', 390]] as const) {
   test(`daily country history localizes ${language} at ${width}`, async ({ page, countryBrief }, testInfo) => {
     void countryBrief;
     await page.setViewportSize({ width, height: 900 });
@@ -28,7 +28,7 @@ for (const [language, width] of [['fr', 1280], ['ar', 390]] as const) {
     // The personal build has no 90-day upsell: the history renders with no lock.
     await expect(history.locator('.panel-locked-cta')).toHaveCount(0);
     expect(await history.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-    await expect(page.locator('html')).toHaveCSS('direction', language === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.locator('html')).toHaveCSS('direction', 'ltr');
     const path = testInfo.outputPath(`history-${language}-${width}.png`);
     await history.screenshot({ path });
     await testInfo.attach(language, { path, contentType: 'image/png' });

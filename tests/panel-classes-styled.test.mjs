@@ -57,7 +57,6 @@ const EXCLUDED = new Set([
   'styles/plugin-country.css',
   'styles/embed.css',
   'styles/happy-theme.css',
-  'styles/rtl-overrides.css',
 ]);
 
 function cssFiles(dir) {

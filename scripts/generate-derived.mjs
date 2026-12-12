@@ -13,7 +13,7 @@
 // until every check is green.
 //
 // Not covered: `make generate` (proto; the pre-push hook runs it) and app
-// translations (scripts/translate-locales.mjs needs ANTHROPIC_API_KEY).
+// translations (ko.json is edited by hand).
 //
 // The personal build removed the public-exposure generators (product facts,
 // country corpus slugs, llms.txt, AI search, agent skills index, welcome
@@ -40,7 +40,6 @@ export const STEPS = [
   ['CII coverage baseline', [NODE, 'scripts/generate-cii-coverage-baseline.mjs']],
   ['browser news catalog', [...TSX, 'scripts/generate-browser-news-catalog.mjs']],
   ['locale keys', [NODE, 'scripts/sync-locale-keys.mjs']],
-  ['zh-TW locales', ['python3', 'scripts/convert-zh-tw.py']],
   ['bootstrap tier keys', [NODE, 'scripts/sync-bootstrap-tier-keys.mjs']],
   ['live video channels', [...TSX, 'scripts/sync-live-video-refresh-channels.mjs']],
   ['orbital watched sites', [...TSX, 'scripts/generate-orbital-watched-sites.mjs']],
@@ -89,13 +88,9 @@ export async function checkSteps(steps, { concurrency = CHECK_CONCURRENCY, runne
 
 async function main() {
   const checkOnly = process.argv.includes('--check');
-  const hasOpenCC = spawnSync('python3', ['-c', 'import opencc'], { stdio: 'ignore' }).status === 0;
-  const steps = STEPS.filter(([name]) => name !== 'zh-TW locales' || hasOpenCC);
-  if (!hasOpenCC) console.warn('generate: skipped zh-TW locales (pip install opencc-python-reimplemented==0.1.7)');
-
   const regenerated = new Set();
   for (let pass = 0; ; pass++) {
-    const stale = await checkSteps(steps);
+    const stale = await checkSteps(STEPS);
     if (stale.length === 0) {
       console.log(regenerated.size ? `generate: regenerated ${[...regenerated].join(', ')}` : 'generate: all derived files are current');
       return 0;

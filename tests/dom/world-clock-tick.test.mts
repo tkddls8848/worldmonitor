@@ -191,7 +191,7 @@ describe('WorldClockPanel 1 Hz tick', () => {
 it('keeps markets closed on a weekend with a non-English locale', async () => {
   const { default: i18next } = await import('i18next');
   const { getLocale } = await import('@/services/i18n');
-  await i18next.changeLanguage('fr');
+  await i18next.changeLanguage('ko');
   const saturday = new Date('2026-08-08T14:30:00.000Z');
   vi.setSystemTime(saturday);
   vi.advanceTimersByTime(1000);

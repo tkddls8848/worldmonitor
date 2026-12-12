@@ -94,8 +94,7 @@ import type { PositioningPanel } from '@/components/PositioningPanel';
 import type { GoldIntelligencePanel } from '@/components/GoldIntelligencePanel';
 import { BETA_MODE } from '@/config/beta';
 import { preloadCountryGeometry, isCountryGeometryLoaded, getCountryNameByCode } from '@/services/country-geometry';
-import { initI18n, t, I18N_RESOURCES_LOADED_EVENT, type I18nResourcesLoadedDetail } from '@/services/i18n';
-import { initDeferredDashboardFonts } from '@/bootstrap/secondary-startup';
+import { getCurrentLanguage, initI18n, t, I18N_RESOURCES_LOADED_EVENT, type I18nResourcesLoadedDetail } from '@/services/i18n';
 
 import {
   CANADA_ARCTIC_OPT_IN_SOURCES,
@@ -2027,7 +2026,6 @@ export class App {
     enableVesselRuntime();
     await i18nReady;
     markLcpDebug('wm:boot:i18n-ready');
-    initDeferredDashboardFonts();
     // Localize the static index.html shell — <title>, meta description, and
     // the accessible <h1> are baked in English before the app boots; once i18n
     // is ready we swap them to the user's locale.
@@ -2041,22 +2039,7 @@ export class App {
     setMeta('meta[property="og:description"]', t('shell.metaDescription'));
     setMeta('meta[name="twitter:title"]', t('shell.documentTitle'));
     setMeta('meta[name="twitter:description"]', t('shell.metaDescription'));
-    // Mirror of OG_LOCALE in pro-test/src/i18n.ts. The two packages have
-    // separate Vite roots and bundlers and can't share an import — keep the
-    // tables aligned by hand when adding a locale here OR there.
-    const ogLocaleMap: Record<string, string> = {
-      en: 'en_US', bg: 'bg_BG', cs: 'cs_CZ', fr: 'fr_FR', de: 'de_DE', el: 'el_GR',
-      es: 'es_ES', hr: 'hr_HR', hu: 'hu_HU', it: 'it_IT', pl: 'pl_PL', pt: 'pt_BR',
-      nl: 'nl_NL', sv: 'sv_SE', ru: 'ru_RU', uk: 'uk_UA', ar: 'ar_SA', fa: 'fa_IR', zh: 'zh_CN',
-      'zh-TW': 'zh_TW',
-      ja: 'ja_JP', ko: 'ko_KR', ro: 'ro_RO', tr: 'tr_TR', th: 'th_TH', vi: 'vi_VN',
-      hi: 'hi_IN', sw: 'sw_TZ',
-    };
-    // Look the full tag up first: a region-bearing locale (zh-TW) has its own
-    // entry above that a region-stripped key would never reach.
-    const docLang = document.documentElement.lang || 'en';
-    const baseLang = docLang.split('-')[0] || 'en';
-    setMeta('meta[property="og:locale"]', ogLocaleMap[docLang] || ogLocaleMap[baseLang] || `${baseLang}_${baseLang.toUpperCase()}`);
+    setMeta('meta[property="og:locale"]', getCurrentLanguage() === 'ko' ? 'ko_KR' : 'en_US');
     const srH1 = document.querySelector('body > h1');
     if (srH1) srH1.textContent = t('shell.documentTitle');
     const aiFlow = getAiFlowSettings();

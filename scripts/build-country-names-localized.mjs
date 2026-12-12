@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { assignedCountryCodes, buildArabicCountryNames } from './build-country-names-ar.mjs';
+import { assignedCountryCodes } from './build-country-names-ar.mjs';
 import ENGLISH_NAMES from '../shared/country-names.json' with { type: 'json' };
 import ISO3_TO_ISO2 from '../shared/iso3-to-iso2.json' with { type: 'json' };
 
@@ -8,9 +8,6 @@ const OUTPUTS = [
   new URL('../shared/country-names-localized.json', import.meta.url),
   new URL('./shared/country-names-localized.json', import.meta.url),
 ];
-
-// Vietnamese "Nga" conflicts with Nigeria's case-insensitive alpha-3 code NGA.
-const LOCALIZED_ALIASES = { vi: { RU: ['Liên bang Nga'] } };
 
 export function supportedCountryLocales() {
   const source = readFileSync(new URL('../src/services/i18n.ts', import.meta.url), 'utf8');
@@ -22,16 +19,11 @@ export function supportedCountryLocales() {
 export function buildLocalizedCountryNames() {
   const locales = {};
   for (const locale of supportedCountryLocales()) {
-    if (locale === 'ar') {
-      locales[locale] = buildArabicCountryNames().names;
-      continue;
-    }
     const displayNames = ['long', 'short'].map((style) => new Intl.DisplayNames([locale], {
       type: 'region', style, fallback: 'none',
     }));
     locales[locale] = Object.fromEntries(assignedCountryCodes().map((code) => [code,
-      [...new Set([...displayNames.map((display) => display.of(code)),
-        ...(LOCALIZED_ALIASES[locale]?.[code] ?? [])].filter((name) => {
+      [...new Set(displayNames.map((display) => display.of(code)).filter((name) => {
         if (!name) return false;
         if (!/^[a-z]{2,3}$/i.test(name)) return true;
         const reserved = ENGLISH_NAMES[name.toLowerCase()]

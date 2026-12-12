@@ -318,20 +318,20 @@ describe('openFocusEditor', () => {
     expect(d('.focus-editor-count')?.textContent).toBe('1 of 12');
   });
 
-  it('rebuilds search names after a language change even when Andorra stays the same', async () => {
+  it('rebuilds search names after a language change for the new language', async () => {
     editor = openFocusEditor({ initial: null, onSave, onClear });
     search('Germany');
     expect(results().map((r) => r.textContent).join(' ')).toContain('Germany');
     const firstName = focusCountryName('AD');
     try {
-      await i18next.changeLanguage('es');
-      expect(focusCountryName('AD')).toBe(firstName);
+      await i18next.changeLanguage('ko');
+      expect(focusCountryName('AD')).not.toBe(firstName);
       editor.close();
       editor = openFocusEditor({ initial: null, onSave, onClear });
-      search('Alemania');
-      expect(results().map((r) => r.textContent).join(' ')).toContain('Alemania');
+      search('독일');
+      expect(results().map((r) => r.textContent).join(' ')).toContain('독일');
       search('Germany');
-      expect(results().map((r) => r.textContent).join(' ')).toContain('Alemania');
+      expect(results().map((r) => r.textContent).join(' ')).toContain('독일');
     } finally {
       await i18next.changeLanguage('en');
     }

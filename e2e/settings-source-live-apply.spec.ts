@@ -234,17 +234,15 @@ test.describe('settings source live apply (#6380)', () => {
       }
     });
   }
-  for (const locale of ['en', 'de']) {
-    test(`German RSS sources default correctly in ${locale} and retain explicit choices`, async ({ page }, testInfo) => {
+  for (const locale of ['en', 'ko']) {
+    test(`German RSS sources stay opt-in in ${locale} and retain explicit choices`, async ({ page }, testInfo) => {
       await seedProFullVariant(page, true, locale);
       await bootUntilNewsSettles(page);
       await openSourcesTab(page);
       await page.locator('.sources-search input').fill('Deutschlandfunk');
       const source = page.locator('#usSourceToggles .source-toggle-item[data-source="Deutschlandfunk"]');
       const zdf = page.locator('#usSourceToggles .source-toggle-item[data-source="ZDFheute"]');
-      const initiallyEnabled = locale === 'de';
-      if (initiallyEnabled) await expect(source).toHaveClass(/\bactive\b/);
-      else await expect(source).not.toHaveClass(/\bactive\b/);
+      await expect(source).not.toHaveClass(/\bactive\b/);
       const capture = async (name: string) => {
         const path = testInfo.outputPath(`${locale}-${name}.png`);
         await page.screenshot({ path });
@@ -253,8 +251,7 @@ test.describe('settings source live apply (#6380)', () => {
       await capture('desktop-default');
       await source.click();
       await page.locator('.sources-search input').fill('ZDFheute');
-      if (initiallyEnabled) await expect(zdf).toHaveClass(/\bactive\b/);
-      else await expect(zdf).not.toHaveClass(/\bactive\b/);
+      await expect(zdf).not.toHaveClass(/\bactive\b/);
       await zdf.click();
       await page.locator('.unified-settings-close').click();
       await page.reload({ waitUntil: 'domcontentloaded' });
@@ -263,12 +260,11 @@ test.describe('settings source live apply (#6380)', () => {
       for (const name of ['Deutschlandfunk', 'ZDFheute']) {
         await page.locator('.sources-search input').fill(name);
         const item = page.locator(`#usSourceToggles .source-toggle-item[data-source="${name}"]`);
-        if (initiallyEnabled) await expect(item).not.toHaveClass(/\bactive\b/);
-        else await expect(item).toHaveClass(/\bactive\b/);
+        await expect(item).toHaveClass(/\bactive\b/);
       }
       const disabled = await page.evaluate(() => JSON.parse(localStorage.getItem('worldmonitor-disabled-feeds') ?? '[]') as string[]);
       expect(disabled).toContain('user-choice');
-      for (const name of ['Deutschlandfunk', 'ZDFheute']) expect(disabled.includes(name)).toBe(initiallyEnabled);
+      for (const name of ['Deutschlandfunk', 'ZDFheute']) expect(disabled).not.toContain(name);
       await capture('desktop-saved-choice');
       await page.setViewportSize({ width: 390, height: 844 });
       await expect(zdf).toBeVisible();

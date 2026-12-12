@@ -132,21 +132,15 @@ describe('unicode safety locale allowance', () => {
 
 describe('unicode safety real tree', () => {
   it('accepts every locale file currently committed', () => {
-    // Behavioural counterpart: the real files use these characters, so a
-    // regression in the allowance is a hard failure rather than a theory.
-    let carriers = 0;
     for (const dir of LOCALE_DATA_PREFIXES) {
       const abs = join(ROOT, dir);
       if (!statSync(abs).isDirectory()) continue;
       for (const name of readdirSync(abs)) {
         if (!name.endsWith('.json')) continue;
         const rel = dir + name;
-        const text = readFileSync(join(ROOT, rel), 'utf8');
-        if (text.includes(ZWNJ) || text.includes(ZWJ) || text.includes(ZWSP)) carriers++;
-        assert.deepEqual(scanText(rel, text), [], rel + ' must pass the scan as committed');
+        assert.deepEqual(scanText(rel, readFileSync(join(ROOT, rel), 'utf8')), [], rel + ' must pass the scan as committed');
       }
     }
-    assert.ok(carriers > 0, 'expected at least one locale file to use a joiner');
   });
 
   it('keeps every locale data directory in the repo covered by the allowance', () => {

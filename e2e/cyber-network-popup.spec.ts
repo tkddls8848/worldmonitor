@@ -8,7 +8,7 @@ const fixture = {
   lookupAt: '2026-11-06T10:00:00Z', routingAt: '2026-11-06T08:00:00Z',
 };
 
-for (const language of ['en', 'de']) {
+for (const language of ['en', 'ko']) {
   for (const width of [1280, 390]) {
     test.describe(`Cyber network popup ${language} ${width}px`, () => {
       test.use({ viewport: { width, height: 900 } });
@@ -32,11 +32,11 @@ for (const language of ['en', 'de']) {
         await expect(details).toContainText('AS3301');
         await expect(details).toContainText('Telia Company AB');
         await expect(details).toContainText('RIPEstat / RIPE NCC');
-        if (language === 'de') await expect(details.locator('summary')).toHaveText('Netzwerkinformationen');
+        if (language === 'ko') await expect(details.locator('summary')).toHaveText('네트워크 정보');
         else await expect(details).toContainText('do not identify the attacker');
         await details.locator('[data-copy-network="AS3301"]').click();
         await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('AS3301');
-        await expect(details.locator('.cyber-copy-status')).toHaveText(language === 'de' ? 'Kopiert.' : 'Copied.');
+        await expect(details.locator('.cyber-copy-status')).toHaveText(language === 'ko' ? '복사되었습니다.' : 'Copied.');
         expect(await popup.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
         const rect = await popup.boundingBox();
         expect(rect!.x).toBeGreaterThanOrEqual(0);

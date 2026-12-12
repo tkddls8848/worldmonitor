@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { dashboardFontFamilies } from '../src/bootstrap/secondary-startup.ts';
 import { scheduleAfterFirstPaint } from '../src/utils/after-paint.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -44,15 +43,6 @@ describe('secondary dashboard startup', () => {
       false,
       'Google Fonts preconnects must be deferred with the narrowed font request',
     );
-  });
-
-  it('does not load any web font for the default English dashboard', () => {
-    assert.deepEqual(dashboardFontFamilies({ variant: 'full', lang: 'en', dir: '' }), []);
-  });
-
-
-  it('loads only Tajawal for the Arabic dashboard, not happy fonts', () => {
-    assert.deepEqual(dashboardFontFamilies({ variant: 'full', lang: 'ar', dir: 'rtl' }), ['tajawal']);
   });
 
 });

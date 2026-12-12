@@ -4,7 +4,7 @@ import { devices, expect, test, type Page } from '@playwright/test';
 // Settings is one grouped list of sections. On a phone it opens on that list,
 // each row opens one page, and the header's back button returns to the list;
 // every row must fit the sheet without sideways scrolling, in left-to-right
-// and Arabic layouts. Wider screens show the list as a searchable sidebar
+// and Korean layouts. Wider screens show the list as a searchable sidebar
 // beside the selected page, over the dimmed dashboard.
 
 const { defaultBrowserType, ...pixel } = devices['Pixel 7'];
@@ -45,8 +45,8 @@ function rowsOutsideModal(page: Page): Promise<string[]> {
 }
 
 for (const width of [393, 360]) {
-  for (const lang of ['', '?lang=ar']) {
-    test.describe(`settings home on a ${width}px phone${lang ? ' in Arabic' : ''}`, () => {
+  for (const lang of ['', '?lang=ko']) {
+    test.describe(`settings home on a ${width}px phone${lang ? ' in Korean' : ''}`, () => {
       test.use({ ...pixel, viewport: { width, height: 852 } });
 
       test('every row fits the sheet without sideways scrolling', async ({ page }, testInfo) => {
@@ -54,7 +54,7 @@ for (const width of [393, 360]) {
         await openSettingsFromMore(page, lang);
         const modal = page.locator('.unified-settings-modal');
         await expect(page.locator('[data-settings-home]')).toBeVisible();
-        await modal.screenshot({ path: testInfo.outputPath(`settings-home-${width}${lang ? '-ar' : ''}.png`) });
+        await modal.screenshot({ path: testInfo.outputPath(`settings-home-${width}${lang ? '-ko' : ''}.png`) });
         expect(await page.locator('[data-settings-nav]').count(), 'the list has rows').toBeGreaterThanOrEqual(8);
         expect(await rowsOutsideModal(page), 'rows cut off by the sheet edge').toEqual([]);
         const overflow = await modal.evaluate((el) => el.scrollWidth - el.clientWidth);

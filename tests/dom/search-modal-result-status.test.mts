@@ -1,9 +1,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18next from 'i18next';
 
-import ar from '@/locales/ar.json';
 import en from '@/locales/en.json';
-import fr from '@/locales/fr.json';
+import ko from '@/locales/ko.json';
 
 vi.mock('@/config/commands', () => ({ getAllCommands: () => [] }));
 vi.mock('@/utils/focus-trap', () => ({
@@ -21,16 +20,15 @@ let modal: SearchModal | null = null;
 
 beforeAll(async () => {
   const resources = {
-    ar: { translation: ar as Record<string, unknown> },
     en: { translation: en as Record<string, unknown> },
-    fr: { translation: fr as Record<string, unknown> },
+    ko: { translation: ko as Record<string, unknown> },
   };
 
   if (!i18next.isInitialized) {
     await i18next.init({
       lng: 'en',
       fallbackLng: 'en',
-      supportedLngs: ['ar', 'en', 'fr'],
+      supportedLngs: ['en', 'ko'],
       resources,
       interpolation: { escapeValue: false },
     });
@@ -119,26 +117,16 @@ describe('SearchModal result-status announcements', () => {
     },
   );
 
-  it('uses French singular and plural result sentences in the live region', async () => {
-    await i18next.changeLanguage('fr');
+  it('uses the Korean result sentence in the live region', async () => {
+    await i18next.changeLanguage('ko');
     openModal('desktop', [
       'Unique beacon',
       'Locale beacon north',
       'Locale beacon south',
     ]);
 
-    expect(await search('unique beacon')).toBe('1 résultat pour unique beacon');
-    expect(await search('locale beacon')).toBe('2 résultats pour locale beacon');
-  });
-
-  it('uses the Arabic few form for a non-one result count', async () => {
-    await i18next.changeLanguage('ar');
-    openModal('desktop', [
-      'Arabic beacon north',
-      'Arabic beacon south',
-      'Arabic beacon east',
-    ]);
-
-    expect(await search('arabic beacon')).toBe('3 نتائج لـ arabic beacon');
+    expect(await search('unique beacon')).toBe(i18next.t('modals.search.resultAnnouncement', { count: 1, query: 'unique beacon' }));
+    expect(await search('locale beacon')).toBe(i18next.t('modals.search.resultAnnouncement', { count: 2, query: 'locale beacon' }));
+    expect(i18next.t('modals.search.resultAnnouncement', { count: 2, query: 'x' })).toMatch(/[가-힣]/);
   });
 });

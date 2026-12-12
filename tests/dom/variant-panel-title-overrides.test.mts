@@ -47,7 +47,7 @@ import { LiveNewsPanel } from '@/components/LiveNewsPanel';
 import { SearchModal } from '@/components/SearchModal';
 import { PanelLayoutManager } from '@/app/panel-layout';
 import en from '@/locales/en.json';
-import fr from '@/locales/fr.json';
+import ko from '@/locales/ko.json';
 
 const OVERRIDES = Object.entries(VARIANT_PANEL_OVERRIDES).flatMap(([variantName, panels]) =>
   Object.entries(panels ?? {}).map(([key, config]) => ({ variant: variantName, key, name: config?.name ?? '' })),
@@ -92,7 +92,7 @@ function settingsName(key: string): string {
 
 beforeAll(async () => {
   await initTestI18n();
-  i18next.addResourceBundle('fr', 'translation', fr, true, true);
+  i18next.addResourceBundle('ko', 'translation', ko, true, true);
 });
 
 beforeEach(() => {
@@ -156,11 +156,11 @@ describe('variant panel name overrides', () => {
   });
 
   it('localizes the override name, not the generic panel name', async () => {
-    await i18next.changeLanguage('fr');
+    await i18next.changeLanguage('ko');
     variant.value = 'finance';
     const header = headerOf('insights');
     expect(header).not.toBe('AI Market Insights');
-    expect(header).not.toBe(fr.panels.insights);
+    expect(header).not.toBe(ko.panels.insights);
     expect(settingsName('insights')).toBe(header);
   });
 });

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import french from '@/locales/fr.json';
+import korean from '@/locales/ko.json';
 const deferSwap = vi.hoisted(() => ({ on: false, pending: null as null | (() => void) }));
 vi.mock('@/components/Panel', () => ({ Panel: class {
   content = document.body.appendChild(document.createElement('div'));
@@ -15,7 +15,7 @@ vi.mock('@/components/Panel', () => ({ Panel: class {
 } }));
 vi.mock('@/services/i18n', () => ({
   getLocale: () => 'en',
-  t: (key: string) => key.startsWith('panels.') ? Reflect.get(french.panels, key.slice(7)) ?? key : key,
+  t: (key: string) => key.startsWith('panels.') ? Reflect.get(korean.panels, key.slice(7)) ?? key : key,
 }));
 import { ReservoirLevelsPanel } from '@/components/ReservoirLevelsPanel';
 import { PanelLayoutManager } from '@/app/panel-layout';
@@ -43,7 +43,7 @@ const rowIds = () => [...document.querySelectorAll<HTMLElement>('[data-reservoir
 
 it('resolves the translated panel name for Settings search', () => {
   expect(PanelLayoutManager.prototype.getLocalizedPanelName('reservoir-levels', 'Strategic Water Levels'))
-    .toBe('Niveaux d’eau stratégiques');
+    .toBe('전략 수위');
 });
 
 it('sorts attention first, filters, and hands the clicked reservoir to the map', () => {
