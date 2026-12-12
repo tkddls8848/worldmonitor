@@ -5,13 +5,12 @@
  * routes; it does not authenticate, meter, rate-limit or record usage.
  *
  * dispatch():
- *   1. `.md` twin of an API route
- *   2. CORS, OPTIONS preflight and the origin allowlist
- *   3. route match, POST→GET compatibility, 404/405
- *   4. request validation (serverOptions.validateRequest, in the generated handler)
- *   5. country-history window binding and the handler call
- *   6. response headers, cache tier, JMESPath projection and ETag
- *   7. HEAD (in the returned handler)
+ *   1. CORS, OPTIONS preflight and the origin allowlist
+ *   2. route match, POST→GET compatibility, 404/405
+ *   3. request validation (serverOptions.validateRequest, in the generated handler)
+ *   4. country-history window binding and the handler call
+ *   5. response headers, cache tier, JMESPath projection and ETag
+ *   6. HEAD (in the returned handler)
  */
 
 import { bindCountryHistoryAccess } from './_shared/country-history-access';
@@ -41,10 +40,6 @@ import {
 import { getRpcNoStoreReasonFromJson } from './_shared/cache-contract';
 import type { ServerOptions } from '../src/generated/server/worldmonitor/seismology/v1/service_server';
 import { validateGeneratedRequest } from './request-validator';
-import {
-  buildMarkdownTwinResponse,
-  isMarkdownTwinPath,
-} from '../api/_md-url-twin';
 
 export const serverOptions: ServerOptions = {
   onError: mapErrorToResponse,
@@ -596,10 +591,6 @@ function stripTrailingSlashes(value: string): string {
   return end === value.length ? value : value.slice(0, end);
 }
 
-// The only caller header a `.md` twin's in-process sibling request carries:
-// the Origin the CORS allowlist checks.
-const MARKDOWN_TWIN_CALLER_HEADERS = ['origin'] as const;
-
 const COUNTRY_HISTORY_PATH = '/api/intelligence/v1/get-country-history';
 
 /**
@@ -614,24 +605,14 @@ export function createDomainGateway(
 ): (req: Request, ctx?: GatewayCtx) => Promise<Response> {
   const router = createRouter(routes);
 
-  async function dispatch(originalRequest: Request, ctx?: GatewayCtx): Promise<Response> {
+  async function dispatch(originalRequest: Request): Promise<Response> {
     const originalPathname = new URL(originalRequest.url).pathname;
-
-    // 1. `.md` twin. The sibling is dispatched back through this gateway
-    // in-process, so the origin check runs exactly as on a direct call (#4724).
-    if (
-      originalPathname.startsWith('/api/') &&
-      isMarkdownTwinPath(originalPathname) &&
-      (originalRequest.method === 'GET' || originalRequest.method === 'HEAD')
-    ) {
-      return serveMarkdownTwin(originalRequest, originalPathname, ctx);
-    }
 
     let request = originalRequest;
     const rawPathname = originalPathname;
     const pathname = stripTrailingSlashes(rawPathname);
 
-    // 2. CORS. Fail closed on CORS-header generation errors: omit CORS headers
+    // 1. CORS. Fail closed on CORS-header generation errors: omit CORS headers
     // and surface a 500 so the browser blocks any cross-origin read (#3705).
     let corsHeaders: Record<string, string>;
     try {
@@ -666,7 +647,7 @@ export function createDomainGateway(
       });
     }
 
-    // 3. Route matching — if POST doesn't match, convert to GET for stale clients.
+    // 2. Route matching — if POST doesn't match, convert to GET for stale clients.
     let matchedHandler = router.match(request);
     if (!matchedHandler && request.method === 'POST') {
       if (isPostToGetCompatibleBodySize(request.headers)) {
@@ -731,7 +712,7 @@ export function createDomainGateway(
       });
     }
 
-    // 6. Merge CORS + handler side-channel headers into the response. Every
+    // 5. Merge CORS + handler side-channel headers into the response. Every
     // side channel is keyed by the Request object the handler received.
     const mergedHeaders = new Headers(response.headers);
     for (const [key, value] of Object.entries(corsHeaders)) {
@@ -882,42 +863,9 @@ export function createDomainGateway(
     });
   }
 
-  // A `.md` twin of an API route. The sibling request never leaves this
-  // process and carries only the caller's Origin, never a credential; its body
-  // is cached by the sibling's rules.
-  async function serveMarkdownTwin(caller: Request, markdownPath: string, ctx?: GatewayCtx): Promise<Response> {
-    let corsHeaders: Record<string, string>;
-    try {
-      corsHeaders = isDisallowedOrigin(caller) ? getOriginDeniedCorsHeaders(caller) : getCorsHeaders(caller);
-    } catch {
-      // Fail closed: no CORS headers means a browser blocks any cross-origin
-      // read. The sibling dispatch reports the same failure as its own 500.
-      corsHeaders = {};
-    }
-    const callerOrigin = new URL(caller.url).origin;
-    const dispatchSibling = (async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-      const url = new URL(input instanceof Request ? input.url : String(input));
-      // Only a route this gateway serves; never a network fetch. A redirect
-      // onto any other path ends as a plain 404.
-      if (url.origin !== callerOrigin || router.allowedMethods(stripTrailingSlashes(url.pathname)).length === 0) {
-        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
-      }
-      const headers = new Headers(init?.headers);
-      for (const name of MARKDOWN_TWIN_CALLER_HEADERS) {
-        const value = caller.headers.get(name);
-        if (value) headers.set(name, value);
-      }
-      return gatewayHandler(new Request(url, { method: init?.method ?? 'GET', headers, signal: init?.signal }), ctx);
-    }) as typeof fetch;
-    return buildMarkdownTwinResponse(caller, markdownPath, dispatchSibling, {
-      corsHeaders,
-      inheritSiblingCacheControl: true,
-    });
-  }
-
-  // 7. HEAD is GET without a body.
-  const gatewayHandler = async function handler(originalRequest: Request, ctx?: GatewayCtx): Promise<Response> {
-    const response = await dispatch(originalRequest, ctx);
+  // 6. HEAD is GET without a body.
+  const gatewayHandler = async function handler(originalRequest: Request): Promise<Response> {
+    const response = await dispatch(originalRequest);
     return originalRequest.method === 'HEAD' ? toHeadResponse(response) : response;
   };
   return gatewayHandler;

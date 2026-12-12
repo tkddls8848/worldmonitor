@@ -3,40 +3,10 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import forecastRoute from '../api/forecast/v1/[rpc].ts';
 import { createRedisFetch } from './helpers/fake-upstash-redis.mts';
 import { drainResponseHeaders } from '../server/_shared/response-headers.ts';
-import {
-  MARKET_ALERT_MIN_SAMPLE,
-  marketAlertMedianPublished,
-  SCORECARD_DECLARED_FIELDS,
-  SCORECARD_LIVE_ONLY_FIELDS,
-  SCORECARD_NESTED_CHILD_FIELDS,
-  SCORECARD_NESTED_OBJECT_FIELDS,
-  SCORECARD_NESTED_ROW_FIELDS,
-  HORIZON_GRADE_FIELDS as PAGE_HORIZON_GRADE_FIELDS,
-  HORIZON_GRADE_ROW_FIELDS as PAGE_HORIZON_GRADE_ROW_FIELDS,
-  selectDeclaredScorecardFields,
-} from '../scripts/build-accuracy-page.mjs';
-import {
-  FAMILY_OUTCOME_FIELDS,
-  HORIZON_GRADE_FIELDS,
-  HORIZON_GRADE_MIN_FAMILIES,
-  HORIZON_GRADE_MIN_OUTCOME_FAMILIES,
-  HORIZON_GRADE_ROW_FIELDS,
-  MARKET_ALERT_FIELDS,
-  MARKET_ALERT_MEDIAN_MIN_HITS,
-  MARKET_ALERT_ROW_FIELDS,
-  PUBLISHED_DOMAIN_EXTENDED_FIELDS,
-  PUBLISHED_DOMAIN_FIELDS,
-  RECEIPT_FIELDS,
-  SCORECARD_BLOCK_FIELDS,
-  SKILL_EXTENDED_FIELDS,
-  SKILL_FIELDS,
-  selectMarketAlertScorecard,
-  selectScorecardFields,
-} from '../server/worldmonitor/forecast/v1/scorecard-fields.ts';
+import { FAMILY_OUTCOME_FIELDS, HORIZON_GRADE_MIN_FAMILIES, HORIZON_GRADE_MIN_OUTCOME_FAMILIES, RECEIPT_FIELDS, selectScorecardFields } from '../server/worldmonitor/forecast/v1/scorecard-fields.ts';
 import { PUBLIC_FAMILY_OUTCOME_FIELDS, PUBLIC_RECEIPT_FIELDS, SKILL_MIN_FAMILIES, SKILL_MIN_OUTCOME_FAMILIES } from '../scripts/_forecast-scorecard.mjs';
-import { FORECAST_ACCURACY_AUDIT_OVERRIDE, STANDING_ACCURACY_AUDIT, accuracyAuditOverride, forecastAccuracyAudit, headlineFamilyGate, isAccuracyAudit } from '../shared/forecast-accuracy-audit.js';
+import { FORECAST_ACCURACY_AUDIT_OVERRIDE, STANDING_ACCURACY_AUDIT, accuracyAuditOverride, forecastAccuracyAudit, isAccuracyAudit } from '../shared/forecast-accuracy-audit.js';
 import { computeScorecard } from '../scripts/_forecast-scorecard.mjs';
-import { accuracyDatasetDownload, accuracyStateAudit, classifyAccuracyState, renderAccuracyLlmsSection } from '../scripts/build-accuracy-page.mjs';
 
 const originalFetch = globalThis.fetch;
 const originalConsoleError = console.error;
@@ -192,68 +162,6 @@ describe('getForecastScorecard backend status', () => {
     assert.equal(JSON.stringify(res).includes('ledgerEntries'), false);
   });
 
-  it('the public RPC serializes only declared top-level cache fields', async () => {
-    const token = 'wms_test-browser-session';
-    const data = {
-      schemaVersion: 1, generatedAt: 456, rollingWindowDays: 180, methodology: 'fixture',
-      totals: { entries: 2, resolved: 1, pending: 1, pendingJudge: 0, scored: 1, void: 0, voidRate: 0, publicationCoverage: 0.5 },
-      overall: { count: 1, brier: 0.04, logScore: 0.22 },
-      byDomain: [{ domain: 'market', resolved: 1, scored: 1, void: 0, voidRate: 0, brier: 0.04, logScore: 0.22 }],
-      byGenerationOrigin: [{ generationOrigin: 'detector', resolved: 1, scored: 1, void: 0, voidRate: 0, brier: 0.04, logScore: 0.22 }],
-      calibration: [{ bucket: '80-90', minProbability: 0.8, maxProbability: 0.9, count: 1, predictedMean: 0.8, realizedRate: 1, brier: 0.04 }],
-      vsMarketSkill: { count: 1, forecastBrier: 0.04, marketBrier: 0.09, brierDelta: 0.05 },
-      skill: { count: 1, brier: 0.04, logScore: 0.22, excludedScored: 1, excludedOrigins: ['bet_engine'] },
-      publishedByDomain: [{ domain: 'market', count: 1, brier: 0.04, yesCount: 1 }],
-      uncertainty: {
-        method: 'entry-level percentile bootstrap, 1000 resamples, seed 7072',
-        overallBrier: { count: 1, mean: 0.04, ci95: [0.04, 0.04], insufficientSample: true },
-      },
-      funnel: {
-        matured: 2, immature: 0, maturityUnknown: 0, resolved: 1, scored: 1, pendingHardMatured: 1, pendingJudgeMatured: 0,
-        resolvedOfMatured: { count: 2, successes: 1, rate: 0.5, ci95: [0.094531, 0.905469] },
-        scoredOfMatured: { count: 2, successes: 1, rate: 0.5, ci95: [0.094531, 0.905469] },
-      },
-      receipts: [{ question: 'Will Brent reach 104.89 USD/bbl?', forecastAt: 1, probability: 0.35, outcome: 'NO', resolvedAt: 2, sourceFeed: 'commodity-prices', observedValue: 100.75 }],
-      familyOutcomes: [{ forecastId: 'fc-conflict-1', outcome: 'YES' }, { forecastId: 'fc-conflict-1', outcome: 'VOID', voidReason: 'no_archive_evidence' }],
-      degraded: false, stale: false, error: '',
-    };
-    const { fetchImpl } = createRedisFetch({});
-    const stored: Record<string, unknown> = {
-      [REDIS_KEY]: envelope({
-        ...data,
-        uncertainty: { ...data.uncertainty, skillBrier: null, draws: [0.1], overallBrier: { ...data.uncertainty.overallBrier, scope: 'overall' } },
-        funnel: { ...data.funnel, entryIds: ['a'], resolvedOfMatured: { ...data.funnel.resolvedOfMatured, sampleIds: ['b'] } },
-        receipts: data.receipts.map((row) => ({ ...row, key: 'ledger-key', rationale: 'judge text' })),
-        familyOutcomes: data.familyOutcomes.map((row) => ({ ...row, key: 'ledger-key', evidence: { reason: 'raw' } })),
-        judgedLane: { pendingJudge: 3 },
-        betEngine: { count: 1, vsBaseRate: { brierDelta: 0.02 }, deviationSkill: { count: 1 } },
-        futureInternalMetric: { syntheticMarker: 'not-part-of-response' },
-      }),
-      [MARKET_ALERTS_KEY]: envelope(MARKET_ALERTS_STORED),
-    };
-    globalThis.fetch = async (input, init) => {
-      const url = String(input);
-      const key = decodeURIComponent(url.split('/get/')[1] ?? '');
-      if (Object.hasOwn(stored, key)) return Response.json({ result: JSON.stringify(stored[key]) });
-      assert.equal(new URL(url).origin, 'https://fake-upstash.example', 'all I/O must stay in the mock');
-      return fetchImpl(input, init);
-    };
-    const response = await forecastRoute(new Request(makeCtx().request.url, {
-      headers: { Origin: 'https://worldmonitor.app', 'X-WorldMonitor-Key': token },
-    }));
-    assert.equal(response.status, 200);
-    const serialized = await response.json();
-    assert.deepEqual(
-      Object.keys(serialized).sort(),
-      [...SCORECARD_DECLARED_FIELDS, ...SCORECARD_LIVE_ONLY_FIELDS].sort(),
-    );
-    assert.deepEqual(
-      serialized,
-      { ...data, marketAlerts: MARKET_ALERTS_SERVED, ...LIVE_UNDER_AUDIT },
-      'every declared field must survive the real gateway and serializer, and a null interval is omitted',
-    );
-  });
-
   it('flags the response under audit with the contract members only (#8993)', async () => {
     const { scorecardUnderAudit } = await import('../server/worldmonitor/forecast/v1/get-forecast-scorecard.ts');
     assert.deepEqual(scorecardUnderAudit(AUDIT), { underAudit: { since: '2026-10-07', reason: 'Scoring errors found.', issue: 8990 } });
@@ -282,68 +190,9 @@ describe('getForecastScorecard backend status', () => {
     assert.deepEqual(res.underAudit, LIVE_UNDER_AUDIT.underAudit);
   });
 
-  it('filters the market-alert block with the member lists the /accuracy/ page keeps', () => {
-    const numbered = (fields: readonly string[]) => Object.fromEntries(fields.map((field, index) => [field, index + 1]));
-    const selected = selectDeclaredScorecardFields({
-      marketAlerts: {
-        ...numbered([...MARKET_ALERT_FIELDS, 'schemaVersion', 'totals', 'archive']),
-        byType: [numbered([...MARKET_ALERT_ROW_FIELDS, 'pending', 'resolved', 'hit', 'miss', 'void'])],
-      },
-    });
-    assert.deepEqual(Object.keys(selected.marketAlerts).sort(), [...MARKET_ALERT_FIELDS].sort());
-    assert.deepEqual(Object.keys(selected.marketAlerts.byType[0]).sort(), [...MARKET_ALERT_ROW_FIELDS].sort());
-  });
-
   it('filters receipt rows with the member list the producer publishes', () => {
     assert.deepEqual([...RECEIPT_FIELDS], [...PUBLIC_RECEIPT_FIELDS]);
     assert.deepEqual([...FAMILY_OUTCOME_FIELDS], [...PUBLIC_FAMILY_OUTCOME_FIELDS]);
-  });
-
-  it('serves the contract skill members on REST and the seeder extras only to MCP (#8990)', () => {
-    const numbered = (fields: readonly string[]) => Object.fromEntries(fields.map((field, index) => [field, index + 1]));
-    const data = {
-      skill: numbered([...SKILL_FIELDS, ...SKILL_EXTENDED_FIELDS, 'internal']),
-      publishedByDomain: [numbered([...PUBLISHED_DOMAIN_FIELDS, ...PUBLISHED_DOMAIN_EXTENDED_FIELDS, 'internal'])],
-    };
-    const rest = selectScorecardFields(data);
-    assert.deepEqual(Object.keys(rest.skill ?? {}).sort(), [...SKILL_FIELDS].sort());
-    assert.deepEqual(Object.keys(rest.publishedByDomain?.[0] ?? {}).sort(), [...PUBLISHED_DOMAIN_FIELDS].sort());
-    const mcp = selectScorecardFields(data, { extended: true });
-    assert.deepEqual(Object.keys(mcp.skill ?? {}).sort(), [...SKILL_FIELDS, ...SKILL_EXTENDED_FIELDS].sort());
-    assert.deepEqual(Object.keys(mcp.publishedByDomain?.[0] ?? {}).sort(), [...PUBLISHED_DOMAIN_FIELDS, ...PUBLISHED_DOMAIN_EXTENDED_FIELDS].sort());
-    assert.deepEqual([...SKILL_FIELDS], [...SCORECARD_NESTED_OBJECT_FIELDS.skill], 'the /accuracy/ capture keeps the same skill members');
-    assert.deepEqual([...PUBLISHED_DOMAIN_FIELDS], [...SCORECARD_NESTED_ROW_FIELDS.publishedByDomain], 'and the same domain members');
-  });
-
-  // The count of headline rows with pre-#7071 anchors stays off every public
-  // field (#9010); the methodology sentence states it instead (#8990).
-  it('keeps skill.preLineageAnchorCount off REST, MCP and the /accuracy/ capture', () => {
-    for (const list of [SKILL_FIELDS, SKILL_EXTENDED_FIELDS, SCORECARD_NESTED_OBJECT_FIELDS.skill]) {
-      assert.ok(!list.includes('preLineageAnchorCount'));
-    }
-    const data = { skill: { count: 3, preLineageAnchorCount: 1 } };
-    for (const extended of [false, true]) {
-      const { skill } = selectScorecardFields(data, { extended });
-      assert.equal(skill?.count, 3);
-      assert.ok(!Object.hasOwn(skill ?? {}, 'preLineageAnchorCount'));
-    }
-    assert.ok(!Object.hasOwn((selectDeclaredScorecardFields(data) as { skill?: object }).skill ?? {}, 'preLineageAnchorCount'));
-  });
-
-  // Horizon grades (#9057) have no room in the public OpenAPI document, so
-  // only MCP serves them; /accuracy/ reads them through MCP with the same lists.
-  it('serves horizon grades to MCP only, counts only below the family minimums', () => {
-    assert.deepEqual([...HORIZON_GRADE_FIELDS], [...PAGE_HORIZON_GRADE_FIELDS]);
-    assert.deepEqual([...HORIZON_GRADE_ROW_FIELDS], [...PAGE_HORIZON_GRADE_ROW_FIELDS]);
-    const graded = { curvesVersion: 1, horizon: 'd7', scored: 40, yes: 8, no: 32, families: 30, yesFamilies: 6, noFamilies: 24, measurable: true, brier: { mean: 0.1, ci95: [0.05, 0.2] }, realizedRate: { count: 40, successes: 8, rate: 0.2, ci95: [0.1, 0.35] }, registered: 50 };
-    const short = { ...graded, horizon: 'h24', measurable: false };
-    const data = { generatedAt: 1, horizonGrades: { semantics: 'point_in_time', note: 'n', minimums: {}, unversionedScored: 0, rows: [graded, short], internal: 1 } };
-    assert.equal('horizonGrades' in selectScorecardFields(data), false, 'not on REST');
-    const mcp = selectScorecardFields(data, { extended: true }) as { horizonGrades?: { rows: Record<string, unknown>[] } };
-    assert.deepEqual(Object.keys(mcp.horizonGrades ?? {}).sort(), [...HORIZON_GRADE_FIELDS].sort());
-    assert.deepEqual(Object.keys(mcp.horizonGrades?.rows[0] ?? {}).sort(), [...HORIZON_GRADE_ROW_FIELDS].sort());
-    assert.ok(!('brier' in (mcp.horizonGrades?.rows[1] ?? {})) && !('realizedRate' in (mcp.horizonGrades?.rows[1] ?? {})));
-    assert.equal('horizonGrades' in (selectDeclaredScorecardFields(data) ?? {}), false, 'nor in the REST-shaped capture');
   });
 
   it('re-checks the horizon minimums from the counts, not the stored flag (#9057)', () => {
@@ -357,39 +206,6 @@ describe('getForecastScorecard backend status', () => {
       const row = served({ ...graded, ...short });
       assert.equal(row.measurable, false, JSON.stringify(short));
       assert.ok(!('brier' in row) && !('realizedRate' in row), JSON.stringify(short));
-    }
-  });
-
-  // The corpus block is internal until the public contract has room (#7072).
-  it('keeps the internal corpus block off REST, MCP and the /accuracy/ capture', () => {
-    const data = { totals: { entries: 1 }, corpus: { publishedCount: 4, resolvedWithinSlaCount: 1, voidByReason: { feed_unavailable: 1 } } };
-    assert.equal('corpus' in selectScorecardFields(data), false);
-    assert.equal('corpus' in selectScorecardFields(data, { extended: true }), false);
-    assert.equal('corpus' in (selectDeclaredScorecardFields(data) ?? {}), false);
-  });
-
-  it('keeps the internal uncertainty intervals off REST, MCP and the /accuracy/ capture (#7072)', () => {
-    const internal = ['overallLogScore', 'skillLogScore', 'byDomain', 'byGenerationOrigin', 'vsMarket'];
-    const uncertainty = { method: 'm', overallBrier: null, skillBrier: null, ...Object.fromEntries(internal.map((name) => [name, { count: 1 }])) };
-    const outputs = [
-      selectScorecardFields({ uncertainty }).uncertainty,
-      selectScorecardFields({ uncertainty }, { extended: true }).uncertainty,
-      (selectDeclaredScorecardFields({ uncertainty }) as { uncertainty?: object }).uncertainty,
-    ];
-    for (const output of outputs) {
-      assert.equal((output as { method?: string })?.method, 'm');
-      for (const name of internal) assert.ok(!Object.hasOwn(output ?? {}, name), name);
-    }
-  });
-
-  it('filters the interval and funnel blocks with the same member lists the /accuracy/ page uses', () => {
-    for (const [block, { fields, children }] of Object.entries(SCORECARD_BLOCK_FIELDS)) {
-      assert.deepEqual([...fields], [...SCORECARD_NESTED_OBJECT_FIELDS[block]], `${block} members`);
-      assert.deepEqual(
-        Object.fromEntries(Object.entries(children).map(([key, list]) => [key, [...list]])),
-        Object.fromEntries(Object.entries(SCORECARD_NESTED_CHILD_FIELDS[block]).map(([key, list]) => [key, [...list]])),
-        `${block} children`,
-      );
     }
   });
 
@@ -410,52 +226,6 @@ describe('getForecastScorecard backend status', () => {
     const res = await getForecastScorecard(makeCtx(), {});
 
     assert.equal(res.marketAlerts?.byType[0]?.medianLeadTimeMs, 1001);
-  });
-
-  it('serves the median lead time only once a type has 30 hits, the floor /accuracy/ applies (#8985)', async () => {
-    const market = MARKET_ALERTS_STORED.byType[0];
-    const stored = {
-      ...MARKET_ALERTS_STORED,
-      byType: [
-        { ...market, type: 'at-floor', hit: 30 },
-        { ...market, type: 'below-floor', hit: 29, miss: 11 },
-        { ...market, type: 'no-hit-count', hit: undefined },
-      ],
-    };
-    serveRedis({ [REDIS_KEY]: envelope(FORECAST_DATA), [MARKET_ALERTS_KEY]: envelope(stored) });
-
-    const res = await getForecastScorecard(makeCtx(), {});
-
-    const median = Object.fromEntries((res.marketAlerts?.byType ?? []).map((row) => [row.type, row.medianLeadTimeMs]));
-    assert.deepEqual(median, { 'at-floor': 3600000, 'below-floor': undefined, 'no-hit-count': undefined });
-    assert.equal(MARKET_ALERT_MEDIAN_MIN_HITS, MARKET_ALERT_MIN_SAMPLE, 'the API and the page share one floor');
-  });
-
-  it('withholds the median exactly where /accuracy/ reads Not yet measurable, control gate included (#8985)', () => {
-    const rows = [];
-    for (const type of ['silent_divergence', 'prediction_leads_news']) {
-      for (const hit of [29, 30, 40]) {
-        for (const baseN of [0, 12, 29, 30]) {
-          for (const paired of [null, 0.5]) {
-            rows.push({
-              type, pending: 0, resolved: hit + 10, hit, miss: 10, void: 0, n: hit + 10, hitRate: hit / (hit + 10),
-              baseN, pairedHitRate: baseN > 0 ? paired : null, baseHitRate: baseN > 0 ? 0.25 : null, medianLeadTimeMs: 3600000,
-            });
-          }
-        }
-      }
-    }
-    const served = selectMarketAlertScorecard({ ...MARKET_ALERTS_STORED, byType: rows })?.byType ?? [];
-    assert.equal(served.length, rows.length);
-    let shown = 0;
-    served.forEach((row, index) => {
-      const pageShows = marketAlertMedianPublished({ ...row, medianLeadTimeMs: rows[index].medianLeadTimeMs });
-      shown += Number(pageShows);
-      assert.equal(Object.hasOwn(row, 'medianLeadTimeMs'), pageShows, JSON.stringify(rows[index]));
-    });
-    assert.ok(shown > 0 && shown < rows.length, 'the grid must cover both outcomes');
-    const gated = served.find((row, index) => row.type === 'prediction_leads_news' && rows[index].hit === 40 && rows[index].baseN === 12);
-    assert.equal(gated && Object.hasOwn(gated, 'medianLeadTimeMs'), false, 'prediction_leads_news waits for 30 scored controls');
   });
 
   it('starts both Redis reads before either answers', async () => {
@@ -605,10 +375,8 @@ describe('getForecastScorecard backend status', () => {
 });
 
 // #8990: the audit lifts by itself once the seeder calls the headline
-// measurable. Every surface derives it from the same scorecard, so for one
-// seeded value REST, MCP, /accuracy/ (page, llms-full and download, built from
-// the frozen REST capture) all agree, on both sides of the family minimums.
-describe('the accuracy audit lifts with the scorecard on every surface (#8990)', () => {
+// measurable. REST derives it from the same scorecard as the seeder.
+describe('the accuracy audit lifts with the scorecard (#8990)', () => {
   const NOW = Date.parse('2026-10-08T00:00:00Z');
   const DAY = 86_400_000;
   // families forecast ids, one resolved window each; the first `yes` came true.
@@ -625,63 +393,7 @@ describe('the accuracy audit lifts with the scorecard on every surface (#8990)',
     restoreEnv();
   });
 
-  async function surfaces(data: Record<string, unknown>) {
-    process.env.UPSTASH_REDIS_REST_URL = 'https://fake-upstash.example';
-    process.env.UPSTASH_REDIS_REST_TOKEN = 'fake-token';
-    serveRedis({ [REDIS_KEY]: envelope(data) });
-    const { getForecastScorecard } = await import('../server/worldmonitor/forecast/v1/get-forecast-scorecard.ts');
-    const rest = await getForecastScorecard(makeCtx() as never, {});
-    const capture = selectDeclaredScorecardFields(rest);
-    const section = { attemptedAt: '2026-10-08', attemptedAtMs: NOW, capturedAt: '2026-10-08', generatedAt: NOW, scorecard: capture, failureCode: '' };
-    const state = classifyAccuracyState(section);
-    const download = JSON.parse(accuracyDatasetDownload({ state, snapshotPath: 'fixture.json' }));
-    const llms = renderAccuracyLlmsSection(section);
-    return {
-      rest: rest.underAudit ?? null,
-      download: download.underAudit,
-      llmsUnderAudit: /^Under audit since /m.test(llms),
-      coverage: state.coverage,
-    };
-  }
-
   const NOTICE = { since: STANDING_ACCURACY_AUDIT.since, issue: STANDING_ACCURACY_AUDIT.issue, reason: STANDING_ACCURACY_AUDIT.reason };
-
-  it('lifts at exactly 30 families with 5 YES and 5 NO, on every surface', async () => {
-    if (FORECAST_ACCURACY_AUDIT_OVERRIDE) return;
-    const data = seed(30, 5);
-    assert.equal(data.skill.measurable, true, 'the fixture sits exactly on the minimums');
-    const got = await surfaces(data);
-    assert.deepEqual(got, { rest: null, download: null, llmsUnderAudit: false, coverage: 'measurable' });
-  });
-
-  for (const [label, families, yes] of [['29 families', 29, 5], ['4 YES families', 30, 4], ['4 NO families', 30, 26]] as const) {
-    it(`holds one step below the minimums (${label}), on every surface`, async () => {
-      const data = seed(families, yes);
-      assert.equal(data.skill.measurable, false);
-      const got = await surfaces(data);
-      const held = FORECAST_ACCURACY_AUDIT_OVERRIDE ?? NOTICE;
-      for (const key of ['rest', 'download'] as const) {
-        assert.deepEqual({ ...(got[key] as object) }, { since: held.since, issue: held.issue, reason: held.reason }, key);
-      }
-      assert.equal(got.llmsUnderAudit, true);
-      assert.equal(got.coverage, 'small-sample');
-    });
-  }
-
-  it('reads skill.measurable where the stored value carries it, and the interval flag on the capture', () => {
-    const lifted = seed(30, 5);
-    assert.equal(forecastAccuracyAudit(lifted, { override: null }), null);
-    // The seeder's own verdict decides: flip it and the audit holds, interval notwithstanding.
-    assert.equal(forecastAccuracyAudit({ ...lifted, skill: { ...lifted.skill, measurable: false } }, { override: null }), STANDING_ACCURACY_AUDIT);
-    // The REST capture has no skill.measurable; its interval flag agrees with it.
-    const capture = selectDeclaredScorecardFields(lifted);
-    assert.equal(Object.hasOwn(capture.skill, 'measurable'), false);
-    assert.equal(forecastAccuracyAudit(capture, { override: null }), null);
-    for (const [families, yes] of [[30, 5], [29, 5], [30, 4], [30, 26], [40, 20], [1, 1]]) {
-      const data = seed(families, yes) as { skill: { measurable: boolean }; uncertainty: { skillBrier: { insufficientSample: boolean } } };
-      assert.equal(data.skill.measurable, !data.uncertainty.skillBrier.insufficientSample, `${families}/${yes}`);
-    }
-  });
 
   it('holds the audit for a missing, degraded or errored scorecard', () => {
     const lifted = seed(30, 5);
@@ -724,52 +436,6 @@ describe('the accuracy audit lifts with the scorecard on every surface (#8990)',
       const res = await getForecastScorecard(makeCtx() as never, {});
       assert.deepEqual(res.underAudit, NOTICE, label);
     }
-  });
-
-  it('holds the audit on /accuracy/, scorecard.json and llms-full for a stale, failed or retained capture', async () => {
-    if (FORECAST_ACCURACY_AUDIT_OVERRIDE) return;
-    const capture = selectDeclaredScorecardFields(seed(30, 5));
-    const base = { attemptedAt: '2026-10-08', attemptedAtMs: NOW, capturedAt: '2026-10-08', generatedAt: NOW, scorecard: capture, failureCode: '' };
-    const read = (section: Record<string, unknown>) => {
-      const state = classifyAccuracyState(section);
-      return {
-        download: JSON.parse(accuracyDatasetDownload({ state, snapshotPath: 'fixture.json' })).underAudit,
-        llms: /^Under audit since /m.test(renderAccuracyLlmsSection(section)),
-        state: accuracyStateAudit(state),
-      };
-    };
-    assert.deepEqual(read(base), { download: null, llms: false, state: null }, 'a fresh measurable capture lifts');
-    const cases: Array<[string, Record<string, unknown>]> = [
-      ['older than the API stale budget', { ...base, attemptedAtMs: NOW + 37 * 3_600_000 }],
-      ['flagged stale by the API', { ...base, scorecard: { ...capture, stale: true } }],
-      ['retained after a failed capture', { ...base, failureCode: 'http-error', capturedAt: '2026-10-01' }],
-      ['flagged by the live API at capture time', { ...base, scorecard: { ...capture, underAudit: { since: '2027-01-02', reason: 'Live incident.', issue: 9999 } } }],
-      ['carrying a malformed live flag', { ...base, scorecard: { ...capture, underAudit: {} } }],
-    ];
-    for (const [label, section] of cases) {
-      const got = read(section);
-      assert.ok(got.download, label);
-      assert.equal(got.llms, true, label);
-      assert.ok(got.state, label);
-    }
-    const live = read(cases[3][1]);
-    assert.deepEqual(live.download, { since: '2027-01-02', reason: 'Live incident.', issue: 9999 }, 'the captured live notice is the one shown');
-    assert.deepEqual(read(cases[4][1]).download, NOTICE, 'a malformed live flag still holds, with the standing notice');
-  });
-
-  it('reads the interval fallback as unknown when it covers other rows than the headline', () => {
-    const capture = selectDeclaredScorecardFields(seed(30, 5)) as { skill: { count: number; brier: number }; uncertainty: { skillBrier: { count: number; mean: number } } };
-    assert.equal(headlineFamilyGate(capture), 'met');
-    const withInterval = (patch: Record<string, unknown>) => ({ ...capture, uncertainty: { ...capture.uncertainty, skillBrier: { ...capture.uncertainty.skillBrier, ...patch } } });
-    for (const [label, card] of [
-      ['count differs', withInterval({ count: capture.skill.count + 1 })],
-      ['mean differs', withInterval({ mean: capture.skill.brier + 0.001 })],
-      ['mean differs past rounding', withInterval({ mean: capture.skill.brier + 2e-6 })],
-    ] as const) {
-      assert.equal(headlineFamilyGate(card), 'unknown', label);
-      assert.equal(forecastAccuracyAudit(card, { override: null }), STANDING_ACCURACY_AUDIT, label);
-    }
-    assert.equal(headlineFamilyGate(withInterval({ mean: capture.skill.brier + 5e-7 })), 'met', 'six-decimal rounding still matches');
   });
 
   it('lets a manual override force the audit on while measurable, and never off', () => {

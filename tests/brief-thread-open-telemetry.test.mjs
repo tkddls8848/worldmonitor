@@ -152,15 +152,6 @@ describe('brief-render — U11 source-link stamping', () => {
     assert.equal(links[2]['followed'], '0');
   });
 
-  it('publicMode ignores followedCountries (no recipient identity in the public mirror)', () => {
-    const env = envelope();
-    const html = renderBriefMagazine(env, { publicMode: true, followedCountries: ['US', 'IR', 'IL', 'MM'] });
-    const links = extractSourceLinks(html);
-    for (const link of links) {
-      assert.equal(link['followed'], '0', 'public mirror must always render followed=0');
-    }
-  });
-
   it('renderer rejects non-array followedCountries by treating it as empty (defensive parse)', () => {
     const env = envelope();
     // @ts-expect-error — testing the runtime guard

@@ -6,8 +6,6 @@ import { join } from 'node:path';
 import { bundleFeedsModule } from './_lib/bundle-feeds-module.mts';
 import { VARIANT_FEEDS } from '../server/worldmonitor/news/v1/_feeds';
 import { __testing__ } from '../server/worldmonitor/news/v1/list-feed-digest';
-import { selectCountryHeadlines } from './helpers/select-country-headlines.mjs';
-import { briefGroundingGap, briefGroundingPublisherCount } from '../scripts/crawlable-developments.mjs';
 import { isAllowedDomain } from '../api/_rss-allowed-domain-match.js';
 import { SOURCE_PROPAGANDA_RISK, SOURCE_TYPES } from '../shared/source-provenance';
 import { SOURCE_TIERS } from '../server/_shared/source-tiers';
@@ -70,35 +68,6 @@ describe('curated regional country coverage (#7748)', () => {
       assert.equal(SOURCE_TYPES[row.name], 'mainstream');
       assert.ok(SOURCE_PROPAGANDA_RISK[row.name]);
       assert.equal(publisherFamilyFor(row.name), publisherFamilyFor(row.publisher));
-    }
-  });
-
-  it('parses registered RSS into dated country grounding while excluding unrelated countries', () => {
-    for (const row of REGIONAL_FEEDS) {
-      const feed = VARIANT_FEEDS.full[row.category].find(feed => feed.name === row.name);
-      assert.ok(feed, `${row.name} is registered`);
-      const articleUrl = new URL('/news/coverage-fixture', row.path).href;
-      const xml = `<rss version="2.0"><channel><title>${row.name}</title><item><title>${row.title}</title><link>${articleUrl}</link><pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate></item></channel></rss>`;
-      const parsed = __testing__.parseRssXml(xml, feed, 'full');
-      assert.ok(parsed);
-      const headlines = selectCountryHeadlines(parsed.items, row.code);
-      assert.equal(headlines.length, 1, row.name);
-      assert.equal(headlines[0].source, row.name);
-      assert.equal(headlines[0].publishedAt, '2026-09-13T00:00:00.000Z');
-      assert.equal(headlines[0].url, articleUrl);
-      assert.equal(selectCountryHeadlines(parsed.items, 'IS').length, 0);
-      assert.equal(briefGroundingGap(headlines), 'thin-grounding');
-      const index = { title: row.title, source: 'independent.example', url: 'https://independent.example/news', publishedAt: headlines[0].publishedAt, origin: 'country-index' };
-      assert.equal(briefGroundingGap([index, { ...index, source: 'second.example', url: 'https://second.example/news' }]), 'uncurated-grounding');
-      assert.equal(briefGroundingGap([...headlines, index]), null);
-    }
-  });
-
-  it('never counts regional editions of one publisher as independent grounding', () => {
-    for (const publisher of ['Guardian World', 'France 24']) {
-      const rows = REGIONAL_FEEDS.filter(feed => feed.publisher === publisher).map(feed => ({ source: feed.name, url: feed.path }));
-      assert.equal(briefGroundingPublisherCount(rows), 1);
-      assert.equal(briefGroundingGap(rows), 'thin-grounding');
     }
   });
 });

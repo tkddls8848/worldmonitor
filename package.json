@@ -51,7 +51,6 @@
     "bundle:check:pro": "node scripts/bundle-budgets.mjs --check --surface pro",
     "bundle:budgets:embed": "node scripts/bundle-budgets.mjs --surface embed",
     "bundle:check:embed": "node scripts/bundle-budgets.mjs --check --surface embed",
-    "brief-fonts:subset": "node scripts/brief-fonts/run.mjs",
     "generate": "node scripts/generate-derived.mjs",
     "generate:check": "node scripts/generate-derived.mjs --check",
     "scorecard:edge-mirrors": "node scripts/generate-scorecard-edge-mirrors.mjs",

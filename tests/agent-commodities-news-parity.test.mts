@@ -1,13 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { INTEL_SOURCES, VARIANT_FEEDS } from '../server/worldmonitor/news/v1/_feeds.ts';
-import { NEWS_POOL_LAYOUT } from '../shared/news-pool-layout.generated.ts';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { VARIANT_FEEDS } from '../server/worldmonitor/news/v1/_feeds.ts';
 
 describe('commodities news agent parity (#5889)', () => {
   it('exposes the finance dashboard commodities bucket in the full digest used by agents', () => {
@@ -21,24 +15,5 @@ describe('commodities news agent parity (#5889)', () => {
       financeCommodities,
       'agents and the finance dashboard must read the same commodities headline sources',
     );
-  });
-
-  it('keeps the published MCP server card discoverable for category filtering', () => {
-    const card = JSON.parse(readFileSync(
-      join(ROOT, 'public/.well-known/mcp/server-card.json'),
-      'utf8',
-    ));
-    const tools = new Map((card.tools ?? []).map((tool) => [tool.name, tool.description]));
-    for (const name of ['extract_entities', 'get_news_clusters']) {
-      const description = tools.get(name) ?? '';
-      assert.match(description, /category/,
-        `${name} server-card description must advertise category filtering`);
-      assert.match(description, /commodities/,
-        `${name} server-card description must advertise commodities filtering`);
-      assert.match(description, /variant/,
-        `${name} server-card description must advertise variant selection`);
-      assert.match(description, /tech/,
-        `${name} server-card description must advertise Tech digest access`);
-    }
   });
 });

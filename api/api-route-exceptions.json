@@ -10,13 +10,6 @@
       "removal_issue": null
     },
     {
-      "path": "api/open-data-chokepoints.js",
-      "category": "non-json",
-      "reason": "Serves the CC BY 4.0 chokepoint status open dataset at /data/v1/chokepoints/ as byte-exact dated JSON and CSV files from the Redis archive the daily open-data workflow publishes. The file contract is a published static-file layout, not an RPC envelope.",
-      "owner": "@koala73",
-      "removal_issue": null
-    },
-    {
       "path": "api/miit-news.js",
       "category": "non-json",
       "reason": "Adapts the fixed official MIIT dated news listing to RSS/XML for the existing browser and server feed readers. Success responses use application/rss+xml; the RSS transport cannot use a JSON proto envelope.",
@@ -164,20 +157,6 @@
       "removal_issue": null
     },
     {
-      "path": "api/not-found.ts",
-      "category": "ops-admin",
-      "reason": "Structured JSON 404 responder for unmatched /api/* paths (mounted by api/[...notfound].ts). Fixed-shape error envelope for agents/scanners in place of Vercel's native text/plain NOT_FOUND; unmatched GET/HEAD /api/*.md probes are answered as heading-led text/markdown twins instead. Not a product API.",
-      "owner": "@SebastienMelki",
-      "removal_issue": null
-    },
-    {
-      "path": "api/[...notfound].ts",
-      "category": "ops-admin",
-      "reason": "Filesystem catch-all mount for api/not-found.ts. Exists solely to preserve the structured JSON 404 for genuinely unmatched /api/* paths without using an afterFiles rewrite that can shadow dynamic sebuf gateways; not a product API.",
-      "owner": "@SebastienMelki",
-      "removal_issue": null
-    },
-    {
       "path": "api/bootstrap.js",
       "category": "internal-helper",
       "reason": "Aggregate seeded-cache hydration bundle assembled at request time. Kept outside sebuf because the shape is intentionally unversioned and aggregate, not a typed domain RPC; the added user-API-key validation does not change that shape.",
@@ -206,30 +185,9 @@
       "removal_issue": null
     },
     {
-      "path": "api/internal/brief-why-matters.ts",
-      "category": "internal-helper",
-      "reason": "LLM-enrichment helper for the brief pipeline. Cron-triggered from Railway under RELAY_SHARED_SECRET bearer auth — never reached by dashboards, desktop, or partners. Request/response shape is an implementation detail of the brief renderer; modeling it as a generated service would publish internal cron plumbing as user-facing API surface. Same shape constraint as api/notify.ts (also cron-only).",
-      "owner": "@SebastienMelki",
-      "removal_issue": null
-    },
-    {
       "path": "api/latest-brief.ts",
       "category": "deferred",
       "reason": "Returns the current user's latest brief. Auth-gated and Clerk-coupled; migrating requires modeling Brief in proto and auth context in handler. Deferred to brief/v1 service.",
-      "owner": "@SebastienMelki",
-      "removal_issue": "TBD"
-    },
-    {
-      "path": "api/brief/share-url.ts",
-      "category": "deferred",
-      "reason": "Creates a shareable public URL for a brief. Part of the brief/v1 service work.",
-      "owner": "@SebastienMelki",
-      "removal_issue": "TBD"
-    },
-    {
-      "path": "api/brief/public/[hash].ts",
-      "category": "deferred",
-      "reason": "Resolves a share hash to public-safe brief JSON. Part of the brief/v1 service work; dynamic path segment needs proto path-param modeling.",
       "owner": "@SebastienMelki",
       "removal_issue": "TBD"
     },

@@ -48,7 +48,6 @@ for (const file of findStaleHandlerBundles(apiDir)) {
 export const PERSONAL_EDGE_ENTRIES = [
   'chat-analyst.ts',
   'latest-brief.ts',
-  'brief/share-url.ts',
   'brief/[userId]/[issueDate].ts',
   // The dashboard Trip Assessment dialog (src/services/travel-risk-export.ts).
   'travel-risk-assessment.ts',

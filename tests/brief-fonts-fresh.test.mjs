@@ -7,8 +7,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-
-import { briefFontInputs } from '../scripts/brief-fonts/inputs.mjs';
 import { BRIEF_FONTS } from '../server/_shared/brief-fonts.generated.js';
 import { briefFontPlatform } from '../server/_shared/brief-font-platform.js';
 import { renderBriefMagazine } from '../server/_shared/brief-render.js';
@@ -16,19 +14,8 @@ import { BRIEF_ENVELOPE_VERSION } from '../shared/brief-envelope.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fontDir = path.join(root, 'public/assets/brief-fonts');
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'scripts/brief-fonts/manifest.json'), 'utf8'));
-const current = briefFontInputs(root);
 const RERUN = 'Run `npm run brief-fonts:subset` and commit public/assets/brief-fonts, server/_shared/brief-fonts.generated.js and scripts/brief-fonts/manifest.json.';
 const PLATFORMS = ['apple-woff2', 'apple-woff', 'hinted', 'plain'];
-
-function parseRanges(list) {
-  const cps = [];
-  for (const part of list.split(',')) {
-    const [a, b = a] = part.trim().replace(/^U\+/i, '').split('-');
-    for (let cp = parseInt(a, 16); cp <= parseInt(b, 16); cp += 1) cps.push(cp);
-  }
-  return cps;
-}
 
 function fontFaces(css) {
   return [...css.matchAll(/@font-face\{([^}]*)\}/g)].map(([, body]) => ({
@@ -41,50 +28,6 @@ function fontFaces(css) {
 }
 
 describe('brief magazine fonts', () => {
-  it('were cut for the current font CSS', () => {
-    // Each entry is "selector | declaration": changing, moving or removing a declaration can
-    // change which faces, weights and features the magazine needs.
-    const added = current.declarations.filter((d) => !manifest.inputs.declarations.includes(d));
-    const removed = manifest.inputs.declarations.filter((d) => !current.declarations.includes(d));
-    assert.deepEqual({ added, removed }, { added: [], removed: [] }, `Font-related CSS in brief-render.js changed. ${RERUN}`);
-  });
-
-  it('were cut for the current page languages', () => {
-    assert.deepEqual(current.langs, manifest.inputs.langs, `A lang attribute changed; the subsets drop locl and assume these languages. ${RERUN}`);
-  });
-
-  it('were checked against the Google-served files', () => {
-    assert.equal(manifest.google_parity_checked, true, `Generated with --skip-google-parity. ${RERUN}`);
-  });
-
-  it('ship one CSS and preload set per platform, matching the manifest', () => {
-    assert.deepEqual(Object.keys(BRIEF_FONTS).sort(), [...PLATFORMS].sort());
-    assert.deepEqual(Object.keys(manifest.platforms).sort(), [...PLATFORMS].sort());
-    for (const platform of PLATFORMS) {
-      const faces = fontFaces(BRIEF_FONTS[platform].css);
-      const expected = manifest.platforms[platform].faces.flatMap((face) =>
-        face.files.map((f) => ({ family: face.family, style: face.style, weight: face.weight, file: f.file, range: f.unicode_range })));
-      const key = (f) => `${f.family}|${f.style}|${f.weight}|${f.file}|${f.range}`;
-      assert.deepEqual(faces.map(key).sort(), expected.map(key).sort(), `${platform}: @font-face rules match the manifest`);
-    }
-  });
-
-  it('give each character a face draws to exactly one file', () => {
-    // Characters no file of the face has keep Google's ranges, which can overlap.
-    for (const platform of PLATFORMS) {
-      for (const face of manifest.platforms[platform].faces) {
-        const inNoFile = new Set(face.in_no_file_range ? parseRanges(face.in_no_file_range) : []);
-        const owner = new Map();
-        for (const file of face.files) {
-          for (const cp of parseRanges(file.unicode_range)) {
-            if (inNoFile.has(cp)) continue;
-            assert.ok(!owner.has(cp), `${platform}: U+${cp.toString(16)} of ${face.family} ${face.weight} is in ${owner.get(cp)} and ${file.file}`);
-            owner.set(cp, file.file);
-          }
-        }
-      }
-    }
-  });
 
   it('commit every referenced file, named by its content hash, and nothing else', () => {
     const referenced = new Set();

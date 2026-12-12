@@ -48,37 +48,7 @@ const HEADER_VALUES = [
 // Single lines this guard does not judge, each with its reason. An entry
 // covers that one line in that one file, so the rest of the file is still
 // scanned. Every entry must still be needed (see the unused-exception check).
-const ALLOWED = [
-  // Origin response values: CORS fallbacks the API answers with. They name
-  // the origin a browser may read the response from; nothing is requested.
-  ['origin', 'api/_cors.js', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"],
-  ['origin', 'api/_cors.js', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"],
-  ['origin', 'api/youtube/embed.js', "return sanitizeAllowedOrigin(raw, 'https://worldmonitor.app', ALLOWED_ORIGINS);"],
-  ['origin', 'server/cors.ts', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"],
-  ['origin', 'server/cors.ts', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"],
-  // The relay's CORS allowlist: browser origins it answers, not targets.
-  // HDX HAPI's app_identifier: the client name and contact address the
-  // conflict seeders send to HAPI, like a User-Agent. Nothing is sent to it.
-  ['user-agent', 'shared/hapi-app-identifier.json', '"email": "monitor@worldmonitor.app"'],
-  ['user-agent', 'scripts/shared/hapi-app-identifier.json', '"email": "monitor@worldmonitor.app"'],
-  // Documentation-only: text and links a person may read or click. The
-  // server never requests them and the page never loads them.
-  ['documentation', 'api/brief/[userId]/[issueDate].ts', `+ '<p><a href="https://worldmonitor.app">Return to WorldMonitor</a></p>'`],
-  ['documentation', 'api/brief/public/[hash].ts', `+ '<p><a href="https://worldmonitor.app/pro">Start your own WorldMonitor Brief</a></p>'`],
-  ['documentation', 'api/not-found.ts', "hint: 'Check the endpoint path against the OpenAPI spec at https://www.worldmonitor.app/openapi.yaml or the API reference at https://www.worldmonitor.app/docs/api-reference.',"],
-  ['documentation', 'api/not-found.ts', "documentation: 'https://www.worldmonitor.app/docs/api-reference',"],
-  ['documentation', 'server/_shared/deprecation-policy.ts', "export const DEPRECATION_POLICY_URL = 'https://www.worldmonitor.app/api-versioning.md';"],
-  // Base of the reference links the country brief's evidence items carry
-  // (forecast scorecard, chokepoint pages). The server never requests them.
-  ['documentation', 'server/worldmonitor/intelligence/v1/_country-brief-evidence.ts', "const SITE_ORIGIN = 'https://www.worldmonitor.app';"],
-  ['documentation', 'shared/agent-request-policy.json', '"hint": "Use a descriptive User-Agent and an X-WorldMonitor-Key API key. See https://www.worldmonitor.app/auth.md."'],
-  ['documentation', 'scripts/shared/agent-request-policy.json', '"hint": "Use a descriptive User-Agent and an X-WorldMonitor-Key API key. See https://www.worldmonitor.app/auth.md."'],
-  ['documentation', 'server/_shared/brief-render.js', "? `https://worldmonitor.app/pro${refCode ? `?ref=${encodeURIComponent(refCode)}` : ''}`"],
-  ['documentation', 'server/_shared/brief-render.js', ": 'https://worldmonitor.app';"],
-  ['documentation', 'server/_shared/brief-render.js', `: '<span class="mono">worldmonitor.app</span>';`],
-  ['documentation', 'server/_shared/brief-render.js', `? '<span class="mono">worldmonitor.app</span>'`],
-  ['documentation', 'server/_shared/brief-render.js', "const publicStripHref = `https://worldmonitor.app/pro${refCode ? `?ref=${encodeURIComponent(refCode)}` : ''}`;"],
-];
+const ALLOWED = [['origin', 'api/_cors.js', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"], ['origin', 'api/_cors.js', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"], ['origin', 'api/youtube/embed.js', "return sanitizeAllowedOrigin(raw, 'https://worldmonitor.app', ALLOWED_ORIGINS);"], ['origin', 'server/cors.ts', "const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app';"], ['origin', 'server/cors.ts', "'Access-Control-Allow-Origin': origin || 'https://worldmonitor.app',"], ['user-agent', 'shared/hapi-app-identifier.json', '"email": "monitor@worldmonitor.app"'], ['user-agent', 'scripts/shared/hapi-app-identifier.json', '"email": "monitor@worldmonitor.app"'], ['documentation', 'api/brief/[userId]/[issueDate].ts', `+ '<p><a href="https://worldmonitor.app">Return to WorldMonitor</a></p>'`], ['documentation', 'server/_shared/deprecation-policy.ts', "export const DEPRECATION_POLICY_URL = 'https://www.worldmonitor.app/api-versioning.md';"], ['documentation', 'server/worldmonitor/intelligence/v1/_country-brief-evidence.ts', "const SITE_ORIGIN = 'https://www.worldmonitor.app';"], ['documentation', 'shared/agent-request-policy.json', '"hint": "Use a descriptive User-Agent and an X-WorldMonitor-Key API key. See https://www.worldmonitor.app/auth.md."'], ['documentation', 'scripts/shared/agent-request-policy.json', '"hint": "Use a descriptive User-Agent and an X-WorldMonitor-Key API key. See https://www.worldmonitor.app/auth.md."'], ['documentation', 'server/_shared/brief-render.js', `'<span class="mono">worldmonitor.app</span>' +`]];
 const ALLOWED_KINDS = new Set(['user-agent', 'http-referer', 'origin', 'documentation']);
 const ALLOWED_LINES = new Map();
 for (const [, file, line] of ALLOWED) {

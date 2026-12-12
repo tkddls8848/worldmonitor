@@ -9,33 +9,10 @@ import {
   DEPRECATION_POLICY_LINK,
   DEPRECATION_POLICY_URL,
 } from '../server/_shared/deprecation-policy.ts';
-import handler from '../api/not-found.ts';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const DEPRECATION_TEST_KEY = 'deprecation-policy-test-operator-key';
 const staticPolicyUrl = 'https://www.worldmonitor.app/api-versioning.md';
-
-describe('REST API versioning and deprecation policy', () => {
-
-  it('publishes an actionable lifecycle contract for agents', () => {
-    for (const path of ['public/api-versioning.md']) {
-      const policy = read(path);
-      assert.match(policy, /\/api\/<domain>\/v<major>/);
-      assert.match(policy, /Deprecation/);
-      assert.match(policy, /Sunset/);
-      assert.match(policy, /rel="deprecation"/);
-      assert.match(policy, /six months/i);
-      assert.match(policy, /90 days/i);
-      assert.match(policy, /api-versioning\.md/);
-    }
-  });
-
-  it('links the policy from agent-facing API discovery surfaces', () => {
-    for (const path of ['public/api/llms.txt', 'public/agents.md', 'public/.well-known/api-catalog']) {
-      assert.match(read(path), /api-versioning/);
-    }
-  });
-});
 
 describe('appendDeprecationPolicyLink', () => {
   it('sets the RFC 9745 policy-discovery Link and is idempotent', () => {
@@ -88,12 +65,5 @@ describe('deprecation policy Link on live API handlers', () => {
     }));
     assert.equal(options.status, 204);
     assert.match(options.headers.get('link') ?? '', /rel="deprecation"/);
-  });
-
-  it('unmatched /api catch-all 404s advertise the same policy Link', async () => {
-    const res = await handler(new Request('https://worldmonitor.app/api/definitely-missing'));
-    assert.equal(res.status, 404);
-    assert.match(res.headers.get('link') ?? '', /rel="deprecation"/);
-    assert.match(res.headers.get('link') ?? '', /api-versioning\.md/);
   });
 });

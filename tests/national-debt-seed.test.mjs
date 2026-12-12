@@ -5,7 +5,6 @@ import { imfSdmxFetchIndicator } from '../scripts/_seed-utils.mjs';
 
 // Import only the pure compute function (no Redis, no fetch side-effects)
 import { computeEntries, fetchTreasury, weoYearWindow } from '../scripts/seed-national-debt.mjs';
-import { debtAt } from '../scripts/live-pages/national-debt.mjs';
 import weoFiscalPeriods from '../scripts/shared/weo-fiscal-periods.mjs';
 
 // WEO gross debt is an end-of-year stock, so 2024 data is anchored at the end of 2024.
@@ -263,18 +262,6 @@ describe('current-year selection (IMF DataMapper parity)', () => {
     assert.equal(LBN.baselineTs, Date.UTC(2026, 0, 1));
   });
 
-  it('counts the data year\'s deficit once: the ticker reaches the year-end stock on Dec 31', () => {
-    // GGXWDG_NGDP is debt at the END of the year, so it already contains that
-    // year's deficit. The ticker must interpolate up to it, not add the deficit on top.
-    const { BHR } = byIso(computeEntries(debtPct, gdp, deficit, null, NOW));
-    const yearEndStock = 1.62844629 * 48e9;
-    const yearDeficit = 0.06 * 48e9;
-    assert.ok(Math.abs(debtAt(BHR, Date.UTC(2027, 0, 1)) - yearEndStock) < 1);
-    // 365.25-day accrual year vs 365-day 2026: allow 0.1% of the deficit.
-    assert.ok(Math.abs(debtAt(BHR, Date.UTC(2026, 0, 1)) - (yearEndStock - yearDeficit)) < yearDeficit * 1e-3);
-    assert.ok(debtAt(BHR, NOW.getTime()) < yearEndStock);
-  });
-
   it('does not accrue another year\'s deficit when the data year has none', () => {
     const entries = computeEntries(
       { GBR: { '2026': 102 } },
@@ -338,35 +325,10 @@ describe('WEO fiscal-period anchors', () => {
     )[0];
   }
 
-  it('reaches Egypt\'s WEO stock at the close of June in the labelled year', () => {
-    const entry = entryFor('EGY');
-    const periodEnd = Date.UTC(2026, 6, 1);
-    assert.equal(entry.baselineTs, periodEnd);
-    assert.equal(debtAt(entry, periodEnd), 800e9);
-    assert.ok(debtAt(entry, periodEnd - 86400_000) < entry.debtUsd);
-    assert.ok(debtAt(entry, periodEnd + 86400_000) > entry.debtUsd);
-  });
-
-  it('reaches India\'s WEO stock at the close of March in the following year', () => {
-    const entry = entryFor('IND');
-    const periodEnd = Date.UTC(2027, 3, 1);
-    assert.equal(entry.baselineTs, periodEnd);
-    assert.equal(debtAt(entry, periodEnd), 800e9);
-    assert.ok(debtAt(entry, Date.UTC(2027, 0, 1)) < entry.debtUsd);
-  });
-
   it('uses the selected data year for a country with no current-year observation', () => {
     const entry = entryFor('EGY', 2025);
     assert.equal(entry.baselineTs, Date.UTC(2025, 6, 1));
     assert.equal(entry.source, 'IMF WEO 2025');
-  });
-
-  it('keeps calendar-year and unmapped country anchors at the close of December', () => {
-    for (const iso3 of ['DEU', 'USA', 'ZZZ']) {
-      const entry = entryFor(iso3);
-      assert.equal(entry.baselineTs, Date.UTC(2027, 0, 1), iso3);
-      assert.equal(debtAt(entry, entry.baselineTs), entry.debtUsd);
-    }
   });
 
   it('changes only the baseline, preserving the debt figures and rates', () => {
@@ -378,31 +340,6 @@ describe('WEO fiscal-period anchors', () => {
         { ...entry, iso3: calendarEntry.iso3, baselineTs: calendarEntry.baselineTs },
         calendarEntry,
       );
-    }
-  });
-
-  it('keeps a valid Treasury record date ahead of the WEO period anchor', () => {
-    const entry = entryFor('USA', 2026, { debtUsd: 900e9, date: '2026-10-16' });
-    assert.equal(entry.baselineTs, Date.UTC(2026, 9, 16));
-    assert.equal(debtAt(entry, entry.baselineTs), 900e9);
-  });
-
-  it('anchors every WEO Online Table F government-finance economy at its period end', () => {
-    // [iso3, WEO 2026 period end (exclusive, midnight UTC after the last day)]
-    const cases = [
-      ['PAK', Date.UTC(2026, 6, 1)], // FY(t-1/t) = CY(t), July/June
-      ['THA', Date.UTC(2026, 9, 1)], // Thai FY Y ends September of Y
-      ['NPL', Date.UTC(2026, 6, 16)], // ends July 15
-      ['BWA', Date.UTC(2027, 3, 1)], // FY(t/t+1) = CY(t), April/March
-      ['HKG', Date.UTC(2027, 3, 1)],
-      ['IRN', Date.UTC(2027, 2, 21)], // Iranian year ends March 20
-      ['DMA', Date.UTC(2027, 6, 1)], // FY(t/t+1) = CY(t), July/June
-      ['FJI', Date.UTC(2027, 7, 1)], // August/July
-    ];
-    for (const [iso3, periodEnd] of cases) {
-      const entry = entryFor(iso3);
-      assert.equal(entry.baselineTs, periodEnd, iso3);
-      assert.equal(debtAt(entry, periodEnd), entry.debtUsd, iso3);
     }
   });
 
@@ -522,7 +459,6 @@ describe('rolling WEO year window', () => {
     assert.equal(entries[0].baselineTs, Date.UTC(2027, 0, 1));
   });
 });
-
 
 describe('IMF SDMX dollar contract', () => {
   it('preserves raw NGDPD dollars in GDP, debt, and deficit rates', async (t) => {

@@ -1708,11 +1708,6 @@ describe('spec-origin follow-through slice (#7067)', () => {
     assert.equal(specOrigins.byOrigin.hard.market.entries, 1);
     assert.equal(specOrigins.excludedBetEngine, 1);
   });
-
-  it('stays off the public scorecard contract', async () => {
-    const { SCORECARD_DECLARED_FIELDS } = await import('../scripts/build-accuracy-page.mjs');
-    for (const field of ['specOrigins', 'withheldAtEmission']) assert.ok(!SCORECARD_DECLARED_FIELDS.includes(field), field);
-  });
 });
 
 describe('ledger totals and funnel count published forecasts only (#8990)', () => {

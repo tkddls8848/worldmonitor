@@ -505,12 +505,6 @@ function renderCover({ dateLong, issue, storyCount, pageIndex, totalPages, greet
  * @param {{ greeting: string; lead: string; dateShort: string; pageIndex: number; totalPages: number }} opts
  */
 function renderDigestGreeting({ greeting, lead, dateShort, pageIndex, totalPages }) {
-  // Public-share fail-safe: when `lead` is empty, omit the pull-quote
-  // entirely. Reached via redactForPublic when the envelope lacks a
-  // non-empty `publicLead` — NEVER serve the personalised lead on the
-  // public surface. Page still reads as a complete editorial layout
-  // (greeting + horizontal rule), just without the italic blockquote.
-  // Codex Round-2 High (security on share-URL surface).
   const blockquote = typeof lead === 'string' && lead.length > 0
     ? `<blockquote>${escapeHtml(lead)}</blockquote>`
     : '';
@@ -729,38 +723,21 @@ function renderStoryPage({ story, rank, palette, pageIndex, totalPages, issueDat
  *   tz: string;
  *   pageIndex: number;
  *   totalPages: number;
- *   publicMode: boolean;
- *   refCode: string;
  * }} opts
  */
-function renderBackCover({ tz, pageIndex, totalPages, publicMode, refCode }) {
-  const ctaHref = publicMode
-    ? `https://worldmonitor.app/pro${refCode ? `?ref=${encodeURIComponent(refCode)}` : ''}`
-    : 'https://worldmonitor.app';
-  const kicker = publicMode
-    ? 'You\u2019re reading a shared brief'
-    : 'Thank you for reading';
-  const headline = publicMode
-    ? 'Get your own<br/>daily brief.'
-    : 'End of<br/>Transmission.';
-  const metaLeft = publicMode
-    ? `<a href="${escapeHtml(ctaHref)}" class="mono back-cta" target="_blank" rel="noopener">Subscribe \u2192</a>`
-    : '<span class="mono">worldmonitor.app</span>';
-  const metaRight = publicMode
-    ? '<span class="mono">worldmonitor.app</span>'
-    : `<span class="mono">Next brief \u00b7 08:00 ${escapeHtml(tz)}</span>`;
+function renderBackCover({ tz, pageIndex, totalPages }) {
   return (
     '<section class="page cover back">' +
     '<div class="hero">' +
     '<div class="centered-logo">' +
     logoRef({ size: 80, color: 'var(--bone)' }) +
     '</div>' +
-    `<div class="kicker">${kicker}</div>` +
-    `<h1>${headline}</h1>` +
+    '<div class="kicker">Thank you for reading</div>' +
+    '<h1>End of<br/>Transmission.</h1>' +
     '</div>' +
     '<div class="meta-bottom">' +
-    metaLeft +
-    metaRight +
+    '<span class="mono">worldmonitor.app</span>' +
+    `<span class="mono">Next brief \u00b7 08:00 ${escapeHtml(tz)}</span>` +
     '</div>' +
     `<div class="page-number mono">${pad2(pageIndex)} / ${pad2(totalPages)}</div>` +
     '</section>'
@@ -1144,122 +1121,7 @@ const STYLE_BLOCK = `<style>
     .story .callout .label { font-size: 11px; margin-bottom: 1.5vh; opacity: 0.7; }
     .story .callout .note { font-size: max(16px, 4.2vw); line-height: 1.5; }
   }
-
-  /* ── Share button (non-public views) ─────────────────────────────
-     Floating action pill in the top-right chrome. Separate from the
-     page-number so it doesn't disappear during mobile stacking
-     overrides. Hidden entirely in public views because a public
-     reader shouldn't see a "Share" UI (the button relies on the
-     authenticated /api/brief/share-url endpoint). */
-  .wm-share {
-    position: fixed;
-    top: 3vh; right: 3vw;
-    z-index: 30;
-    display: inline-flex; align-items: center; gap: 0.5em;
-    padding: 0.55em 1em;
-    background: rgba(20, 20, 20, 0.65);
-    color: var(--bone);
-    border: 1px solid rgba(242, 237, 228, 0.25);
-    border-radius: 999px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(11px, 0.8vw);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    transition: transform 160ms ease, background 160ms ease;
-    mix-blend-mode: normal;
-  }
-  .wm-share:hover { background: rgba(20, 20, 20, 0.85); transform: translateY(-1px); }
-  .wm-share[data-state="sharing"] { opacity: 0.6; cursor: progress; }
-  .wm-share[data-state="copied"]::after { content: ' \u00b7 copied'; opacity: 0.75; }
-  .wm-share[data-state="error"]::after { content: ' \u00b7 error'; opacity: 0.75; color: #ff9b9b; }
-
-  /* ── Public view: Subscribe banner ─────────────────────────────── */
-  .wm-public-strip {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 30;
-    display: flex; align-items: center; justify-content: center;
-    gap: 1em;
-    padding: 0.8em 1.2em;
-    background: var(--ink);
-    color: var(--bone);
-    border-bottom: 1px solid rgba(242, 237, 228, 0.2);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(11px, 0.75vw);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-  .wm-public-strip a {
-    color: var(--mint, #4ade80);
-    text-decoration: none;
-    border-bottom: 1px solid currentColor;
-  }
-  @media (max-width: 640px) {
-    .wm-public-strip { font-size: 11px; padding: 0.7em 1em; gap: 0.6em; flex-wrap: wrap; }
-  }
 </style>`;
-
-/**
- * Inline share-button client. The hosted magazine route has already
- * derived the share URL server-side (it has the userId, issueSlot,
- * and BRIEF_SHARE_SECRET — the same inputs the share-url endpoint
- * uses) and embedded it as `data-share-url` on the button. At click
- * time we just invoke navigator.share with a clipboard fallback.
- *
- * No network, no auth — the per-user magazine route's HMAC token
- * check already proved this reader is authorised to share the brief
- * they are viewing. Deriving the URL at render time instead of click
- * time also means the button works in a fresh tab with no Clerk
- * session context (common path: reader opened the magazine from an
- * email link in a browser they're not signed into).
- *
- * Emitted only for non-public views AND only when data-share-url is
- * present on the button (i.e. BRIEF_SHARE_SECRET was configured).
- */
-const SHARE_SCRIPT = `<script>
-(function() {
-  var btn = document.querySelector('.wm-share');
-  if (!btn) return;
-  var shareUrl = btn.dataset.shareUrl;
-  if (!shareUrl) return;
-  btn.addEventListener('click', async function() {
-    if (btn.dataset.state === 'sharing') return;
-    btn.dataset.state = 'sharing';
-    try {
-      var shareTitle = 'WorldMonitor Brief';
-      var shareText = 'My WorldMonitor Brief for today:';
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-          btn.dataset.state = 'copied';
-          return;
-        } catch (err) {
-          if (err && (err.name === 'AbortError' || /abort/i.test(String(err.message)))) {
-            btn.dataset.state = '';
-            return;
-          }
-          // Fall through to clipboard on non-abort share errors.
-        }
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        btn.dataset.state = 'copied';
-      } else {
-        // Ancient browser. Show the URL so the user can copy manually.
-        window.prompt('Copy the link below:', shareUrl);
-        btn.dataset.state = 'copied';
-      }
-    } catch (err) {
-      btn.dataset.state = 'error';
-      try { console.warn('[brief] share failed:', err); } catch (_) {}
-    } finally {
-      setTimeout(function() { if (btn.dataset.state !== 'sharing') btn.dataset.state = ''; }, 2400);
-    }
-  });
-})();
-</script>`;
 
 const NAV_SCRIPT = `<script>
 (function() {
@@ -1353,135 +1215,24 @@ const NAV_SCRIPT = `<script>
 // ── Main entry ───────────────────────────────────────────────────────────────
 
 /**
- * Replace per-user / personal fields with generic placeholders so a
- * brief can be rendered on the unauth'd public share mirror without
- * leaking the recipient's name or the LLM-generated whyMatters (which
- * is framed as direct advice to that specific reader).
- *
- * Runs AFTER assertBriefEnvelope so the full contract is still
- * enforced on the input — we never loosen validation for the public
- * path, only redact the output.
- *
- * Lead-field handling (v3, 2026-04-25): the personalised `digest.lead`
- * can carry profile context (watched assets, region preferences) and
- * MUST NEVER be served on the public surface. v3 envelopes carry
- * `digest.publicLead` — a non-personalised parallel synthesis from
- * generateDigestProsePublic — which we substitute into the `lead`
- * slot so all downstream renderers stay agnostic to the public/
- * personalised distinction. When `publicLead` is absent (v2
- * envelopes still in the 7-day TTL window, or v3 envelopes where
- * the publicLead generation failed), we substitute an EMPTY string
- * — the renderer's pull-quote block reads "no pull-quote" for empty
- * leads (per renderDigestGreeting), so the page renders without
- * leaking personalised content. NEVER fall through to the original
- * `lead`. Codex Round-2 High (security).
- *
- * @param {BriefData} data
- * @returns {BriefData}
- */
-function redactForPublic(data) {
-  const safeLead = typeof data.digest?.publicLead === 'string' && data.digest.publicLead.length > 0
-    ? data.digest.publicLead
-    : '';
-  // Public signals: substitute the publicSignals array (also produced
-  // by generateDigestProsePublic with profile=null) when present.
-  // When absent, EMPTY the signals array — the renderer's hasSignals
-  // gate then omits the entire "04 · Signals" page rather than
-  // serving the personalised forward-looking phrases (which can echo
-  // the user's watched assets / regions).
-  const safeSignals = Array.isArray(data.digest?.publicSignals) && data.digest.publicSignals.length > 0
-    ? data.digest.publicSignals
-    : [];
-  // Public threads: substitute publicThreads when present (preferred
-  // — the public synthesis still produces topic clusters from story
-  // content). When absent, fall back to category-derived stubs so
-  // the threads page still renders without leaking any personalised
-  // phrasing the original `threads` array might carry.
-  const safeThreads = Array.isArray(data.digest?.publicThreads) && data.digest.publicThreads.length > 0
-    ? data.digest.publicThreads
-    : derivePublicThreadsStub(data.stories);
-  return {
-    ...data,
-    user: { ...data.user, name: 'WorldMonitor' },
-    digest: {
-      ...data.digest,
-      lead: safeLead,
-      signals: safeSignals,
-      threads: safeThreads,
-    },
-    stories: data.stories.map((s) => ({
-      ...s,
-      whyMatters: 'Subscribe to WorldMonitor Brief to see the full editorial on this story.',
-    })),
-  };
-}
-
-/**
- * Category-derived threads fallback for the public surface when the
- * envelope lacks `publicThreads`. Mirrors deriveThreadsFromStories
- * in shared/brief-filter.js (the composer's stub path) — keeps the
- * fallback shape identical to what v2 envelopes already render with.
- *
- * @param {Array<{ category?: unknown }>} stories
- * @returns {Array<{ tag: string; teaser: string }>}
- */
-function derivePublicThreadsStub(stories) {
-  if (!Array.isArray(stories) || stories.length === 0) {
-    return [{ tag: 'World', teaser: 'One thread on the desk today.' }];
-  }
-  const byCategory = new Map();
-  for (const s of stories) {
-    const tag = typeof s?.category === 'string' && s.category.length > 0 ? s.category : 'World';
-    byCategory.set(tag, (byCategory.get(tag) ?? 0) + 1);
-  }
-  const sorted = [...byCategory.entries()].sort((a, b) => b[1] - a[1]);
-  return sorted.slice(0, 6).map(([tag, count]) => ({
-    tag,
-    teaser: count === 1 ? 'One thread on the desk today.' : `${count} threads on the desk today.`,
-  }));
-}
-
-/**
  * @param {BriefEnvelope} envelope
  * @param {import('./brief-render.d.ts').RenderBriefMagazineOptions} [options]
  * @returns {string}
  */
 export function renderBriefMagazine(envelope, options = {}) {
   assertBriefEnvelope(envelope);
-  const publicMode = options.publicMode === true;
-  // refCode shape is validated at the route boundary; the renderer
-  // still HTML-escapes it before interpolation so this is belt-and-
-  // suspenders against any accidental leak through that boundary.
-  const refCode = typeof options.refCode === 'string' ? options.refCode : '';
-  // shareUrl is expected to be an absolute https URL produced by
-  // buildPublicBriefUrl at the route level. We accept anything
-  // non-empty here and still escape it into the attribute; if the
-  // string is malformed the button's click handler simply fails open
-  // (prompt fallback). Suppressed entirely on publicMode.
-  const shareUrl = !publicMode && typeof options.shareUrl === 'string' && options.shareUrl.length > 0
-    ? options.shareUrl
-    : '';
-  // U11 telemetry plumbing. The auth'd magazine route fetches the
-  // recipient's followed-countries via the relay and passes them
-  // here; the public-mirror route MUST NOT (no recipient identity).
-  // Defensive filter: each entry must be a non-empty string we can
-  // upper-case — anything else (null, number, the symbol-shaped
-  // entry an upstream regression once produced) gets dropped before
-  // the Set is built so a renderer crash can't leak from a relay bug.
+  // Defensive filter: only non-empty strings are followed-country codes.
   const rawFollowed = Array.isArray(options.followedCountries)
     ? options.followedCountries
     : [];
   /** @type {Set<string>} */
   const followedSet = new Set();
-  if (!publicMode) {
-    for (const entry of rawFollowed) {
-      if (typeof entry === 'string' && entry.length > 0) {
-        followedSet.add(entry.toUpperCase());
-      }
+  for (const entry of rawFollowed) {
+    if (typeof entry === 'string' && entry.length > 0) {
+      followedSet.add(entry.toUpperCase());
     }
   }
-  const rawData = publicMode ? redactForPublic(envelope.data) : envelope.data;
-  const { user, issue, date, dateLong, digest, stories } = rawData;
+  const { user, issue, date, dateLong, digest, stories } = envelope.data;
   const [, month, day] = date.split('-');
   const dateShort = `${day}.${month}`;
 
@@ -1592,42 +1343,10 @@ export function renderBriefMagazine(envelope, options = {}) {
       tz: user.tz,
       pageIndex: ++p,
       totalPages,
-      publicMode,
-      refCode,
     }),
   );
 
   const title = `WorldMonitor Brief · ${escapeHtml(dateLong)}`;
-
-  // In public view: the per-hash mirror is noindexed via the HTTP
-  // header AND a meta tag, and we prepend a subscribe strip pointing
-  // at /pro (with optional referral attribution).
-  const publicStripHref = `https://worldmonitor.app/pro${refCode ? `?ref=${encodeURIComponent(refCode)}` : ''}`;
-  const publicStripHtml = publicMode
-    ? '<div class="wm-public-strip">'
-      + '<span>WorldMonitor Brief \u00b7 shared issue</span>'
-      // Match renderBackCover's pattern: escapeHtml on the full href
-      // even though encodeURIComponent already handles HTML-special
-      // chars inside refCode — consistency for anyone auditing XSS
-      // hygiene, and a safety net if the route boundary loosens.
-      + `<a href="${escapeHtml(publicStripHref)}" target="_blank" rel="noopener">`
-      + 'Subscribe \u2192</a>'
-      + '</div>'
-    : '';
-
-  // Only render the Share button on authenticated (non-public) views
-  // AND only when the route was able to derive a share URL (i.e.
-  // BRIEF_SHARE_SECRET is configured and the pointer write
-  // succeeded). The URL is embedded as data-share-url and read at
-  // click time by SHARE_SCRIPT — no fetch, no auth required
-  // client-side.
-  const shareButtonHtml = shareUrl
-    ? `<button class="wm-share" type="button" data-share-url="${escapeHtml(shareUrl)}" data-issue-date="${escapeHtml(date)}" aria-label="Share this brief">Share</button>`
-    : '';
-
-  const headMeta = publicMode
-    ? '<meta name="robots" content="noindex,nofollow">'
-    : '';
 
   const fonts = briefFonts(options.fontPlatform);
   return (
@@ -1636,7 +1355,6 @@ export function renderBriefMagazine(envelope, options = {}) {
     '<head>' +
     '<meta charset="UTF-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
-    headMeta +
     `<title>${title}</title>` +
     fonts.preloads +
     STYLE_BLOCK +
@@ -1644,14 +1362,11 @@ export function renderBriefMagazine(envelope, options = {}) {
     '</head>' +
     '<body>' +
     LOGO_SYMBOL +
-    publicStripHtml +
-    shareButtonHtml +
     `<div class="deck" id="deck" data-digest-indexes='${JSON.stringify(digestIndexes)}'>` +
     pagesHtml.join('') +
     '</div>' +
     '<div class="nav-dots" id="navDots"></div>' +
     '<div class="hint">← → / swipe / scroll</div>' +
-    (shareUrl ? SHARE_SCRIPT : '') +
     NAV_SCRIPT +
     '</body>' +
     '</html>'

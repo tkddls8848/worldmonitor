@@ -15,97 +15,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { generateWhyMatters } from '../scripts/lib/brief-llm.mjs';
-import {
-  hashBriefStory,
-  parseWhyMatters,
-  parseWhyMattersV2,
-  WHY_MATTERS_SYSTEM,
-} from '../shared/brief-llm-core.js';
+import { hashBriefStory, parseWhyMattersV2 } from '../shared/brief-llm-core.js';
 
 const ANALYST_MAX_TOKEN_CLIP =
   'Marine Le Pen\u2019s conviction on appeal leaves her legally eligible for the 2027 presidential election. ' +
   'The ruling reshapes the campaign while leaving debate over democratic norms and';
-const ABBREVIATION_LENGTH_CLIP =
-  'The ruling would reshape alliance planning across Europe and force renewed debate among officials in the U.S.';
-
-const HANDLER_ENV_KEYS = [
-  'RELAY_SHARED_SECRET',
-  'UPSTASH_REDIS_REST_URL',
-  'UPSTASH_REDIS_REST_TOKEN',
-  'BRIEF_WHY_MATTERS_PRIMARY',
-  'BRIEF_WHY_MATTERS_SHADOW',
-  'OLLAMA_API_URL',
-  'OLLAMA_API_KEY',
-  'GROQ_API_KEY',
-  'OPENROUTER_API_KEY',
-  'LLM_API_URL',
-  'LLM_API_KEY',
-];
-
-async function invokeHandlerWithCachedEnvelope(
-  envelope,
-  providerCompletion = null,
-  primary = 'gemini',
-  requestOverrides = {},
-  extraEnv = {},
-) {
-  const previousEnv = Object.fromEntries(HANDLER_ENV_KEYS.map((key) => [key, process.env[key]]));
-  const originalFetch = globalThis.fetch;
-  const fetchCalls = [];
-  process.env.RELAY_SHARED_SECRET = 'test-relay-secret';
-  process.env.UPSTASH_REDIS_REST_URL = 'https://redis.example.test';
-  process.env.UPSTASH_REDIS_REST_TOKEN = 'test-redis-token';
-  process.env.BRIEF_WHY_MATTERS_PRIMARY = primary;
-  process.env.BRIEF_WHY_MATTERS_SHADOW = '0';
-  for (const key of ['OLLAMA_API_URL', 'OLLAMA_API_KEY', 'GROQ_API_KEY', 'OPENROUTER_API_KEY', 'LLM_API_URL', 'LLM_API_KEY']) {
-    delete process.env[key];
-  }
-  if (providerCompletion) process.env.OPENROUTER_API_KEY = 'or-test-key';
-  Object.assign(process.env, extraEnv);
-  globalThis.fetch = async (input, init) => {
-    const url = String(input);
-    const method = init?.method || 'GET';
-    fetchCalls.push({ url, method });
-    if (url.startsWith('https://redis.example.test')) {
-      const result = url.endsWith('/pipeline')
-        ? []
-        : envelope === null ? null : JSON.stringify(envelope);
-      return new Response(JSON.stringify({ result }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-    if (method === 'GET') return new Response('', { status: 200 });
-    if (url === 'https://openrouter.ai/api/v1/chat/completions' && providerCompletion) {
-      return new Response(JSON.stringify(providerCompletion), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-    throw new Error(`unexpected fetch ${method} ${url}`);
-  };
-
-  try {
-    const { default: handler } = await import('../api/internal/brief-why-matters.ts');
-    const request = new Request('https://worldmonitor.test/api/internal/brief-why-matters', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer test-relay-secret',
-        'Content-Type': 'application/json',
-        ...requestOverrides.headers,
-      },
-      body: requestOverrides.body ?? JSON.stringify({ story: story() }),
-    });
-    const response = await handler(request);
-    return { response, body: await response.json(), fetchCalls };
-  } finally {
-    globalThis.fetch = originalFetch;
-    for (const [key, value] of Object.entries(previousEnv)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  }
-}
 
 // ── Story fixture matching the cron's actual payload shape
 // (shared/brief-filter.js:134-135). ────────────────────────────────────
@@ -231,126 +145,6 @@ describe('cache key identity', () => {
     for (const f of ['headline', 'source', 'threatLevel', 'category', 'country', 'description']) {
       const h = await hashBriefStory(story({ [f]: `${story()[f]}X` }));
       assert.notEqual(h, baseline, `${f} must be part of cache identity`);
-    }
-  });
-});
-
-describe('brief-why-matters Edge cache acceptance', () => {
-  it('serves a complete v11 envelope as a cache hit', async () => {
-    const whyMatters = 'The ruling keeps the 2027 race open while reshaping coalition strategy.';
-    const { response, body, fetchCalls } = await invokeHandlerWithCachedEnvelope({
-      whyMatters,
-      producedBy: 'analyst',
-      at: '2026-07-10T00:00:00.000Z',
-    });
-
-    assert.equal(response.status, 200);
-    assert.equal(body.whyMatters, whyMatters);
-    assert.equal(body.source, 'cache');
-    assert.equal(body.producedBy, 'analyst');
-    assert.equal(fetchCalls.length, 1, 'a valid cache hit must not call an LLM provider');
-  });
-
-  it('treats a clipped v11 envelope as a miss when regeneration fails', async () => {
-    const { response, body, fetchCalls } = await invokeHandlerWithCachedEnvelope({
-      whyMatters: ANALYST_MAX_TOKEN_CLIP,
-      producedBy: 'analyst',
-      at: '2026-07-10T00:00:00.000Z',
-    });
-
-    assert.equal(response.status, 200);
-    assert.equal(body.whyMatters, null);
-    assert.equal(body.source, 'gemini');
-    assert.equal(body.producedBy, null);
-    assert.equal(fetchCalls.length, 1, 'a failed regeneration must not serve or rewrite clipped prose');
-  });
-
-  it('rejects a length-limited provider response even when it ends in an abbreviation', async () => {
-    const { response, body, fetchCalls } = await invokeHandlerWithCachedEnvelope(null, {
-      choices: [{
-        message: { content: ABBREVIATION_LENGTH_CLIP },
-        finish_reason: 'length',
-      }],
-      usage: { total_tokens: 120, completion_tokens: 80 },
-    });
-
-    assert.equal(response.status, 200);
-    assert.equal(body.whyMatters, null);
-    assert.equal(body.source, 'gemini');
-    assert.equal(body.producedBy, null);
-    assert.equal(
-      fetchCalls.some(({ url }) => url.endsWith('/pipeline')),
-      false,
-      'a length-limited response must never be cached',
-    );
-  });
-
-  it('accepts and caches a stop-finished response containing a dotted abbreviation', async () => {
-    const complete = 'The ruling could alter European coordination with the U.S. Navy as regional tensions rise.';
-    const { response, body, fetchCalls } = await invokeHandlerWithCachedEnvelope(null, {
-      choices: [{ message: { content: complete }, finish_reason: 'stop' }],
-      usage: { total_tokens: 80, completion_tokens: 30 },
-    });
-
-    assert.equal(response.status, 200);
-    assert.equal(body.whyMatters, complete);
-    assert.equal(body.source, 'gemini');
-    assert.equal(body.producedBy, 'gemini');
-    assert.equal(
-      fetchCalls.some(({ url }) => url.endsWith('/pipeline')),
-      true,
-      'a stop-finished complete response should populate v11',
-    );
-  });
-
-  it('applies the same length-completion rejection to the analyst path', async () => {
-    const { response, body, fetchCalls } = await invokeHandlerWithCachedEnvelope(null, {
-      choices: [{
-        message: { content: ABBREVIATION_LENGTH_CLIP },
-        finish_reason: 'length',
-      }],
-      usage: { total_tokens: 120, completion_tokens: 80 },
-    }, 'analyst');
-
-    assert.equal(response.status, 200);
-    assert.equal(body.whyMatters, null);
-    assert.equal(body.source, 'analyst');
-    assert.equal(body.producedBy, null);
-    assert.equal(
-      fetchCalls.some(({ url }) => url.endsWith('/pipeline')),
-      false,
-      'an analyst length-limited response must never be cached',
-    );
-  });
-
-  it('does not fall back to Groq after a length-limited completion on either path (#8885)', async () => {
-    const clippedCompletion = {
-      choices: [{
-        message: { content: ABBREVIATION_LENGTH_CLIP },
-        finish_reason: 'length',
-      }],
-      usage: { total_tokens: 120, completion_tokens: 80 },
-    };
-
-    for (const primary of ['gemini', 'analyst']) {
-      const { response, body, fetchCalls } = await invokeHandlerWithCachedEnvelope(
-        null,
-        clippedCompletion,
-        primary,
-        {},
-        { GROQ_API_KEY: 'stale-groq-key' },
-      );
-
-      assert.equal(response.status, 200);
-      assert.equal(body.whyMatters, null);
-      assert.equal(body.producedBy, null);
-      assert.deepEqual(
-        fetchCalls
-          .filter(({ url, method }) => method === 'POST' && url.includes('/chat/completions'))
-          .map(({ url }) => url),
-        ['https://openrouter.ai/api/v1/chat/completions'],
-        `${primary} must not send the prompt to Groq even when GROQ_API_KEY is still set`,
-      );
     }
   });
 });
@@ -749,35 +543,6 @@ describe('endpoint validation contract', () => {
     assert.deepEqual(validate({ story: story({ country: 'Global' }) }), { ok: true });
     const { country: _, ...withoutCountry } = story();
     assert.deepEqual(validate({ story: withoutCountry }), { ok: true });
-  });
-
-  it('rejects oversize payloads through both endpoint body-cap paths', async () => {
-    const cachedEnvelope = {
-      whyMatters: 'The ruling keeps the 2027 race open while reshaping coalition strategy.',
-      producedBy: 'analyst',
-      at: '2026-07-10T00:00:00.000Z',
-    };
-    const oversizedBody = JSON.stringify({
-      story: {
-        ...story(),
-        extra: 'x'.repeat(10_000),
-      },
-    });
-
-    for (const [path, requestOverrides] of [
-      ['Content-Length', { headers: { 'Content-Length': '10000' } }],
-      ['post-read byte length', { body: oversizedBody }],
-    ]) {
-      const { response, body, fetchCalls } = await invokeHandlerWithCachedEnvelope(
-        cachedEnvelope,
-        null,
-        'gemini',
-        requestOverrides,
-      );
-      assert.equal(response.status, 400, path);
-      assert.equal(body.error, 'body exceeds 8192 bytes', path);
-      assert.equal(fetchCalls.length, 0, `${path} must reject before cache access`);
-    }
   });
 });
 
@@ -1269,19 +1034,6 @@ describe('endpoint env flag parsing', () => {
       assert.equal(readConfig({ BRIEF_WHY_MATTERS_SHADOW: v }).shadowEnabled, false, `value=${v}`);
     }
     assert.equal(readConfig({ BRIEF_WHY_MATTERS_SHADOW: '1' }).shadowEnabled, true);
-  });
-
-  it('handler source uses the same opt-in expression as this mirror (drift pin)', async () => {
-    // The mirror above is handwritten; without this pin, flipping the
-    // handler default would leave these expectations silently asserting
-    // the wrong semantics (that is exactly how default-on shipped in
-    // the first place — #4893).
-    const { readFile } = await import('node:fs/promises');
-    const src = await readFile(new URL('../api/internal/brief-why-matters.ts', import.meta.url), 'utf8');
-    assert.ok(
-      src.includes("env.BRIEF_WHY_MATTERS_SHADOW === '1'"),
-      'brief-why-matters.ts must gate shadow with the opt-in expression mirrored in readConfig()',
-    );
   });
 
   it('SAMPLE_PCT accepts integer 0–100; invalid → 100', () => {

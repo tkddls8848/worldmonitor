@@ -1,5 +1,5 @@
 /**
- * Public brief magazine endpoint.
+ * Brief magazine endpoint.
  *
  * GET /api/brief/{userId}/{issueSlot}
  *   -> 200 text/html (rendered magazine)
@@ -13,7 +13,7 @@
  * The Redis key brief:{userId}:{issueSlot} is per-user and written by
  * the digest composer. The file/variable name still says issueDate for
  * backwards-compatible route plumbing; the value is the slot string
- * (YYYY-MM-DD-HHMM), matching the signing helpers and share API.
+ * (YYYY-MM-DD-HHMM), matching the signing helpers.
  */
 
 export const config = { runtime: 'edge' };
@@ -22,14 +22,8 @@ export const config = { runtime: 'edge' };
 import { getCorsHeaders, isDisallowedOrigin } from '../../_cors.js';
 import { renderBriefMagazine } from '../../../server/_shared/brief-render.js';
 import { briefFontPlatform } from '../../../server/_shared/brief-font-platform.js';
-import { readRawJsonFromUpstash, redisPipeline } from '../../_upstash-json.js';
+import { readRawJsonFromUpstash } from '../../_upstash-json.js';
 import { PERSONAL_OWNER_ID } from '../../../shared/personal-owner.js';
-import {
-  BRIEF_PUBLIC_POINTER_PREFIX,
-  buildPublicBriefUrl,
-  encodePublicPointer,
-  publicBaseUrl,
-} from '../../../server/_shared/brief-share-url';
 
 const HTML_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8',
@@ -144,44 +138,6 @@ export default async function handler(
     return htmlResponse(req, 404, EXPIRED_PAGE);
   }
 
-  // Prepare the share URL (if BRIEF_SHARE_SECRET is set) so the Share
-  // button in the rendered magazine can navigator.share / clipboard
-  // the URL without having to make an authenticated fetch at click
-  // time. Deriving + materialising the share pointer here is as safe as
-  // rendering the magazine at all.
-  //
-  // If the secret isn't configured or the pointer write fails, we
-  // still render the magazine — the Share button just gracefully
-  // hides (renderer requires options.shareUrl to emit the button).
-  let shareUrl: string | undefined;
-  const shareSecret = process.env.BRIEF_SHARE_SECRET;
-  if (shareSecret) {
-    try {
-      const built = await buildPublicBriefUrl({
-        userId,
-        issueDate,
-        baseUrl: publicBaseUrl(req),
-        secret: shareSecret,
-      });
-      // Idempotent pointer write: same hash every call, so SET just
-      // refreshes the TTL. JSON-stringify so readRawJsonFromUpstash
-      // (which always JSON.parses) round-trips cleanly on the public
-      // route — a bare string would throw at parse and 503 there.
-      const pointerKey = `${BRIEF_PUBLIC_POINTER_PREFIX}${built.hash}`;
-      const pointerValue = JSON.stringify(encodePublicPointer(userId, issueDate));
-      const writeResult = await redisPipeline([
-        ['SET', pointerKey, pointerValue, 'EX', '604800'],
-      ]);
-      if (writeResult != null) {
-        shareUrl = built.url;
-      } else {
-        console.warn('[api/brief] pointer write failed; Share button will be hidden');
-      }
-    } catch (err) {
-      console.warn('[api/brief] share URL derive failed:', (err as Error).message);
-    }
-  }
-
   // The followed-country watchlist lived in Convex and only fed the
   // `data-followed` telemetry stamp. The personal build has no server-side
   // watchlist, so every story stamps `followed=false`; visible content and
@@ -195,7 +151,7 @@ export default async function handler(
   try {
     html = renderBriefMagazine(
       envelope as Parameters<typeof renderBriefMagazine>[0],
-      { shareUrl, followedCountries, fontPlatform: briefFontPlatform(req.headers.get('user-agent') ?? '') },
+      { followedCountries, fontPlatform: briefFontPlatform(req.headers.get('user-agent') ?? '') },
     );
   } catch (err) {
     // Malformed envelope in Redis (composer bug, version drift, etc.)

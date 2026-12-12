@@ -182,9 +182,4 @@ describe('international SEO application-locale mode (#5666)', () => {
     assert.ok(failures.some((failure) => failure.includes('not self-canonical')));
     assert.ok(failures.some((failure) => failure.includes('not localized')));
   });
-
-  // The generated sitemap left the personal build; robots output remains.
-  it('never lists pseudo-localized query URLs in robots output', () => {
-    assert.doesNotMatch(read('public/robots.www.txt'), /[?&]lang=/i);
-  });
 });

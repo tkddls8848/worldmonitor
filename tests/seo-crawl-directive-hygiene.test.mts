@@ -25,24 +25,16 @@ describe('SEO crawl-directive hygiene (#7380)', () => {
     assert.match(INDEXABLE_ROBOTS_CONTENT, /max-snippet:-1/);
   });
 
-  it('ships uncapped snippet directives on homepage and dashboard shells', () => {
+  it('ships uncapped snippet directives on the dashboard shell', () => {
     const robotsRe = new RegExp(
       `name="robots" content="${INDEXABLE_ROBOTS_CONTENT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`,
     );
     assert.match(read('index.html'), robotsRe);
-    assert.match(read('public/agent/index.html'), robotsRe);
-    assert.match(read('public/security/index.html'), robotsRe);
-    assert.match(read('public/trust/index.html'), robotsRe);
-    assert.match(read('public/mcp-setup.html'), robotsRe);
   });
 
   it('declares our large square favicons, Open Graph, and X cards across static templates', () => {
     for (const path of [
       'index.html',
-      'public/agent/index.html',
-      'public/security/index.html',
-      'public/trust/index.html',
-      'public/mcp-setup.html',
     ]) {
       const html = read(path);
       assert.match(

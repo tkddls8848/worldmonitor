@@ -1,27 +1,11 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it, type TestContext } from 'node:test';
 
-import {
-  buildCountryBriefEvidence,
-  COUNTRY_BRIEF_ADVISORY_LABELS,
-  EVIDENCE_MAX_AGE_MS,
-  FORECAST_SCORECARD_URL,
-  chokepointTrackerSlug,
-  countryAirportNotamsFrom,
-  countryImageryFlagsFrom,
-  type CountryBriefEvidenceItem,
-} from '../server/worldmonitor/intelligence/v1/_country-brief-evidence.ts';
+import { buildCountryBriefEvidence, EVIDENCE_MAX_AGE_MS, FORECAST_SCORECARD_URL, chokepointTrackerSlug, countryAirportNotamsFrom, countryImageryFlagsFrom, type CountryBriefEvidenceItem } from '../server/worldmonitor/intelligence/v1/_country-brief-evidence.ts';
 import type { ResolvedEnergyImportDependency } from '../server/worldmonitor/intelligence/v1/_energy-import-dependency.ts';
 import { UNAVAILABLE_ENERGY_IMPORT_DEPENDENCY } from '../server/worldmonitor/intelligence/v1/_energy-import-dependency.ts';
 import { CII_RISK_SCORE_CACHE_KEYS } from '../server/_shared/cache-keys.ts';
 import { CHOKEPOINT_REGISTRY } from '../server/_shared/chokepoint-registry.ts';
-import { instabilityBand, CII_SCORE_BANDS } from '../shared/cii-band.js';
-import { CHOKEPOINT_COUNTRY_CODES } from '../shared/chokepoint-countries.js';
-import {
-  formatAdvisory,
-  instabilityBand as liveToolsInstabilityBand,
-} from '../scripts/crawlable-live-tools.mjs';
-import { CHOKEPOINT_CONTENT } from '../scripts/chokepoint-page-content.mjs';
 import { slugify } from '../scripts/slugify.mjs';
 import { CONFIRMED, RAISED, flagAfter, rollupOf, shadowedRollup, siteOf } from './helpers/orbital-country-rollup.mjs';
 import { ROLLUP_MAX_AGE_MS } from '../shared/orbital/country-rollup.js';
@@ -280,8 +264,6 @@ describe('buildCountryBriefEvidence (U2)', () => {
     assert.equal(byKind(items, 'cii').length, 1);
   });
 
-
-
   it('omits a CII score older than its cutoff', async (t) => {
     const store = fullFixtures();
     store[CII_RISK_SCORE_CACHE_KEYS.stale] = {
@@ -307,31 +289,6 @@ describe('buildCountryBriefEvidence (U2)', () => {
     const items = await buildCountryBriefEvidence('IR', { energyImportDependency: IRAN_ENERGY, nowMs: NOW });
     assert.equal(byKind(items, 'cii').length, 1);
     assert.ok(reads.includes(CII_RISK_SCORE_CACHE_KEYS.stale));
-  });
-
-  it('bands match instabilityBand (and the live-tools page) at the boundary scores', async (t) => {
-    for (const score of [0, 30, 30.9, 31, 50, 51, 65, 66, 80, 81, 100]) {
-      const store = fullFixtures();
-      store[CII_RISK_SCORE_CACHE_KEYS.stale] = { ciiScores: [ciiScore('IR', score)] };
-      mockRedis(t, store);
-      const [cii] = byKind(await buildCountryBriefEvidence('IR', { energyImportDependency: IRAN_ENERGY, nowMs: NOW }), 'cii');
-      const band = instabilityBand(score);
-      assert.ok(band, `band for ${score}`);
-      assert.equal(band, liveToolsInstabilityBand(score), `shared band matches the page band at ${score}`);
-      assert.ok(cii!.value.endsWith(`(${band})`), `${cii!.value} carries ${band}`);
-      assert.ok(cii!.factText.includes(`in the ${band} band`));
-    }
-  });
-
-  it('shared CII bands are the live-tools page bands for every score', () => {
-    for (let tenths = -10; tenths <= 1010; tenths += 1) {
-      const score = tenths / 10;
-      assert.equal(instabilityBand(score), liveToolsInstabilityBand(score), `score ${score}`);
-    }
-    for (const invalid of [null, undefined, Number.NaN, Infinity, '50', {}]) {
-      assert.equal(instabilityBand(invalid), liveToolsInstabilityBand(invalid));
-    }
-    assert.deepEqual(CII_SCORE_BANDS.map((band) => band.label), ['Critical', 'High', 'Elevated', 'Normal', 'Low']);
   });
 
   it('no item carries a chokepoint exposure score or a CII component value', async (t) => {
@@ -440,11 +397,6 @@ describe('buildCountryBriefEvidence forward evidence (U3)', () => {
 });
 
 describe('mirrors of public page vocabulary stay in sync', () => {
-  it('advisory labels match the live-tools page formatter', () => {
-    for (const [token, label] of Object.entries(COUNTRY_BRIEF_ADVISORY_LABELS)) {
-      assert.equal(label, formatAdvisory(token), token);
-    }
-  });
 
   // The resilience corpus pages (scripts/build-crawlable-corpus.mjs) were
   // removed from the personal build. This is their DIMENSION_LABELS table as
@@ -453,17 +405,6 @@ describe('mirrors of public page vocabulary stay in sync', () => {
   it('chokepoint tracker slugs match the corpus slugify for every registry entry', () => {
     for (const entry of CHOKEPOINT_REGISTRY) {
       assert.equal(chokepointTrackerSlug(entry.displayName), slugify(entry.displayName), entry.id);
-    }
-  });
-
-  it('the shared chokepoint relation is the one the chokepoint pages publish', () => {
-    const fromPages = Object.fromEntries(
-      Object.entries(CHOKEPOINT_CONTENT).map(([id, content]) => [id, [...(content as { countryCodes: string[] }).countryCodes]]),
-    );
-    const fromShared = Object.fromEntries(Object.entries(CHOKEPOINT_COUNTRY_CODES).map(([id, codes]) => [id, [...codes]]));
-    assert.deepEqual(fromShared, fromPages);
-    for (const id of Object.keys(CHOKEPOINT_COUNTRY_CODES)) {
-      assert.ok(CHOKEPOINT_REGISTRY.some((entry) => entry.id === id), `${id} is a registry chokepoint`);
     }
   });
 });

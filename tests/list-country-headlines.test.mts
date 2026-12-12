@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { newsHandler } from '../server/worldmonitor/news/v1/handler';
-import { __testing__ as digest, fetchAndParseRss } from '../server/worldmonitor/news/v1/list-feed-digest';
+import { __testing__ as digest } from '../server/worldmonitor/news/v1/list-feed-digest';
 import { rssFeedCacheKey } from '../server/worldmonitor/news/v1/_rss-cache';
 import { REVOKED_URLS_KEY } from '../server/_shared/digest-revocations';
 import { drainResponseHeaders } from '../server/_shared/response-headers';
 import { __resetKeyPrefixCacheForTests } from '../server/_shared/redis';
 import { createNewsServiceRoutes, type ListCountryHeadlinesResponse } from '../src/generated/server/worldmonitor/news/v1/service_server';
 import { validateGeneratedRequest } from '../server/request-validator';
-import { selectCountryHeadlines } from './helpers/select-country-headlines.mjs';
-import { briefGroundingGap } from '../scripts/crawlable-developments.mjs';
 
 const route = createNewsServiceRoutes(newsHandler, { validateRequest: validateGeneratedRequest })
   .find(entry => entry.path.endsWith('/list-country-headlines'))!;
@@ -80,53 +78,6 @@ afterEach(() => {
 });
 
 describe('country headlines from existing curated RSS caches', () => {
-  it('recovers country reporting after entry five while keeping the digest selection and counters', async () => {
-    const source = feed('Guardian Africa');
-    const date = new Date(Date.now() - 3600_000).toUTCString();
-    const xml = `<rss><channel>${Array.from({ length: 101 }, (_, index) => {
-      const country = index === 5 ? 'Cameroon' : index === 99 ? 'Niger' : index === 100 ? 'Mauritius' : 'Kenya';
-      return `<item><title>${country} announces cabinet changes</title><link>https://www.theguardian.com/world/item-${index}</link><pubDate>${date}</pubDate></item>`;
-    }).join('')}</channel></rss>`;
-    const parsed = digest.parseRssXml(xml, source, 'full');
-    const dashboard = digest.parseRssXml(xml, source, 'tech');
-    assert.ok(parsed && dashboard);
-    assert.deepEqual(parsed.items, dashboard.items);
-    assert.equal(parsed.items.length, 5);
-    assert.equal(parsed.parsedTotal, 5);
-    assert.equal(parsed.droppedUndated, 0);
-    assert.equal(parsed.droppedFeedCap, 96);
-    const key = rssFeedCacheKey('full', source.url);
-    cache.delete(key);
-    const readPipeline = globalThis.fetch;
-    let publisherReads = 0;
-    globalThis.fetch = async (url, init) => {
-      if (String(url) === source.url) {
-        publisherReads++;
-        return new Response(xml);
-      }
-      if (String(url) === `https://redis.example.test/get/${encodeURIComponent(key)}`) {
-        return Response.json({ result: cache.has(key) ? JSON.stringify(cache.get(key)) : null });
-      }
-      if (String(url) === 'https://redis.example.test/') {
-        const command = JSON.parse(String(init?.body));
-        assert.equal(command[0], 'SET');
-        assert.equal(command[1], key);
-        cache.set(key, JSON.parse(command[2]));
-        return Response.json({ result: 'OK' });
-      }
-      return readPipeline(url, init);
-    };
-    const cold = await fetchAndParseRss(source, 'full', new AbortController().signal);
-    const warm = await fetchAndParseRss(source, 'full', new AbortController().signal);
-    assert.deepEqual(cold.items, parsed.items);
-    assert.deepEqual(warm, cold);
-    assert.equal(publisherReads, 1, 'warm reads must reuse the retained country pool');
-    const { payload } = await request(['CM', 'NE', 'MU']);
-    assert.deepEqual(Object.keys(payload.countries), ['CM', 'NE']);
-    assert.equal(payload.countries.CM.items[0].source, source.name);
-    const rows = selectCountryHeadlines(payload.countries.CM.items, 'CM');
-    assert.equal(briefGroundingGap(rows), 'thin-grounding', 'retention cannot invent an independent publisher');
-  });
 
   it('retains a dated Atom headline when the first five entries have no titles', async () => {
     const source = feed('Guardian Pacific');
@@ -185,25 +136,6 @@ describe('country headlines from existing curated RSS caches', () => {
     assert.deepEqual(payload.countries.CM.items.map(row => row.link), ['https://www.theguardian.com/accepted']);
   });
 
-  it('carries a parsed regional article through the registered RPC into country grounding', async () => {
-    const source = feed('Guardian Pacific');
-    const publishedAt = new Date(Date.now() - 3600_000).toUTCString();
-    const xml = `<rss><channel><item><title>Vanuatu ferry search continues</title><link>https://www.theguardian.com/world/vanuatu-search</link><pubDate>${publishedAt}</pubDate></item></channel></rss>`;
-    const parsed = digest.parseRssXml(xml, source, 'full');
-    assert.ok(parsed);
-    cache.set(rssFeedCacheKey('full', source.url), parsed);
-    const { payload, res } = await request(['vu', 'PW', 'vu']);
-    assert.equal(res.status, 200);
-    assert.equal(payload.state, 'complete');
-    assert.equal(payload.feedCached, payload.feedTotal);
-    assert.deepEqual(Object.keys(payload.countries), ['VU']);
-    const rows = selectCountryHeadlines(payload.countries.VU.items, 'VU');
-    assert.equal(rows[0].source, 'Guardian Pacific');
-    assert.equal(rows[0].publishedAt, new Date(publishedAt).toISOString());
-    assert.equal(briefGroundingGap(rows), 'thin-grounding');
-    assert.ok(commands.some(command => command[1] === rssFeedCacheKey('full', source.url)));
-  });
-
   it('rejects stale, undated, future, malformed, wrong-country and revoked rows', async () => {
     const name = 'Island Times (Palau)';
     const rows = [
@@ -234,43 +166,6 @@ describe('country headlines from existing curated RSS caches', () => {
     assert.deepEqual((await request()).payload.countries, {});
     process.env.NEWS_MAX_AGE_HOURS = 'invalid';
     assert.equal((await request()).payload.countries.PW.items.length, 1);
-  });
-
-  it('reserves room for distinct publishers without counting regional desks twice', async () => {
-    const guardian = Array.from({ length: 5 }, (_, i) => article('Guardian Pacific', { link: `https://www.theguardian.com/palau-${i}`, publishedAt: Date.now() - (i + 1) * 1000 }));
-    put('Guardian Pacific', guardian);
-    put('Guardian World', [article('Guardian World', { link: 'https://www.theguardian.com/palau-world', publishedAt: Date.now() - 10_000 })]);
-    put('Island Times (Palau)', [article('Island Times (Palau)', { publishedAt: Date.now() - 20_000 })]);
-    const { payload } = await request();
-    assert.equal(payload.countries.PW.items.length, 5);
-    assert.deepEqual(payload.countries.PW.items.slice(0, 2).map(row => row.source), ['Guardian Pacific', 'Island Times (Palau)']);
-    assert.equal(briefGroundingGap(selectCountryHeadlines(payload.countries.PW.items, 'PW')), null);
-  });
-
-  it('retains trusted newsroom identity across aggregator feeds and ignores forged origins', async (t) => {
-    const now = Date.now();
-    let clockTicks = 0;
-    t.mock.method(Date, 'now', () => now + clockTicks++ * 1000);
-    const date = new Date(now - 3600_000).toUTCString();
-    // #8398 ingest gate: links must belong to the item's own publisher. The
-    // fixture hosts stand in for the feeds' own publisher domains — the
-    // registered Africa News / Sahel Crisis feeds are Google News searches,
-    // so the country-pool gate drops these (news.google.com is the only
-    // server-known host). Point the XML at feeds whose registered host
-    // matches the link host so the trusted-vs-forged origin behavior under
-    // test survives the gate.
-    for (const name of ['NPR News', 'PBS NewsHour']) {
-      const source = feed(name!);
-      const host = new URL(source.url).hostname;
-      const preceding = `<item><title>Kenya holds talks</title><link>https://${host}/kenya</link><pubDate>${date}</pubDate></item>`.repeat(5);
-      const xml = `<rss><channel>${preceding}<item><title>Mali agrees peace talks</title><source>Reuters</source><link>https://${host}/mali-talks</link><pubDate>${date}</pubDate></item></channel></rss>`;
-      cache.set(rssFeedCacheKey('full', source.url), digest.parseRssXml(xml, source, 'full'));
-    }
-    const { payload } = await request(['ML']);
-    assert.deepEqual(payload.countries.ML.items.map(row => row.source), ['NPR News', 'PBS NewsHour']);
-    assert.equal(briefGroundingGap(selectCountryHeadlines(payload.countries.ML.items, 'ML')), null);
-    put('Guardian Pacific', [article('Guardian Pacific', { originPublisher: 'Reuters', originPublisherTrusted: false })]);
-    assert.equal((await request()).payload.countries.PW.items[0].source, 'Guardian Pacific');
   });
 
   it('rejects aggregator redirects before they can fill the country headline slots', async () => {

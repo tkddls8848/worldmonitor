@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { CII_FORMULA_VERSION } from '../server/worldmonitor/intelligence/v1/_risk-config.ts';
 
 it('current public and translated CII claims use the published formula version', () => {
-  const paths = ['README.md', 'public/home.md', 'public/agent-view.json'];
+  const paths = ['README.md'];
   for (const path of paths) {
     const body = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
     const versions = [...body.matchAll(/\bCII (v\d+)\b/g)].map(match => match[1]);
