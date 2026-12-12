@@ -1,11 +1,5 @@
 #!/usr/bin/env node
 
-// Railway service config (set up manually via Railway dashboard or `railway service`):
-//   - Service name: seed-fire-detections
-//   - Builder: NIXPACKS (root Dockerfile not used for this seed)
-//   - rootDirectory: scripts
-//   - startCommand: node seed-fire-detections.mjs
-//   - Cron schedule: "*/10 * * * *" (every 10min UTC)
 
 import { getRedisCredentials, loadEnvFile, readSeedSnapshot, redisCommand, runSeed, withRetry, writeExtraKey, MAX_PAYLOAD_BYTES } from './_seed-utils.mjs';
 import { buildEnvelope } from './_seed-envelope-source.mjs';

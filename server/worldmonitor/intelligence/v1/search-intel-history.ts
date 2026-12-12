@@ -24,7 +24,7 @@ import {
 /** Server-side default when the request omits `limit`. */
 const DEFAULT_LIMIT = 20;
 
-/** Hard cap — SEARCH_MAX_LIMIT in convex/intelHistory.ts. */
+/** Hard cap on search results. */
 const MAX_LIMIT = 64;
 
 /**
@@ -39,7 +39,7 @@ const MAX_QUERY_LEN = 500;
  * SearchIntelHistory handler.
  *
  * Embeds the caller's query, then ranks the durable history store
- * (convex/intelHistory.ts) against that vector. Pure read: nothing is written
+ * (shared/intel-history-store.mjs) against that vector. Pure read: nothing is written
  * back to Redis, which keeps the route's MCP parity classification clean.
  *
  * Either upstream failing — the embeddings provider or the history store —

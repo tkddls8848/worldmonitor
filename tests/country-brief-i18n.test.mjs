@@ -70,7 +70,6 @@ describe('country brief i18n keys', () => {
   it('uses the locale namespace where severity, trend, and fallback labels are defined', () => {
     const files = [
       'src/app/country-intel.ts',
-      'src/components/CountryBriefPage.ts',
       'src/components/CountryDeepDivePanel.ts',
     ];
 

@@ -34,8 +34,8 @@ export const CROSS_STRAIT_ACTIVITY_ONE_OFF_LOCK_TTL_MS = 480_000;
 export const CROSS_STRAIT_HISTORY_MAX_RECORDS =
   MND_RETENTION_REPORTING_DAYS + REVIEWED_JAPAN_MOD_OBSERVATIONS.length;
 const HISTORY_APPEND_BUDGET_MS = 30_000;
-// Keep this literal inside scripts/: Railway's nixpacks service copies only
-// scripts/, so importing the shared browser/Edge registry would crash at boot.
+// Keep this literal inside scripts/: collectors do not import the shared
+// browser/Edge registry.
 // The production-registration test pins it to BOOTSTRAP_CACHE_KEYS.
 export const CROSS_STRAIT_ACTIVITY_BOOTSTRAP_KEY = 'military:cross-strait-activity-bootstrap:v1';
 export const CROSS_STRAIT_ACTIVITY_BOOTSTRAP_META_KEY = 'seed-meta:military:cross-strait-activity-bootstrap';

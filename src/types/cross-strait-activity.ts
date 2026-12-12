@@ -117,9 +117,8 @@ export interface CrossStraitProxyFailureDetail {
 
 /**
  * Mirrors CROSS_STRAIT_BLOCKED_SOURCE_REASONS in
- * scripts/cross-strait-activity/adapters.mjs. The producer lives under scripts/
- * because Railway's nixpacks service copies only that directory, so this list
- * is a hand-kept mirror rather than an import; the production-registration test
+ * scripts/cross-strait-activity/adapters.mjs. Producers do not import from
+ * src/, so this list is a hand-kept mirror rather than an import; the production-registration test
  * pins the two together, because a producer reason missing here is not a type
  * error — it silently fails the runtime source-health guard and drops the whole
  * snapshot on the client.

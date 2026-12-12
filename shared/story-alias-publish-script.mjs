@@ -10,7 +10,7 @@
 // ARGV: 1=lock token, 2=canonical hash, 3=alias TTL seconds.
 // Returns 1 when the complete cohort was written, 0 when the writer is stale.
 //
-// docker/redis-rest-proxy.mjs carries a byte-identical pinned copy because it
+// scripts/local/redis-rest-proxy.mjs carries a byte-identical pinned copy because it
 // allowlists EVAL scripts by exact text. Keep the two copies in sync.
 export const STORY_ALIAS_PUBLISH_SCRIPT = [
   "if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end",

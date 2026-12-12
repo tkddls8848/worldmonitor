@@ -12,10 +12,8 @@ import { markNoCacheResponse } from '../../../_shared/response-headers';
 // definition that could silently drift on a schema-version bump.
 // (Greptile P2 review on PR #3811.)
 //
-// Shim lives in scripts/ (not server/_shared/) so the Railway workers can
-// resolve it under their nixpacks root_dir=scripts packaging. See
-// scripts/_simulation-queue-constants.mjs header. esbuild inlines it here
-// at Vercel build time.
+// Shim lives in scripts/ (not server/_shared/) because the collectors import
+// it and may not import outside scripts/.
 import {
   SIMULATION_OUTCOME_LATEST_KEY,
   SIMULATION_OUTCOME_BY_RUN_KEY_PREFIX,

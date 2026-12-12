@@ -38,14 +38,9 @@
  * unmapped label is its own family by construction (see publisherFamilyFor).
  *
  * INLINE ON PURPOSE — do not move this table back into a .json.
- * This module is reached by four runtimes: the Railway seeder (nixpacks,
- * rootDirectory=scripts), the Vercel handler bundle via
- * server/worldmonitor/news/v1/list-feed-digest.ts, the Vite browser bundle,
- * and plain `node --test`. The two JSON-import forms are mutually
- * incompatible across them — `with { type: 'json' }` breaks the Vercel
- * bundle, and a bare JSON import throws ERR_IMPORT_ATTRIBUTE_MISSING under
- * Node 22+. shared/ticker-extract.js:20-30 records that burn, and
- * tests/no-json-import-attributes-on-edge-path.test.mjs now enforces it.
+ * This module is reached by collectors, the bundled API handlers, the Vite
+ * browser bundle and plain `node --test`, and the JSON-import forms are not
+ * portable across them (tests/no-json-import-attributes-on-edge-path.test.mjs).
  * A literal is the one form that works everywhere.
  */
 const PUBLISHER_FAMILY_DATA = {

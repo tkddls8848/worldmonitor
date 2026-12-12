@@ -47,7 +47,7 @@ export function normaliseThreatLevel(upstream) {
 
 /** @type {Record<AlertSensitivity, Set<BriefThreatLevel>>} */
 const ALLOWED_LEVELS_BY_SENSITIVITY = {
-  // Matches convex/constants.ts sensitivityValidator: 'all'|'high'|'critical'.
+  // Sensitivity values: 'all'|'high'|'critical'.
   all: new Set(['critical', 'high', 'medium', 'low']),
   high: new Set(['critical', 'high']),
   critical: new Set(['critical']),

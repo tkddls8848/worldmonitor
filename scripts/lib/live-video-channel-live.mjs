@@ -2,8 +2,8 @@
 // its <link rel="canonical"> and its ytInitialPlayerResponse. Shared by the live video audit
 // (scripts/check-live-video-sources.mjs) and the refresh cron, so both mean the same thing by "live".
 //
-// Plain Node on purpose: it imports only Node builtins and scripts/_proxy-utils.cjs, so a Railway
-// seeder packaged from scripts/ alone can import it (tests/scripts-railway-nixpacks-no-escape-import.test.mts).
+// Plain Node on purpose: it imports only Node builtins and scripts/_proxy-utils.cjs, so any
+// seeder under scripts/ can import it.
 //
 // Every result is one of:
 //   { status: 'live', reason: null, videoId, channelId, title, playableInEmbed: true }

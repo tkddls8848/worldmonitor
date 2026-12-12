@@ -20,18 +20,9 @@
 // Since CII v14 the scorer reads only foreignFlights/foreignVessels: own counts follow the
 // operator anywhere in the world, so routine training measured air-force size, not risk.
 //
-// SCHEDULING: like every other scripts/seed-*.mjs, this is a self-contained job run on a
-// schedule by Railway (the cron/job config lives in the Railway dashboard, not the repo).
-// Run cadence ~10 min; the output key TTL (3600s) tolerates a few skipped runs.
-// Self-contained by necessity — scripts/ cannot import from server/ or src/ under the
-// Railway nixpacks packaging. Code shared with the server lives in shared/.
+// Self-contained: scripts/ does not import from server/ or src/. Code shared
+// with the server lives in shared/.
 //
-// Railway service config (set up manually via Railway dashboard or `railway service`):
-//   - Service name: seed-military-cii
-//   - Builder: NIXPACKS (root Dockerfile not used for this seed)
-//   - rootDirectory: scripts
-//   - startCommand: node seed-military-cii.mjs
-//   - Cron schedule: "*/10 * * * *" (every 10min UTC)
 
 import { pathToFileURL } from 'node:url';
 import { personalOrigin } from './lib/classify-digest-request.cjs';

@@ -262,7 +262,7 @@ export async function setCachedJson(key: string, value: unknown, ttlSeconds: num
     // Body-mode (`POST /` with command array) instead of URL-path encoding because
     // `encodeURIComponent(JSON.stringify(value))` for payloads like `news:digest:v1`
     // (~126KB) blows past Node's default ~16KB URL limit on `http.createServer` —
-    // the self-hosted `docker/redis-rest-proxy.mjs` silently drops the request with
+    // a self-hosted Redis REST proxy silently drops the request with
     // ECONNRESET/EPIPE and the key never persists. Pipeline timeout (5s) instead of
     // the 1.5s op timeout because large payloads legitimately need the headroom and
     // this matches the body-mode pattern used by `runRedisPipeline` below.

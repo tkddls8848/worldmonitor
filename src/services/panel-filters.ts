@@ -1,11 +1,9 @@
 /**
  * A tab's per-panel filter choices (#10453, phase 2): the forecast region, the
  * and any later panel choice an analyst makes. They are saved
- * with the tab and travel in a shared team dashboard's `panelFilters`.
+ * with the tab.
  *
- * The bounds mirror convex/lib/teamDashboardLayout.ts (key shape, entry count,
- * value length) so capture never builds something `publish` would refuse. A
- * value is opaque here: the panel that owns the key decides what it means and
+ * A value is opaque here: the panel that owns the key decides what it means and
  * ignores one it does not recognise.
  */
 

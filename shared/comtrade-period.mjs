@@ -8,16 +8,7 @@
 // year-boundary fallback the other two silently lacked, so a fix landing in
 // one did not reach the others.
 //
-// IMPORTANT — DO NOT MOVE THIS FILE OUT OF scripts/. Railway nixpacks services
-// build with `root_dir=scripts` and package only `scripts/` into `/app/`, so a
-// relative import that escapes `scripts/` resolves to a path that does not
-// exist in the container and crashes the worker on startup with
-// ERR_MODULE_NOT_FOUND. See scripts/_simulation-queue-constants.mjs (#3811
-// incident / #3818 hotfix) and the regression test
-// tests/scripts-railway-nixpacks-no-escape-import.test.mts. Vercel-side TS
-// handlers are fine: esbuild inlines this module's contents at build time.
-//
-// Runtime constraint: Web-Platform APIs only (must run on Vercel Edge + Node).
+// Runtime constraint: Web-Platform APIs only.
 
 /**
  * Newest annual period that is reliably final across reporters.

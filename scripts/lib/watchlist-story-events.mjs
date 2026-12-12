@@ -13,10 +13,7 @@
 // the cron is a runtime side-effect script — top-level main() + hard
 // process.exit guards on missing env — so a pure function defined there
 // can't be imported by tests. Same extraction pattern as
-// scripts/lib/brief-compose.mjs et al. Docker: scripts/lib/ is COPY'd
-// recursively by Dockerfile.digest-notifications; shared/ticker-extract.js
-// needs its own COPY line (guarded by
-// tests/dockerfile-digest-notifications-imports.test.mjs).
+// scripts/lib/brief-compose.mjs et al.
 
 import { extractTickers } from '../../shared/ticker-extract.js';
 import { createRequire } from 'node:module';

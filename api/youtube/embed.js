@@ -58,8 +58,7 @@ function sanitizeParentOrigin(raw, fallback) {
   return sanitizeAllowedOrigin(raw, fallback, ALLOWED_PARENT_ORIGINS);
 }
 
-// Constant so its SHA-256 can be listed in the /api/youtube/embed CSP
-// (vercel.json); per-request values reach it through #player-config.
+// Constant so its SHA-256 stays stable; per-request values reach it through #player-config.
 const PLAYER_SCRIPT = `
     // Request unpartitioned cookie access so the YouTube player can use the
     // user's cached YouTube session (bypasses bot-check for signed-in users).

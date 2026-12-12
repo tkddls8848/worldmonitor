@@ -202,7 +202,7 @@ function installHealthPipelineMock(recordCount, {
         meta.poolCounts = Object.fromEntries(Object.entries(config.minPoolCounts)
           .map(([pool, floor]) => [pool, floor + 20]));
       }
-      if (config.requireCoverage || config.requireVulnerabilityCoverage) {
+      if (config.requireVulnerabilityCoverage) {
         meta.coverage = {
           status: 'healthy',
           completedPages: 1,

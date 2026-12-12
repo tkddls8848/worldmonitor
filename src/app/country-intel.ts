@@ -712,10 +712,7 @@ export class CountryIntelManager implements AppModule {
           const sumModelId = BETA_MODE ? 'summarization-beta' : 'summarization';
           if (briefHeadlines.length >= 2 && mlWorker.isAvailable && mlWorker.isModelLoaded(sumModelId)) {
             try {
-              const lang = getCurrentLanguage();
-              const prompt = lang === 'fr'
-                ? `Résumez la situation actuelle en ${country} à partir de ces titres : ${briefHeadlines.slice(0, 8).join('. ')}`
-                : `Summarize the current situation in ${country} based on these headlines: ${briefHeadlines.slice(0, 8).join('. ')}`;
+              const prompt = `Summarize the current situation in ${country} based on these headlines: ${briefHeadlines.slice(0, 8).join('. ')}`;
 
               const [summary] = await mlWorker.summarize([prompt], BETA_MODE ? 'summarization-beta' : undefined);
               if (token !== this.briefRequestToken || this.ctx.countryBriefPage?.getCode() !== code) return;

@@ -14,7 +14,7 @@ import { cacheSuccessfulHistoryRead, validateHistoryScope } from '../../../_shar
 /** Server-side default when the request omits `limit`. */
 const DEFAULT_LIMIT = 50;
 
-/** Hard cap — TIMELINE_MAX_LIMIT in convex/intelHistory.ts. */
+/** Hard cap on timeline rows. */
 const MAX_LIMIT = 200;
 
 /**

@@ -1,20 +1,18 @@
 /**
- * Local SQLite store for the historical intelligence memory (#5694), the
- * personal-mode replacement for convex/intelHistory.ts.
+ * Local SQLite store for the historical intelligence memory (#5694).
  *
  * Seeders append the events they published (scripts/_seed-history.mjs), the
  * three intelligence RPCs read them back chronologically (`timeline`) or by
  * cosine similarity (`search`) through server/_shared/intel-history-client.ts,
  * and an operator can take a poisoned row back with `retract`
- * (scripts/retract-intel-history.mjs). Semantics follow the Convex module:
+ * (scripts/retract-intel-history.mjs). Appends are
  * idempotent on `dedupeKey`, tombstones keep a retracted identity out, every
  * row is stamped with the vector space it was embedded in, and history ages
  * out 180 days after ingest. The retention prune runs inside each append's
  * transaction instead of a daily cron.
  *
  * The public import path is shared/intel-history-store.mjs. The code lives
- * under scripts/ because collectors may not import outside scripts/
- * (tests/scripts-railway-nixpacks-no-escape-import.test.mts); server code
+ * under scripts/ because collectors may not import outside scripts/; server code
  * already imports scripts/lib the same way.
  */
 

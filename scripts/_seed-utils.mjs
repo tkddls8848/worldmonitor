@@ -1456,7 +1456,7 @@ export function redactProxyCredentials(text) {
 }
 
 // curl-based fetch; throws on non-2xx. Returns response body as string.
-// NOTE: requires curl binary — available in Dockerfile.relay (apk add curl) and Railway.
+// NOTE: requires the curl binary on PATH.
 // Prefer httpsProxyFetchJson (pure Node.js) when possible; use curlFetch when curl-specific
 // features are needed (e.g. --compressed, -L redirect following with proxy).
 //

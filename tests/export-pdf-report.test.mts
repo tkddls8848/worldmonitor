@@ -2,9 +2,8 @@
  * U5 (plan 2026-07-25-001) — PDF data report (KTD7).
  *
  * The report renders RAW feed strings (news titles, source names) rather than
- * already-rendered DOM, so two obligations the cloned print pattern
- * (src/components/CountryBriefPage.ts:753-791) does not carry are asserted
- * here: every interpolated value is escaped, and the LLM-annotation stripper
+ * already-rendered DOM, so two obligations a plain print does not carry are
+ * asserted here: every interpolated value is escaped, and the LLM-annotation stripper
  * runs inside the builder. The print routine takes an injected document so the
  * failure paths — null iframe document, print() throw — are provable without a
  * DOM; the source pattern fails silently and ours must not.

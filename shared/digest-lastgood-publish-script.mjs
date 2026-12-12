@@ -9,9 +9,9 @@
 // tests/digest-lastgood-script.test.mjs EXECUTES this text in a Lua VM — a
 // behavioural change here fails there, not just a byte-parity check.
 //
-// A second consumer holds a byte-identical copy: docker/redis-rest-proxy.mjs
-// allowlists EVAL for exactly this script (its image bundles only its own
-// file, so it cannot import this module). tests/digest-lastgood.test.mts pins
+// A second consumer holds a byte-identical copy: scripts/local/redis-rest-proxy.mjs
+// allowlists EVAL for exactly this script (it is a standalone
+// file and does not import this module). tests/digest-lastgood.test.mts pins
 // the two copies equal — edit both or that test goes red.
 //
 // The script reads the revocation set and measures BOTH bodies inside this

@@ -17,9 +17,7 @@
  * scan, so the modifiers that carry colour are listed explicitly from their
  * TypeScript unions.
  *
- * Accent borders must be logical (`border-inline-start`). rtl-overrides.css
- * loads before panels.css, so a physical `border-left` here wins over the
- * `[dir="rtl"]` rule at equal specificity and pins the accent to the wrong side.
+ * Accent borders are logical (`border-inline-start`).
  * An inline `style="border-left: …"` beats every sheet, so templates pass the
  * colour as a custom property instead.
  */
@@ -101,7 +99,7 @@ describe('audit panels style every class they emit', () => {
     const physical = scoped
       .filter((rule) => /(^|[;\s])border-(left|right)[\w-]*\s*:/.test(rule.body))
       .map((rule) => rule.selectors.join(', '));
-    assert.deepEqual(physical, [], 'use border-inline-start/end so [dir="rtl"] flips the accent');
+    assert.deepEqual(physical, [], 'use border-inline-start/end for accent borders');
   });
 
   it('keeps physical sides out of inline style attributes', () => {

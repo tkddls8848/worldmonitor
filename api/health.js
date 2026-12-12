@@ -3601,9 +3601,6 @@ function readSeedMeta(seedCfg, keyMetaValues, keyMetaErrors, now) {
         ...sourceAbsentCoverageField(meta.coverage.sourceAbsentCountries),
       }
     : null;
-  const coverageCompletionRatioUsable = Number.isFinite(meta?.coverage?.completionRatio)
-    && meta.coverage.completionRatio >= 0
-    && meta.coverage.completionRatio <= 1;
 
   let synthesisFailure = null;
   if (seedCfg.synthesisFailure) {
@@ -3680,7 +3677,6 @@ function readSeedMeta(seedCfg, keyMetaValues, keyMetaErrors, now) {
     contentFreshness,
     decisionGroups,
     coverage,
-    coverageCompletionRatioUsable,
     errorCode,
     sourceFailure,
     synthesisFailure,
@@ -3796,7 +3792,6 @@ function classifyKey(name, redisKey, opts, ctx) {
     contentFreshness,
     decisionGroups,
     coverage,
-    coverageCompletionRatioUsable,
     errorCode,
     sourceFailure,
     synthesisFailure,
@@ -3978,22 +3973,12 @@ function classifyKey(name, redisKey, opts, ctx) {
   // diagnostics fail closed: without all configured counts health cannot prove
   // that every category consumer has data.
   else if (hasPoolCoverageShortfall(poolCounts, seedCfg?.minPoolCounts)) status = 'COVERAGE_PARTIAL';
-  // Success-rate threshold: when the producer writes coverage.completionRatio
-  // (for example), flag COVERAGE_DEGRADED if the ratio
-  // falls below minSuccessRate. Fires after COVERAGE_PARTIAL so record-count
-  // shortfalls take precedence.
-  else if (seedCfg?.requireCoverage && !coverage) status = 'COVERAGE_DEGRADED';
   // Per-entity content freshness (#6060). Fails closed BEFORE the staleness
   // verdict is read: a check that declares requireContentFreshness but whose
   // producer wrote no usable block cannot prove anything about its content,
   // and "cannot prove" must never resolve to OK — that is exactly the
   // fresh-transport/complete-cardinality mask this branch exists to remove.
   else if (seedCfg?.requireContentFreshness && !contentFreshness?.usable && !contentFreshnessPending) status = 'COVERAGE_DEGRADED';
-  else if (
-    seedCfg?.minSuccessRate != null
-    && coverage
-    && (coverage.completionRatio < seedCfg.minSuccessRate || coverage.status === 'degraded')
-  ) status = 'COVERAGE_DEGRADED';
   else if (
     coverage
     // The producer owns the market completion floor. A failed retailer can be
@@ -4091,7 +4076,7 @@ function classifyKey(name, redisKey, opts, ctx) {
   // comfortable readings too, not only the thin ones.
   if (poolMargins) entry.poolCoverageMargin = poolMargins;
   if (seedCfg?.poolCountMargin != null) entry.poolCountMargin = seedCfg.poolCountMargin;
-  if (coverage || seedCfg?.requireCoverage) entry.coverage = coverage;
+  if (coverage) entry.coverage = coverage;
   // Emitted whenever the producer recorded a cause, not only when the fault
   // verdict WON. When a missing data key outranks the fault (#6263) the status
   // becomes EMPTY, and gating the code on SEED_ERROR would trade the operator's
@@ -4191,8 +4176,6 @@ function classifyKey(name, redisKey, opts, ctx) {
         && Object.keys(seedCfg.requireVulnerabilityCoverage)
           .every((field) => Number.isFinite(coverage[field]))))
       && (!seedCfg?.minPoolCounts || poolCounts !== null)
-      && (!seedCfg?.requireCoverage || coverage !== null)
-      && (!coverage || seedCfg?.minSuccessRate == null || coverageCompletionRatioUsable)
       && (!seedCfg?.requireContentFreshness || contentFreshness?.usable || contentFreshnessPending)
       && (!contentAge || (Number.isFinite(contentAge.newestItemAt) && contentAge.newestItemAt <= now
         && Number.isFinite(contentAge.contentAgeMin) && contentAge.contentAgeMin >= 0))

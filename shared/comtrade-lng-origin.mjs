@@ -11,8 +11,7 @@
 //   - current flows: the latest CURRENT_FLOWS_WINDOW.months monthly
 //     observations, none before CURRENT_FLOWS_WINDOW.earliestMonth.
 //
-// Lives in shared/ because the seeder ships as a nixpacks-root-scripts
-// service (#3811); it reads the shared mirror of the crisis dates.
+// Lives in shared/ because collectors may not import from server/; it reads the shared mirror of the crisis dates.
 import { CURRENT_FLOWS_WINDOW, PRE_CRISIS_WINDOW } from './hormuz-crisis.js';
 import { ComtradeResponseError } from './comtrade-bilateral.mjs';
 

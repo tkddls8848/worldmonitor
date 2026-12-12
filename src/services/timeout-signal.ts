@@ -14,14 +14,6 @@
  * `handled: false` and took the React render down with it. Inside an `async`
  * function an enclosing `try` does catch it, so the other call sites degraded
  * silently instead (an entitlement poll that could never succeed).
- *
- * MIRROR PAIR: `src/services/timeout-signal.ts` and
- * `pro-test/src/services/timeout-signal.ts` MUST stay byte-identical. Each
- * root's `checkout-transport.ts` imports it as `./timeout-signal`, and that
- * specifier only resolves in both bundles if the helper sits at the same
- * relative path under each root. `tests/marketing-mirror-parity.test.mts`
- * enforces it; drift is quiet, because the import still resolves while one
- * bundle loses its fallback.
  */
 export function createTimeoutSignal(ms: number): AbortSignal {
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {

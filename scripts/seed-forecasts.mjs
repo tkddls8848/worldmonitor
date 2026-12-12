@@ -36,11 +36,7 @@ import { GPS_ZONE_MAX_UNCERTAIN_HEXES, GPS_ZONE_MIN_HEXES, GPS_ZONE_PERSISTENCE_
 // 003-feat-simulation-trigger-and-runid-filter-plan.md D4.
 //
 // IMPORT PATH NOTE: the shim lives in scripts/ — NOT server/_shared/ —
-// because the Railway services that run this seeder (seed-forecasts,
-// simulation-worker, deep-forecast-worker) use nixpacks with
-// root_dir=scripts and only package scripts/ contents into /app/.
-// Any `../server/_shared/...` import escapes /app/ at runtime and
-// crashes with ERR_MODULE_NOT_FOUND. See #3811 incident logs.
+// because collectors may not import outside scripts/.
 import {
   SIMULATION_TASK_KEY_PREFIX,
   SIMULATION_TASK_QUEUE_KEY,

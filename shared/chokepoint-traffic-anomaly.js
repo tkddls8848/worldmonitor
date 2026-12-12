@@ -3,13 +3,10 @@
  * the traffic-anomaly signal and the official-count summary.
  *
  * Lives in `shared/` rather than beside the other scoring helpers in
- * `server/worldmonitor/supply-chain/v1/_scoring.mjs` because the AIS relay
- * needs it too, and the relay image copies `shared/` but not `server/`
- * (see Dockerfile.relay). The relay previously carried a hand-maintained copy
- * kept honest by a source-comparison test; one module removes both.
+ * `server/worldmonitor/supply-chain/v1/_scoring.mjs` because collectors need it
+ * too and may not import from `server/`.
  *
- * ESM, loaded from the CJS relay via `require()` (Node >= 22.12 require(esm);
- * the relay image is node:24).
+ * ESM, loadable from CJS via `require()` (Node >= 22.12 require(esm)).
  */
 
 /**

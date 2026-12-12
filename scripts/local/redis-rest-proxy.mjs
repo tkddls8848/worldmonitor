@@ -33,7 +33,7 @@ if (!/^[\x21-\x7e]+$/.test(TOKEN)) {
 
 // Redact userinfo before a connection string ever reaches stdout — REDIS_URL
 // carries the Redis password (SRH_CONNECTION_STRING: redis://:<password>@host:port)
-// and docker logs are readable by anyone with docker/compose access.
+// and logs outlive the process.
 function maskRedisUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);
@@ -973,8 +973,7 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         // addCommand, not sendCommand: sendCommand is a method on the node-redis
-        // CLIENT, and the v4 transaction chain (redis@4, per
-        // docker/Dockerfile.redis-rest) queues raw commands with addCommand. The
+        // CLIENT, and the v4 transaction chain (redis@4) queues raw commands with addCommand. The
         // wrong one made every /multi-exec fail, so both seeders that publish
         // exclusively through it — seed-fred-rates, seed-bis-extended — never
         // wrote a key on a self-hosted install (#8265).

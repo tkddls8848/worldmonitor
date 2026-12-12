@@ -131,278 +131,8 @@ function zeroCountryBriefSignals() {
   };
 }
 
-type CountryBriefHarnessOptions = {
-  premiumAccess?: boolean;
-  exportGateLocked?: boolean;
-  availableExportFormats?: Array<'csv' | 'json' | 'pdf'>;
-};
-
-async function loadCountryBriefPage(options: CountryBriefHarnessOptions = {}) {
-  const premiumAccess = options.premiumAccess === true;
-  const exportGateLocked = options.exportGateLocked === true;
-  const availableExportFormats = options.availableExportFormats ?? ['csv', 'json', 'pdf'];
-  const tempDir = mkdtempSync(join(tmpdir(), 'wm-country-brief-page-'));
-  const outfile = join(tempDir, 'CountryBriefPage.bundle.mjs');
-  const entry = resolve(process.cwd(), 'src/components/CountryBriefPage.ts');
-
-  const stubModules = new Map([
-    ['sanitize-stub', `
-      export function escapeHtml(value) { return String(value ?? ''); }
-      export function sanitizeUrl(value) { return value ?? ''; }
-    `],
-    ['intel-brief-stub', `
-      export function formatIntelBrief(value) { return value; }
-      // Echoes its input so a test can see which evidence and class the page passed.
-      export function renderBriefEvidenceFooter(evidence, options) {
-        if (!Array.isArray(evidence) || evidence.length === 0) return '';
-        const rows = evidence.map((item) => item.id + '=' + item.label + ': ' + item.value).join('|');
-        return '<details data-evidence-footer="' + (options?.className ?? '') + '">' + rows + '</details>';
-      }
-    `],
-    ['i18n-stub', `
-      export function t(key, params) {
-        if (params && typeof params.count === 'number') return key + ':' + params.count;
-        return key;
-      }
-    `],
-    ['utils-stub', `
-      export function getCSSColor() { return '#44ff88'; }
-      export function showToast(message) {
-        globalThis.__wmCountryBriefPageTestState.toasts.push(message);
-      }
-    `],
-    ['related-assets-stub', `
-      export function getNearbyInfrastructure() { return []; }
-      export function haversineDistanceKm() { return 0; }
-    `],
-    ['ports-stub', `export const PORTS = [];`],
-    ['export-stub', `
-      const state = globalThis.__wmCountryBriefPageTestState;
-      export function exportCountryBriefJSON(data) { state.jsonExports.push(data); }
-      export function exportCountryBriefCSV(data) { state.csvExports.push(data); }
-      export function exportCountryEvidenceMarkdown(data) { state.evidenceExports.push(data); }
-      export function countryEvidenceMarkdownArtifact(data) { return { filename: 'fixture.md', mimeType: 'text/markdown;charset=utf-8', content: JSON.stringify(data) }; }
-    `],
-    ['country-geometry-stub', `export const ME_STRIKE_BOUNDS = {};`],
-    ['country-flag-stub', `export function toFlagEmoji(code, fallback = ':world:') { return code ? ':' + code + ':' : fallback; }`],
-    ['dom-utils-stub', `
-      function setAttributes(el, attrText) {
-        for (const match of attrText.matchAll(/([A-Za-z0-9_-]+)="([^"]*)"/g)) {
-          el.setAttribute(match[1], match[2]);
-        }
-      }
-
-      function textFromHtml(html) {
-        return String(html ?? '').replace(/<[^>]+>/g, '').trim();
-      }
-
-      function materializeCountryBriefExportControls(root, html) {
-        if (!String(html).includes('cb-export-option')) return;
-        const page = document.createElement('div');
-        page.className = 'country-brief-page';
-        const trigger = document.createElement('button');
-        trigger.className = 'cb-export-btn';
-        const menu = document.createElement('div');
-        menu.className = 'cb-export-menu hidden';
-        for (const match of String(html).matchAll(/<button\\s+([^>]*class="[^"]*cb-export-option[^"]*"[^>]*)>([\\s\\S]*?)<\\/button>/g)) {
-          const button = document.createElement('button');
-          setAttributes(button, match[1]);
-          button.textContent = textFromHtml(match[2]);
-          menu.appendChild(button);
-        }
-        page.appendChild(trigger);
-        page.appendChild(menu);
-        // updateBrief writes into this section, so give it a real node.
-        if (String(html).includes('class="cb-brief-content"')) {
-          const briefContent = document.createElement('div');
-          briefContent.className = 'cb-brief-content';
-          page.appendChild(briefContent);
-        }
-        root.appendChild(page);
-      }
-
-      export function trustedHtml(value) { return String(value ?? ''); }
-
-      export function setTrustedHtml(el, value) {
-        const html = String(value ?? '');
-        el.innerHTML = html;
-        materializeCountryBriefExportControls(el, html);
-      }
-    `],
-    ['gates-export-stub', `
-      export function evaluateExportGate() {
-        return ${exportGateLocked
-          ? `{ locked: true, reason: 'free_tier' }`
-          : '{ locked: false, pendingActivation: false }'};
-      }
-      export function evaluateAvailableExportFormats() {
-        return ${JSON.stringify(availableExportFormats)};
-      }
-      export function exportLockToGateReason(reason) { return reason; }
-    `],
-    ['export-gate-stub', `export function primeExportGateActivation() { return Promise.resolve(false); }`],
-    ['export-gate-control-stub', `
-      export function exportGateCopy(reason) {
-        return { icon: '', desc: 'export-gate-locked:' + reason, cta: '' };
-      }
-    `],
-  ]);
-
-  stubModules.set('atlas-detail-stub', `
-    export class PipelineStatusPanel {
-      constructor() { throw new Error('Hosted Atlas details require the compiled iframe fixture'); }
-    }
-    export { PipelineStatusPanel as StorageFacilityMapPanel, PipelineStatusPanel as FuelShortagePanel };
-  `);
-
-  const aliasMap = new Map([
-    ['./PipelineStatusPanel', 'atlas-detail-stub'],
-    ['./StorageFacilityMapPanel', 'atlas-detail-stub'],
-    ['./FuelShortagePanel', 'atlas-detail-stub'],
-    ['@/utils/sanitize', 'sanitize-stub'],
-    ['@/utils/format-intel-brief', 'intel-brief-stub'],
-    ['@/services/i18n', 'i18n-stub'],
-    ['@/utils', 'utils-stub'],
-    ['@/services/related-assets', 'related-assets-stub'],
-    ['@/config/ports', 'ports-stub'],
-    ['@/utils/export', 'export-stub'],
-    ['@/services/country-geometry', 'country-geometry-stub'],
-    ['@/utils/country-flag', 'country-flag-stub'],
-    ['@/utils/dom-utils', 'dom-utils-stub'],
-    ['@/services/gates/export', 'gates-export-stub'],
-    ['@/services/gates/export-resolver', 'export-gate-stub'],
-    ['@/components/ExportGateControl', 'export-gate-control-stub'],
-  ]);
-
-  const plugin = {
-    name: 'country-brief-page-test-stubs',
-    setup(buildApi: any) {
-      buildApi.onResolve({ filter: /.*/ }, (args: any) => {
-        const target = aliasMap.get(args.path);
-        return target ? { path: target, namespace: 'stub' } : null;
-      });
-      buildApi.onLoad({ filter: /.*/, namespace: 'stub' }, (args: any) => ({
-        contents: stubModules.get(args.path),
-        loader: 'js',
-      }));
-    },
-  };
-
-  const result = await build({
-    entryPoints: [entry],
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: 'es2020',
-    write: false,
-    plugins: [plugin],
-  });
-
-  writeFileSync(outfile, result.outputFiles[0].text, 'utf8');
-  const mod = await import(`${pathToFileURL(outfile).href}?t=${Date.now()}`);
-  return {
-    CountryBriefPage: mod.CountryBriefPage,
-    cleanupBundle() {
-      rmSync(tempDir, { recursive: true, force: true });
-    },
-  };
-}
-
-async function createCountryBriefPageHarness(options: CountryBriefHarnessOptions = {}) {
-  const originalGlobals = {
-    document: snapshotGlobal('document'),
-    window: snapshotGlobal('window'),
-    localStorage: snapshotGlobal('localStorage'),
-    requestAnimationFrame: snapshotGlobal('requestAnimationFrame'),
-    cancelAnimationFrame: snapshotGlobal('cancelAnimationFrame'),
-    navigator: snapshotGlobal('navigator'),
-    HTMLElement: snapshotGlobal('HTMLElement'),
-    HTMLButtonElement: snapshotGlobal('HTMLButtonElement'),
-  };
-  const browserEnvironment = createBrowserEnvironment();
-  const state = {
-    evidenceExports: [] as Array<Record<string, unknown>>,
-    jsonExports: [] as Array<Record<string, unknown>>,
-    csvExports: [] as Array<Record<string, unknown>>,
-    gateHits: [] as string[],
-    toasts: [] as string[],
-  };
-
-  defineGlobal('document', browserEnvironment.document);
-  defineGlobal('window', browserEnvironment.window);
-  defineGlobal('localStorage', browserEnvironment.localStorage);
-  defineGlobal('requestAnimationFrame', browserEnvironment.requestAnimationFrame);
-  defineGlobal('cancelAnimationFrame', browserEnvironment.cancelAnimationFrame);
-  defineGlobal('navigator', browserEnvironment.window.navigator);
-  defineGlobal('HTMLElement', browserEnvironment.HTMLElement);
-  defineGlobal('HTMLButtonElement', browserEnvironment.HTMLButtonElement);
-  defineGlobal('__wmCountryBriefPageTestState', state);
-
-  let CountryBriefPage;
-  let cleanupBundle: (() => void) | undefined;
-  try {
-    ({ CountryBriefPage, cleanupBundle } = await loadCountryBriefPage(options));
-  } catch (error) {
-    delete (globalThis as Record<string, unknown>).__wmCountryBriefPageTestState;
-    restoreGlobal('document', originalGlobals.document);
-    restoreGlobal('window', originalGlobals.window);
-    restoreGlobal('localStorage', originalGlobals.localStorage);
-    restoreGlobal('requestAnimationFrame', originalGlobals.requestAnimationFrame);
-    restoreGlobal('cancelAnimationFrame', originalGlobals.cancelAnimationFrame);
-    restoreGlobal('navigator', originalGlobals.navigator);
-    restoreGlobal('HTMLElement', originalGlobals.HTMLElement);
-    restoreGlobal('HTMLButtonElement', originalGlobals.HTMLButtonElement);
-    throw error;
-  }
-
-  function cleanup() {
-    cleanupBundle?.();
-    delete (globalThis as Record<string, unknown>).__wmCountryBriefPageTestState;
-    restoreGlobal('document', originalGlobals.document);
-    restoreGlobal('window', originalGlobals.window);
-    restoreGlobal('localStorage', originalGlobals.localStorage);
-    restoreGlobal('requestAnimationFrame', originalGlobals.requestAnimationFrame);
-    restoreGlobal('cancelAnimationFrame', originalGlobals.cancelAnimationFrame);
-    restoreGlobal('navigator', originalGlobals.navigator);
-    restoreGlobal('HTMLElement', originalGlobals.HTMLElement);
-    restoreGlobal('HTMLButtonElement', originalGlobals.HTMLButtonElement);
-  }
-
-  return {
-    createPage() {
-      return new CountryBriefPage();
-    },
-    document: browserEnvironment.document,
-    getOverlay() {
-      return browserEnvironment.document.querySelector('.country-brief-overlay') as HTMLElement | null;
-    },
-    getEvidenceExports() {
-      return state.evidenceExports;
-    },
-    getJsonExports() {
-      return state.jsonExports;
-    },
-    getCsvExports() {
-      return state.csvExports;
-    },
-    getGateHits() {
-      return state.gateHits;
-    },
-    getToasts() {
-      return state.toasts;
-    },
-    cleanup,
-  };
-}
-
-function dispatchDelegatedClick(delegateRoot: HTMLElement, target: HTMLElement): void {
-  const event = new Event('click', { bubbles: true, cancelable: true });
-  Object.defineProperty(event, 'target', { value: target });
-  delegateRoot.dispatchEvent(event);
-}
-
 describe('country evidence bundle export', () => {
-  for (const [component, methodName] of [['CountryDeepDivePanel', 'exportEvidenceBundle'], ['CountryBriefPage', 'exportBrief']]) {
+  for (const [component, methodName] of [['CountryDeepDivePanel', 'exportEvidenceBundle']] as const) {
     for (const state of [
       { name: 'no loaded brief', brief: null, original: null, cached: null },
       { name: 'loaded brief with absent original clock', brief: 'Controlled assessment', original: undefined, cached: true },
@@ -425,16 +155,12 @@ describe('country evidence bundle export', () => {
         class ExportDate extends Date {
           constructor(value?: string | number) { super(value ?? exportClock); }
         }
-        let legacyArtifact: ReturnType<ExportUtils['countryEvidenceMarkdownArtifact']> | undefined;
         const compiled = ts.transpileModule(`class ActualExportCaller { ${method.getText(ast)} }; ActualExportCaller.prototype.${methodName};`, {
           compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
         }).outputText;
         const invoke = runInNewContext(compiled, {
           Date: ExportDate,
           countryEvidenceMarkdownArtifact: exports.countryEvidenceMarkdownArtifact,
-          exportCountryEvidenceMarkdown: (input: Parameters<ExportUtils['countryEvidenceMarkdownArtifact']>[0]) => {
-            legacyArtifact = exports.countryEvidenceMarkdownArtifact(input);
-          },
         });
         const snapshot = {
           currentName: 'Canada', currentCode: 'CA', currentBrief: state.brief,
@@ -444,8 +170,7 @@ describe('country evidence bundle export', () => {
           downloadText: async (artifact: ReturnType<ExportUtils['countryEvidenceMarkdownArtifact']>) => artifact,
         };
         const before = JSON.stringify(snapshot);
-        const returned = await invoke.call(snapshot, component === 'CountryBriefPage' ? 'evidence-md' : new AbortController().signal);
-        const artifact = component === 'CountryBriefPage' ? legacyArtifact : returned;
+        const artifact = await invoke.call(snapshot, new AbortController().signal);
         assert.ok(artifact);
         assert.equal(JSON.stringify(snapshot), before);
         assert.ok(artifact.content.includes(`Bundle generated at: ${exportClock}`));
@@ -722,18 +447,7 @@ describe('country evidence bundle export', () => {
   });
 
   it('wires country brief export surfaces to the evidence Markdown exporter', () => {
-    const legacySource = readFileSync(resolve(process.cwd(), 'src/components/CountryBriefPage.ts'), 'utf8');
     const dossierSource = readFileSync(resolve(process.cwd(), 'src/components/CountryDeepDivePanel.ts'), 'utf8');
-
-    assert.match(legacySource, /exportCountryEvidenceMarkdown/);
-    assert.match(legacySource, /data-format="evidence-md"/);
-    // Every export format is open: json/csv and evidence-md go straight to exportBrief.
-    assert.match(legacySource, /format === 'json' \|\| format === 'csv'\) \{\n\s+this\.exportBrief\(format\);/);
-    assert.match(legacySource, /else if \(format === 'evidence-md'\) \{\n\s+this\.exportBrief\(format\);/);
-    assert.match(legacySource, /if \(format === 'evidence-md'\) exportCountryEvidenceMarkdown\(data\)/);
-    assert.match(legacySource, /data-format="json"/);
-    assert.match(legacySource, /data-format="csv"/);
-    assert.doesNotMatch(legacySource, /trackGateHit\('evidence-export'\)/);
 
     assert.match(dossierSource, /countryEvidenceMarkdownArtifact/);
     assert.match(dossierSource, /cdp-evidence-export-btn/);
@@ -760,54 +474,6 @@ describe('country evidence bundle export', () => {
       settle({ state: 'host-accepted' }); await new Promise(resolve => setImmediate(resolve));
       assert.deepEqual(harness.getToasts(), []);
     } finally { harness.cleanup(); }
-  });
-
-  it('renders the World Monitor data footer from the brief evidence', async () => {
-    const harness = await createCountryBriefPageHarness({ premiumAccess: true });
-    try {
-      const page = harness.createPage();
-      page.show('France', 'FR', null, zeroCountryBriefSignals());
-      page.updateBrief({
-        code: 'FR',
-        brief: 'SITUATION NOW\nFiscal space scores 28 of 100. [E2]',
-        generatedAt: '2026-06-10T11:55:00.000Z',
-        evidence: [
-          { id: 'E2', kind: 'resilience', label: 'Fiscal space', value: '28/100', asOf: '2026-06-01', url: 'https://www.worldmonitor.app/country/FR' },
-        ],
-      });
-
-      const section = harness.getOverlay()?.querySelector('.cb-brief-content') as HTMLElement | null;
-      assert.ok(section, 'expected brief section');
-      const html = section.innerHTML;
-      assert.match(html, /data-evidence-footer="cb-brief-sources cb-brief-evidence"/);
-      assert.match(html, /E2=Fiscal space: 28\/100/);
-      assert.ok(
-        html.indexOf('data-evidence-footer') > html.indexOf('cb-brief-text'),
-        'evidence footer renders after the brief text',
-      );
-    } finally {
-      harness.cleanup();
-    }
-  });
-
-  it('allows country brief JSON/CSV export when the data-export gate is open', async () => {
-    const harness = await createCountryBriefPageHarness({ premiumAccess: false, exportGateLocked: false });
-    try {
-      const page = harness.createPage();
-      page.show('France', 'FR', null, zeroCountryBriefSignals());
-
-      const overlay = harness.getOverlay();
-      assert.ok(overlay, 'expected country brief overlay');
-      const jsonButton = overlay.querySelector('[data-format="json"]') as HTMLElement | null;
-      assert.ok(jsonButton, 'expected json export option');
-      dispatchDelegatedClick(overlay, jsonButton);
-
-      assert.equal(harness.getJsonExports().length, 1);
-      assert.deepEqual(harness.getGateHits(), []);
-      assert.deepEqual(harness.getToasts(), []);
-    } finally {
-      harness.cleanup();
-    }
   });
 
   it('passes the active dossier context to the evidence exporter for Pro users when clicked', async () => {
@@ -895,7 +561,7 @@ describe('country evidence bundle export', () => {
 
 
 describe('CSV spreadsheet safety', () => {
-  it('neutralizes formula text in dashboard and country brief downloads', async () => {
+  it('neutralizes formula text in dashboard downloads', async () => {
     const exports = await loadExportUtils();
     const originalDocument = snapshotGlobal('document');
     const originalCreate = URL.createObjectURL;
@@ -918,12 +584,6 @@ describe('CSV spreadsheet safety', () => {
       for (const value of payloads) assert.ok(dashboard.includes(`"'${value.replace(/"/g, '""')}"`));
       assert.ok(dashboard.includes('"ordinary, ""quoted"""'));
       assert.ok(dashboard.includes('"https://example.com/?a=1&b=2"'));
-      exports.exportCountryBriefCSV({ country: 'Test', code: 'TS', generatedAt: 'now', brief: '=1+1', signals: { change: -3, count: 0, missing: null } });
-      const brief = await blobs[1]!.text();
-      assert.ok(brief.includes('"\'=1+1"'));
-      assert.ok(brief.includes('"change","-3"'));
-      assert.ok(brief.includes('"count","0"'));
-      assert.ok(brief.includes('"missing","null"'));
     } finally {
       restoreGlobal('document', originalDocument);
       URL.createObjectURL = originalCreate;

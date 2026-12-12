@@ -25,10 +25,8 @@
  * BOTH the success and the failure path, separate from the seeder's own
  * seed-meta (which must keep reflecting canonical publication only).
  *
- * Boundary rules: `scripts/**` ships to Railway via nixpacks with
- * `root_dir=scripts`, so this file may only import from within
- * `scripts/`, `node:*`, and bare packages in package.json.
- * See tests/scripts-railway-nixpacks-no-escape-import.test.mts.
+ * Boundary rules: this file may only import from within `scripts/`,
+ * `node:*`, and bare packages in package.json.
  */
 
 import { embedBatch, normalizeForEmbedding } from './lib/brief-embedding.mjs';

@@ -1,5 +1,4 @@
 // App-serving hosts only; sibling vendor hosts do not inherit browser trust.
-// Keep aligned with convex/payments/returnUrlOrigin.ts and CORS parity tests.
 const APP_ORIGIN_PATTERN = /^https:\/\/(?:(?:www|app|api|finance|commodity|energy)\.)?worldmonitor\.app$/;
 const MAX_ORIGIN_BYTES = 300;
 const ORIGIN_ENCODER = new TextEncoder();
@@ -56,7 +55,7 @@ const EXPOSED_HEADERS = [
   // body to tell a retryable verification blip from a terminal lapse (#5622).
   'X-Billing-Verification',
   // IETF RateLimit fields (draft-ietf-httpapi-ratelimit-headers): RateLimit-Policy
-  // + RateLimit-Limit are advertised on every API response (vercel.json); the
+  // + RateLimit-Limit are advertised on every API response; the
   // combined RateLimit member and RateLimit-Remaining/Reset appear on a 429.
   // Exposed so browser-context agents can read them cross-origin and self-throttle.
   'RateLimit',

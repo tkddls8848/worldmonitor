@@ -26,13 +26,7 @@ import jmespath from 'jmespath';
  * `REST_ATTRIBUTION_EXPRESSIONS`).
  *
  * It lives in `shared/`, not `server/_shared/`, because `shared/` is the only
- * directory reachable from every surface that needs the policy. `api/mcp/`
- * could import `server/_shared/` — 13 of its modules already do — but the
- * Railway seeder images build with `root_dir=scripts` and package only
- * `scripts/` and `shared/`, so a relative import that escapes into `server/`
- * is `ERR_MODULE_NOT_FOUND` at runtime there (see the rule stated at length in
- * `scripts/_simulation-queue-constants.mjs` and pinned by
- * `tests/scripts-railway-nixpacks-no-escape-import.test.mts`). A licence
+ * directory reachable from every surface that needs the policy. A licence
  * policy is exactly the kind of thing a seeder or a plain-node check will want
  * to read, so it goes where all three can load it.
  */

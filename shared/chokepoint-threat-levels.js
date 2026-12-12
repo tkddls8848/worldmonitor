@@ -1,9 +1,7 @@
 /**
  * Geopolitical threat level per canonical chokepoint.
  *
- * Lives in `shared/` because the AIS relay needs it and the relay image copies
- * `shared/` but not `server/` (see Dockerfile.relay). The relay previously
- * carried a hand-maintained copy of this table.
+ * Lives in `shared/` so collectors and the server share one table.
  *
  * `CHOKEPOINTS` in server/worldmonitor/supply-chain/v1/get-chokepoint-status.ts
  * still declares the same levels alongside their prose descriptions; the two

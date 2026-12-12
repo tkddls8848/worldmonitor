@@ -1,11 +1,5 @@
 #!/usr/bin/env node
 
-// Railway service config (set up manually via Railway dashboard or `railway service`):
-//   - Service name: seed-earthquakes
-//   - Builder: NIXPACKS (root Dockerfile not used for this seed)
-//   - rootDirectory: scripts
-//   - startCommand: node seed-earthquakes.mjs
-//   - Cron schedule: "*/5 * * * *" (every 5min UTC)
 
 import {
   loadEnvFile, CHROME_UA, httpRetryError, readSeedSnapshot, resolveProxyForConnect, runSeed, writeExtraKey,

@@ -49,9 +49,7 @@ function hostnameOf(url: string): string {
  * the Vite sebuf plugin serves those routes same-origin anyway.
  *
  * Deliberately narrow. A loopback base stays honoured, so pointing dev at a
- * local API on another port still works. Deployed and self-hosted pages are
- * untouched — and the self-hosted image proxies /api/ server-side
- * (docker/nginx.conf.template).
+ * local API on another port still works.
  */
 function suppressesRemoteBase(configuredBaseUrl: string): boolean {
   if (typeof window === 'undefined') return false;

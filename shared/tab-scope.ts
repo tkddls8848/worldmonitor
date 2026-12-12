@@ -2,7 +2,7 @@
  * Focus scope for a dashboard tab (#10453): the countries a tab watches, whether
  * to widen to their neighbours, and an optional calendar window (for a trip).
  *
- * Pure code with no Intl, DOM or Node APIs: both convex/ and src/ import it.
+ * Pure code with no Intl, DOM or Node APIs: usable from any runtime.
  * It must not import the adjacency table: the tab store loads it at first
  * paint. Neighbour expansion lives in shared/tab-scope-resolve.ts.
  */

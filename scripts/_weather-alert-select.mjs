@@ -1,8 +1,6 @@
-// Alert selection + normalisation for scripts/seed-weather-alerts.mjs and the
-// live ais-relay weather writer, plus weatherAlertNotifyLocation() which
+// Alert selection + normalisation for scripts/seed-weather-alerts.mjs, plus weatherAlertNotifyLocation() which
 // scripts/personal-providers.cjs dynamically imports to attach location to weather_alert
-// notification payloads (see the COPY entry in Dockerfile.relay — the relay
-// cannot boot without this file).
+// notification payloads.
 // Kept in its own module so the selection rules are unit-testable without
 // importing the seeder (which runs runSeed() at import time).
 //
@@ -86,8 +84,7 @@ export function requireAlertFeatures(data) {
 
 // NWS ships 6-7 decimal coordinates. Five decimals retain metre-level detail
 // while reducing the FAST-tier weather-alert payload. Shared with the earthquake
-// seeder via _seed-utils.mjs (both files, and _seed-utils.mjs itself, are COPY'd
-// into the relay image — see Dockerfile.relay and tests/dockerfile-relay-imports.test.mjs).
+// seeder via _seed-utils.mjs.
 function roundPosition(position) {
   return [roundGeoCoordinate(position[0]), roundGeoCoordinate(position[1])];
 }

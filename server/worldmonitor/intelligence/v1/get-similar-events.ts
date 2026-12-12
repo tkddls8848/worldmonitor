@@ -24,7 +24,7 @@ import {
  */
 const DEFAULT_LIMIT = 10;
 
-/** Hard cap, well inside SEARCH_MAX_LIMIT in convex/intelHistory.ts. */
+/** Hard cap, well inside the history store's search limit. */
 const MAX_LIMIT = 32;
 
 /**

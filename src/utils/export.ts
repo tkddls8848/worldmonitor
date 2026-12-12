@@ -694,55 +694,6 @@ export function countryEvidenceMarkdownArtifact(data: CountryEvidenceBundleInput
   return { content: renderCountryEvidenceMarkdown(bundle), filename: `country-evidence-${bundle.code}-${timestamp}.md`, mimeType: 'text/markdown;charset=utf-8' };
 }
 
-export function exportCountryEvidenceMarkdown(data: CountryEvidenceBundleInput): void {
-  const artifact = countryEvidenceMarkdownArtifact(data);
-  downloadFile(artifact.content, artifact.filename, artifact.mimeType);
-}
-
-export function exportCountryBriefJSON(data: CountryBriefExport): void {
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  downloadFile(JSON.stringify(data, null, 2), `country-brief-${data.code}-${timestamp}.json`, 'application/json');
-}
-
-export function exportCountryBriefCSV(data: CountryBriefExport): void {
-  const lines: string[] = [];
-  lines.push(csvRow([`Country Brief: ${data.country} (${data.code})`]));
-  lines.push(csvRow([`Generated: ${data.generatedAt}`]));
-  lines.push('');
-  if (data.score != null) {
-    lines.push(`Score,${data.score}`);
-    lines.push(csvRow(['Level', data.level || '']));
-    lines.push(csvRow(['Trend', data.trend || '']));
-  }
-  if (data.components) {
-    lines.push('');
-    lines.push('Component,Value');
-    lines.push(`Unrest,${data.components.unrest}`);
-    lines.push(`Conflict,${data.components.conflict}`);
-    lines.push(`Security,${data.components.security}`);
-    lines.push(`Information,${data.components.information}`);
-  }
-  if (data.signals) {
-    lines.push('');
-    lines.push('Signal,Count');
-    for (const [k, v] of Object.entries(data.signals)) {
-      lines.push(csvRow([k, typeof v === 'number' ? v : String(v)]));
-    }
-  }
-  if (data.headlines && data.headlines.length > 0) {
-    lines.push('');
-    lines.push('Title,Source,Link,Published');
-    data.headlines.forEach(h => lines.push(csvRow([h.title, h.source, h.link, h.pubDate || ''])));
-  }
-  if (data.brief) {
-    lines.push('');
-    lines.push('Intelligence Brief');
-    lines.push(csvRow([data.brief]));
-  }
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  downloadFile(lines.join('\n'), `country-brief-${data.code}-${timestamp}.csv`, 'text/csv');
-}
-
 function csvRow(values: (string | number)[]): string {
   return values.map(value => {
     if (typeof value === 'number') return `"${value}"`;

@@ -34,39 +34,7 @@ function extractHealthMilitaryCiiDataKey(): string {
   return match[1]!;
 }
 
-function extractCronSchedule(): string {
-  const match = /Cron schedule:\s*"([^"]+)"/.exec(seedSrc);
-  assert.ok(match, 'scripts/seed-military-cii.mjs must document its Railway cron schedule');
-  return match[1]!;
-}
-
-function cronIntervalMin(schedule: string): number {
-  const match = /^\*\/(\d+) \* \* \* \*$/.exec(schedule);
-  assert.ok(match, `unsupported seed-military-cii cron schedule shape: ${schedule}`);
-  return Number(match[1]);
-}
-
 describe('seed-military-cii production registration', () => {
-  it('documents the Railway cron config that matches the health freshness budget', () => {
-    assert.match(seedSrc, /Service name:\s*seed-military-cii/);
-    assert.match(seedSrc, /rootDirectory:\s*scripts/);
-    assert.match(seedSrc, /startCommand:\s*node seed-military-cii\.mjs/);
-
-    const intervalMin = cronIntervalMin(extractCronSchedule());
-    const { maxStaleMin } = extractHealthMilitaryCiiSeedMeta();
-
-    assert.equal(intervalMin, 10, 'seed-military-cii Railway cron must stay at the documented 10min cadence');
-    assert.equal(maxStaleMin, 45, 'api/health.js militaryCii maxStaleMin is the production alarm budget');
-    assert.ok(
-      maxStaleMin >= intervalMin * 3,
-      `militaryCii maxStaleMin (${maxStaleMin}) must tolerate at least 3 cron intervals (${intervalMin * 3})`,
-    );
-    assert.ok(
-      maxStaleMin <= intervalMin * 5,
-      `militaryCii maxStaleMin (${maxStaleMin}) must still alert within about 5 missed cron intervals`,
-    );
-  });
-
   it('keeps the seeder output key and freshness metadata aligned with api/health.js', () => {
     const liveKey = extractConstString(seedSrc, 'LIVE_KEY');
     const liveTtlSec = extractConstNumber(seedSrc, 'LIVE_TTL');

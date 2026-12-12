@@ -72,8 +72,7 @@ export function spreadSample(runs, count) {
 
 // A repo-relative test path and line, or nothing. Logs are fork-controlled on
 // pull_request runs, so only this exact shape ever reaches an issue: a plain
-// top-level directory (tests are spread over a dozen, src-tauri/ and
-// consumer-prices-core/ among them), no scheme, no `..`, no markup.
+// top-level directory (tests are spread over several), no scheme, no `..`, no markup.
 const TEST_PATH = /^[a-z][\w-]*\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.(?:test|spec)\.[cm]?[jt]sx?(?::\d+(?::\d+)?)?$/;
 const FAILING_TEST_PATTERNS = [
   // node:test, in its "failing tests:" summary
