@@ -7,6 +7,8 @@ test('Korean displacement fits individual narrow panels and keeps tab scrolling 
   await seedAnonymousDashboard(page, 'full', { localStorage: {
     'worldmonitor-panels': JSON.stringify({ displacement: { name: 'Displacement', enabled: true, priority: 0 } }),
     'wm-followed-countries-v1': JSON.stringify({ countries: ['SD'] }),
+    // The panel rail opens on the curated Overview tab, which omits displacement.
+    'wm-inspector-tab-v1': 'all',
   } });
   await page.route(/^https?:\/\/(?!(127\.0\.0\.1:\d+|localhost:\d+)(?:\/|$)).*/i, route => route.abort());
   await page.route('**/api/**', route => route.fulfill({ json: {} }));
@@ -78,6 +80,8 @@ test('Korean displacement fits individual narrow panels and keeps tab scrolling 
     }), `${width}px: header controls fit without overlap`).toBe(true);
   }
 
+  // Narrow enough that the tab strip has to scroll.
+  await panel.evaluate(el => { el.style.width = '200px'; });
   const tableLeft = await panel.locator('.disp-table').evaluate(el => el.getBoundingClientRect().left);
   await tabs.evaluate(el => { el.scrollLeft = el.scrollWidth; });
   expect(await tabs.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);

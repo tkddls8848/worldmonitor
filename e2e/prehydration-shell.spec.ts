@@ -28,6 +28,8 @@ declare global {
 const installPaintObservers = async (page: Page): Promise<void> => {
   await page.addInitScript(() => {
     localStorage.setItem('wm-layer-warning-dismissed', 'true');
+    // These specs cover the full dashboard; the default first screen is the world overview.
+    localStorage.setItem('worldmonitor-first-screen-mode', JSON.stringify('full'));
     localStorage.setItem('wm-pro-banner-launched-dismissed', String(Date.now()));
     localStorage.setItem('worldmonitor-mission-preset-dismissed-v1', '1');
     window.__wmPaintEntries = [];
@@ -207,18 +209,7 @@ test.describe('pre-hydration dashboard shell', () => {
       await expect(page.locator('.header')).toBeVisible({ timeout: 30000 });
       await expect(page.locator('.skeleton-shell')).toHaveCount(0);
       await expect(page.locator('body > h1.app-heading')).toContainText('World Monitor');
-      // #10461: site destinations left the compact footer; More + Settings host them.
-      for (const href of [
-        '/countries/',
-        '/chokepoints/',
-        '/crises/',
-        '/tools/',
-        'https://www.worldmonitor.app/blog/',
-        'https://www.worldmonitor.app/docs/documentation',
-        'https://github.com/koala73/worldmonitor',
-      ]) {
-        await expect(page.locator(`.mobile-menu-footer-links a[href="${href}"]`)).toHaveCount(1);
-      }
+      await expect(page.locator('.mobile-menu a')).toHaveCount(0);
       await expect(page.locator('.site-footer .site-footer-meta')).toHaveCount(1);
       await expect(page.locator('.site-footer nav')).toHaveCount(0);
       await expect.poll(async () => page.evaluate(() => (
@@ -362,18 +353,7 @@ test.describe('dashboard shell without JavaScript', () => {
     await expect(page.locator('#seo-prerender')).toHaveCount(0);
     await expect(page.locator('#dashboard-noscript')).toBeVisible();
     await expect(page.locator('#dashboard-noscript')).toContainText('requires JavaScript');
-    for (const href of [
-      '/countries/',
-      '/chokepoints/',
-      '/crises/',
-      '/tools/',
-      '/blog/',
-      '/docs/documentation',
-      '/pro#pricing',
-      'https://github.com/koala73/worldmonitor',
-    ]) {
-      await expect(page.locator(`#dashboard-noscript a[href="${href}"]`)).toHaveCount(1);
-    }
+    await expect(page.locator('#dashboard-noscript a')).toHaveCount(0);
 
     const beforeScroll = await page.evaluate(() => ({
       bodyOverflow: getComputedStyle(document.body).overflow,

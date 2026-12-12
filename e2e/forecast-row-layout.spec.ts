@@ -81,7 +81,11 @@ test('forecast rows keep titles readable and data inside the row at every panel 
   for (const size of SIZES) {
     const context = await browser.newContext({ viewport: { width: size.width, height: 900 }, colorScheme: 'dark' });
     const page = await context.newPage();
-    await seedAnonymousDashboard(page, 'full', size.colSpan ? { localStorage: { 'worldmonitor-panel-col-spans': JSON.stringify({ forecast: size.colSpan }) } } : {});
+    await seedAnonymousDashboard(page, 'full', { localStorage: {
+      // The panel rail opens on the curated Overview tab, which omits forecasts.
+      'wm-inspector-tab-v1': 'all',
+      ...(size.colSpan ? { 'worldmonitor-panel-col-spans': JSON.stringify({ forecast: size.colSpan }) } : {}),
+    } });
     await page.route(/^https?:\/\/(?!(127\.0\.0\.1:4173|localhost:4173)(?:\/|$)).*/i, (route) => route.abort());
     await page.route('**/api/**', (route) => route.fulfill({ json: {} }));
     await page.route('**/api/bootstrap*', (route) => route.fulfill({ json: { missing: [], data: { forecasts: { predictions: FORECASTS, generatedAt: Date.now() } } } }));
@@ -100,7 +104,7 @@ test('forecast rows keep titles readable and data inside the row at every panel 
     await expect(page.locator(`${PANEL} .fc-card-meta.fc-reliability-pending`)).toHaveCount(FORECAST_ACCURACY_AUDIT_OVERRIDE ? 0 : FORECASTS.length);
     const loading = await measure(page);
     release();
-    await expect(page.locator(`${PANEL} a.fc-reliability`)).toHaveCount(FORECASTS.length, { timeout: 30_000 });
+    await expect(page.locator(`${PANEL} .fc-reliability`)).toHaveCount(FORECASTS.length, { timeout: 30_000 });
     const loaded = await measure(page);
     await page.locator(`${PANEL} .fc-prob-table`).evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await page.locator(PANEL).screenshot({ path: testInfo.outputPath(`forecast-rows-${size.width}${size.colSpan ? '-span2' : ''}.png`) });

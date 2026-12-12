@@ -74,7 +74,7 @@ test.describe('settings navigation on a phone', () => {
     await row.click();
     await expect(page.locator('#us-page-about')).toBeVisible();
     await expect(page.locator('[data-settings-home]')).toBeHidden();
-    await expect(page.locator('#us-page-about .legal-links-row a').first()).toBeVisible();
+    await expect(page.locator('#us-page-about .us-about-credits li').first()).toBeVisible();
 
     await page.locator('[data-settings-back]').click();
     await expect(page.locator('[data-settings-home]')).toBeVisible();
@@ -140,7 +140,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768
       const search = page.locator('[data-settings-search]');
       const empty = page.locator('[data-settings-empty]');
 
-      await search.fill('privacy');
+      await search.fill('attribution');
       await expect(sidebarRows(page)).toHaveCount(1);
       await expect(page.locator('[data-settings-nav="about"]')).toBeVisible();
       await expect(empty).toBeHidden();
@@ -307,9 +307,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 600 }
       expect(await rowsOutsideModal(page), 'rows cut off by the sheet edge').toEqual([]);
 
       await page.locator('[data-settings-nav="about"]').tap();
-      const lastLink = page.locator('#us-page-about .legal-links-row a').last();
-      await lastLink.scrollIntoViewIfNeeded();
-      await expect(lastLink).toBeInViewport();
+      const lastLine = page.locator('#us-page-about .us-about-credits li').last();
+      await lastLine.scrollIntoViewIfNeeded();
+      await expect(lastLine).toBeInViewport();
       await page.keyboard.press('Escape');
       await expect(modal).toBeHidden();
     });
