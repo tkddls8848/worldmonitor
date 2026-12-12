@@ -29,7 +29,6 @@ jobs:
       - name: Install Redis for the archive Lua suite
         uses: ./.github/actions/install-redis
       - uses: ./.github/actions/install-root-deps
-      - run: npm run ci:blog-site
       - run: npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
       - run: npm run test:data -- --built-output=exclude --shard=${{ matrix.shard }}/3 --concurrency=4
 
@@ -45,8 +44,6 @@ jobs:
         with:
           node-version: '24'
       - uses: ./.github/actions/install-root-deps
-      - run: npm run ci:blog-site
-      - run: npm --prefix blog-site run build
       - run: VITE_VARIANT=full ./node_modules/.bin/vite build
       - run: npm run test:data -- --built-output=only --concurrency=4
         env:

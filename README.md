@@ -27,7 +27,6 @@ npm ci
 npm run build:personal      # strict VITE secret check, API handlers, dashboard build
 npm run start:personal      # dashboard + local API + embedded store on http://127.0.0.1:3000
 npm run collect:personal    # one collector pass; add `-- --watch 15` to repeat every 15 minutes
-npm run tui:personal        # terminal dashboard against the personal server
 ```
 
 Keys go in `.env.local` (never committed). `.env.example` lists the local runtime settings and common optional source keys.

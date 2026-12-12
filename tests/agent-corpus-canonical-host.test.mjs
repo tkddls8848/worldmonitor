@@ -52,7 +52,6 @@ const APEX_IDENTIFIER_ARRAY = /"authorization_servers":\s*\[$/;
 // version of this comment claimed the blog was covered by its own suite; it is
 // not — blog-conversion-links only pins two product-URL constants.)
 const SKIP_DIRS = new Set(['blog', 'pro', 'node_modules']);
-const BLOG_SOURCE_DIR = join(ROOT, 'blog-site/src/content/blog');
 const SCANNED_EXTENSIONS = /\.(?:txt|md|json|yaml|yml|xml)$/;
 // `.well-known` documents are served extensionless by RFC 8615 convention
 // (`/.well-known/api-catalog` is a linkset of 12 published URLs), so the
@@ -82,7 +81,7 @@ function scanFiles(dir, acc = []) {
 
 function apexOffenders() {
   const offenders = [];
-  for (const file of [...scanFiles(PUBLIC_DIR), ...scanFiles(BLOG_SOURCE_DIR)]) {
+  for (const file of [...scanFiles(PUBLIC_DIR)]) {
     const rel = relative(ROOT, file);
     const lines = readFileSync(file, 'utf-8').split('\n');
     lines.forEach((line, index) => {
@@ -127,7 +126,7 @@ describe('published agent corpus names the serving host (#7660)', () => {
       { label: 'an OAuth endpoint', re: /https:\/\/www\.worldmonitor\.app\/oauth\// },
     ];
     const offenders = [];
-    for (const file of [...scanFiles(PUBLIC_DIR), ...scanFiles(BLOG_SOURCE_DIR)]) {
+    for (const file of [...scanFiles(PUBLIC_DIR)]) {
       const body = readFileSync(file, 'utf-8');
       for (const { label, re } of APEX_IDENTITY_PATHS) {
         body.split('\n').forEach((line, index) => {
@@ -240,7 +239,7 @@ describe('published agent corpus names the serving host (#7660)', () => {
     // Guards the scanner itself: a glob or extension change that silently
     // stopped covering the corpus would make this suite pass vacuously.
     const scanned = new Set(
-      [...scanFiles(PUBLIC_DIR), ...scanFiles(BLOG_SOURCE_DIR)].map((f) => relative(ROOT, f).split(sep).join('/'))
+      [...scanFiles(PUBLIC_DIR)].map((f) => relative(ROOT, f).split(sep).join('/'))
     );
     for (const required of [
       'public/api/llms.txt',
@@ -254,11 +253,6 @@ describe('published agent corpus names the serving host (#7660)', () => {
       'public/.well-known/agent-skills/index.json',
       'public/.well-known/api-catalog',
       'public/.well-known/agent-card.json',
-      // The blog is crawlable HTML on www with its own sitemap — and it had
-      // been repeating the same broken apex-root discovery instruction this
-      // suite forbids in docs/agent-discovery.mdx.
-      'blog-site/src/content/blog/build-on-worldmonitor-developer-api-open-source.md',
-      'blog-site/src/content/blog/worldmonitor-mcp-server-ai-agents-real-time-intelligence.md',
     ]) {
       assert.ok(scanned.has(required), `${required} must be covered by the apex scan`);
     }
@@ -277,9 +271,6 @@ describe('published agent corpus names the serving host (#7660)', () => {
 describe('every published MCP endpoint is the canonical one (#9722)', () => {
   const PUBLISHED_ROOTS = [
     'public',
-    'blog-site/src/content/blog',
-    'cli/README.md',
-    'cli/src',
     'src',
     'README.md',
   ];
@@ -389,7 +380,6 @@ describe('every published MCP endpoint is the canonical one (#9722)', () => {
     const scanned = new Set(files.map((file) => relative(ROOT, file).split(sep).join('/')));
     for (const required of [
       'README.md',
-      'cli/src/core.mjs',
       'src/components/UnifiedSettings.ts',
       'public/agent/index.html',
       'public/.well-known/mcp/server-card.json',

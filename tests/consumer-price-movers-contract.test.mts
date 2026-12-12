@@ -96,20 +96,6 @@ test('retailer spreads rejects a basket that is not the market essentials basket
   assert.deepEqual(keys, []);
 });
 
-test('both movers producers include the public 90d range and seed metadata', () => {
-  const publish = readFileSync(new URL('../consumer-prices-core/src/jobs/publish.ts', import.meta.url), 'utf8');
-  const seed = readFileSync(new URL('../scripts/seed-consumer-prices.mjs', import.meta.url), 'utf8');
-  const proto = readFileSync(new URL('../proto/worldmonitor/consumer_prices/v1/list_consumer_price_movers.proto', import.meta.url), 'utf8');
-  const documented = [...proto.match(/range is one of ([^.]+)/)![1].matchAll(/"(\d+)d"/g)].map((match) => Number(match[1]));
-  const loop = publish.match(/for \(const days of \[([^\]]+)\]\)/)!;
-  assert.deepEqual(loop[1].split(',').map(Number), documented);
-  for (const days of documented) {
-    assert.ok(seed.includes(`fetchSnapshot(\`/wm/consumer-prices/v1/movers?market=\${MARKET}&days=${days}\`)`));
-    assert.ok(seed.includes(`key: \`consumer-prices:movers:\${MARKET}:${days}d\``));
-    assert.ok(seed.includes(`metaKey: \`seed-meta:consumer-prices:movers:\${MARKET}:${days}d\``));
-  }
-});
-
  test('category filtering precedes the limit and cache misses stay unavailable', async () => {
   const response = await listConsumerPriceMovers({}, { marketCode: 'ae', range: '90d', limit: 2, categorySlug: 'dairy' });
   assert.deepEqual(response.risers.map((mover) => mover.productId), ['up-1', 'up-3']);

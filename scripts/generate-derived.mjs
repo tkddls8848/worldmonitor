@@ -46,7 +46,6 @@ export const STEPS = [
   ['zh-TW locales', ['python3', 'scripts/convert-zh-tw.py']],
   ['bootstrap tier keys', [NODE, 'scripts/sync-bootstrap-tier-keys.mjs']],
   ['live video channels', [...TSX, 'scripts/sync-live-video-refresh-channels.mjs']],
-  ['TUI catalog', [...TSX, 'scripts/sync-tui-catalog.mjs']],
   ['sandbox fixtures', [NODE, 'scripts/generate-sandbox-fixtures.mjs']],
   ['orbital watched sites', [...TSX, 'scripts/generate-orbital-watched-sites.mjs']],
   ['population density boundaries', [...TSX, 'scripts/generate-population-density-boundaries.mjs']],

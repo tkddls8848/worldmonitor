@@ -39,7 +39,6 @@ describe('SEO crawl-directive hygiene (#7380)', () => {
   it('declares our large square favicons, Open Graph, and X cards across static templates', () => {
     for (const path of [
       'index.html',
-      'blog-site/src/layouts/Base.astro',
       'public/agent/index.html',
       'public/security/index.html',
       'public/trust/index.html',

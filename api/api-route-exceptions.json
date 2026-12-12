@@ -101,13 +101,6 @@
       "removal_issue": null
     },
     {
-      "path": "api/brief/carousel/[userId]/[issueDate]/[page].ts",
-      "category": "non-json",
-      "reason": "Rendered carousel page image for brief social posts. Binary image response, dynamic path segments.",
-      "owner": "@SebastienMelki",
-      "removal_issue": null
-    },
-    {
       "path": "api/opensky.js",
       "category": "upstream-proxy",
       "reason": "Personal-server OpenSky relay through the personal server’s loopback ingress; not part of the public API offering.",

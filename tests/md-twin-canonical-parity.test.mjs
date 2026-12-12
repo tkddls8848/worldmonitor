@@ -11,7 +11,7 @@
  */
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 
 import { buildMarkdownTwinResponse } from '../api/_md-url-twin.ts';
@@ -19,22 +19,6 @@ import { declaredHtmlCanonical, pageCanonicalUrl } from '../shared/page-canonica
 
 const ORIGIN = 'https://www.worldmonitor.app';
 const root = new URL('../', import.meta.url);
-
-function blogPages() {
-  const content = new URL('blog-site/src/content/', root);
-  const posts = readdirSync(new URL('blog/', content))
-    .filter((f) => /\.mdx?$/.test(f))
-    .map((f) => `${ORIGIN}/blog/posts/${f.replace(/\.mdx?$/, '')}/`);
-  const guides = readdirSync(new URL('guides/', content)).flatMap((category) =>
-    readdirSync(new URL(`guides/${category}/`, content))
-      .filter((f) => /\.mdx?$/.test(f))
-      .map((f) => `${ORIGIN}/blog/${category}/${f.replace(/\.mdx?$/, '')}/`));
-  return [`${ORIGIN}/blog/`, ...posts, ...guides];
-}
-
-// The root sitemap (public/sitemap-main.xml) left the personal build with the
-// crawl corpus, so the twin set is the blog's pages.
-const TWIN_SET = [...new Set(blogPages())];
 
 /**
  * A stand-in for production static hosting: each page answers 200 at both its
@@ -73,38 +57,6 @@ function twinPathFor(canonical) {
 function linkCanonical(response) {
   return (response.headers.get('link') ?? '').match(/<([^>]+)>; rel="canonical"/)?.[1] ?? null;
 }
-
-describe('markdown twin canonical parity', () => {
-  it('covers the real twin set, trailing-slash blog pages included', () => {
-    assert.ok(TWIN_SET.length > 50, `twin set unexpectedly small: ${TWIN_SET.length}`);
-    assert.ok(TWIN_SET.some((u) => u.startsWith(`${ORIGIN}/blog/best/`)));
-  });
-
-  const fetchImpl = staticSite(TWIN_SET);
-  for (const method of ['GET', 'HEAD']) {
-    it(`${method}: Link header and front-matter equal the HTML canonical for every twin`, async () => {
-      const mismatches = [];
-      for (const htmlCanonical of TWIN_SET) {
-        const twinPath = twinPathFor(htmlCanonical);
-        const response = await buildMarkdownTwinResponse(
-          new Request(`${ORIGIN}${twinPath}`, { method }),
-          twinPath,
-          fetchImpl,
-        );
-        const header = linkCanonical(response);
-        let front = null;
-        if (method === 'GET') {
-          const block = (await response.text()).match(/^---\n([\s\S]*?)\n---\n/);
-          front = block ? load(block[1])?.canonical ?? null : null;
-        }
-        if (response.status !== 200 || header !== htmlCanonical || (method === 'GET' && front !== htmlCanonical)) {
-          mismatches.push(`${twinPath}: status=${response.status} html=${htmlCanonical} link=${header} front=${front}`);
-        }
-      }
-      assert.deepEqual(mismatches, []);
-    });
-  }
-});
 
 describe('shared page canonical helper', () => {
   it('reads the declared canonical whatever the attribute order or quoting', () => {

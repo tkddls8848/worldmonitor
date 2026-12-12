@@ -19,7 +19,7 @@ import { CII_COUNTRY_WEIGHTS } from '../shared/cii-weights.ts';
 
 it('current public and translated CII claims use the published formula version', () => {
   const paths = [
-    'README.md', 'README.ru.md', 'README.ja-JP.md', 'README.zh-CN.md',
+    'README.md',
     'public/home.md', 'public/agent-view.json', 'docs/PRESS_KIT.md',
     'docs/health-endpoints.mdx', 'docs/zh/health-endpoints.mdx',
     'docs/zh/algorithms.mdx', 'docs/zh/overview.mdx', 'docs/zh/platform-evaluation.mdx', 'docs/zh/features.mdx',
@@ -510,8 +510,6 @@ describe('CII docs drift guards', () => {
     const surfaces = [
       'README.md',
       'docs/country-instability-index.mdx',
-      'blog-site/src/content/blog/country-instability-index-methodology-explained.md',
-      'blog-site/src/data/glossary.ts',
     ];
 
     for (const path of surfaces) {

@@ -12,12 +12,11 @@ const ROOT = resolve(fileURLToPath(import.meta.url), '../../../..');
 
 export function listTestFiles(root = ROOT) {
   const out = [];
-  for (const dir of ['tests', 'cli/test']) {
+  for (const dir of ['tests']) {
     let names = [];
     try { names = readdirSync(join(root, dir)); } catch { continue; }
     for (const n of names) {
       if (dir === 'tests' && /\.test\.m(js|ts)$/.test(n)) out.push(`${dir}/${n}`);
-      if (dir === 'cli/test' && /\.test\.mjs$/.test(n)) out.push(`${dir}/${n}`);
     }
   }
   return out.sort();

@@ -81,11 +81,10 @@ describe('agent-mode view (/?mode=agent)', () => {
     assert.equal(view.discovery.schemamap, 'https://www.worldmonitor.app/schemamap.xml');
     assert.doesNotThrow(() => readFileSync(join(ROOT, 'public/schemamap.xml')));
     const sections = view.discovery.sectionLlmsTxt;
-    assert.deepEqual(Object.keys(sections).sort(), ['api', 'blog', 'developers', 'docs']);
+    assert.deepEqual(Object.keys(sections).sort(), ['api', 'developers', 'docs']);
     const trackedSectionFiles = {
       api: 'public/api/llms.txt',
       developers: 'public/developers/llms.txt',
-      blog: 'blog-site/src/pages/llms.txt.ts', // generated at /blog/llms.txt by Astro
     };
     for (const [section, path] of Object.entries(trackedSectionFiles)) {
       assert.doesNotThrow(

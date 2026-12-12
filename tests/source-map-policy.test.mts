@@ -135,7 +135,7 @@ describe('check-no-public-source-maps deploy gate', () => {
 describe('bundler configs that ship to production', () => {
   // Every config here was reviewed for source-map output. A new bundler
   // config must follow shared/source-map-policy.ts before it joins this list.
-  const REVIEWED = ['blog-site/astro.config.mjs', 'vite.config.ts'];
+  const REVIEWED = ['vite.config.ts'];
 
   it('has no unreviewed bundler config', () => {
     const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n');
@@ -150,6 +150,5 @@ describe('bundler configs that ship to production', () => {
     const main = await read('vite.config.ts');
     assert.match(main, /sourcemap:\s*viteSourcemapSetting\(process\.env\)/);
     assert.match(main, /emitPublicSourceMaps \? \[\] : \[stripPrivateSourceMapsPlugin\(\)\]/);
-    assert.doesNotMatch(await read('blog-site/astro.config.mjs'), /sourcemap/i);
   });
 });

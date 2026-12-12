@@ -25,28 +25,6 @@ function assertTitle(label, title) {
 }
 
 describe('reported landing-page SEO metadata', () => {
-  it('keeps blog landing metadata within search-friendly bounds', () => {
-    const blogIndex = source('blog-site/src/pages/index.astro');
-    const authorPage = source('blog-site/src/pages/authors/elie-habib.astro');
-    const glossaryIndex = source('blog-site/src/pages/glossary/index.astro');
-    const glossaryTerm = source('blog-site/src/pages/glossary/[slug].astro');
-
-    const blogTitle = blogIndex.match(/metaTitle="([^"]+)"/)?.[1];
-    const blogDescription = blogIndex.match(/<Base\s+[\s\S]*?description="([^"]+)"/)?.[1];
-    const authorDescription = authorPage.match(/const description = '([^']+)'/)?.[1];
-    const glossaryDescription = glossaryIndex.match(/<Base\s+[\s\S]*?description="([^"]+)"/)?.[1];
-
-    assertTitle('blog index', blogTitle);
-    assertDescription('blog index', blogDescription);
-    assertDescription('Elie Habib author archive', authorDescription);
-    assertDescription('glossary index', glossaryDescription);
-    assert.match(
-      glossaryTerm,
-      /const metaTitle = term\.abbr[\s\S]*?\$\{term\.abbr\} Definition \| World Monitor/,
-      'abbreviated glossary terms must use compact definition titles',
-    );
-  });
-
   it('keeps the documentation sandbox descriptions bounded', () => {
     const englishSandbox = source('docs/sandbox.mdx');
     const sandbox = source('docs/zh/sandbox.mdx');

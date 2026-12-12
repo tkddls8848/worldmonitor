@@ -8,7 +8,6 @@
 | 개인 서버 | `npm run start:personal` | 루프백에서 대시보드 화면과 로컬 API를 제공합니다 |
 | 내장 저장소 | 개인 서버 안에서 실행 | 수집 데이터와 갱신 시각을 메모리에 두고 `.personal/store.ndjson`에 기록합니다 |
 | 수집기 | `npm run collect:personal` | 외부 데이터 소스에서 데이터를 받아 내장 저장소에 씁니다 |
-| 터미널 대시보드 | `npm run tui:personal` | 같은 서버를 터미널에서 봅니다 |
 
 Docker, nginx, Redis, Vercel, Railway, 계정 서비스는 필요 없습니다.
 외부 데이터 제공자에 대한 네트워크 요청과 각 제공자의 API 키만 필요합니다.
@@ -45,7 +44,6 @@ OPENROUTER_API_KEY=<AI 요약, 브리프, 시나리오, 여행 위험 평가, �
 npm run build:personal      # VITE 비밀 키 검사, API 핸들러 빌드, 화면 빌드
 npm run start:personal      # 화면 + API + 내장 저장소 (http://127.0.0.1:3000/dashboard)
 npm run collect:personal    # 수집기 1회 실행. 반복하려면: -- --watch 15
-npm run tui:personal        # 터미널 대시보드. 종료는 q
 ```
 
 - 대시보드는 로그인 없이 열립니다. 기본적으로 서버는 수신 포트가 붙은 `127.0.0.1`, `localhost`, `[::1]` Host 헤더만 받습니다. API는 다른 출처의 브라우저 요청을 거부합니다.

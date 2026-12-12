@@ -49,7 +49,6 @@ export const EXCLUDED_PREFIXES = [
   'node_modules/',
   'src/generated/',
   'docs/',
-  'blog-site/',
   'public/blog/',
   // Built bundle, not source: pro-test/ compiles into here and each locale
   // becomes its own hashed chunk, so the joiners allowed in locale data below

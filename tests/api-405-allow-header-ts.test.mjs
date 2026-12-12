@@ -27,7 +27,6 @@ const CASES = [
   { name: 'symbol-search', path: '/api/symbol-search', module: '../api/symbol-search.ts', allow: 'GET, OPTIONS', refused: 'POST', preflight: true },
   { name: 'internal/brief-why-matters', path: '/api/internal/brief-why-matters', module: '../api/internal/brief-why-matters.ts', allow: 'POST', refused: 'GET', preflight: false },
   { name: 'brief/share-url', path: '/api/brief/share-url', module: '../api/brief/share-url.ts', allow: 'POST, OPTIONS', refused: 'GET', preflight: true },
-  { name: 'brief/carousel', path: '/api/brief/carousel/user/2026-10-30/1', module: '../api/brief/carousel/[userId]/[issueDate]/[page].ts', allow: 'GET, HEAD, OPTIONS', refused: 'POST', preflight: false },
   { name: 'brief/public', path: '/api/brief/public/abc', module: '../api/brief/public/[hash].ts', allow: 'GET, HEAD, OPTIONS', refused: 'POST', preflight: false },
   { name: 'brief/[userId]', path: '/api/brief/user/2026-10-30', module: '../api/brief/[userId]/[issueDate].ts', allow: 'GET, HEAD, OPTIONS', refused: 'POST', preflight: false },
 ];

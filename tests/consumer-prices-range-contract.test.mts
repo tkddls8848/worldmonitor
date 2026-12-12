@@ -1,150 +1,11 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { after, before, beforeEach, describe, it, mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const readSource = (path: string) => readFileSync(resolve(root, path), 'utf8');
-
-function parseLiteralRanges(source: string, label: string): string[] {
-  const match = source.match(/VALID_RANGES\s*=\s*new Set\(\[([^\]]+)\]\)/);
-  assert.ok(match, `${label} must declare VALID_RANGES as a literal Set`);
-  return [...match[1].matchAll(/['"](\d+d)['"]/g)].map((entry) => entry[1]);
-}
-
-function parsePublishRanges(source: string, builder: string): string[] {
-  const loop = [...source.matchAll(/for \(const range of \[([^\]]+)\]\) \{([\s\S]*?)\n\s*\}/g)]
-    .find((entry) => entry[2].includes(builder));
-  assert.ok(loop, `publish.ts must fan out ${builder} from a literal range list`);
-  return [...loop[1].matchAll(/['"](\d+d)['"]/g)].map((entry) => entry[1]);
-}
-
-function parseProtoRanges(source: string, label: string): string[] {
-  const match = source.match(/range is one of ([^.]+)\./);
-  assert.ok(match, `${label} must document its accepted ranges`);
-  return [...match[1].matchAll(/"(\d+d)"/g)].map((entry) => entry[1]);
-}
-
-function parseManualSeederWrites(source: string): Array<{ key: string; metaKey: string }> {
-  const sourceFile = ts.createSourceFile(
-    'seed-consumer-prices.mjs',
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.JS,
-  );
-  let writesDeclaration: ts.VariableDeclaration | undefined;
-  const findWrites = (node: ts.Node): void => {
-    if (
-      ts.isVariableDeclaration(node)
-      && ts.isIdentifier(node.name)
-      && node.name.text === 'writes'
-    ) {
-      writesDeclaration = node;
-      return;
-    }
-    ts.forEachChild(node, findWrites);
-  };
-  findWrites(sourceFile);
-
-  const initializer = writesDeclaration?.initializer;
-  assert.ok(initializer && ts.isArrayLiteralExpression(initializer), 'manual seeder must declare writes as an array');
-
-  return initializer.elements.map((element, index) => {
-    assert.ok(ts.isObjectLiteralExpression(element), `writes[${index}] must be an object literal`);
-    const readTemplateProperty = (name: string): string | null => {
-      const property = element.properties.find((candidate) => (
-        ts.isPropertyAssignment(candidate)
-        && ts.isIdentifier(candidate.name)
-        && candidate.name.text === name
-      ));
-      assert.ok(property && ts.isPropertyAssignment(property), `writes[${index}] must declare ${name}`);
-      if (!ts.isTemplateExpression(property.initializer) && !ts.isNoSubstitutionTemplateLiteral(property.initializer)) {
-        return null;
-      }
-      return property.initializer.getText(sourceFile).slice(1, -1);
-    };
-    const key = readTemplateProperty('key');
-    const metaKey = readTemplateProperty('metaKey');
-    return key && metaKey ? { key, metaKey } : null;
-  }).filter((entry): entry is { key: string; metaKey: string } => entry !== null);
-}
-
-function assertManualSeederWritesRange(
-  writes: Array<{ key: string; metaKey: string }>,
-  dataset: string,
-  suffix: string,
-  range: string,
-): void {
-  const canonicalKey = `consumer-prices:${dataset}:\${MARKET}${suffix}:${range}`;
-  const seedMetaKey = `seed-meta:${canonicalKey}`;
-  assert.ok(
-    writes.some((entry) => entry.key === canonicalKey && entry.metaKey === seedMetaKey),
-    `manual seeder must write ${canonicalKey} with ${seedMetaKey}`,
-  );
-}
-
-describe('consumer-prices range producer parity', () => {
-  it('keeps both handler range sets aligned with the manual and authoritative producers', () => {
-    const basketHandlerRanges = parseLiteralRanges(
-      readSource('server/worldmonitor/consumer-prices/v1/get-consumer-price-basket-series.ts'),
-      'basket-series handler',
-    );
-    const categoriesHandlerRanges = parseLiteralRanges(
-      readSource('server/worldmonitor/consumer-prices/v1/list-consumer-price-categories.ts'),
-      'categories handler',
-    );
-    const manualSeeder = readSource('scripts/seed-consumer-prices.mjs');
-    const manualWrites = parseManualSeederWrites(manualSeeder);
-    const publisher = readSource('consumer-prices-core/src/jobs/publish.ts');
-    const basketProto = readSource(
-      'proto/worldmonitor/consumer_prices/v1/get_consumer_price_basket_series.proto',
-    );
-    const categoriesProto = readSource(
-      'proto/worldmonitor/consumer_prices/v1/list_consumer_price_categories.proto',
-    );
-
-    assert.deepEqual(
-      parsePublishRanges(publisher, 'buildBasketSeriesSnapshot'),
-      basketHandlerRanges,
-      'authoritative basket-series publisher ranges must match the handler',
-    );
-    assert.deepEqual(
-      parsePublishRanges(publisher, 'buildCategoriesSnapshot'),
-      categoriesHandlerRanges,
-      'authoritative categories publisher ranges must match the handler',
-    );
-    assert.deepEqual(
-      parseProtoRanges(basketProto, 'basket-series proto'),
-      basketHandlerRanges,
-      'basket-series proto ranges must match the handler',
-    );
-    assert.deepEqual(
-      parseProtoRanges(categoriesProto, 'categories proto'),
-      categoriesHandlerRanges,
-      'categories proto ranges must match the handler',
-    );
-    assert.match(basketProto, /Unsupported values use "30d"\./);
-    assert.match(categoriesProto, /Unsupported values use "30d"\./);
-    assert.match(
-      basketProto,
-      /range is the effective normalized range used for the returned snapshot\./,
-    );
-    assert.match(
-      categoriesProto,
-      /range is the effective normalized range used for the returned snapshot\./,
-    );
-
-    for (const range of basketHandlerRanges) {
-      assertManualSeederWritesRange(manualWrites, 'basket-series', ':${BASKET}', range);
-    }
-    for (const range of categoriesHandlerRanges) {
-      assertManualSeederWritesRange(manualWrites, 'categories', '', range);
-    }
-  });
-});
 
 const cacheStore = new Map<string, unknown>();
 const requestedKeys: string[] = [];
@@ -254,10 +115,8 @@ describe('consumer price seeded selection boundary', () => {
   });
 
   it('accepts every configured basket, normalizes market case and defaults its basket', async () => {
-    for (const file of readdirSync(resolve(root, 'consumer-prices-core/configs/baskets'))) {
-      const config = readSource(`consumer-prices-core/configs/baskets/${file}`);
-      const market = config.match(/marketCode: (\w+)/)![1];
-      const basket = config.match(/slug: ([\w-]+)/)![1];
+    for (const market of ['ae', 'sa', 'ch', 'sg', 'us', 'gb', 'br', 'in', 'au', 'ke']) {
+      const basket = `essentials-${market}`;
       requestedKeys.length = 0;
       const response = await getConsumerPriceBasketSeries({}, { marketCode: market.toUpperCase(), basketSlug: '', range: '30d' });
       assert.equal(response.marketCode, market);

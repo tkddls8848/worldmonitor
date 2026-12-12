@@ -1,7 +1,6 @@
 node_modules/
 .idea/
 dist/
-public/blog/
 public/es/
 public/pt/
 public/ru/
@@ -157,7 +156,6 @@ docs/plans/
 docs/brainstorms/
 playground-pricing.html
 
-!vendor/vercel-og/dist/
 
 # Personal-mode embedded store snapshot
 .personal/

@@ -3,7 +3,6 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { fetchWithTimeout } from '../api/_personal-providers.js';
-import { run } from '../cli/src/run.mjs';
 
 async function stalledBodyServer(t) {
   const server = createServer((_req, response) => {
@@ -34,22 +33,3 @@ test('relay preserves caller cancellation before its own deadline', async () => 
   await assert.rejects(fetchWithTimeout('http://127.0.0.1:1', { signal: controller.signal }, 1000), /caller cancelled/);
 });
 
-for (const command of ['health', 'list']) {
-  test(`CLI ${command} timeout covers response consumption`, { timeout: 6000 }, async t => {
-    const url = await stalledBodyServer(t);
-    let stderr = '';
-    const args = command === 'list'
-      ? ['list', '--spec-url', `${url}/openapi.json`, '--timeout', '1000']
-      : ['health', '--base-url', url, '--timeout', '1000'];
-    let receivedHeaders = false;
-    const fetchImpl = async (...args) => {
-      const response = await fetch(...args);
-      receivedHeaders = true;
-      return response;
-    };
-    const exit = await run(args, { fetch: fetchImpl, stdout: () => {}, stderr: text => { stderr += text; }, env: {} });
-    assert.equal(receivedHeaders, true, 'must exercise a timeout after headers');
-    assert.equal(exit, 1);
-    assert.match(stderr, /timed out|aborted/i);
-  });
-}

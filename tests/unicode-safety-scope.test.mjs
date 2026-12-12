@@ -46,7 +46,6 @@ describe('unicode safety scan scope', () => {
       'node_modules/',
       'src/generated/',
       'docs/',
-      'blog-site/',
       'public/blog/',
       'public/pro/',
       'scripts/data/',

@@ -1848,17 +1848,6 @@ describe('accuracy page publishing contract', () => {
       /\]\(https:\/\/www\.worldmonitor\.app\/accuracy\/\)/,
       'the CII methodology doc says the score is not a forecast; it must point at the graded record',
     );
-    const post = read('blog-site/src/content/blog/ai-forecast-accuracy-brier-scorecard-worldmonitor.md');
-    assert.equal(
-      post.split('](https://www.worldmonitor.app/accuracy/)').length - 1,
-      1,
-      'the July snapshot post must point at the standing record exactly once',
-    );
-    const editorialLinks = JSON.parse(read('tests/fixtures/editorial-corpus-links.json'));
-    assert.ok(
-      editorialLinks['ai-forecast-accuracy-brier-scorecard-worldmonitor']?.includes('/accuracy/'),
-      'tests/blog-seo-contract.test.mjs enforces the link only for targets listed in its fixture',
-    );
   });
 
   it('writes both artifacts under public/accuracy and nothing else', () => {
@@ -2145,30 +2134,6 @@ describe('accuracy record under audit (#8990)', () => {
     assert.equal(audit.scorecard.skill.brier, LIVE_SCORECARD.skill.brier);
   });
 
-  const BLOG = 'blog-site/src/content/blog/ai-forecast-accuracy-brier-scorecard-worldmonitor.md';
-  const BLOG_NOTE = '> **Update, October 7, 2026.**';
-
-  it('dates a correction on the July post that covers its method claims as well as its figures', () => {
-    const post = read(BLOG);
-    const note = post.split('\n').find((line) => line.startsWith(BLOG_NOTE));
-    assert.ok(note, 'the dated note is present');
-    assert.match(note, /some outcomes were recorded without reading the data that decides them/);
-    assert.match(note, /some forecasts were counted more than once/);
-    assert.match(note, /some were scored at a probability other than the one first published/);
-    assert.match(note, /The figures in this post are not reliable, and the method described above was not always followed\./);
-    assert.match(note, /\(https:\/\/github\.com\/koala73\/worldmonitor\/issues\/8990\)/);
-  });
-
-  it('qualifies every method claim in the July post that the audit disproved', () => {
-    const post = read(BLOG);
-    const lineWith = (needle) => post.split('\n').find((line) => line.includes(needle)) ?? '';
-    assert.match(lineWith('keep their original probabilities forever'), /\(Update, October 7, 2026: the audit in issue #8990 found the scorer did not always follow this\./);
-    assert.match(lineWith('Once a forecast enters the resolution ledger'), /That is the design\. The October 2026 audit \(issue #8990\) found the scorer sometimes replaced a forecast's first probability with a later one, and that is being fixed\./);
-    assert.match(lineWith('demonstrated track record of its domain'), /\(while the record is under audit, do not\)/);
-    const description = post.match(/^description: "([^"]*)"$/m)[1];
-    assert.equal(description, 'How WorldMonitor scores its AI forecasts, with a July 2026 snapshot of 32 forecasts. An audit found scoring errors and withdrew those figures in October 2026.');
-  });
-
   // Public surfaces that describe the record. Each must be true in both states, so none may state a score
   // as a verdict or promise that the record page carries scores. llms-full is generated from the switch, so
   // it is held to this only while the audit is on.
@@ -2199,10 +2164,6 @@ describe('accuracy record under audit (#8990)', () => {
 
   it('keeps every static surface free of score claims', () => {
     for (const path of STATIC_SURFACES) assert.deepEqual(claimsIn(read(path)), [], `${path} states accuracy as a verdict`);
-    const post = read(BLOG);
-    const noteAt = post.indexOf(BLOG_NOTE);
-    assert.ok(noteAt > 0, 'the July post keeps its dated note');
-    assert.deepEqual(claimsIn(post.slice(0, noteAt)), [], 'the July post states a verdict above its dated note, front matter included');
   });
 
   it('catches a new numeric claim, not only the retired wording', () => {

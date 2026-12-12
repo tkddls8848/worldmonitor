@@ -11,7 +11,7 @@ This fork is a single-owner personal setup on one machine. It has four parts:
 | Embedded store | `scripts/local/embedded-store.mjs`, started when `WM_PERSONAL_STORE=embedded` | Redis REST compatible store on `127.0.0.1:8079`, snapshot in `.personal/store.ndjson`; implements only the commands and pinned scripts the collectors and handlers use |
 | Collectors | `npm run collect:personal` (`scripts/personal-collect.mjs`) | Run the `seed-*` collectors against the store, once or with `--watch N` |
 
-`npm run tui:personal` opens the terminal dashboard (`cli/src/tui`) against the personal server. `npm run scenario:local` evaluates a supplied exposure snapshot without a queue or store. The intelligence history is a `node:sqlite` file (`.personal/intel-history.sqlite`). The personal server also starts the scenario worker when a store is configured.
+`npm run scenario:local` evaluates a supplied exposure snapshot without a queue or store. The intelligence history is a `node:sqlite` file (`.personal/intel-history.sqlite`). The personal server also starts the scenario worker when a store is configured.
 
 `npm run build:personal` runs the strict VITE secret guard, builds the API handler bundles and builds the Korean-first dashboard with `VITE_PERSONAL_MODE=true`. The browser has no sign-in, checkout, analytics, error reporting or service worker. The personal setup uses explicit OpenRouter `:free` models. The server and collectors record requests in a shared SQLite quota ledger under `.personal/`. External access uses an HTTPS reverse proxy in front of the loopback listener.
 
@@ -368,9 +368,6 @@ The local pre-push hook (`.husky/pre-push`) runs the secret guards, the type che
 ├── api/                    API entries run by the local API server
 │   ├── _*.js               Shared helpers (CORS, relay, store reads)
 │   └── <domain>/           Domain endpoints (aviation/, climate/, conflict/, ...)
-├── blog-site/              Static blog source (upstream; not built in personal mode)
-├── cli/                    `worldmonitor` CLI and the terminal dashboard (cli/src/tui)
-├── consumer-prices-core/   Consumer-price collection service (Playwright scrapers, per-country baskets; local process)
 ├── data/                   Static data (telegram channels, X accounts, OREF threat translations, forecast cohorts)
 ├── docs/                   Documentation sources; docs/internal/ holds internal notes
 ├── e2e/                    Playwright E2E specs

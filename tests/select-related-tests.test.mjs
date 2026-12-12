@@ -207,9 +207,9 @@ describe('changedFiles', () => {
 
 describe('the repository inventory', () => {
   it('includes every pattern test:data runs, not only tests/', () => {
-    assert.deepEqual(testDataPatterns(), ['tests/*.test.mjs', 'tests/*.test.mts', 'cli/test/*.test.mjs', 'api/security/report.test.mjs']);
+    assert.deepEqual(testDataPatterns(), ['tests/*.test.mjs', 'tests/*.test.mts', 'api/security/report.test.mjs']);
     const inventory = listInventory();
-    for (const prefix of ['tests/', 'cli/test/', 'api/security/']) {
+    for (const prefix of ['tests/', 'api/security/']) {
       assert.ok(inventory.some((file) => file.startsWith(prefix)), prefix);
     }
   });
