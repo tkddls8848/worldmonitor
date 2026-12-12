@@ -51,6 +51,8 @@ export const PERSONAL_EDGE_ENTRIES = [
   'brief/[userId]/[issueDate].ts',
   // The dashboard Trip Assessment dialog (src/services/travel-risk-export.ts).
   'travel-risk-assessment.ts',
+  // The watchlist editor's stock typeahead (src/services/symbol-search.ts).
+  'symbol-search.ts',
 ];
 for (const rel of PERSONAL_EDGE_ENTRIES) {
   const tsFile = path.join(apiDir, rel);

@@ -102,6 +102,7 @@ api/v[0-9]*/*/\[rpc\].js
 /api/latest-brief.js
 /api/brief/\[userId\]/\[issueDate\].js
 /api/travel-risk-assessment.js
+/api/symbol-search.js
 .claudedocs/
 
 # Large generated data files (reproduced by scripts/)

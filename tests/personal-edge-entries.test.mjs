@@ -28,6 +28,11 @@ describe('personal edge entries', () => {
     assert.ok(entries.includes(`${endpoint[1]}.ts`), `api/${endpoint[1]}.ts must be a personal edge entry`);
   });
 
+  it('bundles the symbol search route the watchlist editor calls', () => {
+    assert.ok(read('src/services/symbol-search.ts').includes('/api/symbol-search?q='));
+    assert.ok(entries.includes('symbol-search.ts'), 'api/symbol-search.ts must be a personal edge entry');
+  });
+
   it('names only existing routes, and every bundled output stays out of git', () => {
     assert.ok(entries.length > 0);
     for (const rel of entries) {
