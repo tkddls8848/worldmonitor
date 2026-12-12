@@ -4,7 +4,7 @@
  * The strip reads GET /api/forecast/v1/get-forecast-scorecard through the
  * panel's session client and renders the headline Brier, the base-rate
  * comparison derived from skill.yesCount (#8891), and the void rate, each
- * with its sample size, plus a link to /accuracy/. Every state the response
+ * with its sample size. Every state the response
  * can put it in is pinned here: loading, ready, stale, insufficient sample,
  * degraded, and a failed request. The degraded and insufficient cases assert
  * that no zero is ever shown as a result.
@@ -17,7 +17,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import type { Forecast, GetForecastScorecardResponse } from '@/services/forecast';
 import { ForecastPanel } from '@/components/ForecastPanel';
-import { recordHref } from '@/components/forecast-record';
 
 import { initTestI18n } from './helpers/i18n.mts';
 
@@ -162,10 +161,6 @@ describe('ForecastPanel track-record strip', () => {
     expect(row!.isConnected, 'the forecast row was not rebuilt').toBe(true);
   });
 
-  it('links to the hosted record from the desktop app, where /accuracy/ is not bundled', () => {
-    expect(recordHref()).toBe('/accuracy/');
-  });
-
   it('leads with skill against the actual rate, then the Brier, actual-rate Brier and void rate', async () => {
     stubScorecardFetch(async () => Response.json(readyScorecard()));
 
@@ -181,9 +176,7 @@ describe('ForecastPanel track-record strip', () => {
     expect(text).toContain('Void 8.3% (5 of 60)');
     expect(text).not.toContain('Out of date');
 
-    const link = strip.querySelector<HTMLAnchorElement>('a.fc-record-link');
-    expect(link?.getAttribute('href')).toBe('/accuracy/');
-    expect(link?.textContent).toContain('Full record');
+    expect(strip.querySelector('a')).toBeNull();
 
     const hinted = Array.from(strip.querySelectorAll<HTMLElement>('.fc-record-item'));
     expect(hinted.length).toBe(4);
@@ -225,7 +218,6 @@ describe('ForecastPanel track-record strip', () => {
     expect(text).not.toContain('Brier');
     expect(text).not.toContain('n=0');
     expect(text).not.toContain('0.000');
-    expect(strip.querySelector('a.fc-record-link')?.getAttribute('href')).toBe('/accuracy/');
   });
 
   it('reads a cohort below the family minimums as too few, never as a score (#8990)', async () => {

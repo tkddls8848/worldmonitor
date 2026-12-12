@@ -19,8 +19,6 @@ import { bindActivationKeys } from '@/utils/activation';
 import type { ResolvedScope } from '@/services/tab-focus';
 import { PanelScopeFilter, focusedEmptyNode, scopeTagNode, type ScopeRow } from './panel-scope-filter';
 
-export const CII_METHODOLOGY_HREF = '/docs/methodology/cii-risk-scores';
-
 export class CIIPanel extends Panel {
   private scores: CountryScore[] = [];
   private onShareStory?: (code: string, name: string) => void;
@@ -47,7 +45,7 @@ export class CIIPanel extends Panel {
       // methodologyLink is shipped en-only as a stop-gap so the disclosure link is
       // present in every locale immediately. Translators can localize the link
       // asynchronously without holding back the transparency feature.
-      infoTooltip: `${t('components.cii.infoTooltip')} ${t('components.cii.methodologyLink')}`,
+      infoTooltip: `${t('components.cii.infoTooltip')}`,
       defaultRowSpan: 2,
     });
     this.scopeFilter = new PanelScopeFilter({ content: this.content, onChange: () => this.renderList() });
@@ -235,16 +233,6 @@ export class CIIPanel extends Panel {
     );
   }
 
-  private buildMethodologyFooter(): HTMLElement {
-    return h('div', { className: 'cii-methodology-footer' },
-      h('a', {
-        href: CII_METHODOLOGY_HREF,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-      }, t('components.cii.methodologyLink')),
-    );
-  }
-
   private formatCachedSourceDetail(cached: Pick<CachedRiskScores, 'degraded' | 'stale'>): string {
     const flags: string[] = [];
     if (cached.degraded) flags.push(t('components.cii.sourceStates.degraded'));
@@ -289,7 +277,7 @@ export class CIIPanel extends Panel {
     const list = view.emptyByFocus
       ? focusedEmptyNode(t('focus.filter.emptyInstability'))
       : this.buildList(view.rows.map((row) => row.item), rowFor);
-    this.setContentNodes(list, this.buildMethodologyFooter());
+    this.setContentNodes(list);
     this.bindShareButtons();
   }
 
@@ -346,7 +334,6 @@ export class CIIPanel extends Panel {
     this.tearDownFollowButtons();
     this.setContentNodes(
       h('div', { className: 'empty-state' }, t('common.failedCII')),
-      this.buildMethodologyFooter(),
     );
   }
 

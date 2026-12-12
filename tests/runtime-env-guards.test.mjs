@@ -58,7 +58,7 @@ describe('variant env guards', () => {
   });
 
   it('reuses buildVariant for SSR, missing-location, and localhost fallback paths', () => {
-    const buildVariantUses = variantSrc.match(/return buildVariant;/g) ?? [];
+    const buildVariantUses = variantSrc.match(/(?:return|:) buildVariant;/g) ?? [];
     assert.equal(buildVariantUses.length, 3, `Expected three buildVariant fallbacks, got ${buildVariantUses.length}`);
     assert.ok(variantSrc.includes("if (typeof window === 'undefined') return buildVariant;"), 'SSR should fall back to buildVariant');
   });

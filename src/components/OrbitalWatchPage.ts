@@ -7,7 +7,7 @@ import { ARCHIVE_REQUEST_TIMEOUT_MS, type ArchiveId } from '@/services/orbital/a
 import { ArchiveImageError, loadArchiveImage, type ArchiveImageResult, type LoadedArchiveImage } from '@/services/orbital/archive-image';
 import { GIBS_DAILY_MOSAICS, hasNoDataAtPoint, MOSAIC_FALLBACK_DAYS, type CropPosition, type DailyMosaicRow, type GeostationaryFrame, type GeostationaryRow } from '@/services/orbital/archive-gibs';
 import { DEFAULT_CROP_HALF_SIZE_KM } from '@/services/orbital/crop-url';
-import { acquisitionCredit, IMAGE_CREDIT, ORBITAL_WATCH_DOCS_URL, resultCredits, type ResultCredit } from '@/services/orbital/credits';
+import { acquisitionCredit, IMAGE_CREDIT, resultCredits, type ResultCredit } from '@/services/orbital/credits';
 import { nativeResolutionM, normalisePlatform } from '@/services/orbital/archive-stac';
 import { getCurrentLanguageTag, t } from '@/services/i18n';
 import { declareOverlay } from '@/utils/open-modal';
@@ -1182,8 +1182,7 @@ export class OrbitalWatchPage {
       h('summary', { className: 'ow-label' }, t('orbitalWatch.sources', { count: credits.length })),
       h('ul', null, ...credits.map(({ source, text, href }) => h('li', null,
         h('span', { className: 'ow-source-name' }, href ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, source) : source),
-        ' · ', h('span', { className: 'ow-source-credit' }, text)))),
-      h('a', { className: 'ow-sources-docs', href: ORBITAL_WATCH_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('orbitalWatch.sourcesDocs')));
+        ' · ', h('span', { className: 'ow-source-credit' }, text)))));
   }
 
   private sectionHead(n: string, label: string): HTMLElement {

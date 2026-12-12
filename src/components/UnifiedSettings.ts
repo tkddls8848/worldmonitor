@@ -1,5 +1,4 @@
 import { CANONICAL_FEEDS, INTEL_SOURCES, SOURCE_REGION_MAP } from '@/config/feeds';
-import { WEB_APP_ORIGIN } from '@/config/web-origin';
 import { THEATER_PRESETS, getTheaterPreset, getTheaterPresetEnableList, resolveTheaterPresetSources, type TheaterPreset } from '@/config/theater-presets';
 import {
   PANEL_CATEGORY_MAP,
@@ -46,9 +45,7 @@ import { safeStorageRemove, safeStorageSet } from '@/utils/safe-storage';
 import type { PanelConfig } from '@/types';
 import { renderPreferenceSection } from '@/services/preferences-content';
 import { setTrustedHtml, trustedHtml } from '@/utils/dom-utils';
-import { legalLinksHtml } from '@/utils/legal-links';
-import { dashboardSiteLinksHtml } from '@/utils/dashboard-site-links';
-import { resolveDashboardSiteOrigin } from '@/config/dashboard-reference-links';
+import { DATA_CREDITS } from '@/config/data-credits';
 import { createFocusTrap, type FocusTrap } from '@/utils/focus-trap';
 import {
   overlayHistory,
@@ -837,12 +834,10 @@ export class UnifiedSettings {
     about: (body) => {
       setTrustedHtml(body, trustedHtml(`
         <div class="us-about">
-          ${dashboardSiteLinksHtml(resolveDashboardSiteOrigin({
-            hostname: window.location.hostname,
-          }))}
-          ${legalLinksHtml(WEB_APP_ORIGIN)}
+          <h4 class="us-about-heading">${escapeHtml(t('personalChrome.dataCredits'))}</h4>
+          <ul class="us-about-credits">${DATA_CREDITS.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>
         </div>
-      `, 'about page; link helpers escape every href'));
+      `, 'about page; credit lines escaped'));
       return { dispose: () => {} };
     },
   };

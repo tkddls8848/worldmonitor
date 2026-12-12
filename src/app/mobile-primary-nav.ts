@@ -12,7 +12,7 @@ import { overlayTab, reconcileOverlayForTab } from '@/app/mobile-overlay-reconci
 
 type MobilePrimaryNavCallbacks = {
   openSearch(options: { replaceOverlayId?: OverlayId; historyPending: true }): void;
-  navigateToVariant(variant: string, options: { isLocalDev: boolean }): Promise<void>;
+  navigateToVariant(variant: string): Promise<void>;
   openMission(anchor: HTMLElement): void;
 };
 
@@ -158,11 +158,10 @@ export class MobilePrimaryNav {
 
     overlay.addEventListener('click', () => this.closeMenu(), options);
     close.addEventListener('click', () => this.closeMenu(), options);
-    const isLocalDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     menu.querySelectorAll<HTMLButtonElement>('.mobile-menu-variant').forEach((button) => {
       button.addEventListener('click', () => {
         const variant = button.dataset.variant;
-        if (variant && variant !== SITE_VARIANT) void this.callbacks.navigateToVariant(variant, { isLocalDev });
+        if (variant && variant !== SITE_VARIANT) void this.callbacks.navigateToVariant(variant);
       }, options);
     });
     document.getElementById('mobileMenuRegion')?.addEventListener('click', () => {

@@ -58,6 +58,11 @@ const WM_LOGO_SVG: TrustedHtml = trustedHtml(
 // Upstash with 401-path checks from backgrounded tabs".
 const COMPOSING_POLL_MS = 60_000;
 
+function sameOriginPath(url: string): string {
+  const parsed = new URL(url, window.location.origin);
+  return `${parsed.pathname}${parsed.search}`;
+}
+
 export class LatestBriefPanel extends Panel {
   private refreshing = false;
   private refreshQueued = false;
@@ -194,7 +199,9 @@ export class LatestBriefPanel extends Panel {
 
     const coverCard = h('a', {
       className: 'latest-brief-card latest-brief-card--ready',
-      href: data.magazineUrl,
+      // The API builds an absolute URL from its own internal port; the page is
+      // served on this origin.
+      href: sameOriginPath(data.magazineUrl),
       target: '_blank',
       rel: 'noopener noreferrer',
       'aria-label': `Open today's brief — ${threadLabel}`,

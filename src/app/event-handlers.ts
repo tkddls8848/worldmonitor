@@ -27,7 +27,6 @@ import {
   debounce,
   loadFromStorage,
   saveToStorage,
-  getCurrentTheme,
   showToast,
   urlHasAsyncFlyTo,
 } from '@/utils';
@@ -44,7 +43,6 @@ import {
   INTEL_SOURCES,
 } from '@/config';
 import { resolveNewsCategories, enabledNewsCategoryKeys } from '@/config/feed-resolution';
-import { VARIANT_META } from '@/config/variant-meta';
 import {
   getMissionPresetsForVariant,
   applyMissionPresetToState,
@@ -64,8 +62,6 @@ import {
   disconnectAisStream,
   isAisConfigured,
 } from '@/services';
-import { detectPlatform, allButtons, buttonsForPlatform } from '@/components/DownloadBanner';
-import type { Platform } from '@/components/DownloadBanner';
 import { getCachedGpsInterference } from '@/services/gps-interference';
 import { dataFreshness } from '@/services/data-freshness';
 import { mlWorker } from '@/services/ml-worker';
@@ -74,11 +70,6 @@ import { getPanelDisplayName } from '@/services/panel-display-name';
 import { setTrustedHtml, trustedHtml } from '@/utils/dom-utils';
 import { declareOverlay } from '@/utils/open-modal';
 import { escapeHtml } from '@/utils/sanitize';
-import {
-  buildEmbedIframeSnippet,
-  buildEmbedMapUrl,
-  type EmbedVariant,
-} from '@/embed/embed-url';
 import { createSettingsButton } from '@/components/settings-button';
 import { overlayHistory, type OverlayId } from '@/utils/overlay-history';
 import { MobilePrimaryNav } from '@/app/mobile-primary-nav';
@@ -88,9 +79,7 @@ import {
   isSplitLayoutViewport,
   MAP_COL_DEFAULT_PERCENT,
   clampMapColWidthPercent,
-  getVisualMapSide,
   getMapColWidthBounds,
-  mapRightClassForVisualSide,
   type MapVisualSide,
 } from '@/app/split-layout';
 import {
@@ -266,8 +255,6 @@ export class EventHandlerManager implements AppModule {
   private exitMapFullscreen: (() => void) | null = null;
   private boundTvKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
   private boundThemeChangedHandler: (() => void) | null = null;
-  private boundDropdownClickHandler: ((e: MouseEvent) => void) | null = null;
-  private boundDropdownKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
   private boundToolsMenuClickHandler: ((e: MouseEvent) => void) | null = null;
   private boundToolsMenuKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
   private boundMapResizeMoveHandler: ((e: MouseEvent) => void) | null = null;
@@ -289,7 +276,6 @@ export class EventHandlerManager implements AppModule {
   private boundUndoHandler: ((e: KeyboardEvent) => void) | null = null;
   private boundMissionOutsideHandler: ((e: MouseEvent) => void) | null = null;
   private boundMissionKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
-  private boundEmbedModalKeydownHandler: ((e: KeyboardEvent) => void) | null = null;
   private missionPresetPopover: HTMLElement | null = null;
   private missionPresetReturnFocus: HTMLElement | null = null;
   private missionDataRefreshTimer: number | null = null;
@@ -315,8 +301,8 @@ export class EventHandlerManager implements AppModule {
     this.callbacks = callbacks;
     this.mobilePrimaryNav = new MobilePrimaryNav(ctx, {
       openSearch: (options) => this.callbacks.openSearch(options),
-      navigateToVariant: async (variant, options) => {
-        await this.navigateToVariant(variant, options);
+      navigateToVariant: async (variant) => {
+        await this.navigateToVariant(variant);
       },
       openMission: (anchor) => this.openMissionPresetPopover(anchor, true),
     });
@@ -385,7 +371,6 @@ export class EventHandlerManager implements AppModule {
 
 
   destroy(): void {
-    this.closeEmbedDialog();
     this.debouncedUrlSync.cancel();
     if (this.boundFullscreenHandler) {
       document.removeEventListener('fullscreenchange', this.boundFullscreenHandler);
@@ -433,14 +418,6 @@ export class EventHandlerManager implements AppModule {
     if (this.boundThemeChangedHandler) {
       window.removeEventListener('theme-changed', this.boundThemeChangedHandler);
       this.boundThemeChangedHandler = null;
-    }
-    if (this.boundDropdownClickHandler) {
-      document.removeEventListener('click', this.boundDropdownClickHandler);
-      this.boundDropdownClickHandler = null;
-    }
-    if (this.boundDropdownKeydownHandler) {
-      document.removeEventListener('keydown', this.boundDropdownKeydownHandler);
-      this.boundDropdownKeydownHandler = null;
     }
     if (this.boundToolsMenuClickHandler) {
       document.removeEventListener('click', this.boundToolsMenuClickHandler);
@@ -572,11 +549,7 @@ export class EventHandlerManager implements AppModule {
       }
     });
 
-    document.getElementById('embedLinkBtn')?.addEventListener('click', () => {
-      this.openEmbedDialog();
-    });
 
-    this.initDownloadDropdown();
 
     this.boundStorageHandler = (e: StorageEvent) => {
       if (e.key === STORAGE_KEYS.panels && e.newValue) {
@@ -651,16 +624,12 @@ export class EventHandlerManager implements AppModule {
     };
     document.addEventListener('keydown', this.boundUndoHandler);
 
-    const isLocalDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     this.ctx.container.querySelectorAll<HTMLAnchorElement>('.variant-option').forEach(link => {
       link.addEventListener('click', (e) => {
         const variant = link.dataset.variant;
         if (!variant || variant === SITE_VARIANT) return;
         e.preventDefault();
-        void this.navigateToVariant(variant, {
-          href: link.href,
-          isLocalDev,
-        });
+        void this.navigateToVariant(variant);
       });
     });
 
@@ -900,9 +869,8 @@ export class EventHandlerManager implements AppModule {
           this.closeMissionPresetPopover();
           return;
         }
-        const isLocalDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         this.closeMissionPresetPopover();
-        void this.navigateToVariant(targetVariant, { isLocalDev });
+        void this.navigateToVariant(targetVariant);
       });
     });
 
@@ -1403,151 +1371,6 @@ export class EventHandlerManager implements AppModule {
     });
   }
 
-  private getEmbedUrl(): string | null {
-    if (!this.ctx.map) return null;
-    const state = this.ctx.map.getState();
-    return buildEmbedMapUrl(`${window.location.origin}/embed`, {
-      layers: state.layers,
-      center: this.ctx.map.getCenter(),
-      zoom: state.zoom,
-      theme: getCurrentTheme(),
-      variant: SITE_VARIANT as EmbedVariant,
-    });
-  }
-
-  private openEmbedDialog(): void {
-    const embedUrl = this.getEmbedUrl();
-    if (!embedUrl) return;
-    const snippet = buildEmbedIframeSnippet(embedUrl);
-    this.closeEmbedDialog();
-
-    const overlay = document.createElement('div');
-    overlay.className = 'embed-modal-overlay active';
-    overlay.id = 'embedModalOverlay';
-    overlay.setAttribute('role', 'presentation');
-
-    const dialog = document.createElement('div');
-    dialog.className = 'embed-modal';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    // Generated snippets only; nothing is typed here, so a reload loses nothing.
-    // The outer overlay is role="presentation"; this inner element is the one
-    // the reload guard sees.
-    declareOverlay(dialog, { reload: 'safe' });
-    dialog.setAttribute('aria-labelledby', 'embedModalTitle');
-
-    const header = document.createElement('div');
-    header.className = 'embed-modal-header';
-    const title = document.createElement('h2');
-    title.id = 'embedModalTitle';
-    title.textContent = 'Embed this map';
-    const closeButton = document.createElement('button');
-    closeButton.className = 'embed-modal-close';
-    closeButton.type = 'button';
-    closeButton.setAttribute('aria-label', 'Close embed dialog');
-    closeButton.textContent = 'x';
-    header.append(title, closeButton);
-
-    const preview = document.createElement('iframe');
-    preview.className = 'embed-preview-frame';
-    preview.title = 'World Monitor live map preview';
-    preview.loading = 'lazy';
-    preview.referrerPolicy = 'strict-origin-when-cross-origin';
-    preview.src = embedUrl;
-
-    const tiers = document.createElement('div');
-    tiers.className = 'embed-modal-tiers';
-
-    // The free tier stays available to everyone, signed out included: it is a
-    // supported product surface, not a trial, so it is never gated here.
-    tiers.appendChild(this.buildEmbedTier({
-      id: 'embedSnippetTextarea',
-      title: 'Free — no key needed',
-      detail: 'Conflicts, earthquakes and weather, refreshed hourly. Anyone can publish this, '
-        + 'signed in or not.',
-      snippet,
-    }));
-
-    dialog.append(header, preview, tiers);
-    overlay.appendChild(dialog);
-    document.body.appendChild(overlay);
-
-    closeButton.addEventListener('click', () => this.closeEmbedDialog());
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) this.closeEmbedDialog();
-    });
-    this.boundEmbedModalKeydownHandler = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') this.closeEmbedDialog();
-    };
-    document.addEventListener('keydown', this.boundEmbedModalKeydownHandler);
-    const firstSnippet = dialog.querySelector<HTMLTextAreaElement>('.embed-snippet-textarea');
-    firstSnippet?.focus();
-    firstSnippet?.select();
-  }
-
-  /**
-   * One snippet block: label, one-line explanation of what this tier gives,
-   * the textarea, and its own copy button.
-   *
-   * Built per tier rather than once because the two forms are not variants of
-   * each other — a keyless iframe and a keyed script loader differ in what
-   * they render, how often, and whether they carry a credential. Presenting
-   * them side by side with their differences spelled out is the point.
-   */
-  private buildEmbedTier(options: {
-    id: string;
-    title: string;
-    detail: string;
-    snippet: string;
-  }): HTMLElement {
-    const section = document.createElement('section');
-    section.className = 'embed-modal-tier';
-
-    const label = document.createElement('label');
-    label.className = 'embed-snippet-label';
-    label.htmlFor = options.id;
-    label.textContent = options.title;
-
-    const detail = document.createElement('p');
-    detail.className = 'embed-tier-detail';
-    detail.textContent = options.detail;
-
-    const textarea = document.createElement('textarea');
-    textarea.className = 'embed-snippet-textarea';
-    textarea.id = options.id;
-    textarea.readOnly = true;
-    textarea.value = options.snippet;
-
-    const actions = document.createElement('div');
-    actions.className = 'embed-modal-actions';
-
-    const copyButton = document.createElement('button');
-    copyButton.className = 'embed-copy-btn';
-    copyButton.type = 'button';
-    copyButton.textContent = 'Copy snippet';
-    copyButton.addEventListener('click', async () => {
-      try {
-        await this.copyToClipboard(options.snippet);
-        copyButton.textContent = 'Copied!';
-      } catch (error) {
-        console.warn('Failed to copy embed snippet:', error);
-        copyButton.textContent = 'Copy failed';
-      }
-    });
-    actions.appendChild(copyButton);
-
-    section.append(label, detail, textarea, actions);
-    return section;
-  }
-
-  private closeEmbedDialog(): void {
-    document.getElementById('embedModalOverlay')?.remove();
-    if (this.boundEmbedModalKeydownHandler) {
-      document.removeEventListener('keydown', this.boundEmbedModalKeydownHandler);
-      this.boundEmbedModalKeydownHandler = null;
-    }
-  }
-
   private async copyToClipboard(text: string): Promise<void> {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -1561,96 +1384,6 @@ export class EventHandlerManager implements AppModule {
     textarea.select();
     document.execCommand('copy');
     document.body.removeChild(textarea);
-  }
-
-  private platformLabel(p: Platform): string {
-    switch (p) {
-      case 'macos-arm64': return '\uF8FF Silicon';
-      case 'macos-x64': return '\uF8FF Intel';
-      case 'macos': return '\uF8FF macOS';
-      case 'windows': return 'Windows';
-      case 'linux': return 'Linux';
-      default: return t('header.downloadApp');
-    }
-  }
-
-  private initDownloadDropdown(): void {
-    const btn = document.getElementById('downloadBtn');
-    const dropdown = document.getElementById('downloadDropdown');
-    const label = document.getElementById('downloadBtnLabel');
-    if (!btn || !dropdown) return;
-
-    const platform = detectPlatform();
-    if (label) label.textContent = this.platformLabel(platform);
-
-    const primary = buttonsForPlatform(platform);
-    const all = allButtons();
-    const others = all.filter(b => !primary.some(p => p.href === b.href));
-
-    const renderDropdown = () => {
-      const primaryHtml = primary.map(b =>
-        `<a class="dl-dd-btn ${b.cls} primary" href="${b.href}">${b.label}</a>`
-      ).join('');
-      const othersHtml = others.map(b =>
-        `<a class="dl-dd-btn ${b.cls}" href="${b.href}">${b.label}</a>`
-      ).join('');
-
-      setTrustedHtml(dropdown, trustedHtml(`
-        <div class="dl-dd-tagline">${t('modals.downloadBanner.description')}</div>
-        <div class="dl-dd-buttons">${primaryHtml}</div>
-        ${others.length ? `<button class="dl-dd-toggle" id="dlDdToggle">${t('modals.downloadBanner.showAllPlatforms')}</button>
-        <div class="dl-dd-others" id="dlDdOthers">${othersHtml}</div>` : ''}
-      `, "legacy direct innerHTML migration"));
-
-      dropdown.querySelectorAll<HTMLAnchorElement>('.dl-dd-btn').forEach(a => {
-        a.addEventListener('click', (e) => {
-          e.preventDefault();
-          window.open(a.href, '_blank', 'noopener,noreferrer');
-          dropdown.classList.remove('open');
-        });
-      });
-
-      const toggle = dropdown.querySelector('#dlDdToggle');
-      const othersEl = dropdown.querySelector('#dlDdOthers') as HTMLElement | null;
-      if (toggle && othersEl) {
-        toggle.addEventListener('click', () => {
-          const showing = othersEl.classList.toggle('show');
-          toggle.textContent = showing
-            ? t('modals.downloadBanner.showLess')
-            : t('modals.downloadBanner.showAllPlatforms');
-        });
-      }
-    };
-
-    renderDropdown();
-
-    // Keep the trigger's aria-expanded in sync however the dropdown closes
-    // (toggle click, outside click, Escape).
-    btn.setAttribute('aria-haspopup', 'true');
-    btn.setAttribute('aria-expanded', 'false');
-    const syncExpanded = () => btn.setAttribute('aria-expanded', String(dropdown.classList.contains('open')));
-
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dropdown.classList.toggle('open');
-      syncExpanded();
-    });
-
-    this.boundDropdownClickHandler = (e: MouseEvent) => {
-      if (!dropdown.contains(e.target as Node) && !btn.contains(e.target as Node)) {
-        dropdown.classList.remove('open');
-        syncExpanded();
-      }
-    };
-    document.addEventListener('click', this.boundDropdownClickHandler);
-
-    this.boundDropdownKeydownHandler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        dropdown.classList.remove('open');
-        syncExpanded();
-      }
-    };
-    document.addEventListener('keydown', this.boundDropdownKeydownHandler);
   }
 
   private setCopyLinkFeedback(button: HTMLElement | null, message: string): void {
@@ -1696,50 +1429,28 @@ export class EventHandlerManager implements AppModule {
     } catch { /* proceed with navigation regardless */ }
   }
 
-  private async navigateToVariant(
-    variant: string,
-    options: { href?: string; isLocalDev: boolean },
-  ): Promise<'reload' | 'assign' | 'blocked'> {
+  /** Variants live in one build: store the choice and reload in place. */
+  private async navigateToVariant(variant: string): Promise<'reload' | 'blocked'> {
     await this.exitFullscreenForNavigation();
 
-    if (options.isLocalDev) {
-      if (stageVariantSelection(SITE_VARIANT, variant, writeStorageValue)) {
-        window.history.replaceState(
-          window.history.state,
-          '',
-          withoutVariantScopedUrlState(window.location.href),
-        );
-        window.location.reload();
-        return 'reload';
-      }
-      return 'blocked';
+    if (stageVariantSelection(SITE_VARIANT, variant, writeStorageValue)) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        withoutVariantScopedUrlState(window.location.href),
+      );
+      window.location.reload();
+      return 'reload';
     }
-
-    const target = options.href || VARIANT_META[variant]?.url;
-    if (!target) return 'blocked';
-    try {
-      const parsed = new URL(target, window.location.href);
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return 'blocked';
-      window.location.href = parsed.toString();
-      return 'assign';
-    } catch {
-      return 'blocked';
-    }
+    return 'blocked';
   }
 
   public async navigateToVisibleVariant(
     variant: string,
-  ): Promise<'none' | 'reload' | 'assign' | 'blocked' | 'unavailable'> {
+  ): Promise<'none' | 'reload' | 'blocked' | 'unavailable'> {
     if (variant === SITE_VARIANT) return 'none';
-    const link = this.ctx.container.querySelector<HTMLAnchorElement>(
-      `.variant-option[data-variant="${variant}"]`,
-    );
-    if (!link) return 'unavailable';
-    const isLocalDev = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    return this.navigateToVariant(variant, {
-      href: link.href,
-      isLocalDev,
-    });
+    if (!this.ctx.container.querySelector(`.variant-option[data-variant="${variant}"]`)) return 'unavailable';
+    return this.navigateToVariant(variant);
   }
 
   toggleFullscreen(): void {
@@ -2248,10 +1959,6 @@ export class EventHandlerManager implements AppModule {
     if (!mainContent || !widthHandle) return;
 
     const isMapRight = () => mainContent.classList.contains('map-right');
-    const isRtl = () => getComputedStyle(mainContent).direction === 'rtl';
-    // Under RTL the grid mirrors, so grid column 1 sits on the visual right:
-    // drag and arrow-key directions must follow the VISUAL side, not the class.
-    const isMapVisuallyRight = () => getVisualMapSide(isMapRight(), isRtl()) === 'right';
     const getCurrentWidthPercent = () => {
       const raw = mainContent.style.getPropertyValue('--map-col-width') || `${MAP_COL_DEFAULT_PERCENT}%`;
       return clampMapColWidthPercent(Number.parseFloat(raw), mainContent.offsetWidth);
@@ -2342,7 +2049,7 @@ export class EventHandlerManager implements AppModule {
       startTotalWidth = mainContent.offsetWidth;
       dragStartPct = getCurrentWidthPercent().toFixed(1);
       startColPx = startTotalWidth * (Number(dragStartPct) / 100);
-      dragSign = isMapVisuallyRight() ? -1 : 1;
+      dragSign = isMapRight() ? -1 : 1;
       this.ctx.map?.setIsResizing(true);
       document.body.classList.add('map-width-resizing');
       widthHandle.classList.add('resizing');
@@ -2378,7 +2085,7 @@ export class EventHandlerManager implements AppModule {
       const arrow = e.key === 'ArrowLeft' ? -5 : e.key === 'ArrowRight' ? 5 : 0;
       if (arrow === 0) return;
       e.preventDefault();
-      const step = isMapVisuallyRight() ? -arrow : arrow;
+      const step = isMapRight() ? -arrow : arrow;
       const currentPct = getCurrentWidthPercent();
       const newPct = clampMapColWidthPercent(currentPct + step, mainContent.offsetWidth);
       const value = `${newPct.toFixed(1)}%`;
@@ -2436,11 +2143,7 @@ export class EventHandlerManager implements AppModule {
     const sideBtn = document.getElementById('mapSideBtn');
     if (!mainContent || !sideBtn) return;
 
-    const isRtl = () => getComputedStyle(mainContent).direction === 'rtl';
-    const getVisualSide = () => getVisualMapSide(
-      mainContent.classList.contains('map-right'),
-      isRtl(),
-    );
+    const getVisualSide = (): MapVisualSide => (mainContent.classList.contains('map-right') ? 'right' : 'left');
     const syncSideButton = () => {
       const visualSide = getVisualSide();
       const label = visualSide === 'right' ? 'Move map to the left side' : 'Move map to the right side';
@@ -2452,10 +2155,7 @@ export class EventHandlerManager implements AppModule {
 
     const storedSide = readStorageValue('map-side');
     if (storedSide === 'left' || storedSide === 'right') {
-      mainContent.classList.toggle(
-        'map-right',
-        mapRightClassForVisualSide(storedSide as MapVisualSide, isRtl()),
-      );
+      mainContent.classList.toggle('map-right', storedSide === 'right');
     }
     syncSideButton();
 

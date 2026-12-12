@@ -39,7 +39,7 @@ window.addEventListener('unhandledrejection', (e) => {
 });
 
 import { debugGetCells, getCellCount } from '@/services/geo-convergence';
-import { initMetaTags } from '@/services/meta-tags';
+import { initPageTitle } from '@/services/meta-tags';
 import { installWebApiRedirect } from '@/services/runtime';
 import { primeBootstrapFastTier } from '@/services/bootstrap-prefetch';
 import { applyStoredTheme } from '@/utils/theme-manager';
@@ -58,7 +58,7 @@ installChunkReloadGuard(__BUILD_HASH__);
 stripSensitiveParamsFromUrl();
 
 // Initialize dynamic meta tags for sharing
-initMetaTags();
+initPageTitle();
 
 // In web production, route RPC calls through api.worldmonitor.app (Cloudflare edge).
 installWebApiRedirect();

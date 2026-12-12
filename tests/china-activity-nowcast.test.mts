@@ -97,7 +97,8 @@ describe('China activity nowcast method contract (#5579)', () => {
       assert.equal(definition.alignment.interpolate, false);
       assert.ok(definition.source.publisherId.startsWith('publisher:'));
       assert.ok(definition.source.provenance.length >= 20);
-      assert.match(definition.source.url, /^https:/);
+      // Inputs the app derives itself cite no page.
+      if (definition.source.url) assert.match(definition.source.url, /^https:/);
     }
   });
 

@@ -40,7 +40,7 @@ describe('brief source helpers', () => {
     ]);
   });
 
-  it('renders a collapsible source footer with escaped labels and methodology link', () => {
+  it('renders a collapsible source footer with escaped labels', () => {
     const html = renderBriefSourcesFooter([
       {
         title: 'Story <one>',
@@ -52,7 +52,6 @@ describe('brief source helpers', () => {
     assert.match(html, /<details class="brief-sources">/);
     assert.match(html, /<summary>Sources \(1\)<\/summary>/);
     assert.match(html, /AI-synthesized from 1 source &middot; may contain errors/);
-    assert.match(html, /href="\/docs\/methodology\/news-digest-and-briefing"/);
     assert.match(html, /Story &lt;one&gt;/);
     assert.match(html, /Wire &amp; Co/);
   });

@@ -8,14 +8,14 @@
  * read them. The domain's skill against its actual rate shows once the
  * seeder wrote the row's bss, which it does only for a domain that meets the
  * family minimums (#8990); "not yet measured" otherwise, and nothing when the
- * scorecard is unavailable. The badge links to /accuracy/.
+ * scorecard is unavailable.
  */
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Forecast, GetForecastScorecardResponse } from '@/services/forecast';
 import { ForecastPanel } from '@/components/ForecastPanel';
-import { SKILL_MIN_FAMILIES, SKILL_MIN_OUTCOME_FAMILIES, reliabilityHref } from '@/components/forecast-record';
+import { SKILL_MIN_FAMILIES, SKILL_MIN_OUTCOME_FAMILIES } from '@/components/forecast-record';
 import { readFileSync } from 'node:fs';
 // @ts-expect-error -- untyped seeder module; this test reads two numeric constants from it.
 import * as producer from '../../scripts/_forecast-scorecard.mjs';
@@ -102,12 +102,12 @@ async function settled(panel: ForecastPanel): Promise<void> {
   });
 }
 
-async function badgesFor(rows: PublishedDomain[], domains: string[], overrides: Partial<GetForecastScorecardResponse> = {}): Promise<HTMLAnchorElement[]> {
+async function badgesFor(rows: PublishedDomain[], domains: string[], overrides: Partial<GetForecastScorecardResponse> = {}): Promise<HTMLElement[]> {
   stubScorecard(async () => Response.json(scorecard(rows, overrides)));
   panel.updateForecasts(domains.map((domain, i) => forecast(`fc-${i}`, domain)));
   await settled(panel);
   return domains.map((_, i) => {
-    const badge = cardFor(panel, `Forecast fc-${i}`).querySelector<HTMLAnchorElement>('a.fc-reliability');
+    const badge = cardFor(panel, `Forecast fc-${i}`).querySelector<HTMLElement>('.fc-reliability');
     expect(badge, `badge for fc-${i}`).not.toBeNull();
     return badge!;
   });
@@ -145,17 +145,12 @@ describe('ForecastPanel reliability badge', () => {
     expect(badge!.dataset.fcReliabilityState).toBe('measured');
     expect(badge!.textContent).toBe('Conflict n=45 · skill +0.04 vs actual rate');
     expect(worse!.textContent).toBe('Market n=45 · skill -0.35 vs actual rate');
-    expect(badge!.getAttribute('href')).toBe('/accuracy/#by-domain');
     const hint = badge!.getAttribute('aria-label') ?? '';
     expect(hint).toContain('45');
     expect(hint).toContain('Brier 0.213 against 0.222 for that rate');
     expect(hint).toContain('A domain score has no uncertainty interval yet');
     expect(hint).not.toMatch(/better than|worse than|beats/i);
     expect(hint).not.toMatch(/coin flip/i);
-  });
-
-  it('links to the published domain table, hosted on desktop', () => {
-    expect(reliabilityHref()).toBe('/accuracy/#by-domain');
   });
 
   it('carries its hint once, in the accessible name, with no duplicate title', async () => {
@@ -257,7 +252,6 @@ describe('ForecastPanel reliability badge', () => {
       expect(badge.textContent).not.toContain('Brier');
       expect(badge.textContent).not.toContain('0.310');
       expect(badge.getAttribute('aria-label')).toContain(n);
-      expect(badge.getAttribute('href')).toBe('/accuracy/#by-domain');
     }
   });
 
@@ -311,13 +305,13 @@ describe('ForecastPanel reliability badge', () => {
     expect(pane.classList.contains('fc-hidden')).toBe(false);
 
     release(Response.json(scorecard([published('conflict', 45, 0.2134, 15)])));
-    await vi.waitFor(() => expect(card.querySelector('a.fc-reliability')).not.toBeNull());
+    await vi.waitFor(() => expect(card.querySelector('.fc-reliability')).not.toBeNull());
     expect(card.isConnected).toBe(true);
     expect(pane.isConnected).toBe(true);
     expect(pane.classList.contains('fc-hidden')).toBe(false);
   });
 
-  it('follows the badge link without toggling the card action row', async () => {
+  it('does not toggle the card action row when the badge is clicked', async () => {
     const [badge] = await badgesFor([published('conflict', 45, 0.2134, 15)], ['conflict']);
     const toggleRow = cardFor(panel, 'Forecast fc-0').querySelector<HTMLElement>('.fc-toggle-row')!;
     const before = toggleRow.style.display;

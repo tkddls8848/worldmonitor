@@ -3,8 +3,7 @@
  * `app.init()` rejects. The dashboard is half-initialised (or already torn
  * down) at that point, so this module must work with nothing but the DOM:
  * no app code, no i18n, no dashboard stylesheet — plain elements and inline
- * styles only, in the same visual family as public/404.html and
- * public/500.html (branded, dark).
+ * styles only, branded and dark.
  */
 
 const SCREEN_ID = 'wm-boot-failure';

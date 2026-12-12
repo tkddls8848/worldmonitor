@@ -36,11 +36,7 @@ export const SITE_VARIANT: string = (() => {
   if (h.startsWith('commodity.')) return 'commodity';
   if (h.startsWith('energy.')) return 'energy';
 
-  if (h === 'localhost' || h === '127.0.0.1') {
-    const stored = loadStoredVariant();
-    if (isSiteVariant(stored)) return stored;
-    return buildVariant;
-  }
-
-  return 'full';
+  // Any other host (loopback or the Tailscale name) honours the stored choice.
+  const stored = loadStoredVariant();
+  return isSiteVariant(stored) ? stored : buildVariant;
 })();

@@ -135,7 +135,7 @@ export function renderReliabilityBadge(
 ): string {
   if (audit) {
     const text = t('components.forecast.audit.label');
-    return `<a class="fc-reliability" data-fc-reliability-state="under-audit" href="${escapeHtml(recordHref())}" aria-label="${escapeHtml(`${text}. ${auditHint(audit)}`)}">${escapeHtml(text)}</a>`;
+    return `<span class="fc-reliability" data-fc-reliability-state="under-audit" role="note" aria-label="${escapeHtml(`${text}. ${auditHint(audit)}`)}">${escapeHtml(text)}</span>`;
   }
   // A domain the scorecard has no published row for has graded nothing yet, so it reads as unmeasured with n=0.
   if (!table) return '';
@@ -152,7 +152,7 @@ export function renderReliabilityBadge(
       ];
   // Stale and n lead: the badge is one line with an ellipsis, so a narrow card cuts the tail.
   const text = table.stale ? `${t('components.forecast.record.stale')} · ${main}` : main;
-  return `<a class="fc-reliability" data-fc-reliability-state="${r.kind}" href="${escapeHtml(reliabilityHref())}" aria-label="${escapeHtml(`${text}. ${hint}`)}">${escapeHtml(text)}</a>`;
+  return `<span class="fc-reliability" data-fc-reliability-state="${r.kind}" role="note" aria-label="${escapeHtml(`${text}. ${hint}`)}">${escapeHtml(text)}</span>`;
 }
 
 const OUTCOMES = ['YES', 'NO', 'VOID'] as const;
@@ -271,19 +271,6 @@ function staleBadge(record: GradedRecord): string {
   return `<span class="fc-record-stale"${title}>${escapeHtml(t('components.forecast.record.stale'))}</span>`;
 }
 
-/** The badge lands on the /accuracy/ table built from the same publishedByDomain rows. */
-export function reliabilityHref(): string {
-  return `${recordHref()}#by-domain`;
-}
-
-export function recordHref(): string {
-  return '/accuracy/';
-}
-
-function link(): string {
-  return `<a class="fc-record-link" href="${escapeHtml(recordHref())}">${escapeHtml(t('components.forecast.record.fullRecord'))}</a>`;
-}
-
 function wrap(kind: ForecastRecord['kind'], inner: string): string {
   return `<div class="fc-record" data-fc-record="${kind}" role="group" aria-label="${escapeHtml(t('components.forecast.record.label'))}">${inner}</div>`;
 }
@@ -293,16 +280,16 @@ export function renderForecastRecord(record: ForecastRecord, audit: ForecastAccu
     const hint = auditHint(audit);
     return `<div class="fc-record" data-fc-record="under-audit" role="group" aria-label="${escapeHtml(t('components.forecast.record.label'))}">`
       + `${label()}<span class="fc-record-note fc-record-audit" title="${escapeHtml(hint)}">${escapeHtml(t('components.forecast.audit.label'))}</span>`
-      + `<span class="fc-sr-only">${escapeHtml(hint)}</span>${link()}</div>`;
+      + `<span class="fc-sr-only">${escapeHtml(hint)}</span></div>`;
   }
   switch (record.kind) {
     case 'loading':
       return wrap('loading', `${label()}${note(t('common.loading'))}`);
     case 'unavailable':
-      return wrap('unavailable', `${label()}${note(t('components.forecast.record.unavailable'))}${link()}`);
+      return wrap('unavailable', `${label()}${note(t('components.forecast.record.unavailable'))}`);
     case 'insufficient': {
       const hint = t('components.forecast.record.labelHint', { days: record.windowDays });
-      return wrap('insufficient', `${label(hint)}${staleBadge(record)}${note(t('components.forecast.record.insufficient'))}${link()}`);
+      return wrap('insufficient', `${label(hint)}${staleBadge(record)}${note(t('components.forecast.record.insufficient'))}`);
     }
     case 'ready': {
       const hint = t('components.forecast.record.labelHint', { days: record.windowDays });
@@ -326,7 +313,7 @@ export function renderForecastRecord(record: ForecastRecord, audit: ForecastAccu
           t('components.forecast.record.voidHint', { resolved: record.voids.resolved }),
         ),
       ].join('');
-      return wrap('ready', `${label(hint)}${staleBadge(record)}${items}${link()}`);
+      return wrap('ready', `${label(hint)}${staleBadge(record)}${items}`);
     }
   }
 }

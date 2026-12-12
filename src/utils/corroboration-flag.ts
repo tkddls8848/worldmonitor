@@ -20,7 +20,6 @@ export {
   type PublisherRoster,
 } from '../../server/_shared/corroboration';
 export type { DeclaredTier } from '../../server/_shared/source-tiers';
-export { TIER_DOCS_HREF } from './tier-docs';
 
 export type CorroborationFlag = { readonly text: string; readonly hint: string };
 

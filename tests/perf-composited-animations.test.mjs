@@ -28,8 +28,6 @@ const auditedRules = [
   { file: 'src/styles/main.css', css: mainCss, selector: '.panel.flash-new::after' },
   { file: 'src/styles/main.css', css: mainCss, selector: '.tech-indicator-item' },
   { file: 'src/styles/main.css', css: mainCss, selector: '.tech-indicator-item::before' },
-  { file: 'src/styles/main.css', css: mainCss, selector: '.intel-skeleton' },
-  { file: 'src/styles/main.css', css: mainCss, selector: '.intel-skeleton::after' },
 ];
 
 const expectedIssueKeyframes = new Set([
@@ -47,7 +45,6 @@ const expectedIssueKeyframes = new Set([
   'panel-flash',
   'tech-item-pulse',
   'tech-item-highlight-pulse',
-  'skeleton-shimmer',
 ]);
 
 
@@ -257,18 +254,6 @@ describe('issue 4538 composited animation invariants', () => {
       const properties = declarationProperties(ruleBlock(css, selector));
       assert.ok(!properties.includes('will-change'), `${selector} should not keep will-change after its finite animation ends`);
     }
-  });
-
-  it('keeps host transform-sensitive skeleton animations on pseudo-elements', () => {
-    assert.equal(
-      animationNamesFromRule(ruleBlock(mainCss, '.intel-skeleton')).size,
-      0,
-      'skeleton-shimmer should not animate background-position on the skeleton host',
-    );
-    assert.ok(
-      animationNamesFromRule(ruleBlock(mainCss, '.intel-skeleton::after')).has('skeleton-shimmer'),
-      'the shimmer gradient should animate on the skeleton pseudo-element',
-    );
   });
 
   it('keeps panel-flash on the pseudo-element, never the panel host', () => {

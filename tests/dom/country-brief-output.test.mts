@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { freezeBriefContent, createCountryBriefOutput } from '@/components/CountryBriefOutput';
 import { createHostCountryDownload, type CountryTextArtifact, type CountryTextDownload } from '@/utils/country-text-download';
-import { WEB_APP_ORIGIN } from '@/config/web-origin';
 
 function link(href: string, text = 'Source'): HTMLAnchorElement {
   const anchor = document.createElement('a');
@@ -27,7 +26,7 @@ describe('Country Brief export URL policy', () => {
     expect(frozen.textContent).not.toContain(explanation.textContent);
     expect(frozen.querySelector('.cdp-card-help, .cdp-card-help-text, [aria-controls], [aria-describedby]')).toBeNull();
     expect(frozen.textContent).toContain('Retained synthetic data.');
-    expect(frozen.querySelector('a')?.getAttribute('href')).toBe(`${WEB_APP_ORIGIN}/source`);
+    expect(frozen.querySelector('a')?.getAttribute('href')).toBe(`${window.location.origin}/source`);
     expect(source.outerHTML).toBe(original);
   });
 
@@ -93,8 +92,8 @@ describe('Country Brief export URL policy', () => {
       'https://example.com/source?a=1&b=2', 'http://example.com/', '//example.com/path'].map(href => link(href)));
     const frozen = freezeBriefContent(source);
     expect(Array.from(frozen.querySelectorAll('a'), a => a.getAttribute('href'))).toEqual([
-      '#export-evidence', '#unknown', '#export-section', `${WEB_APP_ORIGIN}/report?a=1&b=2`, `${WEB_APP_ORIGIN}/reports/today`,
-      'https://example.com/source?a=1&b=2', 'http://example.com/', 'https://example.com/path',
+      '#export-evidence', '#unknown', '#export-section', `${window.location.origin}/report?a=1&b=2`, `${window.location.origin}/reports/today`,
+      'https://example.com/source?a=1&b=2', 'http://example.com/', `${window.location.protocol}//example.com/path`,
     ]);
     expect(source.id).toBe('section');
     expect(source.querySelector('a')?.getAttribute('href')).toBe('#evidence');
@@ -106,13 +105,13 @@ describe('Country Brief export URL policy', () => {
       'data:text/html,example', 'mailto:test@example.com', 'http://[', 'https://example.com:bad', '/valid'].map(href => link(href)));
     const anchors = Array.from(freezeBriefContent(source).querySelectorAll('a'));
     expect(anchors.slice(0, -1).every(a => !a.hasAttribute('href') && a.textContent === 'Source')).toBe(true);
-    expect(anchors[anchors.length - 1]?.getAttribute('href')).toBe(`${WEB_APP_ORIGIN}/valid`);
+    expect(anchors[anchors.length - 1]?.getAttribute('href')).toBe(`${window.location.origin}/valid`);
   });
 
   it('applies the same policy to a root anchor', () => {
     expect(freezeBriefContent(link('javascript:void(0)')).hasAttribute('href')).toBe(false);
     expect(freezeBriefContent(link('http://[')).textContent).toBe('Source');
-    expect(freezeBriefContent(link('/report')).getAttribute('href')).toBe(`${WEB_APP_ORIGIN}/report`);
+    expect(freezeBriefContent(link('/report')).getAttribute('href')).toBe(`${window.location.origin}/report`);
   });
 
   it('retains frozen details and selected control values', () => {

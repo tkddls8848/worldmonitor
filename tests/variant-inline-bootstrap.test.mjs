@@ -14,11 +14,16 @@ const indexHtml = readFileSync(resolve(__dirname, '../index.html'), 'utf-8');
 const variantBootstrapScript = indexHtml.match(/<script data-wm-prepaint>([\s\S]*?)<\/script>/)?.[1];
 
 describe('variant inline bootstrap', () => {
-  it('detects every public variant host before the app bundle loads', () => {
+  it('keeps the private dashboard out of search indexes and free of public-site metadata', () => {
+    assert.match(indexHtml, /<meta name="robots" content="noindex, nofollow" \/>/);
+    assert.doesNotMatch(indexHtml, /og:|twitter:|rel="canonical"|application\/ld\+json|worldmonitor\.app/);
+  });
+
+  it('detects every variant host before the app bundle loads', () => {
     for (const variant of [ 'finance', 'commodity', 'energy']) {
       assert.ok(
         indexHtml.includes(`h.startsWith('${variant}.'))v='${variant}'`),
-        `index.html inline bootstrap must set data-variant for ${variant}.worldmonitor.app`,
+        `index.html inline bootstrap must set data-variant for ${variant} hosts`,
       );
     }
   });

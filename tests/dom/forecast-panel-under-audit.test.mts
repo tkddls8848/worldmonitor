@@ -1,7 +1,7 @@
 /**
  * #8990: while an accuracy audit holds, the forecast panel shows no score. The
  * track-record strip and every card badge read "Accuracy under audit" and link
- * to /accuracy/, whatever the scorecard carries. The per-card resolution chips
+ * whatever the scorecard carries. The per-card resolution chips
  * stay, as recorded outcomes in neutral colour, never as a verified grade. The
  * standing audit holds until the scorecard calls the headline measurable and
  * lifts by itself then. The sibling suites pin the lifted state; this one runs
@@ -13,7 +13,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 import type { Forecast, GetForecastScorecardResponse } from '@/services/forecast';
 import { ForecastPanel } from '@/components/ForecastPanel';
-import { recordHref, renderForecastRecord, renderReliabilityBadge, renderResolutionChips } from '@/components/forecast-record';
+import { renderForecastRecord, renderReliabilityBadge, renderResolutionChips } from '@/components/forecast-record';
 
 import { initTestI18n } from './helpers/i18n.mts';
 
@@ -73,7 +73,7 @@ async function render(respond: () => Promise<Response>, domains = ['cyber', 'con
   panel.updateForecasts(domains.map((domain, i) => forecast(`fc-${i}`, domain)));
   const root = contentOf(panel);
   await vi.waitFor(() => {
-    expect(root.querySelectorAll('a.fc-reliability')).toHaveLength(domains.length);
+    expect(root.querySelectorAll('.fc-reliability')).toHaveLength(domains.length);
     expect(root.querySelector('.fc-reliability-pending')).toBeNull();
   });
   return root;
@@ -103,16 +103,15 @@ describe('ForecastPanel under the accuracy audit (#8990)', () => {
     expect(strip.dataset.fcRecord).toBe('under-audit');
     expect(strip.textContent).toContain('Accuracy under audit');
     expect(strip.textContent).not.toMatch(/Brier|Base rate|Void|\d\.\d{3}/);
-    expect(strip.querySelector<HTMLAnchorElement>('a.fc-record-link')!.getAttribute('href')).toBe(recordHref());
+    expect(strip.querySelector('a')).toBeNull();
     expect(strip.querySelector('.fc-sr-only')!.textContent).toContain('Under audit since Oct 7, 2026.');
   });
 
-  it('replaces every domain badge, measured or not, with "Accuracy under audit" linking to /accuracy/', async () => {
+  it('replaces every domain badge, measured or not, with "Accuracy under audit"', async () => {
     const root = await render(async () => Response.json(scorecard()));
-    for (const badge of root.querySelectorAll<HTMLAnchorElement>('a.fc-reliability')) {
+    for (const badge of root.querySelectorAll<HTMLElement>('.fc-reliability')) {
       expect(badge.dataset.fcReliabilityState).toBe('under-audit');
       expect(badge.textContent).toBe('Accuracy under audit');
-      expect(badge.getAttribute('href')).toBe('/accuracy/');
       expect(badge.getAttribute('aria-label') ?? '').not.toMatch(/Brier|0\.074|205/);
       expect(badge.getAttribute('aria-label')).toContain('errors in how forecasts were scored');
     }
@@ -125,13 +124,13 @@ describe('ForecastPanel under the accuracy audit (#8990)', () => {
     await vi.waitFor(() => expect(root.querySelectorAll('.fc-prob-item')).toHaveLength(2));
     expect(root.querySelector('[data-fc-record]')!.getAttribute('data-fc-record')).toBe('loading');
     expect(root.querySelectorAll('.fc-reliability-pending')).toHaveLength(2);
-    expect(root.querySelector('a.fc-reliability')).toBeNull();
+    expect(root.querySelector('.fc-reliability')).toBeNull();
   });
 
   it('lifts by itself once the scorecard calls the headline measurable', async () => {
     const root = await render(async () => Response.json(MEASURABLE));
     expect(root.querySelector<HTMLElement>('[data-fc-record]')!.dataset.fcRecord).toBe('ready');
-    for (const badge of root.querySelectorAll<HTMLAnchorElement>('a.fc-reliability')) {
+    for (const badge of root.querySelectorAll<HTMLElement>('.fc-reliability')) {
       expect(badge.dataset.fcReliabilityState).not.toBe('under-audit');
     }
     expect(root.querySelector('.fc-res-slot[data-unverified]')).toBeNull();
@@ -141,7 +140,7 @@ describe('ForecastPanel under the accuracy audit (#8990)', () => {
   it('holds the audit on a stale response, measurable or not', async () => {
     const root = await render(async () => Response.json({ ...MEASURABLE, stale: true }));
     expect(root.querySelector<HTMLElement>('[data-fc-record]')!.dataset.fcRecord).toBe('under-audit');
-    for (const badge of root.querySelectorAll<HTMLAnchorElement>('a.fc-reliability')) expect(badge.dataset.fcReliabilityState).toBe('under-audit');
+    for (const badge of root.querySelectorAll<HTMLElement>('.fc-reliability')) expect(badge.dataset.fcReliabilityState).toBe('under-audit');
   });
 
   it('sets the audit before projecting, so a projection that throws leaves no score and frees the request', async () => {
@@ -178,7 +177,7 @@ describe('ForecastPanel under the accuracy audit (#8990)', () => {
   it('shows the notice even when the scorecard request fails', async () => {
     const root = await render(async () => new Response('boom', { status: 500 }));
     expect(root.querySelector<HTMLElement>('[data-fc-record]')!.dataset.fcRecord).toBe('under-audit');
-    for (const badge of root.querySelectorAll<HTMLAnchorElement>('a.fc-reliability')) {
+    for (const badge of root.querySelectorAll<HTMLElement>('.fc-reliability')) {
       expect(badge.dataset.fcReliabilityState).toBe('under-audit');
     }
   });

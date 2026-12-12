@@ -322,9 +322,6 @@ function injectStyles(): void {
     .fc-horizons > summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; list-style: none; text-decoration: underline dotted; text-underline-offset: 2px; }
     .fc-horizons > summary::-webkit-details-marker { display: none; }
     .fc-horizons-hint { margin: 2px 0 0; white-space: normal; line-height: 1.4; }
-    .fc-reliability:hover { color: var(--accent-color, #58a6ff); }
-    .fc-record-link { margin-left: auto; color: var(--accent-color, #58a6ff); text-decoration: none; white-space: nowrap; }
-    .fc-record-link:hover, .fc-record-link:focus-visible { text-decoration: underline; }
   `;
   document.head.appendChild(style);
 }
@@ -385,7 +382,7 @@ export class ForecastPanel extends Panel {
 
     this.content.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
-      if (target.closest('a.fc-reliability, .fc-res-void, .fc-horizons')) return;
+      if (target.closest('.fc-reliability, .fc-res-void, .fc-horizons')) return;
 
       const filterBtn = target.closest('[data-fc-domain]') as HTMLElement | null;
       if (filterBtn) {

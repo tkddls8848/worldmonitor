@@ -140,12 +140,12 @@ describe('Settings home list', () => {
     expect(home().hidden).toBe(false);
   });
 
-  it('lists the site and legal links on the About page', () => {
+  it('lists the data credits, and no links, on the About page', () => {
     settings.open('about');
 
     const about = page('about')!;
-    expect(about.querySelector('nav.dashboard-site-links-row')).not.toBeNull();
-    expect(about.querySelector('nav.legal-links-row a')).not.toBeNull();
+    expect(about.querySelectorAll('.us-about-credits li').length).toBeGreaterThan(0);
+    expect(about.querySelector('a')).toBeNull();
   });
 });
 
@@ -255,7 +255,7 @@ describe('Settings two-pane modal', () => {
   it('filters rows by label, description and keywords', () => {
     settings.open();
 
-    typeSearch('privacy');
+    typeSearch('attribution');
     expect(visibleRows()).toEqual(['about']);
     expect([...document.querySelectorAll('.us-group-label')].map((h) => h.textContent)).toEqual(['App']);
     expect($('[data-settings-empty]')!.textContent).toBe('');

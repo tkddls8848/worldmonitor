@@ -7,11 +7,6 @@ import { promisify } from 'util';
 import pkg from './package.json';
 import { removeSourceMaps, shouldEmitPublicSourceMaps, viteSourcemapSetting } from './shared/source-map-policy';
 import { VARIANT_META, type VariantMeta } from './src/config/variant-meta';
-import {
-  WEB_DASHBOARD_VARIANTS,
-  renderVariantDashboardHtml,
-  variantDashboardFileName,
-} from './src/config/variant-dashboard-html';
 // Single source of truth for the RSS proxy allowlist — the dev-server proxy
 // below reuses the SAME www-tolerant predicate the Edge handler enforces
 // (api/rss-proxy.js) so dev and prod agree on allow/deny. Previously a
@@ -118,7 +113,7 @@ const PANEL_CLUSTER: Record<string, PanelChunkName> = {
   // in this cluster — splitting them across clusters caused TDZ on init.
   ChatAnalyst: 'panels-intel', CII: 'panels-intel',
   Cascade: 'panels-intel', Correlation: 'panels-intel',
-  CountryBrief: 'panels-intel', CountryBriefPage: 'panels-intel',
+  CountryBrief: 'panels-intel',
   CountryDeepDive: 'panels-intel',
   CrossSourceSignals: 'panels-intel', CustomWidget: 'panels-intel',
   Deduction: 'panels-intel',
@@ -154,7 +149,7 @@ function panelKeyForComponentId(id: string): string | null {
   if (!match) return null;
   const fileBase = match[1];
   if (fileBase === 'Panel') return null;
-  if (fileBase === 'CountryBriefPage' || fileBase === 'RegionalIntelligenceBoard') return fileBase;
+  if (fileBase === 'RegionalIntelligenceBoard') return fileBase;
   if (fileBase.endsWith('Panel')) return fileBase.slice(0, -'Panel'.length);
   return null;
 }
@@ -220,29 +215,7 @@ function htmlVariantPlugin(activeMeta: VariantMeta, activeVariant: string): Plug
   return {
     name: 'html-variant',
     transformIndexHtml(html) {
-      let result = html
-        .replace(/<title>.*?<\/title>/, `<title>${activeMeta.title}</title>`)
-        .replace(/<meta name="title" content=".*?" \/>/, `<meta name="title" content="${activeMeta.title}" />`)
-        .replace(/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${activeMeta.description}" />`)
-        .replace(/<meta name="keywords" content=".*?" \/>/, `<meta name="keywords" content="${activeMeta.keywords}" />`)
-        .replace(/<link rel="canonical" href=".*?" \/>/, `<link rel="canonical" href="${activeMeta.url}" />`)
-        .replace(/<meta name="application-name" content=".*?" \/>/, `<meta name="application-name" content="${activeMeta.siteName}" />`)
-        .replace(/<meta property="og:url" content=".*?" \/>/, `<meta property="og:url" content="${activeMeta.url}" />`)
-        .replace(/<meta property="og:title" content=".*?" \/>/, `<meta property="og:title" content="${activeMeta.title}" />`)
-        .replace(/<meta property="og:description" content=".*?" \/>/, `<meta property="og:description" content="${activeMeta.description}" />`)
-        .replace(/<meta property="og:site_name" content=".*?" \/>/, `<meta property="og:site_name" content="${activeMeta.siteName}" />`)
-        .replace(/<meta name="subject" content=".*?" \/>/, `<meta name="subject" content="${activeMeta.subject}" />`)
-        .replace(/<meta name="classification" content=".*?" \/>/, `<meta name="classification" content="${activeMeta.classification}" />`)
-        .replace(/<meta name="twitter:url" content=".*?" \/>/, `<meta name="twitter:url" content="${activeMeta.url}" />`)
-        .replace(/<meta name="twitter:title" content=".*?" \/>/, `<meta name="twitter:title" content="${activeMeta.title}" />`)
-        .replace(/<meta name="twitter:description" content=".*?" \/>/, `<meta name="twitter:description" content="${activeMeta.description}" />`)
-        .replace(/"name": "World Monitor"/, `"name": "${activeMeta.siteName}"`)
-        .replace(/"alternateName": "WorldMonitor"/, `"alternateName": "${activeMeta.siteName.replace(' ', '')}"`)
-        .replace(/"url": "https:\/\/worldmonitor\.app\/"/, `"url": "${activeMeta.url}"`)
-        .replace(/"description": "Real-time global intelligence dashboard with live news, markets, military tracking, infrastructure monitoring, and geopolitical data."/, `"description": "${activeMeta.description}"`)
-        .replace(/"featureList": \[[\s\S]*?\]/, `"featureList": ${JSON.stringify(activeMeta.features, null, 8).replace(/\n/g, '\n      ')}`);
-
-      // Theme-color meta — warm cream for happy variant
+      let result = html.replace(/<title>.*?<\/title>/, `<title>${activeMeta.title}</title>`);
 
       // Dedicated variant builds: inject build-time variant into the inline script so data-variant is set
       // before CSS loads. Web builds always use 'full' — runtime hostname detection handles variants.
@@ -263,8 +236,7 @@ function htmlVariantPlugin(activeMeta: VariantMeta, activeVariant: string): Plug
           )
           .replace(/\/favico\/favicon/g, `/favico/${activeVariant}/favicon`)
           .replace(/\/favico\/apple-touch-icon/g, `/favico/${activeVariant}/apple-touch-icon`)
-          .replace(/\/favico\/android-chrome/g, `/favico/${activeVariant}/android-chrome`)
-          .replace(/\/favico\/og-image/g, `/favico/${activeVariant}/og-image`);
+          .replace(/\/favico\/android-chrome/g, `/favico/${activeVariant}/android-chrome`);
       }
 
       return result;
@@ -310,38 +282,6 @@ function chunkSizeWarningPolicyPlugin(): Plugin {
           sizeBytes: Buffer.byteLength(output.code),
         });
         if (warning) this.warn(warning);
-      }
-    },
-  };
-}
-
-// Emit dashboard-<variant>.html siblings of dashboard.html for the variant
-// subdomains (#4996). The web deployment serves the 'full' build to every
-// host, so finance/commodity/energy.worldmonitor.app/dashboard
-// shipped full-brand meta and a cross-host canonical pointing at www —
-// crawlers saw five duplicate pages that all declared themselves NOT to be
-// the sitemap URL they were fetched from. vercel.json host-based rewrites
-// map each variant host's /dashboard to its generated file. Runs in
-// generateBundle AFTER dashboardHtmlOutputPlugin (both enforce: 'post',
-// registered later in the plugins array) so it reads the final renamed +
-// stylesheet-deferred dashboard.html; emitted via emitFile so
-// brotliPrecompressPlugin picks the files up like any other asset.
-function variantDashboardHtmlPlugin(): Plugin {
-  return {
-    name: 'wm-variant-dashboard-html',
-    apply: 'build',
-    enforce: 'post',
-    generateBundle(_options, bundle) {
-      const dashboard = bundle['dashboard.html'];
-      if (!dashboard || dashboard.type !== 'asset' || typeof dashboard.source !== 'string') {
-        throw new Error('[vite] wm-variant-dashboard-html expected dashboard.html asset (must run after wm-dashboard-html-output)');
-      }
-      for (const variant of WEB_DASHBOARD_VARIANTS) {
-        this.emitFile({
-          type: 'asset',
-          fileName: variantDashboardFileName(variant),
-          source: renderVariantDashboardHtml(dashboard.source, variant),
-        });
       }
     },
   };
@@ -953,10 +893,6 @@ export default defineConfig(({ mode }) => {
       htmlVariantPlugin(activeMeta, activeVariant),
       chunkSizeWarningPolicyPlugin(),
       dashboardHtmlOutputPlugin(),
-      // Variant subdomain SEO pages only make sense on the 'full' build
-      // (variant selection is runtime by hostname). Dedicated VITE_VARIANT
-      // builds skip it.
-      activeVariant === 'full' && variantDashboardHtmlPlugin(),
       webMcpDevSecurityHeadersPlugin(),
       polymarketPlugin(),
       rssProxyPlugin(),

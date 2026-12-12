@@ -47,7 +47,7 @@ describe('settings groups follow the theme', () => {
       assert.doesNotMatch(ruleBody(sel), /rgba\(\s*255\s*,\s*255\s*,\s*255/);
     });
   }
-  for (const sel of ['\\.ai-flow-section-label', '\\.ai-flow-cta', '\\.ai-flow-popup-footer']) {
+  for (const sel of ['\\.ai-flow-section-label', '\\.ai-flow-popup-footer']) {
     it(`${sel.replace(/\\/g, '')} divider uses the theme border`, () => {
       assert.match(ruleBody(sel), /border-top:\s*1px solid var\(--border\)\s*;/);
     });

@@ -236,7 +236,6 @@ describe('overlay reload-contract gate', () => {
     // Each entry was verified read-only: no user-entered state, nothing a
     // reload cannot rebuild.
     assert.deepEqual(scan.safeDeclarations, [
-      'src/app/event-handlers.ts :: dialog',
       'src/app/event-handlers.ts :: popover',
       // Read-only header tools menu (playback/export/PizzINT/fullscreen/link); no user-entered state, a reload only closes it.
       'src/app/event-handlers.ts :: toolsPopover',

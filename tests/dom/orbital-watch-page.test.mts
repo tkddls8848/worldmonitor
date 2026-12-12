@@ -20,7 +20,7 @@ import type { PointPassLookup } from '@/services/orbital/pass-client';
 import type { PointPass } from '@/services/orbital/pass-job';
 import type { EvidenceProgress, MatchedAcquisition, OrbitalEvidence } from '@/services/orbital/match';
 import { OrbitalWatchPage, subSolarPoint, TIER_GLYPH_CHAR, type OrbitalWatchState } from '@/components/OrbitalWatchPage';
-import { IMAGE_CREDIT, ORBITAL_WATCH_DOCS_URL } from '@/services/orbital/credits';
+import { IMAGE_CREDIT } from '@/services/orbital/credits';
 import { openOrbitalWatch } from '@/app/orbital-watch';
 import { formatOrbitalRoute, parseOrbitalRoute } from '@/app/orbital-route';
 
@@ -581,7 +581,6 @@ describe('satellite pass lookup sheet', () => {
     expect(sheet().querySelector('.ow-footer .ow-sources')).toBeNull();
     expect(credits()).toEqual([celestrak]);
     expect(sources().querySelector<HTMLAnchorElement>('.ow-source-name a')?.href).toBe('https://celestrak.org/');
-    expect(sources().querySelector<HTMLAnchorElement>('.ow-sources-docs')?.href).toBe(ORBITAL_WATCH_DOCS_URL);
     expect(sheet().querySelector('.ow-body')!.textContent).not.toContain('We acknowledge');
 
     const acquisitions = [

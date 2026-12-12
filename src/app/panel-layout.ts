@@ -14,8 +14,6 @@ import {
   SPLIT_LAYOUT_MIN_WIDTH,
   MAP_COL_DEFAULT_PERCENT,
   clampMapColWidthPercent,
-  mapRightClassForVisualSide,
-  type MapVisualSide,
 } from '@/app/split-layout';
 import type { InspectorShell } from '@/components/InspectorShell';
 import type { BottomMediaTray } from '@/components/BottomMediaTray';
@@ -36,11 +34,6 @@ import { MobilePanelNav } from '@/components/MobilePanelNav';
 import { debounce, loadFromStorage, saveToStorage } from '@/utils';
 import { escapeHtml } from '@/utils/sanitize';
 import { DATA_CREDITS_TEXT } from '@/config/data-credits';
-import {
-  DASHBOARD_EXTERNAL_SITE_LINKS,
-  resolveDashboardSiteOrigin,
-} from '@/config/dashboard-reference-links';
-import { dashboardReferenceAnchorsHtml } from '@/utils/dashboard-site-links';
 import { safeStorageGet } from '@/utils/safe-storage';
 import {
   CANONICAL_FEEDS,
@@ -178,21 +171,6 @@ const INITIAL_OVERVIEW_PANELS: Readonly<Record<string, readonly string[]>> = {
   commodity: ['insights', 'commodities', 'energy-complex', 'gold-intelligence', 'supply-chain', 'markets', 'latest-brief'],
   energy: ['energy-risk-overview', 'chokepoint-strip', 'insights', 'energy-complex', 'oil-inventories', 'hormuz-tracker', 'latest-brief'],
 };
-
-export const VARIANT_SWITCHER_DASHBOARD_URLS = {
-  full: 'https://www.worldmonitor.app/dashboard',
-  finance: 'https://finance.worldmonitor.app/dashboard',
-  commodity: 'https://commodity.worldmonitor.app/dashboard',
-  energy: 'https://energy.worldmonitor.app/dashboard',
-} as const;
-
-export function variantSwitcherHref(
-  targetVariant: keyof typeof VARIANT_SWITCHER_DASHBOARD_URLS,
-  currentVariant: string,
-  isLocal: boolean,
-): string {
-  return isLocal || currentVariant === targetVariant ? '#' : VARIANT_SWITCHER_DASHBOARD_URLS[targetVariant];
-}
 
 // TEMPORARY MIRROR of each panel constructor's footprint (`defaultRowSpan` /
 // `className: 'panel-wide'`, declared in src/components/*Panel.ts). A deferred
@@ -675,12 +653,7 @@ export class PanelLayoutManager implements AppModule {
     // not flash on the left before EventHandlerManager.init() runs (#6417).
     const mapRightClassActive = (() => {
       try {
-        const storedSide = localStorage.getItem('map-side');
-        if (storedSide !== 'left' && storedSide !== 'right') return false;
-        return mapRightClassForVisualSide(
-          storedSide as MapVisualSide,
-          document.documentElement.dir === 'rtl',
-        );
+        return localStorage.getItem('map-side') === 'right';
       } catch {
         return false;
       }
@@ -700,14 +673,6 @@ export class PanelLayoutManager implements AppModule {
       return ` style="--map-col-width: ${clamped}"`;
     })();
     this.bootShellFootprint = import.meta.env.DEV ? captureBootShellFootprint(this.ctx.container) : null;
-    const referenceOrigin = resolveDashboardSiteOrigin({
-      hostname: window.location.hostname,
-    });
-    const referenceLinksHtml = dashboardReferenceAnchorsHtml(referenceOrigin);
-    const externalSiteLinksHtml = DASHBOARD_EXTERNAL_SITE_LINKS.map(({ label, href }) => (
-      `<a href="${href}" target="_blank" rel="noopener">${label}</a>`
-    )).join('');
-
     const isKoUi = (typeof document !== 'undefined' && document.documentElement.lang?.startsWith('ko'))
       || t('header.search') === '검색';
     const searchPlaceholder = isKoUi
@@ -731,18 +696,11 @@ export class PanelLayoutManager implements AppModule {
             <span class="wm-return-overview-long">요약 지도</span><span class="wm-return-overview-short">요약</span>
           </button>
           <span class="header-divider" aria-hidden="true"></span>
-          <div class="variant-switcher variant-switcher-registry" hidden>${(() => {
-        const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        const inIframe = window.self !== window.top;
-        const vHref = (v: keyof typeof VARIANT_SWITCHER_DASHBOARD_URLS) =>
-          variantSwitcherHref(v, SITE_VARIANT, local);
-        const vTarget = (v: string) => !local && SITE_VARIANT !== v && inIframe ? 'target="_blank" rel="noopener"' : '';
-        return `
-            <a href="${vHref('full')}" class="variant-option ${SITE_VARIANT === 'full' ? 'active' : ''}" data-variant="full" ${vTarget('full')}><span class="variant-icon">🌍</span><span class="variant-label">${t('header.world')}</span></a>
-            <a href="${vHref('finance')}" class="variant-option ${SITE_VARIANT === 'finance' ? 'active' : ''}" data-variant="finance" ${vTarget('finance')}><span class="variant-icon">📈</span><span class="variant-label">${t('header.finance')}</span></a>
-            <a href="${vHref('commodity')}" class="variant-option ${SITE_VARIANT === 'commodity' ? 'active' : ''}" data-variant="commodity" ${vTarget('commodity')}><span class="variant-icon">⛏️</span><span class="variant-label">${t('header.commodity')}</span></a>
-            <a href="${vHref('energy')}" class="variant-option ${SITE_VARIANT === 'energy' ? 'active' : ''}" data-variant="energy" ${vTarget('energy')}><span class="variant-icon">⚡</span><span class="variant-label">${t('header.energy')}</span></a>`;
-      })()}</div>
+          <div class="variant-switcher variant-switcher-registry" hidden>
+            <a href="#" class="variant-option ${SITE_VARIANT === 'full' ? 'active' : ''}" data-variant="full"><span class="variant-icon">🌍</span><span class="variant-label">${t('header.world')}</span></a>
+            <a href="#" class="variant-option ${SITE_VARIANT === 'finance' ? 'active' : ''}" data-variant="finance"><span class="variant-icon">📈</span><span class="variant-label">${t('header.finance')}</span></a>
+            <a href="#" class="variant-option ${SITE_VARIANT === 'commodity' ? 'active' : ''}" data-variant="commodity"><span class="variant-icon">⛏️</span><span class="variant-label">${t('header.commodity')}</span></a>
+            <a href="#" class="variant-option ${SITE_VARIANT === 'energy' ? 'active' : ''}" data-variant="energy"><span class="variant-icon">⚡</span><span class="variant-label">${t('header.energy')}</span></a></div>
           <span class="logo">WORLD MONITOR</span><span class="logo-mobile">World Monitor</span>${BETA_MODE ? '<span class="beta-badge">BETA</span>' : ''}
           <button class="mobile-settings-btn" id="mobileSettingsBtn" title="${t('header.settings')}" aria-label="${t('header.settings')}">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -810,10 +768,6 @@ export class PanelLayoutManager implements AppModule {
                 <span class="header-tool-icon" aria-hidden="true">🔗</span>
                 <span class="header-tool-text">${t('header.copyLink')}</span>
               </button>
-              <button class="header-tool-row copy-link-btn embed-link-btn" id="embedLinkBtn" type="button" role="menuitem">
-                <span class="header-tool-icon" aria-hidden="true">&lt;/&gt;</span>
-                <span class="header-tool-text">${t('header.embed')}</span>
-              </button>
             </div>
           </div>
           <span id="unifiedSettingsMount"></span>
@@ -863,15 +817,7 @@ export class PanelLayoutManager implements AppModule {
           <span class="mobile-menu-item-icon">${getCurrentTheme() === 'dark' ? '☀️' : '🌙'}</span>
           <span class="mobile-menu-item-label">${getCurrentTheme() === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
         </button>
-        <a class="mobile-menu-item" href="https://x.com/eliehabib" target="_blank" rel="noopener">
-          <span class="mobile-menu-item-icon"><svg class="x-logo" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
-          <span class="mobile-menu-item-label">@eliehabib</span>
-        </a>
         <div class="mobile-menu-divider"></div>
-        <div class="mobile-menu-footer-links">
-          ${referenceLinksHtml}
-          ${externalSiteLinksHtml}
-        </div>
         <div class="mobile-menu-version">v${__APP_VERSION__}</div>
       </nav>
       <div class="region-sheet-backdrop" id="regionSheetBackdrop"></div>
@@ -952,14 +898,14 @@ export class PanelLayoutManager implements AppModule {
         <footer class="site-footer" aria-label="World Monitor status">
           <span class="site-footer-meta">
             <span class="site-footer-version">v${__APP_VERSION__}</span>
-            <span class="site-footer-credits" tabindex="0" role="note" title="${escapeHtml(DATA_CREDITS_TEXT)}">Data credits</span>
-            <span class="site-footer-credits" tabindex="0" role="note" title="${escapeHtml(DATA_CREDITS_TEXT)}">Data credits</span>
+            <button type="button" class="site-footer-credits" id="footerCreditsBtn" title="${escapeHtml(DATA_CREDITS_TEXT)}">${escapeHtml(t('personalChrome.dataCredits'))}</button>
           </span>
         </footer>
       </div>
     `, "legacy direct innerHTML migration"));
     this.variantPlacementCleanup?.();
     this.variantPlacementCleanup = null;
+    document.getElementById('footerCreditsBtn')?.addEventListener('click', () => this.ctx.unifiedSettings?.open('about'));
     // Wire the slim header Focus button to the same focus editor as the tab bar.
     document.getElementById('headerFocusBtn')?.addEventListener('click', () => {
       this.openFocusEditor('tabs');

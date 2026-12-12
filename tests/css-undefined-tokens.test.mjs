@@ -44,7 +44,6 @@ const INLINE_TOKENS = {
 /** Standalone pages: sheet -> the other sheets its entry point loads (see src/*-main.ts). */
 const STANDALONE = {
   'styles/plugin.css': ['styles/base-layer.css'],
-  'styles/embed.css': ['styles/base-layer.css'],
 };
 const VARIANT_ONLY = new Set();
 

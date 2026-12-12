@@ -25,7 +25,6 @@ export interface BriefSourceCandidate {
 }
 
 const DEFAULT_MAX_SOURCES = 6;
-const BRIEF_SOURCES_METHODOLOGY_HREF = '/docs/methodology/news-digest-and-briefing';
 
 export function normalizeBriefSourceUrl(value: unknown): string {
   return normalizeInsightSourceUrl(value);
@@ -79,13 +78,12 @@ export function buildBriefSourceContextLines(sources: BriefSource[]): string[] {
 
 export function renderBriefSourcesFooter(
   sources: BriefSource[] | undefined,
-  options: { className?: string; methodologyHref?: string; maxSources?: number } = {},
+  options: { className?: string; maxSources?: number } = {},
 ): string {
   const normalized = collectBriefSources(sources ?? [], options.maxSources ?? DEFAULT_MAX_SOURCES);
   if (normalized.length === 0) return '';
 
   const className = options.className ?? 'brief-sources';
-  const methodologyHref = sanitizeUrl(options.methodologyHref ?? BRIEF_SOURCES_METHODOLOGY_HREF);
   const sourceWord = normalized.length === 1 ? 'source' : 'sources';
   const items = normalized.map((source) => {
     const href = sanitizeUrl(source.url);
@@ -97,14 +95,10 @@ export function renderBriefSourcesFooter(
       </li>`;
   }).join('');
 
-  const methodology = methodologyHref
-    ? ` &middot; <a href="${methodologyHref}" target="_blank" rel="noopener noreferrer">Methodology</a>`
-    : '';
-
   return `
     <details class="${escapeHtml(className)}">
       <summary>Sources (${normalized.length})</summary>
-      <div class="brief-sources-note">AI-synthesized from ${normalized.length} ${sourceWord} &middot; may contain errors${methodology}</div>
+      <div class="brief-sources-note">AI-synthesized from ${normalized.length} ${sourceWord} &middot; may contain errors</div>
       <ol>${items}</ol>
     </details>`;
 }

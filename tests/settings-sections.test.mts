@@ -265,7 +265,7 @@ describe('settings sidebar search', () => {
   });
 
   it('matches the translated label and description, ignoring case', () => {
-    assert.deepEqual(ids(searchNav(buildNav(facts()), 'PRIVACY', text).groups), ['about']);
+    assert.deepEqual(ids(searchNav(buildNav(facts()), 'DATA CREDITS', text).groups), ['about']);
     assert.deepEqual(ids(searchNav(buildNav(facts()), 'theme', text).groups), ['display', 'map']);
   });
 
@@ -279,14 +279,14 @@ describe('settings sidebar search', () => {
   });
 
   it('drops groups left empty and keeps their headings in order', () => {
-    const result = searchNav(buildNav(facts()), 'privacy', text);
+    const result = searchNav(buildNav(facts()), 'attribution', text);
     assert.deepEqual(result.groups.map((group) => group.id), ['app']);
   });
 
   it('counts hits so the view can say nothing matched', () => {
     assert.equal(searchNav(buildNav(facts()), 'zzz', text).hits, 0);
     assert.deepEqual(ids(searchNav(buildNav(facts()), 'zzz', text).groups), []);
-    assert.equal(searchNav(buildNav(facts()), 'privacy', text).hits, 1);
+    assert.equal(searchNav(buildNav(facts()), 'attribution', text).hits, 1);
   });
 
   it('gives every section a non-empty keyword list in the English catalogue', () => {
@@ -303,7 +303,7 @@ describe('settings sidebar search', () => {
   it('gives every rendering of a key: the UI language, then English, lists flattened', () => {
     const fr = { settings: { keywords: { about: { 0: 'mentions légales', 1: 'confidentialité' } }, sections: { about: 'À propos' } } };
     const terms = searchTerms(translate(fr));
-    assert.deepEqual(terms('settings.keywords.about'), ['mentions légales', 'confidentialité', 'terms', 'privacy', 'license', 'legal']);
+    assert.deepEqual(terms('settings.keywords.about'), ['mentions légales', 'confidentialité', 'credits', 'sources', 'attribution']);
     assert.deepEqual(terms('settings.sections.about'), ['À propos', 'About']);
     assert.deepEqual(terms('settings.missing'), []);
   });
@@ -312,7 +312,7 @@ describe('settings sidebar search', () => {
     const fr = { settings: { keywords: { about: { 0: 'mentions légales', 1: 'confidentialité' } } } };
     const search = (q: string) => searchNav(buildNav(facts()), q, searchTerms(translate(fr)));
     assert.deepEqual(ids(search('MENTIONS légales').groups), ['about']);
-    assert.deepEqual(ids(search('legal').groups), ['about']);
+    assert.deepEqual(ids(search('attribution').groups), ['about']);
     assert.equal(search('mentions').hits, 1);
   });
 });

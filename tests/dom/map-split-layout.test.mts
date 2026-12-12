@@ -433,59 +433,6 @@ describe('map split layout (#6417)', () => {
       expect(btn.getAttribute('aria-label')).toBe('Move map to the left side');
       expect(btn.classList.contains('active')).toBe(true);
     });
-
-    it('labels and persists the visual side under RTL', () => {
-      const { main, btn } = buildSideDom();
-      main.style.direction = 'rtl';
-      manager.setupMapSideToggle();
-
-      // In RTL the default grid column is visually right.
-      expect(main.classList.contains('map-right')).toBe(false);
-      expect(btn.title).toBe('Move map to the left side');
-      expect(btn.classList.contains('active')).toBe(true);
-
-      btn.click();
-      expect(main.classList.contains('map-right')).toBe(true);
-      expect(localStorage.getItem('map-side')).toBe('left');
-      expect(btn.title).toBe('Move map to the right side');
-      expect(btn.classList.contains('active')).toBe(false);
-    });
-
-    it('restores a physical right preference under RTL', () => {
-      localStorage.setItem('map-side', 'right');
-      const { main, btn } = buildSideDom();
-      main.style.direction = 'rtl';
-      manager.setupMapSideToggle();
-
-      expect(main.classList.contains('map-right')).toBe(false);
-      expect(btn.title).toBe('Move map to the left side');
-    });
-
-    it('restores a physical left preference under RTL', () => {
-      localStorage.setItem('map-side', 'left');
-      const { main, btn } = buildSideDom();
-      main.style.direction = 'rtl';
-      manager.setupMapSideToggle();
-
-      expect(main.classList.contains('map-right')).toBe(true);
-      expect(btn.title).toBe('Move map to the right side');
-    });
-
-    it('follows the VISUAL side under RTL, where the grid mirrors', () => {
-      const { main, handle } = buildSplitDom(2200);
-      main.style.direction = 'rtl';
-      manager.setupMapWidthResize();
-
-      // No map-right class, but under RTL grid column 1 sits on the visual
-      // right — ArrowRight moves the divider right and shrinks the map.
-      handle.dispatchEvent(new KeyboardEvent('keydown', {
-        key: 'ArrowRight',
-        bubbles: true,
-        cancelable: true,
-      }));
-
-      expect(main.style.getPropertyValue('--map-col-width')).toBe('55.0%');
-    });
   });
 
   describe('split layout activation threshold', () => {

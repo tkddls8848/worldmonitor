@@ -5045,7 +5045,7 @@
       "apiKeys": "Keys for the World Monitor API",
       "embeds": "Widgets for your own site",
       "aiAgents": "Connected MCP clients",
-      "about": "Site links, terms and privacy"
+      "about": "Data credits"
     },
     "search": {
       "empty": "No settings match"
@@ -5244,10 +5244,9 @@
         "3": "cloud"
       },
       "about": {
-        "0": "terms",
-        "1": "privacy",
-        "2": "license",
-        "3": "legal"
+        "0": "credits",
+        "1": "sources",
+        "2": "attribution"
       }
     }
   },
@@ -5260,6 +5259,7 @@
     "primary": "Primary"
   },
   "personalChrome": {
+    "dataCredits": "Data credits",
     "timeRange": "TIME RANGE",
     "mission": "Mission",
     "activeMission": "Mission: {{name}}"

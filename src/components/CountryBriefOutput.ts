@@ -1,6 +1,5 @@
 import { t } from '@/services/i18n';
 import { h } from '@/utils/dom-utils';
-import { WEB_APP_ORIGIN } from '@/config/web-origin';
 import { BRIEF_TOPICS, type BriefTopic, type BriefSectionState } from './country-brief-presentation';
 import briefCss from '@/styles/country-deep-dive.css?inline';
 import { CHOKEPOINT_REGISTRY } from '@/config/chokepoint-registry';
@@ -64,7 +63,7 @@ export function freezeBriefContent(source: HTMLElement): HTMLElement {
       continue;
     }
     try {
-      const url = new URL(href, WEB_APP_ORIGIN);
+      const url = new URL(href, window.location.origin);
       if (url.protocol === 'http:' || url.protocol === 'https:') link.setAttribute('href', url.href);
       else link.removeAttribute('href');
     } catch {

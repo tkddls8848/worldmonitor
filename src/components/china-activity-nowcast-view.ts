@@ -80,7 +80,7 @@ function contributionHtml(contribution: ChinaActivityContribution): string {
         <div><dt>Lag</dt><dd>${escapeHtml(contribution.registry.lagRule.description)}</dd></div>
         <div><dt>Transformation</dt><dd>${escapeHtml(contribution.registry.transformation.description)}</dd></div>
         <div><dt>Freshness budget</dt><dd>${escapeHtml(`${contribution.registry.freshnessBudgetMinutes} minutes`)}</dd></div>
-        <div><dt>Source</dt><dd><a href="${sanitizeUrl(contribution.registry.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(contribution.registry.source.publisherName)}</a></dd></div>
+        <div><dt>Source</dt><dd>${contribution.registry.source.url ? `<a href="${sanitizeUrl(contribution.registry.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(contribution.registry.source.publisherName)}</a>` : escapeHtml(contribution.registry.source.publisherName)}</dd></div>
       </dl>
     </article>`;
 }

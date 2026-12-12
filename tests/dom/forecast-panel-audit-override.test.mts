@@ -84,7 +84,7 @@ describe('ForecastPanel under a manual accuracy-audit override (#8990)', () => {
     expect(strip().dataset.fcRecord).toBe('under-audit');
     expect(strip().querySelector('.fc-sr-only')!.textContent).toContain('Jan 2, 2027');
     expect(root.querySelector('.fc-reliability-pending')).toBeNull();
-    const badges = () => [...root.querySelectorAll<HTMLAnchorElement>('a.fc-reliability')];
+    const badges = () => [...root.querySelectorAll<HTMLElement>('.fc-reliability')];
     expect(badges()).toHaveLength(2);
     for (const badge of badges()) expect(badge.dataset.fcReliabilityState).toBe('under-audit');
 

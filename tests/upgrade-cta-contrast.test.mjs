@@ -30,7 +30,6 @@ const mainCss = sheets['main.css'];
 
 /** Upgrade CTAs, with the text color they sit on when the rule inherits it. */
 const UPGRADE_CTAS = [
-  ['main.css', '.upgrade-pro-cta'],
   ['main.css', '.panel-locked-cta'],
   ['route-explorer.css', '.re-content__upgrade'],
 ];

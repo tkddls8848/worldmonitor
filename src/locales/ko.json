@@ -5011,7 +5011,7 @@
       "apiKeys": "World Monitor API 키",
       "embeds": "자신의 사이트용 위젯",
       "aiAgents": "연결된 MCP 클라이언트",
-      "about": "사이트 링크, 약관 및 개인정보보호정책"
+      "about": "데이터 출처"
     },
     "signOut": "로그아웃",
     "signOutFailed": "로그아웃할 수 없습니다. 다시 시도하세요.",
@@ -5203,10 +5203,9 @@
         "3": "클라우드"
       },
       "about": {
-        "0": "약관",
-        "1": "개인정보",
-        "2": "라이선스",
-        "3": "법적 고지"
+        "0": "출처",
+        "1": "데이터",
+        "2": "라이선스"
       },
       "account": {
         "0": "요금제",
@@ -5228,6 +5227,7 @@
     "primary": "주 탐색"
   },
   "personalChrome": {
+    "dataCredits": "데이터 출처",
     "timeRange": "시간 범위",
     "mission": "관심 주제",
     "activeMission": "관심 주제: {{name}}"
