@@ -1,7 +1,6 @@
 import type { AviationServiceClient as AviationServiceClientInstance } from '@/generated/client/worldmonitor/aviation/v1/service_client';
 import type { ClimateServiceClient as ClimateServiceClientInstance } from '@/generated/client/worldmonitor/climate/v1/service_client';
 import type { ConflictServiceClient as ConflictServiceClientInstance } from '@/generated/client/worldmonitor/conflict/v1/service_client';
-import type { ConsumerPricesServiceClient as ConsumerPricesServiceClientInstance } from '@/generated/client/worldmonitor/consumer_prices/v1/service_client';
 import type { CyberServiceClient as CyberServiceClientInstance } from '@/generated/client/worldmonitor/cyber/v1/service_client';
 import type { DisplacementServiceClient as DisplacementServiceClientInstance } from '@/generated/client/worldmonitor/displacement/v1/service_client';
 import type { EconomicServiceClient as EconomicServiceClientInstance } from '@/generated/client/worldmonitor/economic/v1/service_client';
@@ -104,11 +103,6 @@ export const ClimateServiceClient = createLazyRpcClientConstructor<ClimateServic
 export const ConflictServiceClient = createLazyRpcClientConstructor<ConflictServiceClientInstance>(async () => {
   const module = await import('@/generated/client/worldmonitor/conflict/v1/service_client');
   return module.ConflictServiceClient;
-});
-
-export const ConsumerPricesServiceClient = createLazyRpcClientConstructor<ConsumerPricesServiceClientInstance>(async () => {
-  const module = await import('@/generated/client/worldmonitor/consumer_prices/v1/service_client');
-  return module.ConsumerPricesServiceClient;
 });
 
 export const CyberServiceClient = createLazyRpcClientConstructor<CyberServiceClientInstance>(async () => {

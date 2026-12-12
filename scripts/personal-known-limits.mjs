@@ -11,17 +11,6 @@ import { loadEnvFile, writeSeedMeta } from './_seed-utils.mjs';
 
 loadEnvFile(import.meta.url);
 
-const COVERAGE_MARKETS = ['au', 'br', 'gb', 'in', 'sa', 'sg', 'us'];
-const CONSUMER_PRICE_META_KEYS = [
-  'seed-meta:consumer-prices:overview:ae',
-  'seed-meta:consumer-prices:categories:ae:30d',
-  'seed-meta:consumer-prices:movers:ae:30d',
-  'seed-meta:consumer-prices:retailer-spread:ae:essentials-ae',
-  'seed-meta:consumer-prices:freshness:ae',
-  'seed-meta:consumer-prices:coverage:ae',
-  ...COVERAGE_MARKETS.map((market) => `seed-meta:consumer-prices:coverage:${market}`),
-];
-
 const has = (env, name) => Boolean(String(env[name] ?? '').trim());
 
 /** Re-probing the ACLED data API every pass would poll a provider that already refused us. */
@@ -45,12 +34,6 @@ export const KNOWN_LIMITS = [
     metaKeys: ['seed-meta:energy:electricity-prices'],
     collectors: ['electricity-prices'],
     blocked: (env) => !has(env, 'ENTSO_E_TOKEN'),
-  },
-  {
-    id: 'consumer-prices-core',
-    reason: 'CONSUMER_PRICES_CORE_BASE_URL is not set; the consumer-prices scraper service is not part of this setup',
-    metaKeys: CONSUMER_PRICE_META_KEYS,
-    blocked: (env) => !has(env, 'CONSUMER_PRICES_CORE_BASE_URL'),
   },
   {
     id: 'exa-grocery',

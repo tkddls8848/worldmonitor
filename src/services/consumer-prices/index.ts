@@ -1,281 +1,66 @@
-import { getRpcBaseUrl } from '@/services/rpc-client';
-import type { GetConsumerPriceOverviewResponse, GetConsumerPriceBasketSeriesResponse, ListConsumerPriceCategoriesResponse, ListConsumerPriceMoversResponse, ListRetailerPriceSpreadsResponse, GetConsumerPriceFreshnessResponse, CategorySnapshot, PriceMover, RetailerSpread, BasketPoint, RetailerFreshnessInfo } from '@/generated/client/worldmonitor/consumer_prices/v1/service_client';
-import { createCircuitBreaker } from '@/utils/circuit-breaker';
-import { getHydratedData } from '@/services/bootstrap';
-import { ConsumerPricesServiceClient } from '@/services/generated-rpc-clients';
+import { createLazyClient, getRpcBaseUrl, rpcFetch } from '@/services/rpc-client';
+import { EconomicServiceClient } from '@/services/generated-rpc-clients';
+import type { FoodPriceSource, WorldCpiCountry } from '@/generated/client/worldmonitor/economic/v1/service_client';
 
-export type {
-  GetConsumerPriceOverviewResponse,
-  GetConsumerPriceBasketSeriesResponse,
-  ListConsumerPriceCategoriesResponse,
-  ListConsumerPriceMoversResponse,
-  ListRetailerPriceSpreadsResponse,
-  GetConsumerPriceFreshnessResponse,
-  CategorySnapshot,
-  PriceMover,
-  RetailerSpread,
-  BasketPoint,
-  RetailerFreshnessInfo,
-};
+export type { FoodPriceSource, WorldCpiCountry };
 
-export const DEFAULT_MARKET = 'all';
-export const DEFAULT_BASKET = 'essentials-ae';
+const getEconomicClient = createLazyClient(() => new EconomicServiceClient(getRpcBaseUrl(), { fetch: rpcFetch }));
 
-export const MARKETS: Array<{ code: string; label: string }> = [
-  { code: 'all', label: '🌍 All' },
-  { code: 'ae', label: '🇦🇪 UAE' },
-  { code: 'au', label: '🇦🇺 AU' },
-  { code: 'br', label: '🇧🇷 BR' },
-  { code: 'gb', label: '🇬🇧 UK' },
-  { code: 'in', label: '🇮🇳 IN' },
-  { code: 'sa', label: '🇸🇦 SA' },
-  { code: 'sg', label: '🇸🇬 SG' },
-  { code: 'us', label: '🇺🇸 US' },
-];
+/** The latest monthly (Australia: quarterly) CPI print per country. */
+export async function fetchMonthlyCpi(): Promise<WorldCpiCountry[]> {
+  const data = await getEconomicClient().getWorldCpiMonthly({ history: false, country: '' });
+  if (data.unavailable) throw new Error('monthly CPI unavailable');
+  return data.countries ?? [];
+}
 
-export const SINGLE_MARKETS = MARKETS.filter((m) => m.code !== 'all');
+/** National market prices published by each country's own price monitor. */
+export async function fetchFoodPrices(): Promise<FoodPriceSource[]> {
+  const data = await getEconomicClient().getFoodPrices({});
+  const sources = data.sources ?? [];
+  if (data.unavailable || sources.length === 0) throw new Error('national food prices unavailable');
+  return sources;
+}
 
-const client = new ConsumerPricesServiceClient(getRpcBaseUrl(), {
-  fetch: (...args) => globalThis.fetch(...args),
-});
+export interface FoodPriceMover {
+  item: string;
+  unit: string;
+  countryCode: string;
+  country: string;
+  /** Median week-over-week change across the markets that report the item. */
+  wowPct: number;
+  markets: number;
+  date: string;
+}
 
-const overviewBreaker = createCircuitBreaker<GetConsumerPriceOverviewResponse>({
-  name: 'Consumer Prices Overview',
-  cacheTtlMs: 30 * 60 * 1000,
-  persistCache: true,
-});
-const seriesBreaker = createCircuitBreaker<GetConsumerPriceBasketSeriesResponse>({
-  name: 'Consumer Prices Series',
-  cacheTtlMs: 60 * 60 * 1000,
-  persistCache: true,
-});
-const categoriesBreaker = createCircuitBreaker<ListConsumerPriceCategoriesResponse>({
-  name: 'Consumer Prices Categories',
-  cacheTtlMs: 30 * 60 * 1000,
-  persistCache: true,
-});
-const moversBreaker = createCircuitBreaker<ListConsumerPriceMoversResponse>({
-  name: 'Consumer Prices Movers',
-  cacheTtlMs: 30 * 60 * 1000,
-  persistCache: true,
-});
-const spreadBreaker = createCircuitBreaker<ListRetailerPriceSpreadsResponse>({
-  name: 'Consumer Prices Spread',
-  cacheTtlMs: 30 * 60 * 1000,
-  persistCache: true,
-});
-const freshnessBreaker = createCircuitBreaker<GetConsumerPriceFreshnessResponse>({
-  name: 'Consumer Prices Freshness',
-  cacheTtlMs: 10 * 60 * 1000,
-  persistCache: true,
-});
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
+}
 
-const emptyOverview: GetConsumerPriceOverviewResponse = {
-  marketCode: DEFAULT_MARKET,
-  asOf: '0',
-  currencyCode: 'AED',
-  essentialsIndex: 0,
-  valueBasketIndex: 0,
-  wowPct: 0,
-  momPct: 0,
-  retailerSpreadPct: 0,
-  coveragePct: 0,
-  freshnessLagMin: 0,
-  topCategories: [],
-  upstreamUnavailable: true,
-};
-
-const emptySeries: GetConsumerPriceBasketSeriesResponse = {
-  marketCode: DEFAULT_MARKET,
-  basketSlug: DEFAULT_BASKET,
-  asOf: '0',
-  currencyCode: 'AED',
-  range: '30d',
-  essentialsSeries: [],
-  valueSeries: [],
-  upstreamUnavailable: true,
-};
-
-const emptyCategories: ListConsumerPriceCategoriesResponse = {
-  marketCode: DEFAULT_MARKET,
-  asOf: '0',
-  range: '30d',
-  categories: [],
-  upstreamUnavailable: true,
-};
-
-const emptyMovers: ListConsumerPriceMoversResponse = {
-  marketCode: DEFAULT_MARKET,
-  asOf: '0',
-  range: '30d',
-  risers: [],
-  fallers: [],
-  upstreamUnavailable: true,
-};
-
-const emptySpread: ListRetailerPriceSpreadsResponse = {
-  marketCode: DEFAULT_MARKET,
-  asOf: '0',
-  basketSlug: DEFAULT_BASKET,
-  currencyCode: 'AED',
-  retailers: [],
-  spreadPct: 0,
-  upstreamUnavailable: true,
-};
-
-const emptyFreshness: GetConsumerPriceFreshnessResponse = {
-  marketCode: DEFAULT_MARKET,
-  asOf: '0',
-  retailers: [],
-  overallFreshnessMin: 0,
-  stalledCount: 0,
-  upstreamUnavailable: true,
-};
-
-const isAvailable = <T extends { upstreamUnavailable: boolean }>(response: T): boolean => !response.upstreamUnavailable;
-
-export async function fetchConsumerPriceOverview(
-  marketCode = DEFAULT_MARKET,
-  basketSlug = DEFAULT_BASKET,
-): Promise<GetConsumerPriceOverviewResponse> {
-  // Bootstrap hydration only valid for the default market
-  if (marketCode === DEFAULT_MARKET) {
-    const hydrated = getHydratedData('consumerPricesOverview') as GetConsumerPriceOverviewResponse | undefined;
-    if (hydrated?.asOf && !hydrated.upstreamUnavailable) {
-      // The bootstrap payload IS the default-market snapshot, so warm the
-      // breaker only under the default basket's exact later cache key
-      // (#7048); other baskets keep their own fetch path.
-      if (basketSlug === DEFAULT_BASKET) {
-        overviewBreaker.recordSuccess(hydrated, `${DEFAULT_MARKET}:${DEFAULT_BASKET}`);
-      }
-      return hydrated;
+/**
+ * The largest week-over-week food price changes across the national sources.
+ * Sources that are stale or unavailable are left out, so an old week is never
+ * presented as a current move.
+ */
+export function foodPriceMovers(sources: FoodPriceSource[], limit = 8): { risers: FoodPriceMover[]; fallers: FoodPriceMover[] } {
+  const movers: FoodPriceMover[] = [];
+  for (const source of sources) {
+    if (source.contextOnly || (source.status !== 'current' && source.status !== 'partial')) continue;
+    const items = new Map<string, { item: string; unit: string; date: string; changes: number[] }>();
+    for (const price of source.prices) {
+      if (!price.wowAvailable) continue;
+      const key = JSON.stringify([price.item, price.unit, price.marketType]);
+      const entry = items.get(key) ?? { item: price.item, unit: price.unit, date: price.date, changes: [] };
+      entry.changes.push(price.wowPct);
+      items.set(key, entry);
+    }
+    for (const { item, unit, date, changes } of items.values()) {
+      movers.push({ item, unit, date, countryCode: source.countryCode, country: source.country, wowPct: median(changes), markets: changes.length });
     }
   }
-
-  try {
-    return await overviewBreaker.execute(
-      () => client.getConsumerPriceOverview({ marketCode, basketSlug }),
-      emptyOverview,
-      { cacheKey: `${marketCode}:${basketSlug}`, shouldCache: isAvailable },
-    );
-  } catch {
-    return emptyOverview;
-  }
-}
-
-export async function fetchConsumerPriceBasketSeries(
-  marketCode = DEFAULT_MARKET,
-  basketSlug = DEFAULT_BASKET,
-  range = '30d',
-): Promise<GetConsumerPriceBasketSeriesResponse> {
-  try {
-    return await seriesBreaker.execute(
-      () => client.getConsumerPriceBasketSeries({ marketCode, basketSlug, range }),
-      emptySeries,
-      { cacheKey: `${marketCode}:${basketSlug}:${range}`, shouldCache: isAvailable },
-    );
-  } catch {
-    return { ...emptySeries, range };
-  }
-}
-
-export async function fetchConsumerPriceCategories(
-  marketCode = DEFAULT_MARKET,
-  basketSlug = DEFAULT_BASKET,
-  range = '30d',
-): Promise<ListConsumerPriceCategoriesResponse> {
-  if (marketCode === DEFAULT_MARKET && basketSlug === DEFAULT_BASKET && range === '30d') {
-    const hydrated = getHydratedData('consumerPricesCategories') as ListConsumerPriceCategoriesResponse | undefined;
-    if (hydrated && Array.isArray(hydrated.categories) && isAvailable(hydrated)) {
-      categoriesBreaker.recordSuccess(hydrated, `${DEFAULT_MARKET}:${DEFAULT_BASKET}:30d`);
-      return hydrated;
-    }
-  }
-
-  try {
-    return await categoriesBreaker.execute(
-      () => client.listConsumerPriceCategories({ marketCode, basketSlug, range }),
-      emptyCategories,
-      { cacheKey: `${marketCode}:${basketSlug}:${range}`, shouldCache: isAvailable },
-    );
-  } catch {
-    return emptyCategories;
-  }
-}
-
-export async function fetchConsumerPriceMovers(
-  marketCode = DEFAULT_MARKET,
-  range = '30d',
-  categorySlug?: string,
-): Promise<ListConsumerPriceMoversResponse> {
-  if (marketCode === DEFAULT_MARKET && range === '30d' && !categorySlug) {
-    const hydrated = getHydratedData('consumerPricesMovers') as ListConsumerPriceMoversResponse | undefined;
-    if (hydrated && Array.isArray(hydrated.risers) && Array.isArray(hydrated.fallers) && isAvailable(hydrated)) {
-      moversBreaker.recordSuccess(hydrated, `${DEFAULT_MARKET}:30d:`);
-      return hydrated;
-    }
-  }
-
-  try {
-    return await moversBreaker.execute(
-      () => client.listConsumerPriceMovers({ marketCode, range, categorySlug: categorySlug ?? '', limit: 10 }),
-      emptyMovers,
-      { cacheKey: `${marketCode}:${range}:${categorySlug ?? ''}`, shouldCache: isAvailable },
-    );
-  } catch {
-    return emptyMovers;
-  }
-}
-
-export async function fetchRetailerPriceSpreads(
-  marketCode = DEFAULT_MARKET,
-  basketSlug = DEFAULT_BASKET,
-): Promise<ListRetailerPriceSpreadsResponse> {
-  if (marketCode === DEFAULT_MARKET && basketSlug === DEFAULT_BASKET) {
-    const hydrated = getHydratedData('consumerPricesSpread') as ListRetailerPriceSpreadsResponse | undefined;
-    if (hydrated && Array.isArray(hydrated.retailers) && isAvailable(hydrated)) {
-      spreadBreaker.recordSuccess(hydrated, `${DEFAULT_MARKET}:${DEFAULT_BASKET}`);
-      return hydrated;
-    }
-  }
-
-  try {
-    return await spreadBreaker.execute(
-      () => client.listRetailerPriceSpreads({ marketCode, basketSlug }),
-      emptySpread,
-      { cacheKey: `${marketCode}:${basketSlug}`, shouldCache: isAvailable },
-    );
-  } catch {
-    return emptySpread;
-  }
-}
-
-export async function fetchConsumerPriceFreshness(
-  marketCode = DEFAULT_MARKET,
-): Promise<GetConsumerPriceFreshnessResponse> {
-  try {
-    return await freshnessBreaker.execute(
-      () => client.getConsumerPriceFreshness({ marketCode }),
-      emptyFreshness,
-      { cacheKey: marketCode, shouldCache: isAvailable },
-    );
-  } catch {
-    return emptyFreshness;
-  }
-}
-
-const allMarketsBreaker = createCircuitBreaker<GetConsumerPriceOverviewResponse[]>({
-  name: 'All Markets Overview',
-  cacheTtlMs: 30 * 60 * 1000,
-  persistCache: true,
-});
-
-export async function fetchAllMarketsOverview(): Promise<GetConsumerPriceOverviewResponse[]> {
-  return allMarketsBreaker.execute(
-    () => Promise.all(
-      SINGLE_MARKETS.map((m) => fetchConsumerPriceOverview(m.code, `essentials-${m.code}`)),
-    ),
-    [],
-    { shouldCache: (responses) => responses.length > 0 && responses.every(isAvailable) },
-  );
+  return {
+    risers: movers.filter((m) => m.wowPct > 0).sort((a, b) => b.wowPct - a.wowPct).slice(0, limit),
+    fallers: movers.filter((m) => m.wowPct < 0).sort((a, b) => a.wowPct - b.wowPct).slice(0, limit),
+  };
 }

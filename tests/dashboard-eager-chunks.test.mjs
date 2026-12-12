@@ -61,7 +61,6 @@ const DEFERRED_RPC_CLIENT_CHUNKS = [
   'rpc-client-aviation-v1',
   'rpc-client-climate-v1',
   'rpc-client-conflict-v1',
-  'rpc-client-consumer-prices-v1',
   'rpc-client-cyber-v1',
   'rpc-client-displacement-v1',
   'rpc-client-economic-v1',

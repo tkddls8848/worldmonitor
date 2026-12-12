@@ -273,12 +273,6 @@ const RPC_CACHE_TIER: Record<string, CacheTier> = {
   '/api/infrastructure/v1/search-place': 'slow',
   '/api/infrastructure/v1/get-bootstrap-data': 'no-store',
 
-  '/api/consumer-prices/v1/get-consumer-price-overview': 'slow',
-  '/api/consumer-prices/v1/get-consumer-price-basket-series': 'slow',
-  '/api/consumer-prices/v1/list-consumer-price-categories': 'slow',
-  '/api/consumer-prices/v1/list-consumer-price-movers': 'slow',
-  '/api/consumer-prices/v1/list-retailer-price-spreads': 'slow',
-  '/api/consumer-prices/v1/get-consumer-price-freshness': 'slow',
 
   '/api/aviation/v1/get-youtube-live-stream-info': 'fast',
 

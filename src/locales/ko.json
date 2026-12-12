@@ -2073,14 +2073,30 @@
     },
     "consumerPrices": {
       "tabs": {
-        "overview": "개요",
-        "categories": "범주",
-        "movers": "변동 상품",
-        "spread": "소매점 가격 편차",
-        "health": "데이터 상태",
-        "world": "세계"
+        "cpi": "월간 물가",
+        "food": "식품 가격",
+        "movers": "식품 변동",
+        "world": "연간"
       },
-      "infoTooltip": "<strong>소비자 물가</strong> 실시간 식료품 바구니, 주간 변화, 카테고리 추세, 가격 변동성 및 소매점 간 차이. 세계 보기는 국제통화기금 세계경제전망의 연간 인플레이션을 사용합니다.",
+      "cpi": {
+        "country": "국가",
+        "yoy": "전년 대비",
+        "previous": "직전 기간 대비",
+        "period": "기간",
+        "sourceColumn": "출처",
+        "loading": "월간 소비자물가 불러오는 중…",
+        "empty": "월간 소비자물가 자료가 없습니다",
+        "source": "출처: IMF CPI, Eurostat HICP, 호주 통계청 · 변동률은 각 지수에서 계산"
+      },
+      "movers": {
+        "rising": "상승",
+        "falling": "하락",
+        "none": "없음",
+        "markets": "개 시장",
+        "loading": "식품 가격 불러오는 중…",
+        "empty": "전주 대비 식품 가격 변동이 없습니다",
+        "note": "보고 시장의 중앙값으로, 정확히 7일 전 가격과 비교합니다. 각국 가격 감시 기관 자료만 사용합니다."
+      },
       "world": {
         "country": "국가",
         "inflationYoY": "연간 인플레이션",
@@ -2093,7 +2109,8 @@
         "source": "출처: 국제통화기금 세계경제전망 · 연간 소비자물가지수 인플레이션, 모든 보고 국가",
         "countSingular": "개국",
         "countPlural": "개국"
-      }
+      },
+      "infoTooltip": "<strong>소비자 물가</strong> 국가별 최신 월간 소비자물가 변동(IMF·Eurostat·ABS), 각국 가격 감시 기관이 발표한 식품 시장 가격과 주간 변동 품목, 국제통화기금 세계경제전망의 연간 인플레이션을 보여줍니다."
     },
     "marketImplications": {
       "infoTooltip": "<strong>AI 시장 영향</strong> 각 예측 사이클 후 라이브 지정학, 상품 및 거시 상태에서 파생된 LLM 생성 거래 신호.<ul><li><strong>방향</strong>: LONG / SHORT / HEDGE</li><li><strong>기간</strong>: 1W, 2W, 1M 또는 3M 시간대</li><li><strong>동인</strong>: 신호 뒤의 핵심 촉발 요인</li><li><strong>위험</strong>: 주의 또는 무효화 조건</li></ul><em>정보 제공 목적으로만 제공됩니다. 투자 조언이 아닙니다.</em>",

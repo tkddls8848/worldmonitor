@@ -511,7 +511,7 @@
       "infoTooltip": "<strong>Commodities</strong> Tradeable non-energy commodity tape focused on metals and materials. Energy prices live in Energy Complex; macro stress indicators live in Macro Stress."
     },
     "consumerPrices": {
-      "infoTooltip": "<strong>Consumer prices</strong> Live grocery baskets, weekly changes, category trends, price movers and differences between retailers. The world view uses annual inflation from the International Monetary Fund World Economic Outlook."
+      "infoTooltip": "<strong>Consumer prices</strong> The latest monthly consumer price index change for each country (IMF, Eurostat and ABS), food market prices published by national price monitors with their weekly movers, and annual inflation from the International Monetary Fund World Economic Outlook."
     },
     "cotPositioning": {
       "infoTooltip": "<strong>Futures positioning</strong> Weekly net positions for commercial traders, large speculators and small traders across commodity and financial futures. Source is the Commodity Futures Trading Commission Commitments of Traders report, published on Fridays."

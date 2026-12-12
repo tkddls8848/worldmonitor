@@ -268,12 +268,6 @@ const BOOTSTRAP_KEYS = {
   crossSourceSignals: 'intelligence:cross-source-signals:v1',
   sanctionsEntities: 'sanctions:entities:v1',
   radiationWatch:    'radiation:observations:v1',
-  consumerPricesOverview:   'consumer-prices:overview:ae',
-  consumerPricesCategories: 'consumer-prices:categories:ae:30d',
-  consumerPricesMovers:     'consumer-prices:movers:ae:30d',
-  consumerPricesSpread:     'consumer-prices:retailer-spread:ae:essentials-ae',
-  consumerPricesFreshness:  'consumer-prices:freshness:ae',
-  consumerPricesCoverage:   'consumer-prices:coverage:ae',
   groceryBasket:     'economic:grocery-basket:v1',
   fuelPrices:        'economic:fuel-prices:v1',
   faoFoodPriceIndex: 'economic:fao-ffpi:v1',
@@ -1587,12 +1581,6 @@ const SEED_META = {
   // (1440min since #4873); minRecordCount 150 leaves headroom under a ~200+ reporter fleet.
   tariffTrendsUs:      { key: 'seed-meta:trade:tariffs',                      maxStaleMin: 1140, legacyMaxStaleMin: 420, minRecordCount: 150 },
   // publish.ts runs each day at 02:30-05:30 UTC (hourly); seed-meta TTL=52h — maxStaleMin must cover the full 24h cycle
-  consumerPricesOverview:   { key: 'seed-meta:consumer-prices:overview:ae',     maxStaleMin: 1500, minSuccessRate: 0.5 }, // 25h = 24h cadence + 1h grace; warn when <50% snapshots succeeded
-  consumerPricesCategories: { key: 'seed-meta:consumer-prices:categories:ae:30d',            maxStaleMin: 1500 },
-  consumerPricesMovers:     { key: 'seed-meta:consumer-prices:movers:ae:30d',               maxStaleMin: 1500 },
-  consumerPricesSpread:     { key: 'seed-meta:consumer-prices:retailer-spread:ae:essentials-ae', maxStaleMin: 1500 },
-  consumerPricesFreshness:  { key: 'seed-meta:consumer-prices:freshness:ae',    maxStaleMin: 1500 },
-  consumerPricesCoverage:   { key: 'seed-meta:consumer-prices:coverage:ae',      maxStaleMin: 1500, minSuccessRate: 0.5, requireCoverage: true },
   fredBatch:         { key: 'seed-meta:economic:fred:v1:FEDFUNDS:0', maxStaleMin: 1500 }, // daily cron
   fredRatesSeeder:   { key: 'seed-meta:economic:fred-rates', maxStaleMin: 180, minRecordCount: 24 }, // independent hourly FRED/rates seeder; publication accepts 18/24, but health requires full consumer coverage
   forecastFredWalcl:      { key: 'seed-meta:economic:fred:v1:WALCL:0',      maxStaleMin: 1500 },
@@ -2388,26 +2376,6 @@ const SEED_META = {
   intelHistoryIngestEnergyIntelligence:  { key: 'seed-meta:intel-history:energy:intelligence',             maxStaleMin: 720 }, // mirrors energyIntelligence
 };
 
-// consumer-prices-core publishes coverage for every currently enabled market.
-// The Edge health registry cannot import the package YAML, so keep this small
-// list synchronized with consumer-prices-core/configs/retailers/*.yaml. AE keeps
-// its historical public health name; the other markets use explicit suffixes.
-const CONSUMER_PRICE_HEALTH_MARKETS = Object.freeze(['ae', 'au', 'br', 'gb', 'in', 'sa', 'sg', 'us']);
-const consumerPriceCoverageHealthName = (market) => (
-  market === 'ae' ? 'consumerPricesCoverage' : `consumerPricesCoverage${market.toUpperCase()}`
-);
-for (const market of CONSUMER_PRICE_HEALTH_MARKETS) {
-  if (market === 'ae') continue;
-  const name = consumerPriceCoverageHealthName(market);
-  BOOTSTRAP_KEYS[name] = `consumer-prices:coverage:${market}`;
-  SEED_META[name] = {
-    key: `seed-meta:consumer-prices:coverage:${market}`,
-    maxStaleMin: 1500,
-    minSuccessRate: 0.5,
-    requireCoverage: true,
-  };
-}
-
 // Middle East strike feed: when disabled (default), the relay producer does
 // not run, so drop the key from all health classification; otherwise it would
 // raise STALE_SEED or EMPTY for a feed that is off by design. Re-enabling restores both.
@@ -2870,9 +2838,7 @@ const ACTIVATION_MARKERS = {
 //
 // The vocabulary is per-producer and CLOSED, like every other code health
 // echoes back to operators: anything outside this list is dropped rather than
-// relayed. Keep in lockstep with COVERAGE_FAILURE_REASONS in
-// consumer-prices-core/src/jobs/scrape-coverage.ts; tests/consumer-prices-
-// coverage-contract.test.mjs pins the two together.
+// relayed. Keep in lockstep with COVERAGE_FAILURE_REASONS in the producer.
 export const COVERAGE_FAILURE_REASONS = Object.freeze([
   'provider-cooldown',
   'provider-error',
@@ -3224,17 +3190,6 @@ const ZERO_RECORD_DATA_OK_KEYS = new Set([
   'globalTendersBulgariaEop', 'globalTendersLatviaIub', 'globalTendersPolandBzp', 'globalTendersPakistanPpra',
   'globalTendersPakistanEpads', 'globalTendersGeorgiaSpa', 'globalTendersArmeniaArmeps',
   'globalTendersAlbaniaApp', 'globalTendersDominicanRepublicDgcp', 'globalTendersMalaysiaMyprocurement',
-  // retailer-spread is SUPPRESSED to an explicit 0 by the aggregate job when a
-  // market's retailers share < MIN_SPREAD_ITEMS (4) common basket items —
-  // consumer-prices-core/src/jobs/aggregate.ts writes `retailer_spread_pct: 0`
-  // ("prevent stale noisy value persisting") and logs "spread suppressed
-  // (N/4 common items)". That is a valid data-coverage state, not a pipeline
-  // outage: the AE basket's cross-retailer overlap shrank 2/4 → 1/4 → 0/4 over
-  // late-May 2026 while the seeder kept running fresh (seedAgeMin well inside
-  // maxStaleMin) and the sibling keys (overview/categories/movers/basket-series)
-  // published normally. Treat 0 records as OK while fresh; STALE_SEED still
-  // fires if the publish job itself stops.
-  'consumerPricesSpread',
   // CF Radar curated outage annotations (seed-internet-outages, zeroIsValid)
   // are sparse — most 28d windows publish an empty {outages:[]} envelope with
   // recordCount=0 (hasData=true). NARROW set, not EMPTY_DATA_OK_KEYS: the
@@ -3595,7 +3550,7 @@ function readSeedMeta(seedCfg, keyMetaValues, keyMetaErrors, now) {
       ? { coverageFailureInvalidReason: 'GROUP_DIAGNOSTICS_INVALID' }
       : null;
   // Per-market coverage: optional { status, completedPages, failedPages, completionRatio, rejectedCount, failureReasons, retailers }
-  // written by consumer-prices publish.ts and other seeders that track partial completion.
+  // written by seeders that track partial completion.
   // null when the seeder didn't write coverage fields.
   const coverageRetailers = Array.isArray(meta?.coverage?.retailers)
     ? meta.coverage.retailers.slice(0, 100).map((retailer) => ({
@@ -4024,7 +3979,7 @@ function classifyKey(name, redisKey, opts, ctx) {
   // that every category consumer has data.
   else if (hasPoolCoverageShortfall(poolCounts, seedCfg?.minPoolCounts)) status = 'COVERAGE_PARTIAL';
   // Success-rate threshold: when the producer writes coverage.completionRatio
-  // (consumer-prices publish.ts etc.), flag COVERAGE_DEGRADED if the ratio
+  // (for example), flag COVERAGE_DEGRADED if the ratio
   // falls below minSuccessRate. Fires after COVERAGE_PARTIAL so record-count
   // shortfalls take precedence.
   else if (seedCfg?.requireCoverage && !coverage) status = 'COVERAGE_DEGRADED';
@@ -5998,8 +5953,6 @@ export const __testing__ = {
   computeOverallStatus,
   hasExpiredActivationGrace,
   snapshotTtlSeconds,
-  CONSUMER_PRICE_HEALTH_MARKETS,
-  consumerPriceCoverageHealthName,
   STATUS_COUNTS,
   // List-typed data keys + the command builder that measures them with LLEN
   // instead of STRLEN (tests/health-list-data-keys.test.mjs).

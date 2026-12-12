@@ -6,7 +6,7 @@ for (const { label, width, height } of [
 ]) {
   test(`World inflation retains healthy macro data during a partial IMF load on ${label}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height });
-    await page.route('**/api/consumer-prices/**', route => route.fulfill({ status: 503, json: { message: 'Controlled retail outage' } }));
+    await page.route('**/api/economic/v1/get-{world-cpi-monthly,food-prices}**', route => route.fulfill({ status: 503, json: { message: 'Controlled price outage' } }));
     await page.route('**/api/bootstrap?**', route => {
       const params = new URL(route.request().url()).searchParams;
       const key = params.get('keys')!;

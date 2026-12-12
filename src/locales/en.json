@@ -1122,12 +1122,29 @@
     },
     "consumerPrices": {
       "tabs": {
-        "overview": "Overview",
-        "categories": "Categories",
-        "movers": "Movers",
-        "spread": "Retailer Spread",
-        "health": "Data Health",
-        "world": "World"
+        "cpi": "Monthly CPI",
+        "food": "Food prices",
+        "movers": "Food movers",
+        "world": "Annual"
+      },
+      "cpi": {
+        "country": "Country",
+        "yoy": "Year over year",
+        "previous": "Vs prior period",
+        "period": "Period",
+        "sourceColumn": "Source",
+        "loading": "Loading monthly consumer prices…",
+        "empty": "Monthly consumer price data is not available",
+        "source": "Sources: IMF CPI, Eurostat HICP and Australian Bureau of Statistics · changes computed from each index"
+      },
+      "movers": {
+        "rising": "Rising",
+        "falling": "Falling",
+        "none": "None",
+        "markets": "markets",
+        "loading": "Loading food prices…",
+        "empty": "No week-over-week food price changes are available",
+        "note": "Median change across the reporting markets, compared with the price exactly seven days earlier. National price monitors only."
       },
       "world": {
         "country": "Country",
@@ -1142,7 +1159,7 @@
         "countSingular": "country",
         "countPlural": "countries"
       },
-      "infoTooltip": "<strong>Consumer prices</strong> Live grocery baskets, weekly changes, category trends, price movers and differences between retailers. The world view uses annual inflation from the International Monetary Fund World Economic Outlook."
+      "infoTooltip": "<strong>Consumer prices</strong> The latest monthly consumer price index change for each country (IMF, Eurostat and ABS), food market prices published by national price monitors with their weekly movers, and annual inflation from the International Monetary Fund World Economic Outlook."
     },
     "gdelt": {
       "empty": "No recent articles for this topic"

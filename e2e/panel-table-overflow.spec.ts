@@ -502,21 +502,17 @@ test('harness-mounted price and stock tables use the shared table style', async 
     grid.appendChild(fuel.getElement());
 
     const cp = new ConsumerPricesPanel();
-    const cpInternals = cp as unknown as { allMarkets: unknown[]; globalInflation: unknown[]; categories: unknown; overview: unknown; settings: { market: string; tab: string }; render(): void };
-    cpInternals.allMarkets = [
-      { marketCode: 'ae', asOf: '1730592000000', upstreamUnavailable: false, essentialsIndex: 101.4, wowPct: 0.8, retailerSpreadPct: 12.3, freshnessLagMin: 90 },
-      { marketCode: 'us', asOf: '1730592000000', upstreamUnavailable: false, essentialsIndex: 98.2, wowPct: -0.3, retailerSpreadPct: 8.1, freshnessLagMin: 2000 },
+    const cpInternals = cp as unknown as { cpiRows: unknown[]; globalInflation: unknown[]; tab: string; render(): void };
+    cpInternals.cpiRows = [
+      { iso2: 'AR', name: 'Argentina', period: '2026-10', yoy: 41.3, previous: 2.4, source: 'IMF CPI' },
+      { iso2: 'JP', name: 'Japan', period: '2026-10', yoy: 2.1, previous: 0.2, source: 'IMF CPI' },
+      { iso2: 'CN', name: 'China', period: '2026-10', yoy: -0.4, previous: null, source: 'IMF CPI' },
     ];
     cpInternals.globalInflation = [
       { name: 'Argentina', iso2: 'AR', inflationPct: 41.3, cpiEopPct: 31.8, year: 2026 },
       { name: 'Japan', iso2: 'JP', inflationPct: 2.1, cpiEopPct: 1.9, year: 2026 },
       { name: 'China', iso2: 'CN', inflationPct: -0.4, cpiEopPct: -0.2, year: 2026 },
     ];
-    cpInternals.overview = { upstreamUnavailable: false };
-    cpInternals.categories = { categories: [
-      { slug: 'dairy', name: 'Dairy', wowPct: 1.4, momPct: 2.2, sparkline: [1, 2, 3], coveragePct: 92 },
-      { slug: 'bread', name: 'Bread', wowPct: -0.6, momPct: -1.1, sparkline: [], coveragePct: 0 },
-    ] };
     grid.appendChild(cp.getElement());
     (window as unknown as { cpProbe: unknown }).cpProbe = cp;
 
@@ -555,20 +551,19 @@ test('harness-mounted price and stock tables use the shared table style', async 
     await new Promise((r) => setTimeout(r, 300));
   });
 
-  const views: Array<{ name: string; root: string; cp?: { market: string; tab: string } }> = [
+  const views: Array<{ name: string; root: string; cp?: string }> = [
     { name: 'fuel-prices', root: '.panel[data-panel="fuel-prices"]' },
-    { name: 'consumer-prices markets', root: '.panel[data-panel="consumer-prices"]', cp: { market: 'all', tab: 'overview' } },
-    { name: 'consumer-prices world', root: '.panel[data-panel="consumer-prices"]', cp: { market: 'all', tab: 'world' } },
-    { name: 'consumer-prices categories', root: '.panel[data-panel="consumer-prices"]', cp: { market: 'ae', tab: 'categories' } },
+    { name: 'consumer-prices monthly', root: '.panel[data-panel="consumer-prices"]', cp: 'cpi' },
+    { name: 'consumer-prices annual', root: '.panel[data-panel="consumer-prices"]', cp: 'world' },
     { name: 'energy-complex', root: '.panel[data-panel="energy-complex"]' },
     { name: 'food prices', root: '.panel[data-panel="probe-food-prices"]' },
   ];
   const headers = new Set<string>();
   for (const { name, root, cp } of views) {
     if (cp) {
-      await page.evaluate(async (settings) => {
-        const panel = (window as unknown as { cpProbe: { settings: Record<string, string>; render(): void } }).cpProbe;
-        Object.assign(panel.settings, settings);
+      await page.evaluate(async (tab) => {
+        const panel = (window as unknown as { cpProbe: { tab: string; render(): void } }).cpProbe;
+        panel.tab = tab;
         panel.render();
         await new Promise((r) => setTimeout(r, 300));
       }, cp);
@@ -589,13 +584,6 @@ test('harness-mounted price and stock tables use the shared table style', async 
       if (rowHeader) expect.soft(rowHeader, `${name}: a row header reads as a body cell`).toMatchObject({ fontSize: '11px', textTransform: 'none', letterSpacing: 'normal', color: td!.color, padding: '5px 8px' });
     }
     expect.soft(await readLostColours(page, root), `${name}: cells keep the colour their class sets`).toEqual([]);
-    if (cp?.tab === 'overview') {
-      const sizes = await page.evaluate((rootSelector) => {
-        const size = (selector: string) => Number.parseFloat(getComputedStyle(document.querySelector(`${rootSelector} ${selector}`)!).fontSize);
-        return { pending: size('td.cp-global-pending'), data: size('td.cp-global-index') };
-      }, root);
-      expect.soft(sizes.pending, `${name}: "Pending data" reads smaller than the data`).toBeLessThan(sizes.data);
-    }
   }
   expect.soft(headers.size, 'every table renders the same header cell').toBe(1);
 });
@@ -971,52 +959,27 @@ test('panel table text is readable in both themes', async ({ page }) => {
       return panel.getElement();
     });
 
-    mount('consumer-prices', () => {
+    // Consumer Prices: the inflation bands in the table and the mover
+    // percentages, measured over each .cp-body marked data-contrast-scope.
+    const consumerPrices = (data: Record<string, unknown>) => {
       const panel = new ConsumerPricesPanel();
-      const internals = panel as unknown as { allMarkets: unknown[]; globalInflation: unknown[]; overview: unknown; settings: { tab: string }; render(): void };
-      internals.allMarkets = [
-        { marketCode: 'ae', asOf: '1730592000000', upstreamUnavailable: false, essentialsIndex: 101.4, wowPct: 0.8, retailerSpreadPct: 12.3, freshnessLagMin: 90 },
-        { marketCode: 'us', asOf: '1730592000000', upstreamUnavailable: false, essentialsIndex: 98.2, wowPct: -0.3, retailerSpreadPct: 8.1, freshnessLagMin: 2000 },
-      ];
-      internals.globalInflation = [];
-      internals.overview = { upstreamUnavailable: false };
-      internals.render();
-      return panel.getElement();
-    });
-
-    // Consumer Prices state labels outside its tables: the week-over-week
-    // pressure badge (one per overview), mover percentages and retailer health.
-    // The measurement below covers each .cp-body marked data-contrast-scope.
-    const consumerPrices = (settings: Record<string, unknown>, data: Record<string, unknown>) => {
-      const panel = new ConsumerPricesPanel();
-      const internals = panel as unknown as Record<string, unknown> & { settings: Record<string, unknown>; render(): void };
+      const internals = panel as unknown as Record<string, unknown> & { render(): void };
       Object.assign(internals, data);
-      internals.settings = { ...internals.settings, market: 'ae', categoryFilter: null, ...settings };
       internals.render();
       panel.getElement().dataset.contrastScope = '';
       return panel.getElement();
     };
-    for (const wowPct of [0.1, 1.2, 2.6, -1.4]) {
-      mount(`consumer-prices overview ${wowPct}`, () => consumerPrices({ tab: 'overview' }, {
-        overview: {
-          marketCode: 'ae', asOf: '1730592000000', upstreamUnavailable: false, essentialsIndex: 101.4, valueBasketIndex: 99.8,
-          wowPct, momPct: -0.7, retailerSpreadPct: 12.3, coveragePct: 84, freshnessLagMin: 90, topCategories: [],
-        },
-      }));
-    }
-    mount('consumer-prices movers', () => consumerPrices({ tab: 'movers' }, {
-      movers: {
-        risers: [{ productId: 'p1', title: 'Basmati rice 5kg', category: 'grains', retailerSlug: 'carrefour', changePct: 6.4, currentPrice: 42, currencyCode: 'AED' }],
-        fallers: [{ productId: 'p2', title: 'Whole milk 2L', category: 'dairy', retailerSlug: 'lulu', changePct: -3.1, currentPrice: 11, currencyCode: 'AED' }],
-      },
+    mount('consumer-prices monthly', () => consumerPrices({
+      tab: 'cpi',
+      cpiRows: [41.3, 7.2, 2.1, -0.4].map((yoy, i) => ({ iso2: `C${i}`, name: `Country ${i}`, period: '2026-10', yoy, previous: 0.2, source: 'IMF CPI' })),
     }));
-    mount('consumer-prices health', () => consumerPrices({ tab: 'health' }, {
-      freshness: {
-        marketCode: 'ae', asOf: '1730592000000', overallFreshnessMin: 300, stalledCount: 1, upstreamUnavailable: false,
-        retailers: ['ok', 'stale', 'missing'].map((status, i) => ({
-          slug: `r${i}`, name: ['Carrefour', 'Lulu', 'Spinneys'][i]!, lastRunAt: '2026-11-03T00:00:00Z', status, parseSuccessRate: 96 - i * 20, freshnessMin: [90, 2000, 5000][i]!,
-        })),
-      },
+    const move = (item: string, wowPct: number) => ({
+      item, market: 'Nairobi', marketType: 'retail', origin: '', unit: 'kg', currency: 'KES', date: '2026-10-31',
+      price: 100, wowAvailable: true, wowPct, previousDate: '2026-10-24', previousPrice: 90,
+    });
+    mount('consumer-prices movers', () => consumerPrices({
+      tab: 'movers',
+      foodSources: [{ countryCode: 'KE', country: 'Kenya', contextOnly: false, status: 'current', prices: [move('Maize', 6.4), move('Milk', -3.1)] }],
     }));
 
     mount('radiation-watch', () => {

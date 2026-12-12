@@ -2,7 +2,6 @@ import type { MarketServiceClientOptions } from '@/generated/client/worldmonitor
 import type { AviationServiceClientOptions } from '@/generated/client/worldmonitor/aviation/v1/service_client';
 import type { ClimateServiceClientOptions } from '@/generated/client/worldmonitor/climate/v1/service_client';
 import type { ConflictServiceClientOptions } from '@/generated/client/worldmonitor/conflict/v1/service_client';
-import type { ConsumerPricesServiceClientOptions } from '@/generated/client/worldmonitor/consumer_prices/v1/service_client';
 import type { CyberServiceClientOptions } from '@/generated/client/worldmonitor/cyber/v1/service_client';
 import type { DisplacementServiceClientOptions } from '@/generated/client/worldmonitor/displacement/v1/service_client';
 import type { EconomicServiceClientOptions } from '@/generated/client/worldmonitor/economic/v1/service_client';
@@ -49,7 +48,6 @@ export type LazyRpcClientOptionsDriftChecks = AssertAllOptionsMatch<[
   AssertOptionsMatch<MarketServiceClientOptions, AviationServiceClientOptions>,
   AssertOptionsMatch<MarketServiceClientOptions, ClimateServiceClientOptions>,
   AssertOptionsMatch<MarketServiceClientOptions, ConflictServiceClientOptions>,
-  AssertOptionsMatch<MarketServiceClientOptions, ConsumerPricesServiceClientOptions>,
   AssertOptionsMatch<MarketServiceClientOptions, CyberServiceClientOptions>,
   AssertOptionsMatch<MarketServiceClientOptions, DisplacementServiceClientOptions>,
   AssertOptionsMatch<MarketServiceClientOptions, EconomicServiceClientOptions>,

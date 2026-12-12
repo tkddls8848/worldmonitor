@@ -180,11 +180,6 @@ before(async () => {
   const stubBrowserSeams = {
     name: 'stub-browser-seams',
     setup(b: PluginBuild) {
-      b.onResolve({ filter: /^@\/utils$/ }, (args) => (
-        args.importer.endsWith('/src/services/consumer-prices/index.ts')
-          ? { path: resolve(root, 'src/utils/circuit-breaker.ts') }
-          : undefined
-      ));
       b.onResolve({ filter: /services\/panel-gating/ }, () => ({ path: 'stub:panel-gating', namespace: 'stub-seam' }));
       b.onResolve({ filter: /services\/premium-fetch/ }, () => ({ path: 'stub:premium-fetch', namespace: 'stub-seam' }));
       b.onResolve({ filter: /services\/i18n/ }, () => ({ path: 'stub:i18n', namespace: 'stub-seam' }));
@@ -212,7 +207,6 @@ before(async () => {
         "export { fetchSanctionsPressure } from './src/services/sanctions-pressure.ts';",
         "export { fetchPizzIntStatus, fetchGdeltTensions } from './src/services/pizzint.ts';",
         "export { fetchChokepointStatus, refreshChokepointStatusAfterHydration } from './src/services/supply-chain/index.ts';",
-        "export { fetchConsumerPriceOverview, fetchConsumerPriceCategories, fetchConsumerPriceMovers, fetchRetailerPriceSpreads } from './src/services/consumer-prices/index.ts';",
         "export { createHydrationHandoff } from './src/services/hydration-handoff.ts';",
         "export { fetchBootstrapData, __testing__ as bootstrapTesting } from './src/services/bootstrap.ts';",
       ].join('\n'),
@@ -879,78 +873,6 @@ describe('bootstrap hydration reuse (#7048)', () => {
     assert.equal(rpcUrlCount(requests), 1, 'the successful refresh replaces the hydrated cache');
   });
 
-  it('consumer prices: default hydration is isolated from parameterized cache keys and reused', async () => {
-    const defaultOverview = {
-      marketCode: 'all', asOf: 'bootstrap-overview', currencyCode: 'AED', essentialsIndex: 101,
-      valueBasketIndex: 99, wowPct: 1, momPct: 2, retailerSpreadPct: 3, coveragePct: 100,
-      freshnessLagMin: 5, topCategories: [], upstreamUnavailable: false,
-    };
-    const defaultCategories = {
-      marketCode: 'all', asOf: 'bootstrap-categories', range: '30d', upstreamUnavailable: false,
-      categories: [{ slug: 'bootstrap-category', name: 'Bootstrap category', wowPct: 1, momPct: 2, currentIndex: 101, sparkline: [], coveragePct: 100, itemCount: 1 }],
-    };
-    const defaultMovers = {
-      marketCode: 'all', asOf: 'bootstrap-movers', range: '30d', upstreamUnavailable: false, fallers: [],
-      risers: [{ productId: 'bootstrap-mover', title: 'Bootstrap mover', category: 'food', retailerSlug: 'bootstrap', changePct: 4, currentPrice: 10, currencyCode: 'AED' }],
-    };
-    const defaultSpread = {
-      marketCode: 'all', asOf: 'bootstrap-spread', basketSlug: 'essentials-ae', currencyCode: 'AED',
-      spreadPct: 7, upstreamUnavailable: false,
-      retailers: [{ slug: 'bootstrap-retailer', name: 'Bootstrap retailer', basketTotal: 100, deltaVsCheapest: 0, deltaVsCheapestPct: 0, itemCount: 1, freshnessMin: 5, currencyCode: 'AED' }],
-    };
-    const requests = bootstrapStub({
-      consumerPricesOverview: defaultOverview,
-      consumerPricesCategories: defaultCategories,
-      consumerPricesMovers: defaultMovers,
-      consumerPricesSpread: defaultSpread,
-    }, (url) => {
-      if (url.includes('/get-consumer-price-overview')) {
-        return { ...defaultOverview, marketCode: 'ae', asOf: 'rpc-overview' };
-      }
-      if (url.includes('/list-consumer-price-categories')) {
-        return { ...defaultCategories, marketCode: 'ae', asOf: 'rpc-categories', range: '90d' };
-      }
-      if (url.includes('/list-consumer-price-movers')) {
-        return { ...defaultMovers, marketCode: 'ae', asOf: 'rpc-movers', range: '7d' };
-      }
-      if (url.includes('/list-retailer-price-spreads')) {
-        return { ...defaultSpread, marketCode: 'ae', asOf: 'rpc-spread', basketSlug: 'value-ae' };
-      }
-      return { unexpectedRpcUrl: url };
-    });
-    await harness.fetchBootstrapData();
-
-    const parameterized = await Promise.all([
-      harness.fetchConsumerPriceOverview('ae', 'value-ae'),
-      harness.fetchConsumerPriceCategories('ae', 'value-ae', '90d'),
-      harness.fetchConsumerPriceMovers('ae', '7d', 'food'),
-      harness.fetchRetailerPriceSpreads('ae', 'value-ae'),
-    ]);
-    assert.deepEqual(parameterized.map((value) => value.asOf), [
-      'rpc-overview', 'rpc-categories', 'rpc-movers', 'rpc-spread',
-    ], 'each non-default parameter tuple must use its own RPC result');
-    assert.equal(rpcUrlCount(requests), 4);
-
-    const firstDefaults = await Promise.all([
-      harness.fetchConsumerPriceOverview(),
-      harness.fetchConsumerPriceCategories(),
-      harness.fetchConsumerPriceMovers(),
-      harness.fetchRetailerPriceSpreads(),
-    ]);
-    const secondDefaults = await Promise.all([
-      harness.fetchConsumerPriceOverview(),
-      harness.fetchConsumerPriceCategories(),
-      harness.fetchConsumerPriceMovers(),
-      harness.fetchRetailerPriceSpreads(),
-    ]);
-
-    assert.deepEqual(firstDefaults.map((value) => value.asOf), [
-      'bootstrap-overview', 'bootstrap-categories', 'bootstrap-movers', 'bootstrap-spread',
-    ], 'parameterized breaker entries must not shadow the default bootstrap payloads');
-    assert.deepEqual(secondDefaults, firstDefaults, 'the exact default cache keys must reuse bootstrap hydration');
-    assert.equal(rpcUrlCount(requests), 4, 'default bootstrap reads must add no RPC requests');
-  });
-
   it('hydration handoff: TTL expiry lets the normal fetch path resume', async () => {
     const handoff = harness.createHydrationHandoff<{ v: number }>(
       'unitHandoffKey',
@@ -1186,7 +1108,6 @@ describe('bootstrap hydration reuse (#7048)', () => {
       ['src/services/thermal-escalation.ts', /breaker\.recordSuccess\(watch, cacheKey\)/],
       ['src/services/unrest/index.ts', /unrestBreaker\.recordSuccess\(hydrated,\s*'available-v1'\)/],
       ['src/services/economic/index.ts', /bisPolicyBreaker\.recordSuccess\(hPolicy\)/],
-      ['src/services/consumer-prices/index.ts', /overviewBreaker\.recordSuccess\(hydrated,/],
     ];
     for (const [file, marker] of mustWarm) {
       const source = readFileSync(resolve(root, file), 'utf8');

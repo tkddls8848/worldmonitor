@@ -18,7 +18,7 @@ afterEach(() => {
 function serviceStubs() {
   return { name: 'client-cache-failure-runtime-stubs', setup(b: PluginBuild) {
     b.onResolve({ filter: /^@\/utils$/ }, (args) => (
-      args.importer.endsWith('/src/services/consumer-prices/index.ts') || args.importer.endsWith('/src/services/cyber/index.ts')
+      args.importer.endsWith('/src/services/cyber/index.ts')
         ? { path: resolve(root, 'src/utils/circuit-breaker.ts') }
         : undefined
     ));
@@ -33,7 +33,6 @@ function serviceStubs() {
         export class CyberServiceClient { listCyberThreats() { return take('cyber'); } }
         export class UnrestServiceClient { listUnrestEvents() { return take('unrest'); } }
         export class ClimateServiceClient { listClimateAnomalies() { return take('climate'); } }
-        export class ConsumerPricesServiceClient { getConsumerPriceOverview() { return take('consumerOverview'); } getConsumerPriceBasketSeries() { return take('consumerSeries'); } listConsumerPriceCategories() { return take('consumerCategories'); } listConsumerPriceMovers() { return take('consumerMovers'); } listRetailerPriceSpreads() { return take('consumerSpreads'); } getConsumerPriceFreshness() { return take('consumerFreshness'); } }
         export class InfrastructureServiceClient { listInternetOutages() { return take('outages'); } listServiceStatuses() { return take('statuses'); } }
         export class IntelligenceServiceClient { listSecurityAdvisories() { return take('advisories'); } }
       ` };
@@ -99,14 +98,6 @@ describe('browser service cache failure contracts (#8348)', () => {
     assert.equal(failed.success, false); assert.equal(recovered.success, true); assert.deepEqual(recovered.services, []);
   });
 
-  it('consumer unavailable envelopes are not persisted or replayed as success', async () => {
-    setup({ consumerOverview: [{ marketCode: 'ae', asOf: '0', topCategories: [], upstreamUnavailable: true }, { marketCode: 'ae', asOf: '1', topCategories: [], upstreamUnavailable: false }] });
-    const h = await loadHarness<{ fetchConsumerPriceOverview(market: string): Promise<{ asOf: string; upstreamUnavailable: boolean }> }>(["export { fetchConsumerPriceOverview } from './src/services/consumer-prices/index.ts';"]);
-    const unavailable = await h.fetchConsumerPriceOverview('ae'); assert.equal(unavailable.upstreamUnavailable, true); assert.equal(runtime.__clientPersistent?.size, 0);
-    const recovered = await h.fetchConsumerPriceOverview('ae'); assert.equal(recovered.upstreamUnavailable, false); assert.equal(recovered.asOf, '1');
-    await settlePersistence(); assert.equal(runtime.__clientPersistent?.size, 1);
-  });
-
   it('outages replace stale non-empty data with healthy empty and remain configured', async () => {
     let now = 1_000_000; Date.now = () => now;
     setup({ outages: [{ outages: [{ id: 'o1', title: 'Outage', link: '', description: '', country: 'AE', severity: '', categories: [] }] }, { outages: [] }] });
@@ -118,41 +109,6 @@ describe('browser service cache failure contracts (#8348)', () => {
     assert.deepEqual(await h.fetchInternetOutages(), []); assert.equal(h.isOutagesConfigured(), true);
     runtime.__clientFeatureAvailable = false; assert.deepEqual(await h.fetchInternetOutages(), []); assert.equal(h.isOutagesConfigured(), false);
     runtime.__clientFeatureAvailable = true; assert.deepEqual(await h.fetchInternetOutages(), []); assert.equal(h.isOutagesConfigured(), true, 'cached healthy empty recovers configuration after re-enabling');
-  });
-
-  it('consumer hydration preserves healthy empty lists and rejects unavailable nonempty lists', async () => {
-    const empty = {
-      consumerPricesCategories: { categories: [], upstreamUnavailable: false },
-      consumerPricesMovers: { risers: [], fallers: [], upstreamUnavailable: false },
-      consumerPricesSpread: { retailers: [], upstreamUnavailable: false },
-    };
-    type ConsumerHarness = {
-      fetchConsumerPriceCategories(): Promise<{ upstreamUnavailable: boolean }>;
-      fetchConsumerPriceMovers(): Promise<{ upstreamUnavailable: boolean }>;
-      fetchRetailerPriceSpreads(): Promise<{ upstreamUnavailable: boolean }>;
-    };
-    const exports = ["export { fetchConsumerPriceCategories, fetchConsumerPriceMovers, fetchRetailerPriceSpreads } from './src/services/consumer-prices/index.ts';"];
-    setup({ consumerCategories: [new Error('503')], consumerMovers: [new Error('503')], consumerSpreads: [new Error('503')] }, empty);
-    const healthy = await loadHarness<ConsumerHarness>(exports);
-    for (const fetchData of [healthy.fetchConsumerPriceCategories, healthy.fetchConsumerPriceMovers, healthy.fetchRetailerPriceSpreads]) {
-      assert.equal((await fetchData()).upstreamUnavailable, false);
-    }
-    runtime.__clientHydrated = {};
-    for (const fetchData of [healthy.fetchConsumerPriceCategories, healthy.fetchConsumerPriceMovers, healthy.fetchRetailerPriceSpreads]) {
-      assert.equal((await fetchData()).upstreamUnavailable, false, 'healthy empty hydration warms the exact default cache key');
-    }
-    setup({ consumerCategories: [new Error('503')], consumerMovers: [new Error('503')], consumerSpreads: [new Error('503')] }, {
-      consumerPricesCategories: { categories: [{}], upstreamUnavailable: true },
-      consumerPricesMovers: { risers: [{}], fallers: [], upstreamUnavailable: true },
-      consumerPricesSpread: { retailers: [{}], upstreamUnavailable: true },
-    });
-    const unavailable = await loadHarness<ConsumerHarness>(exports);
-    for (const fetchData of [unavailable.fetchConsumerPriceCategories, unavailable.fetchConsumerPriceMovers, unavailable.fetchRetailerPriceSpreads]) {
-      assert.equal((await fetchData()).upstreamUnavailable, true);
-    }
-    await settlePersistence();
-    assert.equal(runtime.__clientPersistent?.size, 0, 'unavailable hydration must not persist through recordSuccess');
-    assert.ok(Object.values(runtime.__clientRpcQueues!).every(queue => queue.length === 0), 'unavailable hydration falls through to RPC');
   });
 
   it('advisories keep last-good data when refresh rejects', async () => {
